@@ -4,4 +4,4 @@ Shows free and used RAM, CPU, network and disk storage, with alerts for low memo
 
 By Mecres LLC. Code coming soon.
 
-License: GNU General Public License v3.0. See LICENSE.
+License: GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE.
