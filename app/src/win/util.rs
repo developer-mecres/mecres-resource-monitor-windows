@@ -35,8 +35,11 @@ pub fn now_secs() -> u64 {
 pub fn local_time_text(at: u64) -> String {
     use windows_sys::Win32::Foundation::{FILETIME, SYSTEMTIME};
     use windows_sys::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTime};
-    // Unix seconds -> FILETIME (100 ns since 1601).
-    let t = (at + 11_644_473_600) * 10_000_000;
+    // Unix seconds -> FILETIME (100 ns since 1601). A corrupt log entry
+    // with a huge time gives an empty label instead of overflowing.
+    let Some(t) = at.checked_add(11_644_473_600).and_then(|v| v.checked_mul(10_000_000)) else {
+        return String::new();
+    };
     let ft = FILETIME { dwLowDateTime: t as u32, dwHighDateTime: (t >> 32) as u32 };
     // SAFETY: plain out-parameters on the stack.
     unsafe {

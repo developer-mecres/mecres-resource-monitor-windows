@@ -109,9 +109,11 @@ struct App {
     act_ids: Vec<u64>,
     tx: Sender<WatchMsg>,
     rx: Receiver<WatchMsg>,
-    watches: Vec<(Watch, isize)>, // (watch, device-notification handle)
     watch_tried: HashMap<String, u64>,
-    taskbar_created: u32,
+    /// Alerts appended to the log file since it was last rewritten.
+    appended: usize,
+    /// False until the first real reading (the first tick only primes rates).
+    primed: bool,
 }
 
 thread_local! {
@@ -119,6 +121,10 @@ thread_local! {
     // Kept apart from APP so painting never waits on, or fails for, the state.
     static LINES: RefCell<Vec<Line>> = const { RefCell::new(Vec::new()) };
     static MODE: Cell<Option<DisplayMode>> = const { Cell::new(None) };
+    // Also apart from APP, so a drive-removal request or an Explorer restart
+    // is never missed just because the state was busy at that moment.
+    static WATCHES: RefCell<Vec<(Watch, isize)>> = const { RefCell::new(Vec::new()) };
+    static TASKBAR_CREATED: Cell<u32> = const { Cell::new(0) };
 }
 
 fn with<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
@@ -204,17 +210,21 @@ pub fn run() {
         act_ids: Vec::new(),
         tx,
         rx,
-        watches: Vec::new(),
         watch_tried: HashMap::new(),
-        // SAFETY: valid string.
-        taskbar_created: unsafe { RegisterWindowMessageW(tc.as_ptr()) },
+        appended: 0,
+        primed: false,
         cfg,
     };
+    // SAFETY: valid string.
+    TASKBAR_CREATED.with(|c| c.set(unsafe { RegisterWindowMessageW(tc.as_ptr()) }));
     APP.with(|c| *c.borrow_mut() = Some(app));
     with(|a| {
         a.make_panel();
-        a.set_timer();
-        a.tick();
+        // Take a first reading now so the first shown numbers are real
+        // (CPU and network need two readings), then tick in half a second.
+        a.sampler.sample();
+        // SAFETY: our window.
+        unsafe { SetTimer(a.hwnd, TIMER_ID, 500, None) };
         if !saved {
             a.tray.balloon("Settings can't be saved", "The app's data folder can't be written. Changes last until you quit.");
         }
@@ -234,17 +244,58 @@ pub fn run() {
     }
 }
 
+const CONSENT_BODY: &str = "This helps us fix crashes and see which features people use. It never sends \
+    file, folder or app names, anything you type, or any personal or financial information.\n\n\
+    The app is open source, so anyone can check the code:\n{REPO}\n\n\
+    You can change this later in the tray menu.";
+
+/// The one-time EU/UK question, with "Share data" as the default button
+/// (Enter picks it). Nothing is pre-ticked.
 fn ask_consent() -> bool {
-    let text = "Can Mecres Resource Monitor share usage and diagnostic data?\n\n\
-        This helps us fix crashes and see which features people use. It never sends \
-        file, folder or app names, anything you type, or any personal or financial information.\n\n\
-        The app is open source, so anyone can check the code:\n{REPO}\n\n\
-        Yes shares data. No doesn't. You can change this later in the tray menu.";
-    let t = w(&text.replace("{REPO}", REPO));
-    let c = w("Share usage and diagnostic data?");
-    // SAFETY: modal box with no owner; Yes is the default button.
-    let r = unsafe { MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON1 | MB_SETFOREGROUND) };
-    r == IDYES
+    use windows_sys::Win32::UI::Controls::{TASKDIALOGCONFIG, TASKDIALOG_BUTTON, TDF_ALLOW_DIALOG_CANCELLATION};
+    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+    type TaskDialogFn = unsafe extern "system" fn(*const TASKDIALOGCONFIG, *mut i32, *mut i32, *mut i32) -> i32;
+    let title = w("Mecres Resource Monitor");
+    let main = w("Share usage and diagnostic data?");
+    let body = w(&CONSENT_BODY.replace("{REPO}", REPO));
+    let share = w("Share data");
+    let dont = w("Don't share");
+    let buttons = [
+        TASKDIALOG_BUTTON { nButtonID: 100, pszButtonText: share.as_ptr() },
+        TASKDIALOG_BUTTON { nButtonID: 101, pszButtonText: dont.as_ptr() },
+    ];
+    // SAFETY: every pointer refers to a buffer that lives until the call returns.
+    unsafe {
+        let mut c: TASKDIALOGCONFIG = std::mem::zeroed();
+        c.cbSize = std::mem::size_of::<TASKDIALOGCONFIG>() as u32;
+        c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION;
+        c.pszWindowTitle = title.as_ptr();
+        c.pszMainInstruction = main.as_ptr();
+        c.pszContent = body.as_ptr();
+        c.cButtons = buttons.len() as u32;
+        c.pButtons = buttons.as_ptr();
+        c.nDefaultButton = 100;
+        let mut picked = 0i32;
+        // Looked up at run time, not linked: the function only exists in the
+        // modern controls library, and linking it would stop the app from
+        // starting at all if that library weren't loaded.
+        let lib = w("comctl32.dll");
+        let module = LoadLibraryW(lib.as_ptr());
+        let f = if module.is_null() { None } else { GetProcAddress(module, c"TaskDialogIndirect".as_ptr() as *const u8) };
+        // SAFETY: the documented signature of TaskDialogIndirect.
+        let td: Option<TaskDialogFn> = f.map(|p| std::mem::transmute::<unsafe extern "system" fn() -> isize, TaskDialogFn>(p));
+        let shown = match td {
+            Some(td) => td(&c, &mut picked, std::ptr::null_mut(), std::ptr::null_mut()) >= 0,
+            None => false,
+        };
+        if shown {
+            // Closing the dialog (Esc or X) counts as "Don't share".
+            return picked == 100;
+        }
+        // Task dialogs need the modern controls manifest; fall back if absent.
+        let t = w(&format!("{}\n\nYes shares data. No doesn't.", CONSENT_BODY.replace("{REPO}", REPO)));
+        MessageBoxW(std::ptr::null_mut(), t.as_ptr(), main.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON1 | MB_SETFOREGROUND) == IDYES
+    }
 }
 
 fn settings_mtime() -> Option<SystemTime> {
@@ -285,34 +336,43 @@ impl App {
     }
 
     fn tick(&mut self) {
+        if !self.primed {
+            self.primed = true;
+            self.set_timer(); // From now on, the user's refresh rate.
+        }
         self.reload_if_edited();
-        let mut spike_input = 0usize;
         while let Ok(m) = self.rx.try_recv() {
             match m {
-                WatchMsg::Growth(g) => {
-                    spike_input += 1;
-                    self.spikes.record_growth(g);
-                }
+                WatchMsg::Growth(g) => self.spikes.record_growth(g),
                 WatchMsg::Stopped(v) => self.drop_watch(&v),
             }
         }
-        let _ = spike_input;
         let snap = self.sampler.sample();
         self.start_watchers(&snap);
 
         let mut fired = self.alerts.evaluate(&snap, &self.cfg);
         fired.extend(self.spikes.check(&snap, &self.cfg).into_iter().map(|(a, _)| a));
+        let notify = alerts::should_notify(&self.cfg, snap.at, self.paused_until);
+        let mut last_id = None;
         if !fired.is_empty() {
-            let notify = alerts::should_notify(&self.cfg, snap.at, self.paused_until);
-            let mut last_id = None;
+            // A drive that stays full alerts once a day, not at every sign-in.
+            fired.retain(|a| !activity::is_repeat(&self.entries, a));
             for a in &fired {
                 let e = Entry::from_alert(self.next_id, a);
                 self.next_id += 1;
                 store::append_activity(&e);
+                self.appended += 1;
                 last_id = Some(e.id);
                 self.entries.insert(0, e);
             }
             self.entries.truncate(activity::MAX_ENTRIES);
+            // Keep the file near the limit too, without rewriting it often.
+            if self.appended > activity::MAX_ENTRIES / 4 && self.entries.len() >= activity::MAX_ENTRIES {
+                store::rewrite_activity(&self.entries);
+                self.appended = 0;
+            }
+        }
+        if !fired.is_empty() {
             if notify {
                 let newest = fired.last().map(|a| a.title.clone()).unwrap_or_default();
                 let more = fired.len() - 1;
@@ -382,9 +442,14 @@ impl App {
     }
 
     fn start_watchers(&mut self, snap: &Snapshot) {
+        if !self.cfg.storage_spike {
+            // Nothing needs folder events: stop watching and free the threads.
+            stop_all_watches();
+            return;
+        }
         let now = snap.at;
         for v in &snap.volumes {
-            if self.watches.iter().any(|(w_, _)| w_.volume == v.id) {
+            if WATCHES.with(|w_| w_.borrow().iter().any(|(x, _)| x.volume == v.id)) {
                 continue;
             }
             let tried = self.watch_tried.get(&v.id).copied();
@@ -397,19 +462,21 @@ impl App {
             }
             if let Some(watch) = watcher::start(&v.id, self.tx.clone()) {
                 let dn = register_handle_notify(self.hwnd, watch.raw());
-                self.watches.push((watch, dn));
+                WATCHES.with(|w_| w_.borrow_mut().push((watch, dn)));
             }
         }
     }
 
     fn drop_watch(&mut self, vol: &str) {
-        self.watches.retain(|(w_, dn)| {
-            if w_.volume == vol {
-                unregister_handle_notify(*dn);
-                false
-            } else {
-                true
-            }
+        WATCHES.with(|w_| {
+            w_.borrow_mut().retain(|(x, dn)| {
+                if x.volume == vol {
+                    unregister_handle_notify(*dn);
+                    false
+                } else {
+                    true
+                }
+            })
         });
     }
 
@@ -653,10 +720,7 @@ impl App {
             unsafe { DestroyWindow(ui.hwnd) };
             ui.destroy_font();
         }
-        for (wt, dn) in self.watches.drain(..) {
-            wt.cancel();
-            unregister_handle_notify(dn);
-        }
+        stop_all_watches();
         self.tray.remove();
         // SAFETY: our window.
         unsafe {
@@ -785,6 +849,17 @@ fn metric_lines(m: Metric, s: &Snapshot, c: &Settings, compact: bool, out: &mut 
     }
 }
 
+/// Cancels every watcher. Each thread then closes its handle and sends
+/// Stopped, which the next tick handles (a no-op once the list is empty).
+fn stop_all_watches() {
+    WATCHES.with(|w_| {
+        for (x, dn) in w_.borrow_mut().drain(..) {
+            x.cancel();
+            unregister_handle_notify(dn);
+        }
+    });
+}
+
 fn register_handle_notify(hwnd: HWND, handle: Option<isize>) -> isize {
     let Some(h) = handle else { return 0 };
     // SAFETY: filter struct for a file handle, as documented.
@@ -847,6 +922,7 @@ fn show_menu_at(p: POINT) {
 
 enum ActEvent {
     Resize,
+    Dpi,
     Filter,
     Select,
     Closed,
@@ -857,6 +933,11 @@ fn activity_event(e: ActEvent) {
         ActEvent::Resize => {
             if let Some(ui) = &a.act {
                 ui.layout();
+            }
+        }
+        ActEvent::Dpi => {
+            if let Some(ui) = a.act.as_mut() {
+                ui.rescale();
             }
         }
         ActEvent::Filter => a.refill_activity(None),
@@ -908,6 +989,9 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
         }
         WM_HOTKEY if wp == HOTKEY_ID as usize => {
             with(|a| {
+                if a.cfg.display_mode != DisplayMode::Widget {
+                    return; // Click-through only applies to the widget.
+                }
                 let old = a.cfg.clone();
                 a.cfg.widget_click_through = !a.cfg.widget_click_through;
                 a.save();
@@ -929,14 +1013,24 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 if hdr.dbch_devicetype == DBT_DEVTYP_HANDLE {
                     let b = &*(lp as *const DEV_BROADCAST_HANDLE);
                     let dn = b.dbch_hdevnotify as isize;
-                    // Let go of the drive so "Safely remove" succeeds.
-                    with(|a| {
-                        let now = now_secs();
-                        for (wt, d) in &a.watches {
-                            if *d == dn {
-                                wt.cancel();
-                                a.watch_tried.insert(wt.volume.clone(), now);
+                    // Let go of the drive so "Safely remove" succeeds. This
+                    // never waits on the app state, so it works even mid-tick.
+                    let mut vols = Vec::new();
+                    WATCHES.with(|w_| {
+                        if let Ok(list) = w_.try_borrow() {
+                            for (x, d) in list.iter() {
+                                if *d == dn {
+                                    x.cancel();
+                                    vols.push(x.volume.clone());
+                                }
                             }
+                        }
+                    });
+                    // Don't restart the watcher on that drive for a minute.
+                    let now = now_secs();
+                    with(|a| {
+                        for v in vols {
+                            a.watch_tried.insert(v, now);
                         }
                     });
                 }
@@ -955,14 +1049,17 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             0
         }
         _ => {
-            let tc = with(|a| a.taskbar_created).unwrap_or(0);
+            let tc = TASKBAR_CREATED.with(|c| c.get());
             if tc != 0 && msg == tc {
                 // Explorer restarted: it lost our tray icon and AppBar.
-                with(|a| {
+                let done = with(|a| {
                     a.tray.add();
                     a.make_panel();
                     a.update_tray();
                 });
+                if done.is_none() {
+                    PostMessageW(hwnd, msg, wp, lp); // Busy: try again shortly.
+                }
                 return 0;
             }
             DefWindowProcW(hwnd, msg, wp, lp)

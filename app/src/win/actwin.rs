@@ -77,8 +77,7 @@ pub fn create(inst: HINSTANCE) -> Option<Ui> {
         let filter = mk("COMBOBOX", CBS_DROPDOWNLIST as u32 | WS_VSCROLL, 0, ID_FILTER);
         let list = mk("LISTBOX", LBS_NOTIFY as u32 | LBS_NOINTEGRALHEIGHT as u32 | WS_VSCROLL, WS_EX_CLIENTEDGE, ID_LIST);
         let details = mk("EDIT", ES_MULTILINE as u32 | ES_READONLY as u32 | WS_VSCROLL | ES_AUTOVSCROLL as u32, WS_EX_CLIENTEDGE, ID_DETAILS);
-        let face = w("Segoe UI");
-        let font = CreateFontW(-(14 * d / 96), 0, 0, 0, 400, 0, 0, 0, 0, 0, 0, 5, 0, face.as_ptr());
+        let font = make_font(d);
         for c in [filter, list, details] {
             SendMessageW(c, WM_SETFONT, font as WPARAM, 1);
         }
@@ -93,7 +92,29 @@ pub fn create(inst: HINSTANCE) -> Option<Ui> {
     }
 }
 
+fn make_font(dpi: i32) -> HFONT {
+    let face = w("Segoe UI");
+    // SAFETY: plain font creation; the caller owns and deletes it.
+    unsafe { CreateFontW(-(14 * dpi / 96), 0, 0, 0, 400, 0, 0, 0, 0, 0, 0, 5, 0, face.as_ptr()) }
+}
+
 impl Ui {
+    /// Moved to a monitor with another scale: new font size, new layout.
+    pub fn rescale(&mut self) {
+        // SAFETY: our windows; the old font is deleted only after the
+        // controls have been given the new one.
+        unsafe {
+            let d = GetDpiForWindow(self.hwnd).max(96) as i32;
+            let font = make_font(d);
+            for c in [self.filter, self.list, self.details] {
+                SendMessageW(c, WM_SETFONT, font as WPARAM, 1);
+            }
+            DeleteObject(self.font);
+            self.font = font;
+        }
+        self.layout();
+    }
+
     pub fn layout(&self) {
         // SAFETY: our windows.
         unsafe {
@@ -183,6 +204,13 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             } else if id == ID_LIST && code == LBN_SELCHANGE {
                 super::activity_event(super::ActEvent::Select);
             }
+            0
+        }
+        WM_DPICHANGED => {
+            // Take the size Windows suggests for the new scale.
+            let r = &*(lp as *const RECT);
+            SetWindowPos(hwnd, std::ptr::null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
+            super::activity_event(super::ActEvent::Dpi);
             0
         }
         WM_GETMINMAXINFO => {

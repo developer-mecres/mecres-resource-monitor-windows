@@ -22,6 +22,17 @@ jobs:
       - name: Size of the exe
         shell: pwsh
         run: (Get-Item target/release/MecresResourceMonitor.exe).Length
+      - name: Smoke test (starts, stays up, memory use)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath target/release/MecresResourceMonitor.exe -PassThru
+          Start-Sleep -Seconds 10
+          $p.Refresh()
+          if ($p.HasExited) { throw "The app exited early with code $($p.ExitCode)" }
+          "Working set: {0:N1} MB" -f ($p.WorkingSet64 / 1MB)
+          "Private memory: {0:N1} MB" -f ($p.PrivateMemorySize64 / 1MB)
+          "CPU time after 10 s: {0:N2} s" -f $p.TotalProcessorTime.TotalSeconds
+          Stop-Process -Id $p.Id -Force
       - uses: actions/upload-artifact@v4
         with:
           name: MecresResourceMonitor-windows

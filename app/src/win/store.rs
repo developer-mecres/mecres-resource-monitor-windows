@@ -5,15 +5,21 @@
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 use monitor_core::activity::{self, Entry};
 use monitor_core::settings::Settings;
 
+/// Worked out once per run; the folder is created on first use.
 pub fn data_dir() -> Option<PathBuf> {
-    let base = std::env::var_os("LOCALAPPDATA")?;
-    let dir = PathBuf::from(base).join("Mecres").join("ResourceMonitor");
-    fs::create_dir_all(&dir).ok()?;
-    Some(dir)
+    static DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
+    DIR.get_or_init(|| {
+        let base = std::env::var_os("LOCALAPPDATA")?;
+        let dir = PathBuf::from(base).join("Mecres").join("ResourceMonitor");
+        fs::create_dir_all(&dir).ok()?;
+        Some(dir)
+    })
+    .clone()
 }
 
 pub fn load_settings() -> Settings {
@@ -57,6 +63,13 @@ pub fn load_activity(now: u64) -> Vec<Entry> {
         write_atomic(&path, activity::serialize(&trimmed).as_bytes());
     }
     trimmed
+}
+
+/// Rewrites the whole log from memory (newest first in, oldest line first
+/// out). Used when appends have made the file much longer than the limit.
+pub fn rewrite_activity(entries: &[Entry]) -> bool {
+    let Some(d) = data_dir() else { return false };
+    write_atomic(&d.join("activity.jsonl"), activity::serialize(entries).as_bytes())
 }
 
 pub fn append_activity(e: &Entry) -> bool {

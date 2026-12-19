@@ -9,7 +9,7 @@ use monitor_core::{rates, Snapshot, Volume};
 use windows_sys::Win32::Foundation::FILETIME;
 use windows_sys::Win32::NetworkManagement::IpHelper::{FreeMibTable, GetIfTable2, MIB_IF_TABLE2};
 use windows_sys::Win32::Storage::FileSystem::{
-    GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW,
+    GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW, QueryDosDeviceW,
 };
 use windows_sys::Win32::System::Diagnostics::Debug::{
     SetThreadErrorMode, SEM_FAILCRITICALERRORS, SEM_NOOPENFILEERRORBOX,
@@ -144,6 +144,9 @@ pub fn volumes() -> Vec<Volume> {
         if kind != DRIVE_FIXED && kind != DRIVE_REMOVABLE {
             continue;
         }
+        if is_subst(letter) {
+            continue; // A SUBST drive is a folder on another drive: counting it would double up.
+        }
         let (mut free, mut total) = (0u64, 0u64);
         // SAFETY: valid out-pointers; the third may be null.
         let ok = unsafe { GetDiskFreeSpaceExW(root.as_ptr(), &mut free, &mut total, std::ptr::null_mut()) };
@@ -175,6 +178,15 @@ pub fn volumes() -> Vec<Volume> {
     // SAFETY: restore the previous mode.
     unsafe { SetThreadErrorMode(old, std::ptr::null_mut()) };
     out
+}
+
+/// A drive letter made with SUBST maps to a path like \??\C:\folder.
+fn is_subst(letter: char) -> bool {
+    let name = w(&format!("{letter}:"));
+    let mut buf = [0u16; 512];
+    // SAFETY: buffer length passed matches.
+    let n = unsafe { QueryDosDeviceW(name.as_ptr(), buf.as_mut_ptr(), buf.len() as u32) };
+    n > 0 && from_wide(&buf).starts_with("\\??\\")
 }
 
 /// True for drives the folder watcher should watch (fixed only: a watcher

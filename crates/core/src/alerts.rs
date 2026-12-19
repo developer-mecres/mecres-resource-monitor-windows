@@ -137,6 +137,7 @@ impl AlertEngine {
                         at: now,
                         title: format!("{} is {} full", v.label, format::percent(pct)),
                         details: vec![
+                            ("Drive".into(), v.label.clone()),
                             ("Free".into(), format::bytes(v.free)),
                             ("Total".into(), format::bytes(v.total)),
                         ],

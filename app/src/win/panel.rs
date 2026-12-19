@@ -12,6 +12,12 @@ use monitor_core::settings::{DisplayMode, Edge, Settings};
 use super::util::w;
 
 pub const WM_APPBAR: u32 = WM_APP + 2;
+
+thread_local! {
+    /// Set while a full-screen app covers the sidebar's monitor, so a later
+    /// re-placement doesn't pop the sidebar back over a game or video.
+    static FULLSCREEN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
 const CLASS: &str = "MecresResourceMonitorPanel";
 const BG: u32 = 0x00_30_24_1F; // BGR
 const FG: u32 = 0x00_F2_EE_EA;
@@ -90,6 +96,7 @@ pub fn destroy(hwnd: HWND, mode: DisplayMode) {
         let mut abd = appbar_data(hwnd);
         // SAFETY: valid struct.
         unsafe { SHAppBarMessage(ABM_REMOVE, &mut abd) };
+        FULLSCREEN.with(|f| f.set(false));
     }
     // SAFETY: our window.
     unsafe { DestroyWindow(hwnd) };
@@ -266,13 +273,15 @@ fn place_sidebar(hwnd: HWND, cfg: &Settings, d: i32) {
         }
         SHAppBarMessage(ABM_SETPOS, &mut abd);
         let r = abd.rc;
-        SetWindowPos(hwnd, HWND_TOPMOST, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        let after = if FULLSCREEN.with(|f| f.get()) { HWND_BOTTOM } else { HWND_TOPMOST };
+        SetWindowPos(hwnd, after, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE | SWP_SHOWWINDOW);
     }
 }
 
 /// Lets a full-screen app (game, video) cover the sidebar, and brings the
 /// sidebar back on top afterwards.
 pub fn fullscreen_changed(hwnd: HWND, fullscreen: bool) {
+    FULLSCREEN.with(|f| f.set(fullscreen));
     let after = if fullscreen { HWND_BOTTOM } else { HWND_TOPMOST };
     // SAFETY: our window.
     unsafe { SetWindowPos(hwnd, after, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE) };

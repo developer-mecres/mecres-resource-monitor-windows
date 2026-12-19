@@ -38,11 +38,19 @@ pub fn parse(text: &str) -> Vec<Entry> {
     v
 }
 
-/// Apply retention: at most MAX_ENTRIES, none older than MAX_AGE_SECS.
+/// Entries dated further ahead than this are from a clock that was wrong.
+pub const MAX_FUTURE_SECS: u64 = 24 * 3600;
+/// A storage-full alert for the same drive inside this window is not shown
+/// again, so a drive that stays full doesn't alert at every sign-in.
+pub const STORAGE_REPEAT_SECS: u64 = 24 * 3600;
+
+/// Apply retention: at most MAX_ENTRIES, none older than MAX_AGE_SECS, and
+/// none dated more than a day ahead (they would sit at the top forever).
 /// Input and output are newest first.
 pub fn trim(mut entries: Vec<Entry>, now: u64) -> Vec<Entry> {
     let oldest = now.saturating_sub(MAX_AGE_SECS);
-    entries.retain(|e| e.at >= oldest);
+    let newest = now.saturating_add(MAX_FUTURE_SECS);
+    entries.retain(|e| e.at >= oldest && e.at <= newest);
     entries.truncate(MAX_ENTRIES);
     entries
 }
@@ -55,6 +63,20 @@ pub fn serialize(entries: &[Entry]) -> String {
 /// Filter for the Activity screen: "all", "storage", "memory" or "cpu".
 pub fn filter<'a>(entries: &'a [Entry], f: &str) -> Vec<&'a Entry> {
     entries.iter().filter(|e| f == "all" || e.kind.filter() == f).collect()
+}
+
+/// True when this alert repeats a storage-full alert for the same drive
+/// from the last day. Other kinds already have their own cool-down.
+pub fn is_repeat(entries: &[Entry], a: &Alert) -> bool {
+    if a.kind != AlertKind::Storage {
+        return false;
+    }
+    let drive = |d: &[(String, String)]| d.iter().find(|(k, _)| k == "Drive").map(|(_, v)| v.clone());
+    let Some(this) = drive(&a.details) else { return false };
+    let from = a.at.saturating_sub(STORAGE_REPEAT_SECS);
+    entries
+        .iter()
+        .any(|e| e.kind == AlertKind::Storage && e.at >= from && e.at <= a.at && drive(&e.details).as_deref() == Some(this.as_str()))
 }
 
 pub fn next_id(entries: &[Entry]) -> u64 {
@@ -84,6 +106,33 @@ mod tests {
     #[test]
     fn one_entry_one_line() {
         assert_eq!(e(1, AlertKind::Memory, 1).to_line().matches('\n').count(), 1);
+    }
+
+    #[test]
+    fn future_entries_dropped() {
+        let now = 1_000_000;
+        let v = vec![e(2, AlertKind::Cpu, now + MAX_FUTURE_SECS + 1), e(1, AlertKind::Cpu, now - 5)];
+        let t = trim(v, now);
+        assert_eq!(t.len(), 1);
+        assert_eq!(t[0].id, 1);
+        let far = vec![e(3, AlertKind::Cpu, u64::MAX)];
+        assert!(trim(far, now).is_empty());
+    }
+
+    #[test]
+    fn storage_repeat_within_a_day() {
+        let full = |at: u64, drive: &str| Alert {
+            kind: AlertKind::Storage,
+            at,
+            title: "x".into(),
+            details: vec![("Drive".into(), drive.into())],
+        };
+        let log = vec![Entry::from_alert(1, &full(1000, "C:"))];
+        assert!(is_repeat(&log, &full(5000, "C:")));
+        assert!(!is_repeat(&log, &full(5000, "D:")));
+        assert!(!is_repeat(&log, &full(1000 + STORAGE_REPEAT_SECS + 1, "C:")));
+        let cpu = Alert { kind: AlertKind::Cpu, ..full(5000, "C:") };
+        assert!(!is_repeat(&log, &cpu));
     }
 
     #[test]
