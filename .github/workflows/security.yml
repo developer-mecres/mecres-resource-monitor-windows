@@ -1,0 +1,27 @@
+# Runs before every release (and on every push). A release must not ship
+# if this fails: high-risk findings block it.
+name: Security scan
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep (blocks on ERROR severity)
+        run: semgrep scan --config p/rust --config p/secrets --config p/github-actions --severity ERROR --error
+  cargo-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install cargo-audit --locked
+      - name: Known vulnerable dependencies
+        run: cargo audit

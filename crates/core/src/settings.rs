@@ -1,0 +1,327 @@
+//! User settings with the defaults Arif decided on, schema versioning and
+//! clamping of every user-editable number.
+
+use serde::{Deserialize, Serialize};
+
+pub const SCHEMA_VERSION: u32 = 1;
+
+/// Refresh choices offered in Settings (seconds).
+pub const REFRESH_CHOICES: [u32; 4] = [1, 3, 5, 10];
+/// Spike time windows offered on the Disks screen (seconds).
+pub const SPIKE_WINDOWS: [u32; 3] = [30, 60, 300];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DisplayMode {
+    Widget,
+    Taskbar,
+    Sidebar,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Metric {
+    Cpu,
+    Ram,
+    Net,
+    Disk,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Edge {
+    Left,
+    Right,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TrayShows {
+    Cpu,
+    Ram,
+    Net,
+    IconOnly,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Consent {
+    /// Not asked yet (only matters in the EU and UK).
+    Unknown,
+    Granted,
+    Denied,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    pub schema_version: u32,
+    pub refresh_secs: u32,
+    pub start_with_os: bool,
+    pub tray_shows: TrayShows,
+
+    pub display_mode: DisplayMode,
+    pub widget_on_top: bool,
+    pub widget_opacity: u32,
+    pub widget_click_through: bool,
+    /// Top-left corner in screen pixels; None means "pick a corner".
+    pub widget_pos: Option<(i32, i32)>,
+    pub widget_metrics: Vec<Metric>,
+    pub taskbar_metrics: Vec<Metric>,
+    pub taskbar_color_on_limit: bool,
+    pub sidebar_edge: Edge,
+    pub sidebar_width: u32,
+    pub sidebar_monitor: u32,
+    pub sidebar_metrics: Vec<Metric>,
+
+    pub notifications: bool,
+    pub mem_alert: bool,
+    pub mem_limit: u32,
+    pub cpu_alert: bool,
+    pub cpu_limit: u32,
+    pub disk_alert: bool,
+    pub disk_limit: u32,
+    pub storage_spike: bool,
+    pub spike_gb: u32,
+    pub spike_window_secs: u32,
+    pub mem_spike: bool,
+    pub cpu_spike: bool,
+    pub ignored_folders: Vec<String>,
+    /// Opt-in: run elevated so spikes can name the app (Windows only).
+    pub admin_mode: bool,
+
+    pub share_data: bool,
+    pub consent: Consent,
+
+    pub auto_update: bool,
+    pub beta: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            schema_version: SCHEMA_VERSION,
+            refresh_secs: 3,
+            start_with_os: true,
+            tray_shows: TrayShows::Cpu,
+            display_mode: DisplayMode::Widget,
+            widget_on_top: true,
+            widget_opacity: 85,
+            widget_click_through: false,
+            widget_pos: None,
+            widget_metrics: vec![Metric::Cpu, Metric::Ram, Metric::Net, Metric::Disk],
+            taskbar_metrics: vec![Metric::Cpu, Metric::Ram],
+            taskbar_color_on_limit: true,
+            sidebar_edge: Edge::Right,
+            sidebar_width: 240,
+            sidebar_monitor: 0,
+            sidebar_metrics: vec![Metric::Cpu, Metric::Ram, Metric::Net, Metric::Disk],
+            notifications: true,
+            mem_alert: true,
+            mem_limit: 80,
+            cpu_alert: true,
+            cpu_limit: 90,
+            disk_alert: true,
+            disk_limit: 90,
+            storage_spike: true,
+            spike_gb: 1,
+            spike_window_secs: 30,
+            mem_spike: false,
+            cpu_spike: false,
+            ignored_folders: Vec::new(),
+            admin_mode: false,
+            share_data: true,
+            consent: Consent::Unknown,
+            auto_update: true,
+            beta: false,
+        }
+    }
+}
+
+impl Settings {
+    /// Parse stored JSON. Anything unreadable falls back to defaults so a
+    /// corrupt file never stops the app from starting.
+    ///
+    /// Fields are taken one at a time, so one bad value (a typo in a hand
+    /// edited file, or a value from a newer version) only resets that field.
+    pub fn from_json(text: &str) -> Settings {
+        let mut s = merge_fields(text);
+        s.migrate();
+        s.sanitize();
+        s
+    }
+
+    pub fn to_json(&self) -> String {
+        serde_json::to_string_pretty(self).unwrap_or_else(|_| "{}".to_string())
+    }
+
+    /// Bring older schemas up to date. Version 0 means a file written before
+    /// versioning existed; serde defaults already filled the new fields.
+    pub fn migrate(&mut self) {
+        if self.schema_version < SCHEMA_VERSION {
+            self.schema_version = SCHEMA_VERSION;
+        }
+    }
+
+    /// Clamp every number a user can type and repair impossible states.
+    pub fn sanitize(&mut self) {
+        if !REFRESH_CHOICES.contains(&self.refresh_secs) {
+            self.refresh_secs = 3;
+        }
+        if !SPIKE_WINDOWS.contains(&self.spike_window_secs) {
+            self.spike_window_secs = 30;
+        }
+        self.widget_opacity = self.widget_opacity.clamp(20, 100);
+        self.sidebar_width = self.sidebar_width.clamp(160, 360);
+        self.mem_limit = self.mem_limit.clamp(10, 99);
+        self.cpu_limit = self.cpu_limit.clamp(50, 100);
+        self.disk_limit = self.disk_limit.clamp(50, 99);
+        self.spike_gb = self.spike_gb.clamp(1, 100);
+        dedup(&mut self.widget_metrics);
+        dedup(&mut self.sidebar_metrics);
+        dedup(&mut self.taskbar_metrics);
+        self.taskbar_metrics.truncate(crate::picks::TASKBAR_MAX);
+    }
+
+    /// Whether usage data and crash reports may be sent right now.
+    pub fn may_send_data(&self, needs_consent: bool) -> bool {
+        if !self.share_data {
+            return false;
+        }
+        !needs_consent || self.consent == Consent::Granted
+    }
+}
+
+fn merge_fields(text: &str) -> Settings {
+    use serde_json::Value;
+    let Ok(Value::Object(user)) = serde_json::from_str::<Value>(text) else {
+        return Settings::default();
+    };
+    let Ok(Value::Object(mut merged)) = serde_json::to_value(Settings::default()) else {
+        return Settings::default();
+    };
+    for (k, v) in user {
+        if !merged.contains_key(&k) {
+            continue; // Unknown field, maybe from a newer version: ignore.
+        }
+        let old = merged.insert(k.clone(), v);
+        if serde_json::from_value::<Settings>(Value::Object(merged.clone())).is_err() {
+            if let Some(o) = old {
+                merged.insert(k, o);
+            }
+        }
+    }
+    serde_json::from_value(Value::Object(merged)).unwrap_or_default()
+}
+
+fn dedup(v: &mut Vec<Metric>) {
+    let mut seen = Vec::with_capacity(v.len());
+    v.retain(|m| {
+        if seen.contains(m) {
+            false
+        } else {
+            seen.push(*m);
+            true
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_match_decisions() {
+        let s = Settings::default();
+        assert_eq!(s.refresh_secs, 3);
+        assert!(s.mem_alert && s.mem_limit == 80);
+        assert!(s.cpu_alert && s.cpu_limit == 90);
+        assert!(s.disk_alert && s.disk_limit == 90);
+        assert!(s.storage_spike);
+        assert!(!s.mem_spike);
+        assert!(!s.cpu_spike);
+        assert_eq!(s.spike_gb, 1);
+        assert_eq!(s.spike_window_secs, 30);
+        assert!(s.auto_update);
+        assert!(!s.beta);
+        assert!(s.share_data);
+        assert_eq!(s.taskbar_metrics.len(), 2);
+    }
+
+    #[test]
+    fn one_bad_field_keeps_the_others() {
+        let s = Settings::from_json(r#"{"refresh_secs":5,"display_mode":"bogus","beta":true,"future_field":1}"#);
+        assert_eq!(s.refresh_secs, 5);
+        assert!(s.beta);
+        assert_eq!(s.display_mode, DisplayMode::Widget);
+    }
+
+    #[test]
+    fn non_object_json_gives_defaults() {
+        assert_eq!(Settings::from_json("[1,2]"), Settings::default());
+        assert_eq!(Settings::from_json("null"), Settings::default());
+        assert_eq!(Settings::from_json(""), Settings::default());
+    }
+
+    #[test]
+    fn corrupt_json_gives_defaults() {
+        assert_eq!(Settings::from_json("{not json"), Settings::default());
+        assert_eq!(Settings::from_json(""), Settings::default());
+    }
+
+    #[test]
+    fn missing_fields_take_defaults() {
+        let s = Settings::from_json(r#"{"refresh_secs":5}"#);
+        assert_eq!(s.refresh_secs, 5);
+        assert_eq!(s.mem_limit, 80);
+        assert_eq!(s.schema_version, SCHEMA_VERSION);
+    }
+
+    #[test]
+    fn values_are_clamped() {
+        let s = Settings::from_json(
+            r#"{"refresh_secs":2,"mem_limit":0,"cpu_limit":150,"disk_limit":5,
+                "widget_opacity":3,"sidebar_width":9999,"spike_gb":0,"spike_window_secs":7}"#,
+        );
+        assert_eq!(s.refresh_secs, 3);
+        assert_eq!(s.mem_limit, 10);
+        assert_eq!(s.cpu_limit, 100);
+        assert_eq!(s.disk_limit, 50);
+        assert_eq!(s.widget_opacity, 20);
+        assert_eq!(s.sidebar_width, 360);
+        assert_eq!(s.spike_gb, 1);
+        assert_eq!(s.spike_window_secs, 30);
+    }
+
+    #[test]
+    fn taskbar_never_more_than_two() {
+        let s = Settings::from_json(r#"{"taskbar_metrics":["cpu","ram","net","disk"]}"#);
+        assert_eq!(s.taskbar_metrics, vec![Metric::Cpu, Metric::Ram]);
+    }
+
+    #[test]
+    fn duplicates_removed() {
+        let s = Settings::from_json(r#"{"widget_metrics":["cpu","cpu","ram"]}"#);
+        assert_eq!(s.widget_metrics, vec![Metric::Cpu, Metric::Ram]);
+    }
+
+    #[test]
+    fn round_trip() {
+        let mut s = Settings::default();
+        s.beta = true;
+        s.ignored_folders.push("x".into());
+        assert_eq!(Settings::from_json(&s.to_json()), s);
+    }
+
+    #[test]
+    fn data_sending_rules() {
+        let mut s = Settings::default();
+        assert!(s.may_send_data(false));
+        assert!(!s.may_send_data(true), "EU/UK needs a yes first");
+        s.consent = Consent::Granted;
+        assert!(s.may_send_data(true));
+        s.share_data = false;
+        assert!(!s.may_send_data(false));
+        assert!(!s.may_send_data(true));
+    }
+}

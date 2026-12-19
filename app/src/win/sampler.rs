@@ -1,0 +1,186 @@
+//! Reads CPU, memory, network and disk numbers from Windows.
+//! Runs on the UI thread on each timer tick; every call here is cheap
+//! (well under a millisecond on a normal machine) and none needs admin.
+
+use std::collections::HashMap;
+use std::time::Instant;
+
+use monitor_core::{rates, Snapshot, Volume};
+use windows_sys::Win32::Foundation::FILETIME;
+use windows_sys::Win32::NetworkManagement::IpHelper::{FreeMibTable, GetIfTable2, MIB_IF_TABLE2};
+use windows_sys::Win32::Storage::FileSystem::{
+    GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW,
+};
+use windows_sys::Win32::System::Diagnostics::Debug::{
+    SetThreadErrorMode, SEM_FAILCRITICALERRORS, SEM_NOOPENFILEERRORBOX,
+};
+use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+use windows_sys::Win32::System::Threading::GetSystemTimes;
+
+use super::util::{from_wide, now_secs, w};
+
+const DRIVE_REMOVABLE: u32 = 2;
+const DRIVE_FIXED: u32 = 3;
+const IF_TYPE_SOFTWARE_LOOPBACK: u32 = 24;
+const IF_OPER_STATUS_UP: i32 = 1;
+
+pub struct Sampler {
+    cpu_prev: Option<(u64, u64)>,
+    /// Per-adapter (in, out) counters, keyed by the adapter's LUID, so an
+    /// adapter that appears or disappears between ticks never shows as a spike.
+    net_prev: HashMap<u64, (u64, u64)>,
+    net_at: Option<Instant>,
+}
+
+fn ft(f: FILETIME) -> u64 {
+    ((f.dwHighDateTime as u64) << 32) | f.dwLowDateTime as u64
+}
+
+impl Sampler {
+    pub fn new() -> Self {
+        Sampler { cpu_prev: None, net_prev: HashMap::new(), net_at: None }
+    }
+
+    pub fn sample(&mut self) -> Snapshot {
+        let (mem_used, mem_total) = memory();
+        let (net_down_bps, net_up_bps) = self.network();
+        Snapshot {
+            at: now_secs(),
+            cpu_percent: self.cpu(),
+            mem_used,
+            mem_total,
+            net_down_bps,
+            net_up_bps,
+            volumes: volumes(),
+        }
+    }
+
+    fn cpu(&mut self) -> f64 {
+        let mut idle = FILETIME { dwLowDateTime: 0, dwHighDateTime: 0 };
+        let mut kernel = idle;
+        let mut user = idle;
+        // SAFETY: three valid out-pointers.
+        if unsafe { GetSystemTimes(&mut idle, &mut kernel, &mut user) } == 0 {
+            return 0.0;
+        }
+        // Kernel time already includes idle time.
+        let now = (ft(idle), ft(kernel).wrapping_add(ft(user)));
+        let pct = match self.cpu_prev {
+            Some((ip, tp)) => rates::cpu_percent(ip, tp, now.0, now.1),
+            None => 0.0, // First tick: no interval yet.
+        };
+        self.cpu_prev = Some(now);
+        pct
+    }
+
+    fn network(&mut self) -> (f64, f64) {
+        let mut table: *mut MIB_IF_TABLE2 = std::ptr::null_mut();
+        // SAFETY: GetIfTable2 allocates the table; we free it with FreeMibTable.
+        if unsafe { GetIfTable2(&mut table) } != 0 || table.is_null() {
+            return (0.0, 0.0);
+        }
+        let mut current = HashMap::new();
+        // SAFETY: the table holds NumEntries rows laid out after the header.
+        unsafe {
+            let n = (*table).NumEntries as usize;
+            let rows = std::slice::from_raw_parts((*table).Table.as_ptr(), n);
+            for r in rows {
+                // Bit 0 of the flags is HardwareInterface. Counting only
+                // hardware adapters avoids double counting the same traffic
+                // through filter and virtual layers.
+                let hardware = r.InterfaceAndOperStatusFlags._bitfield & 1 == 1;
+                if !hardware || r.Type == IF_TYPE_SOFTWARE_LOOPBACK || r.OperStatus != IF_OPER_STATUS_UP {
+                    continue;
+                }
+                current.insert(r.InterfaceLuid.Value, (r.InOctets, r.OutOctets));
+            }
+            FreeMibTable(table as *const _);
+        }
+        let now = Instant::now();
+        let secs = self.net_at.map(|t| now.duration_since(t).as_secs_f64()).unwrap_or(0.0);
+        let (mut down, mut up) = (0.0, 0.0);
+        for (luid, (i, o)) in &current {
+            if let Some((pi, po)) = self.net_prev.get(luid) {
+                down += rates::per_second(*pi, *i, secs);
+                up += rates::per_second(*po, *o, secs);
+            }
+        }
+        self.net_prev = current;
+        self.net_at = Some(now);
+        (down, up)
+    }
+}
+
+fn memory() -> (u64, u64) {
+    // SAFETY: zeroed struct with dwLength set, as the API requires.
+    unsafe {
+        let mut m: MEMORYSTATUSEX = std::mem::zeroed();
+        m.dwLength = std::mem::size_of::<MEMORYSTATUSEX>() as u32;
+        if GlobalMemoryStatusEx(&mut m) == 0 {
+            return (0, 0);
+        }
+        (m.ullTotalPhys.saturating_sub(m.ullAvailPhys), m.ullTotalPhys)
+    }
+}
+
+/// Fixed and removable drives with a disk in them. Network drives are left
+/// out: they can hang for seconds when the server is away.
+pub fn volumes() -> Vec<Volume> {
+    let mut out = Vec::new();
+    // Stop Windows from showing "There is no disk in the drive" for an empty
+    // card reader. SAFETY: thread-local setting, restored below.
+    let mut old = 0u32;
+    unsafe { SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &mut old) };
+    // SAFETY: no arguments.
+    let mask = unsafe { GetLogicalDrives() };
+    for i in 0..26u32 {
+        if mask & (1 << i) == 0 {
+            continue;
+        }
+        let letter = (b'A' + i as u8) as char;
+        let root = w(&format!("{letter}:\\"));
+        // SAFETY: root is a null-terminated wide string.
+        let kind = unsafe { GetDriveTypeW(root.as_ptr()) };
+        if kind != DRIVE_FIXED && kind != DRIVE_REMOVABLE {
+            continue;
+        }
+        let (mut free, mut total) = (0u64, 0u64);
+        // SAFETY: valid out-pointers; the third may be null.
+        let ok = unsafe { GetDiskFreeSpaceExW(root.as_ptr(), &mut free, &mut total, std::ptr::null_mut()) };
+        if ok == 0 || total == 0 {
+            continue; // No media, locked by BitLocker, or unreadable.
+        }
+        let mut name = [0u16; 261];
+        // SAFETY: buffer length passed matches the buffer.
+        let named = unsafe {
+            GetVolumeInformationW(
+                root.as_ptr(),
+                name.as_mut_ptr(),
+                name.len() as u32,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                0,
+            )
+        } != 0;
+        let label = if named { from_wide(&name) } else { String::new() };
+        let label = if label.trim().is_empty() {
+            if kind == DRIVE_FIXED { format!("Local Disk ({letter}:)") } else { format!("Removable ({letter}:)") }
+        } else {
+            format!("{} ({letter}:)", label.trim())
+        };
+        out.push(Volume { id: format!("{letter}:"), label, free, total });
+    }
+    // SAFETY: restore the previous mode.
+    unsafe { SetThreadErrorMode(old, std::ptr::null_mut()) };
+    out
+}
+
+/// True for drives the folder watcher should watch (fixed only: a watcher
+/// on a USB stick would hold it open and block "Safely remove").
+pub fn is_fixed(id: &str) -> bool {
+    let root = w(&format!("{id}\\"));
+    // SAFETY: null-terminated string.
+    unsafe { GetDriveTypeW(root.as_ptr()) == DRIVE_FIXED }
+}

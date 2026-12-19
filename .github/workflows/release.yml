@@ -1,0 +1,36 @@
+# Push a tag such as v2026.12.19 to build a release. Mark it as a
+# pre-release on GitHub to make it a beta. The scan date shown on the
+# About screen is stamped here, after the security scan passes.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config p/rust --config p/secrets --config p/github-actions --severity ERROR --error
+  build:
+    needs: scan
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace --locked
+      - name: Build with scan date
+        shell: pwsh
+        run: |
+          $env:MRM_SEMGREP_DATE = (Get-Date -Format "d MMM yyyy")
+          cargo build --release --locked
+      - name: Draft release with the exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        shell: pwsh
+        run: gh release create "$env:TAG" target/release/MecresResourceMonitor.exe --draft --title "$env:TAG" --notes "Built from $env:SHA."

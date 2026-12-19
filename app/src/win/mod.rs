@@ -1,0 +1,971 @@
+//! The Windows app: one UI thread that owns all state, plus one folder
+//! watcher thread per fixed drive that only sends messages over a channel.
+//!
+//! Thread safety: `App` lives in a thread-local on the UI thread and is never
+//! shared. Window procedures reach it with `try_borrow_mut`, so a message
+//! that arrives while the state is busy (Windows can call a window procedure
+//! again from inside some API calls) is skipped or re-posted instead of
+//! panicking. Message boxes and menus run with no borrow held.
+
+mod actwin;
+mod panel;
+mod sampler;
+mod store;
+mod system;
+mod tray;
+mod util;
+mod watcher;
+
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::time::SystemTime;
+
+use monitor_core::activity::{self, Entry};
+use monitor_core::alerts::{self, AlertEngine};
+use monitor_core::settings::{Consent, DisplayMode, Edge, Metric, Settings, TrayShows, REFRESH_CHOICES};
+use monitor_core::spike::SpikeDetector;
+use monitor_core::{consent, format, picks, Snapshot};
+use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{RegisterHotKey, UnregisterHotKey, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT};
+use windows_sys::Win32::UI::Shell::{NIN_BALLOONUSERCLICK, NIN_SELECT};
+// NIN_SELECT | NINF_KEY: the user picked the icon with the keyboard.
+const NIN_KEYSELECT: u32 = NIN_SELECT | 1;
+use windows_sys::Win32::UI::WindowsAndMessaging::*;
+
+use panel::Line;
+use util::{now_secs, w};
+use watcher::{Watch, WatchMsg};
+
+const MAIN_CLASS: &str = "MecresResourceMonitorMain";
+const WM_SHOW_ACTIVITY: u32 = WM_APP + 3;
+const TIMER_ID: usize = 1;
+const HOTKEY_ID: i32 = 1;
+const WATCH_RETRY_SECS: u64 = 60;
+const REPO: &str = "https://github.com/developer-mecres/mecres-resource-monitor-windows";
+
+// Menu command ids.
+const ID_ACTIVITY: u16 = 1;
+const ID_MODE: u16 = 10; // +0 widget, +1 taskbar, +2 sidebar
+const ID_ONTOP: u16 = 20;
+const ID_CLICK: u16 = 21;
+const ID_OPACITY: u16 = 30; // +index into OPACITIES
+const ID_TASKBAR_METRIC: u16 = 40; // +index into METRICS
+const ID_EDGE_LEFT: u16 = 50;
+const ID_EDGE_RIGHT: u16 = 51;
+const ID_REFRESH: u16 = 60; // +index into REFRESH_CHOICES
+const ID_A_MEM: u16 = 70;
+const ID_A_CPU: u16 = 71;
+const ID_A_DISK: u16 = 72;
+const ID_A_STORAGE_SPIKE: u16 = 73;
+const ID_A_MEM_SPIKE: u16 = 74;
+const ID_A_CPU_SPIKE: u16 = 75;
+const ID_NOTIFY: u16 = 76;
+const ID_PAUSE: u16 = 77;
+const ID_RESUME: u16 = 78;
+const ID_STARTUP: u16 = 80;
+const ID_SHARE: u16 = 81;
+const ID_AUTO_UPDATE: u16 = 82;
+const ID_BETA: u16 = 83;
+const ID_EDIT_SETTINGS: u16 = 84;
+const ID_TRAY_SHOWS: u16 = 85; // +index into TRAY_SHOWS
+const ID_SUPPORT: u16 = 90;
+const ID_FEEDBACK: u16 = 91;
+const ID_CHECK_UPDATES: u16 = 92;
+const ID_ABOUT: u16 = 93;
+const ID_SOURCE: u16 = 94;
+const ID_EXIT: u16 = 99;
+
+const OPACITIES: [u32; 4] = [100, 85, 70, 50];
+const METRICS: [(Metric, &str); 4] = [(Metric::Cpu, "CPU"), (Metric::Ram, "Memory"), (Metric::Net, "Network"), (Metric::Disk, "Disk")];
+const TRAY_SHOWS: [(TrayShows, &str); 4] = [
+    (TrayShows::Cpu, "CPU"),
+    (TrayShows::Ram, "Memory"),
+    (TrayShows::Net, "Network"),
+    (TrayShows::IconOnly, "Icon only"),
+];
+
+struct App {
+    inst: HINSTANCE,
+    hwnd: HWND,
+    cfg: Settings,
+    settings_mtime: Option<SystemTime>,
+    told_save_failed: bool,
+    needs_consent: bool,
+    sampler: sampler::Sampler,
+    alerts: AlertEngine,
+    spikes: SpikeDetector,
+    last: Option<Snapshot>,
+    paused_until: Option<u64>,
+    entries: Vec<Entry>,
+    next_id: u64,
+    tray: tray::Tray,
+    balloon_entry: Option<u64>,
+    panel: HWND,
+    panel_mode: DisplayMode,
+    act: Option<actwin::Ui>,
+    act_ids: Vec<u64>,
+    tx: Sender<WatchMsg>,
+    rx: Receiver<WatchMsg>,
+    watches: Vec<(Watch, isize)>, // (watch, device-notification handle)
+    watch_tried: HashMap<String, u64>,
+    taskbar_created: u32,
+}
+
+thread_local! {
+    static APP: RefCell<Option<App>> = const { RefCell::new(None) };
+    // Kept apart from APP so painting never waits on, or fails for, the state.
+    static LINES: RefCell<Vec<Line>> = const { RefCell::new(Vec::new()) };
+    static MODE: Cell<Option<DisplayMode>> = const { Cell::new(None) };
+}
+
+fn with<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
+    APP.with(|c| match c.try_borrow_mut() {
+        Ok(mut g) => g.as_mut().map(f),
+        Err(_) => None,
+    })
+}
+
+pub fn run() {
+    let Some(_mutex) = system::single_instance() else {
+        // Already running: ask that copy to show its window, then leave.
+        let class = w(MAIN_CLASS);
+        // SAFETY: plain window lookup and post.
+        unsafe {
+            let other = FindWindowW(class.as_ptr(), std::ptr::null());
+            if !other.is_null() {
+                PostMessageW(other, WM_SHOW_ACTIVITY, 0, 0);
+            }
+        }
+        return;
+    };
+    // SAFETY: process-wide setting made before any window exists. Fails
+    // harmlessly on Windows versions without per-monitor v2.
+    unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
+    // SAFETY: handle of our own exe.
+    let inst = unsafe { GetModuleHandleW(std::ptr::null()) } as HINSTANCE;
+
+    let mut cfg = store::load_settings();
+    let needs_consent = consent::needs_consent(system::region().as_deref(), system::time_zone().as_deref());
+    if needs_consent && cfg.consent == Consent::Unknown {
+        let yes = ask_consent();
+        cfg.consent = if yes { Consent::Granted } else { Consent::Denied };
+        cfg.share_data = yes;
+    }
+    let saved = store::save_settings(&cfg);
+    system::set_start_with_windows(cfg.start_with_os);
+
+    let class = w(MAIN_CLASS);
+    // SAFETY: standard class registration and window creation.
+    let hwnd = unsafe {
+        let wc = WNDCLASSEXW {
+            cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
+            lpfnWndProc: Some(main_proc),
+            hInstance: inst,
+            lpszClassName: class.as_ptr(),
+            ..std::mem::zeroed()
+        };
+        RegisterClassExW(&wc);
+        panel::register_class(inst);
+        actwin::register_class(inst);
+        // A hidden top-level window (not message-only) so it also receives
+        // broadcasts such as TaskbarCreated and WM_DEVICECHANGE.
+        CreateWindowExW(0, class.as_ptr(), class.as_ptr(), WS_OVERLAPPED, 0, 0, 0, 0,
+            std::ptr::null_mut(), std::ptr::null_mut(), inst, std::ptr::null())
+    };
+    if hwnd.is_null() {
+        return;
+    }
+    let tc = w("TaskbarCreated");
+    let (tx, rx) = channel();
+    let now = now_secs();
+    let entries = store::load_activity(now);
+    let next_id = activity::next_id(&entries);
+    let app = App {
+        inst,
+        hwnd,
+        settings_mtime: settings_mtime(),
+        told_save_failed: !saved,
+        needs_consent,
+        sampler: sampler::Sampler::new(),
+        alerts: AlertEngine::new(),
+        spikes: SpikeDetector::new(),
+        last: None,
+        paused_until: None,
+        entries,
+        next_id,
+        tray: tray::Tray::new(hwnd),
+        balloon_entry: None,
+        panel: std::ptr::null_mut(),
+        panel_mode: cfg.display_mode,
+        act: None,
+        act_ids: Vec::new(),
+        tx,
+        rx,
+        watches: Vec::new(),
+        watch_tried: HashMap::new(),
+        // SAFETY: valid string.
+        taskbar_created: unsafe { RegisterWindowMessageW(tc.as_ptr()) },
+        cfg,
+    };
+    APP.with(|c| *c.borrow_mut() = Some(app));
+    with(|a| {
+        a.make_panel();
+        a.set_timer();
+        a.tick();
+        if !saved {
+            a.tray.balloon("Settings can't be saved", "The app's data folder can't be written. Changes last until you quit.");
+        }
+    });
+    // Ctrl+Shift+M always gets you out of click-through. If another app
+    // already owns the shortcut, the tray menu still works.
+    // SAFETY: our window; 'M' is the virtual key for M.
+    unsafe { RegisterHotKey(hwnd, HOTKEY_ID, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, b'M' as u32) };
+
+    // SAFETY: standard message loop.
+    unsafe {
+        let mut msg: MSG = std::mem::zeroed();
+        while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+    }
+}
+
+fn ask_consent() -> bool {
+    let text = "Can Mecres Resource Monitor share usage and diagnostic data?\n\n\
+        This helps us fix crashes and see which features people use. It never sends \
+        file, folder or app names, anything you type, or any personal or financial information.\n\n\
+        The app is open source, so anyone can check the code:\n{REPO}\n\n\
+        Yes shares data. No doesn't. You can change this later in the tray menu.";
+    let t = w(&text.replace("{REPO}", REPO));
+    let c = w("Share usage and diagnostic data?");
+    // SAFETY: modal box with no owner; Yes is the default button.
+    let r = unsafe { MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON1 | MB_SETFOREGROUND) };
+    r == IDYES
+}
+
+fn settings_mtime() -> Option<SystemTime> {
+    store::data_dir().and_then(|d| std::fs::metadata(d.join("settings.json")).ok()).and_then(|m| m.modified().ok())
+}
+
+impl App {
+    fn save(&mut self) {
+        let ok = store::save_settings(&self.cfg);
+        self.settings_mtime = settings_mtime();
+        if !ok && !self.told_save_failed {
+            self.told_save_failed = true;
+            self.balloon_entry = None;
+            self.tray.balloon("Settings can't be saved", "The app's data folder can't be written. Changes last until you quit.");
+        }
+    }
+
+    fn set_timer(&self) {
+        let ms = self.cfg.refresh_secs.max(1) * 1000;
+        // SAFETY: our window; same id replaces the old timer.
+        unsafe { SetTimer(self.hwnd, TIMER_ID, ms, None) };
+    }
+
+    fn make_panel(&mut self) {
+        let old = self.panel;
+        self.panel = std::ptr::null_mut();
+        panel::destroy(old, self.panel_mode);
+        self.panel_mode = self.cfg.display_mode;
+        MODE.with(|m| m.set(Some(self.panel_mode)));
+        self.panel = panel::create(self.inst, &self.cfg);
+        self.refresh_lines();
+        self.place_panel();
+    }
+
+    fn place_panel(&self) {
+        let n = LINES.with(|l| l.borrow().len());
+        panel::place(self.panel, &self.cfg, n);
+    }
+
+    fn tick(&mut self) {
+        self.reload_if_edited();
+        let mut spike_input = 0usize;
+        while let Ok(m) = self.rx.try_recv() {
+            match m {
+                WatchMsg::Growth(g) => {
+                    spike_input += 1;
+                    self.spikes.record_growth(g);
+                }
+                WatchMsg::Stopped(v) => self.drop_watch(&v),
+            }
+        }
+        let _ = spike_input;
+        let snap = self.sampler.sample();
+        self.start_watchers(&snap);
+
+        let mut fired = self.alerts.evaluate(&snap, &self.cfg);
+        fired.extend(self.spikes.check(&snap, &self.cfg).into_iter().map(|(a, _)| a));
+        if !fired.is_empty() {
+            let notify = alerts::should_notify(&self.cfg, snap.at, self.paused_until);
+            let mut last_id = None;
+            for a in &fired {
+                let e = Entry::from_alert(self.next_id, a);
+                self.next_id += 1;
+                store::append_activity(&e);
+                last_id = Some(e.id);
+                self.entries.insert(0, e);
+            }
+            self.entries.truncate(activity::MAX_ENTRIES);
+            if notify {
+                let newest = fired.last().map(|a| a.title.clone()).unwrap_or_default();
+                let more = fired.len() - 1;
+                let body = if more > 0 {
+                    format!("And {more} more. Click to see details.")
+                } else {
+                    "Click to see details.".to_string()
+                };
+                self.balloon_entry = last_id;
+                self.tray.balloon(&newest, &body);
+            }
+            self.refill_activity(None);
+        }
+        self.last = Some(snap);
+        self.update_tray();
+        self.refresh_lines();
+        if self.panel_mode == DisplayMode::Taskbar {
+            self.place_panel();
+        }
+        if !self.panel.is_null() {
+            // SAFETY: our window; repaint later from the message loop.
+            unsafe { windows_sys::Win32::Graphics::Gdi::InvalidateRect(self.panel, std::ptr::null(), 0) };
+        }
+    }
+
+    /// Picks up changes made by hand in settings.json (tray menu "Edit all
+    /// settings"). A file that doesn't parse only resets the bad fields.
+    fn reload_if_edited(&mut self) {
+        let m = settings_mtime();
+        if m.is_none() || m == self.settings_mtime {
+            return;
+        }
+        self.settings_mtime = m;
+        let Some(text) = store::data_dir().and_then(|d| std::fs::read_to_string(d.join("settings.json")).ok()) else { return };
+        let new = Settings::from_json(&text);
+        if new != self.cfg {
+            let old = std::mem::replace(&mut self.cfg, new);
+            self.apply(&old);
+        }
+    }
+
+    /// Side effects of a settings change.
+    fn apply(&mut self, old: &Settings) {
+        let c = &self.cfg;
+        if c.refresh_secs != old.refresh_secs {
+            self.set_timer();
+        }
+        if c.start_with_os != old.start_with_os {
+            system::set_start_with_windows(c.start_with_os);
+        }
+        let panel_changed = c.display_mode != old.display_mode
+            || c.widget_on_top != old.widget_on_top
+            || c.widget_opacity != old.widget_opacity
+            || c.sidebar_edge != old.sidebar_edge
+            || c.sidebar_width != old.sidebar_width
+            || c.sidebar_monitor != old.sidebar_monitor;
+        if panel_changed {
+            self.make_panel();
+        } else {
+            if c.widget_click_through != old.widget_click_through && self.panel_mode == DisplayMode::Widget {
+                panel::set_click_through(self.panel, c.widget_click_through);
+            }
+            self.refresh_lines();
+            self.place_panel();
+        }
+        self.update_tray();
+    }
+
+    fn start_watchers(&mut self, snap: &Snapshot) {
+        let now = snap.at;
+        for v in &snap.volumes {
+            if self.watches.iter().any(|(w_, _)| w_.volume == v.id) {
+                continue;
+            }
+            let tried = self.watch_tried.get(&v.id).copied();
+            if tried.is_some_and(|t| now.saturating_sub(t) < WATCH_RETRY_SECS && now >= t) {
+                continue;
+            }
+            self.watch_tried.insert(v.id.clone(), now);
+            if !sampler::is_fixed(&v.id) {
+                continue;
+            }
+            if let Some(watch) = watcher::start(&v.id, self.tx.clone()) {
+                let dn = register_handle_notify(self.hwnd, watch.raw());
+                self.watches.push((watch, dn));
+            }
+        }
+    }
+
+    fn drop_watch(&mut self, vol: &str) {
+        self.watches.retain(|(w_, dn)| {
+            if w_.volume == vol {
+                unregister_handle_notify(*dn);
+                false
+            } else {
+                true
+            }
+        });
+    }
+
+    fn update_tray(&mut self) {
+        let Some(s) = &self.last else { return };
+        let icon = match self.cfg.tray_shows {
+            TrayShows::Cpu => format!("{:.0}", s.cpu_percent.clamp(0.0, 100.0)),
+            TrayShows::Ram => format!("{:.0}", s.mem_percent().clamp(0.0, 100.0)),
+            TrayShows::Net => {
+                let v = (s.net_down_bps.max(0.0) * 8.0 / 1_000_000.0).round().min(999.0);
+                format!("{v:.0}")
+            }
+            TrayShows::IconOnly => String::new(),
+        };
+        let mut tip = format!(
+            "Mecres Resource Monitor\nCPU {}  Memory {}\nDown {}  Up {}",
+            format::percent(s.cpu_percent),
+            format::percent(s.mem_percent()),
+            format::mbps(s.net_down_bps),
+            format::mbps(s.net_up_bps)
+        );
+        if self.paused_until.is_some_and(|p| p > s.at) {
+            tip.push_str("\nAlerts paused");
+        }
+        self.tray.update(&icon, &tip);
+    }
+
+    fn refresh_lines(&self) {
+        let lines = match &self.last {
+            None => vec![Line { text: "Reading...".into(), level: 0 }],
+            Some(s) => {
+                let (metrics, compact) = match self.cfg.display_mode {
+                    DisplayMode::Widget => (&self.cfg.widget_metrics, false),
+                    DisplayMode::Sidebar => (&self.cfg.sidebar_metrics, false),
+                    DisplayMode::Taskbar => (&self.cfg.taskbar_metrics, true),
+                };
+                let mut out = Vec::new();
+                for m in metrics.iter() {
+                    metric_lines(*m, s, &self.cfg, compact, &mut out);
+                }
+                if out.is_empty() {
+                    out.push(Line { text: "No metrics picked".into(), level: 0 });
+                }
+                out
+            }
+        };
+        LINES.with(|l| *l.borrow_mut() = lines);
+    }
+
+    fn open_activity(&mut self, select: Option<u64>) {
+        let alive = self.act.as_ref().is_some_and(|u| unsafe { IsWindow(u.hwnd) } != 0);
+        if !alive {
+            self.act = actwin::create(self.inst);
+        }
+        let Some(ui) = &self.act else { return };
+        if let Some(id) = select {
+            // An alert hidden by the current filter: switch to All.
+            let key = ui.filter_key();
+            let visible = self.entries.iter().any(|e| e.id == id && (key == "all" || e.kind.filter() == key));
+            if !visible {
+                ui.set_filter("all");
+            }
+        }
+        let hwnd = ui.hwnd;
+        self.refill_activity(select);
+        // SAFETY: our window.
+        unsafe {
+            ShowWindow(hwnd, if IsIconic(hwnd) != 0 { SW_RESTORE } else { SW_SHOW });
+            SetForegroundWindow(hwnd);
+        }
+    }
+
+    /// Fills the list, keeping the selection (by id, not position) when
+    /// new alerts arrive while the window is open.
+    fn refill_activity(&mut self, select: Option<u64>) {
+        let Some(ui) = &self.act else { return };
+        let keep = select.or_else(|| ui.selected_index().and_then(|i| self.act_ids.get(i).copied()));
+        let shown = activity::filter(&self.entries, ui.filter_key());
+        self.act_ids = shown.iter().map(|e| e.id).collect();
+        let idx = keep.and_then(|id| self.act_ids.iter().position(|x| *x == id));
+        ui.fill(&shown, idx);
+        let entry = idx.and_then(|i| shown.get(i).copied());
+        ui.show_details(entry, shown.is_empty());
+    }
+
+    fn command(&mut self, id: u16) -> Option<Deferred> {
+        let old = self.cfg.clone();
+        let c = &mut self.cfg;
+        match id {
+            ID_ACTIVITY => {
+                self.open_activity(None);
+                return None;
+            }
+            x if (ID_MODE..ID_MODE + 3).contains(&x) => {
+                c.display_mode = [DisplayMode::Widget, DisplayMode::Taskbar, DisplayMode::Sidebar][(x - ID_MODE) as usize];
+            }
+            ID_ONTOP => c.widget_on_top = !c.widget_on_top,
+            ID_CLICK => c.widget_click_through = !c.widget_click_through,
+            x if (ID_OPACITY..ID_OPACITY + OPACITIES.len() as u16).contains(&x) => {
+                c.widget_opacity = OPACITIES[(x - ID_OPACITY) as usize];
+            }
+            x if (ID_TASKBAR_METRIC..ID_TASKBAR_METRIC + METRICS.len() as u16).contains(&x) => {
+                picks::toggle_taskbar_metric(&mut c.taskbar_metrics, METRICS[(x - ID_TASKBAR_METRIC) as usize].0);
+            }
+            ID_EDGE_LEFT => c.sidebar_edge = Edge::Left,
+            ID_EDGE_RIGHT => c.sidebar_edge = Edge::Right,
+            x if (ID_REFRESH..ID_REFRESH + REFRESH_CHOICES.len() as u16).contains(&x) => {
+                c.refresh_secs = REFRESH_CHOICES[(x - ID_REFRESH) as usize];
+            }
+            x if (ID_TRAY_SHOWS..ID_TRAY_SHOWS + TRAY_SHOWS.len() as u16).contains(&x) => {
+                c.tray_shows = TRAY_SHOWS[(x - ID_TRAY_SHOWS) as usize].0;
+            }
+            ID_A_MEM => c.mem_alert = !c.mem_alert,
+            ID_A_CPU => c.cpu_alert = !c.cpu_alert,
+            ID_A_DISK => c.disk_alert = !c.disk_alert,
+            ID_A_STORAGE_SPIKE => c.storage_spike = !c.storage_spike,
+            ID_A_MEM_SPIKE => c.mem_spike = !c.mem_spike,
+            ID_A_CPU_SPIKE => c.cpu_spike = !c.cpu_spike,
+            ID_NOTIFY => c.notifications = !c.notifications,
+            ID_PAUSE => {
+                self.paused_until = Some(now_secs() + 3600);
+                self.update_tray();
+                return None;
+            }
+            ID_RESUME => {
+                self.paused_until = None;
+                self.update_tray();
+                return None;
+            }
+            ID_STARTUP => c.start_with_os = !c.start_with_os,
+            ID_SHARE => {
+                c.share_data = !c.share_data;
+                if self.needs_consent {
+                    // Turning it on in the menu is a clear yes; off is a no.
+                    c.consent = if c.share_data { Consent::Granted } else { Consent::Denied };
+                }
+            }
+            ID_AUTO_UPDATE => c.auto_update = !c.auto_update,
+            ID_BETA => c.beta = !c.beta,
+            ID_EDIT_SETTINGS => return Some(Deferred::EditSettings),
+            ID_SUPPORT => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=support"))),
+            ID_FEEDBACK => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=feedback"))),
+            ID_CHECK_UPDATES => return Some(Deferred::Url(format!("{REPO}/releases"))),
+            ID_SOURCE => return Some(Deferred::Url(REPO.to_string())),
+            ID_ABOUT => return Some(Deferred::About(self.cfg.beta)),
+            ID_EXIT => return Some(Deferred::Exit),
+            _ => return None,
+        }
+        self.cfg.sanitize();
+        if self.cfg != old {
+            self.save();
+            self.apply(&old);
+        }
+        None
+    }
+
+    fn build_menu(&self) -> HMENU {
+        let c = &self.cfg;
+        let paused = self.paused_until.is_some_and(|p| p > now_secs());
+        // SAFETY: menus are created here and destroyed by the caller.
+        unsafe {
+            let m = CreatePopupMenu();
+            add(m, ID_ACTIVITY, "Open Activity", false, false);
+            sep(m);
+            let modes = CreatePopupMenu();
+            for (i, name) in ["Desktop widget", "Taskbar readout", "Screen-edge sidebar"].iter().enumerate() {
+                let on = c.display_mode == [DisplayMode::Widget, DisplayMode::Taskbar, DisplayMode::Sidebar][i];
+                add(modes, ID_MODE + i as u16, name, on, false);
+            }
+            sub(m, modes, "Display");
+            let widget = CreatePopupMenu();
+            add(widget, ID_ONTOP, "Always on top", c.widget_on_top, false);
+            add(widget, ID_CLICK, "Click-through (Ctrl+Shift+M)", c.widget_click_through, false);
+            for (i, o) in OPACITIES.iter().enumerate() {
+                add(widget, ID_OPACITY + i as u16, &format!("Opacity {o}%"), c.widget_opacity == *o, false);
+            }
+            sub(m, widget, "Widget");
+            let tb = CreatePopupMenu();
+            for (i, (metric, name)) in METRICS.iter().enumerate() {
+                let on = c.taskbar_metrics.contains(metric);
+                add(tb, ID_TASKBAR_METRIC + i as u16, name, on, picks::is_disabled(&c.taskbar_metrics, *metric));
+            }
+            sub(m, tb, "Taskbar readout shows (pick two)");
+            let side = CreatePopupMenu();
+            add(side, ID_EDGE_LEFT, "Left edge", c.sidebar_edge == Edge::Left, false);
+            add(side, ID_EDGE_RIGHT, "Right edge", c.sidebar_edge == Edge::Right, false);
+            sub(m, side, "Sidebar");
+            let tray = CreatePopupMenu();
+            for (i, (t, name)) in TRAY_SHOWS.iter().enumerate() {
+                add(tray, ID_TRAY_SHOWS + i as u16, name, c.tray_shows == *t, false);
+            }
+            sub(m, tray, "Tray icon shows");
+            let refresh = CreatePopupMenu();
+            for (i, r) in REFRESH_CHOICES.iter().enumerate() {
+                let label = if *r == 1 { "Every second".to_string() } else { format!("Every {r} seconds") };
+                add(refresh, ID_REFRESH + i as u16, &label, c.refresh_secs == *r, false);
+            }
+            sub(m, refresh, "Refresh");
+            let al = CreatePopupMenu();
+            add(al, ID_A_MEM, &format!("Memory above {}%", c.mem_limit), c.mem_alert, false);
+            add(al, ID_A_CPU, &format!("CPU above {}%", c.cpu_limit), c.cpu_alert, false);
+            add(al, ID_A_DISK, &format!("Storage above {}%", c.disk_limit), c.disk_alert, false);
+            sep(al);
+            add(al, ID_A_STORAGE_SPIKE, &format!("Storage spike ({} GB in {})", c.spike_gb, format::window(c.spike_window_secs)), c.storage_spike, false);
+            add(al, ID_A_MEM_SPIKE, "Memory spike", c.mem_spike, false);
+            add(al, ID_A_CPU_SPIKE, "CPU spike", c.cpu_spike, false);
+            sep(al);
+            add(al, ID_NOTIFY, "Show alert notifications", c.notifications, false);
+            if paused {
+                add(al, ID_RESUME, "Resume alerts", false, false);
+            } else {
+                add(al, ID_PAUSE, "Pause alerts for 1 hour", false, false);
+            }
+            sub(m, al, "Alerts");
+            sep(m);
+            add(m, ID_STARTUP, "Start with Windows", c.start_with_os, false);
+            add(m, ID_SHARE, "Share usage and diagnostic data", c.share_data, false);
+            add(m, ID_AUTO_UPDATE, "Install updates automatically", c.auto_update, false);
+            add(m, ID_BETA, "Get beta versions", c.beta, false);
+            add(m, ID_EDIT_SETTINGS, "Edit all settings...", false, false);
+            sep(m);
+            let help = CreatePopupMenu();
+            add(help, ID_SUPPORT, "Contact support", false, false);
+            add(help, ID_FEEDBACK, "Submit feedback", false, false);
+            sub(m, help, "Help and support");
+            add(m, ID_CHECK_UPDATES, "Check for updates", false, false);
+            add(m, ID_SOURCE, "View source code", false, false);
+            add(m, ID_ABOUT, "About", false, false);
+            sep(m);
+            add(m, ID_EXIT, "Exit", false, false);
+            m
+        }
+    }
+
+    fn cleanup(&mut self) {
+        let p = self.panel;
+        self.panel = std::ptr::null_mut();
+        panel::destroy(p, self.panel_mode);
+        if let Some(ui) = self.act.take() {
+            // SAFETY: our window.
+            unsafe { DestroyWindow(ui.hwnd) };
+            ui.destroy_font();
+        }
+        for (wt, dn) in self.watches.drain(..) {
+            wt.cancel();
+            unregister_handle_notify(dn);
+        }
+        self.tray.remove();
+        // SAFETY: our window.
+        unsafe {
+            UnregisterHotKey(self.hwnd, HOTKEY_ID);
+            KillTimer(self.hwnd, TIMER_ID);
+        }
+    }
+}
+
+enum Deferred {
+    Url(String),
+    EditSettings,
+    About(bool),
+    Exit,
+}
+
+fn run_deferred(d: Deferred) {
+    match d {
+        Deferred::Url(u) => system::open_url(&u),
+        Deferred::EditSettings => {
+            if let Some(dir) = store::data_dir() {
+                system::open_in_notepad(&dir.join("settings.json").to_string_lossy());
+            }
+        }
+        Deferred::About(beta) => {
+            let scan = match option_env!("MRM_SEMGREP_DATE") {
+                Some(d) if !d.is_empty() => format!("Security scanned with Semgrep on {d} before release. No high-risk findings."),
+                _ => "This copy was built locally and wasn't security scanned.".to_string(),
+            };
+            let text = format!(
+                "Mecres Resource Monitor\nVersion {} ({})\n\n{}\n\nOpen source under the GNU AGPL 3.0. The full code is public:\n{}\n\n\u{a9} 2026 Mecres LLC",
+                env!("CARGO_PKG_VERSION"),
+                if beta { "beta" } else { "stable" },
+                scan,
+                REPO
+            );
+            let t = w(&text);
+            let c = w("About Mecres Resource Monitor");
+            // SAFETY: modal box, no borrow of the app state is held.
+            unsafe { MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), MB_OK | MB_ICONINFORMATION) };
+        }
+        Deferred::Exit => {
+            with(|a| a.cleanup());
+            // SAFETY: ends the message loop.
+            unsafe { PostQuitMessage(0) };
+        }
+    }
+}
+
+unsafe fn add(m: HMENU, id: u16, text: &str, checked: bool, disabled: bool) {
+    let t = w(text);
+    let mut f = MF_STRING;
+    if checked {
+        f |= MF_CHECKED;
+    }
+    if disabled {
+        f |= MF_GRAYED;
+    }
+    AppendMenuW(m, f, id as usize, t.as_ptr());
+}
+
+unsafe fn sep(m: HMENU) {
+    AppendMenuW(m, MF_SEPARATOR, 0, std::ptr::null());
+}
+
+unsafe fn sub(m: HMENU, child: HMENU, text: &str) {
+    let t = w(text);
+    AppendMenuW(m, MF_POPUP, child as usize, t.as_ptr());
+}
+
+fn level(value: f64, limit: u32, on: bool) -> u8 {
+    if !on {
+        return 0;
+    }
+    let l = limit as f64;
+    if value >= l {
+        2
+    } else if value >= l - 10.0 {
+        1
+    } else {
+        0
+    }
+}
+
+fn metric_lines(m: Metric, s: &Snapshot, c: &Settings, compact: bool, out: &mut Vec<Line>) {
+    let color = c.taskbar_color_on_limit || !compact;
+    match m {
+        Metric::Cpu => out.push(Line {
+            text: format!("CPU  {}", format::percent(s.cpu_percent)),
+            level: level(s.cpu_percent, c.cpu_limit, color),
+        }),
+        Metric::Ram => out.push(Line {
+            text: if compact {
+                format!("RAM  {}", format::percent(s.mem_percent()))
+            } else {
+                format!("RAM  {}   {} free", format::percent(s.mem_percent()), format::bytes(s.mem_free()))
+            },
+            level: level(s.mem_percent(), c.mem_limit, color),
+        }),
+        Metric::Net => out.push(Line {
+            text: if compact {
+                format!("\u{2193} {}", format::mbps(s.net_down_bps))
+            } else {
+                format!("Net  \u{2193} {}   \u{2191} {}", format::mbps(s.net_down_bps), format::mbps(s.net_up_bps))
+            },
+            level: 0,
+        }),
+        Metric::Disk => {
+            if compact {
+                // The fullest drive is the one worth a glance.
+                if let Some(v) = s.volumes.iter().max_by(|a, b| a.used_percent().total_cmp(&b.used_percent())) {
+                    out.push(Line {
+                        text: format!("{} {}", v.id, format::percent(v.used_percent())),
+                        level: level(v.used_percent(), c.disk_limit, color),
+                    });
+                }
+            } else {
+                for v in &s.volumes {
+                    out.push(Line {
+                        text: format!("{}  {} used   {} free", v.id, format::percent(v.used_percent()), format::bytes(v.free)),
+                        level: level(v.used_percent(), c.disk_limit, color),
+                    });
+                }
+            }
+        }
+    }
+}
+
+fn register_handle_notify(hwnd: HWND, handle: Option<isize>) -> isize {
+    let Some(h) = handle else { return 0 };
+    // SAFETY: filter struct for a file handle, as documented.
+    unsafe {
+        let mut f: DEV_BROADCAST_HANDLE = std::mem::zeroed();
+        f.dbch_size = std::mem::size_of::<DEV_BROADCAST_HANDLE>() as u32;
+        f.dbch_devicetype = DBT_DEVTYP_HANDLE;
+        f.dbch_handle = h as _;
+        RegisterDeviceNotificationW(hwnd as _, &f as *const _ as *const _, DEVICE_NOTIFY_WINDOW_HANDLE) as isize
+    }
+}
+
+fn unregister_handle_notify(dn: isize) {
+    if dn != 0 {
+        // SAFETY: handle returned by RegisterDeviceNotificationW.
+        unsafe { UnregisterDeviceNotification(dn as _) };
+    }
+}
+
+// Called from the panel and Activity window procedures.
+
+fn panel_mode() -> Option<DisplayMode> {
+    MODE.with(|m| m.get())
+}
+
+fn panel_lines() -> Vec<Line> {
+    LINES.with(|l| l.try_borrow().map(|v| v.clone()).unwrap_or_default())
+}
+
+fn widget_moved(x: i32, y: i32) {
+    with(|a| {
+        if a.cfg.widget_pos != Some((x, y)) {
+            a.cfg.widget_pos = Some((x, y));
+            a.save();
+        }
+    });
+}
+
+fn replace_panel() {
+    with(|a| a.place_panel());
+}
+
+fn show_menu_at(p: POINT) {
+    let Some((hwnd, menu)) = with(|a| (a.hwnd, a.build_menu())) else { return };
+    // SAFETY: documented tray-menu sequence: foreground first so the menu
+    // closes on an outside click, WM_NULL after so it closes reliably.
+    let cmd = unsafe {
+        SetForegroundWindow(hwnd);
+        let cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY, p.x, p.y, 0, hwnd, std::ptr::null());
+        PostMessageW(hwnd, WM_NULL, 0, 0);
+        DestroyMenu(menu);
+        cmd
+    };
+    if cmd > 0 {
+        if let Some(Some(d)) = with(|a| a.command(cmd as u16)) {
+            run_deferred(d);
+        }
+    }
+}
+
+enum ActEvent {
+    Resize,
+    Filter,
+    Select,
+    Closed,
+}
+
+fn activity_event(e: ActEvent) {
+    with(|a| match e {
+        ActEvent::Resize => {
+            if let Some(ui) = &a.act {
+                ui.layout();
+            }
+        }
+        ActEvent::Filter => a.refill_activity(None),
+        ActEvent::Select => {
+            if let Some(ui) = &a.act {
+                let entry = ui.selected_index().and_then(|i| a.act_ids.get(i)).and_then(|id| a.entries.iter().find(|e| e.id == *id));
+                ui.show_details(entry, a.act_ids.is_empty());
+            }
+        }
+        ActEvent::Closed => {
+            if let Some(ui) = a.act.take() {
+                ui.destroy_font();
+            }
+            a.act_ids.clear();
+        }
+    });
+}
+
+unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    match msg {
+        WM_TIMER if wp == TIMER_ID => {
+            // If the state is busy (re-entered), skip this tick; the next comes soon.
+            with(|a| a.tick());
+            0
+        }
+        tray::WM_TRAY => {
+            let event = (lp & 0xFFFF) as u32;
+            let x = (wp & 0xFFFF) as i16 as i32;
+            let y = ((wp >> 16) & 0xFFFF) as i16 as i32;
+            match event {
+                NIN_BALLOONUSERCLICK => {
+                    if with(|a| { let id = a.balloon_entry; a.open_activity(id); }).is_none() {
+                        PostMessageW(hwnd, msg, wp, lp); // Busy: try again shortly.
+                    }
+                }
+                NIN_SELECT | NIN_KEYSELECT => {
+                    if with(|a| a.open_activity(None)).is_none() {
+                        PostMessageW(hwnd, msg, wp, lp);
+                    }
+                }
+                WM_CONTEXTMENU => show_menu_at(POINT { x, y }),
+                _ => {}
+            }
+            0
+        }
+        WM_SHOW_ACTIVITY => {
+            with(|a| a.open_activity(None));
+            0
+        }
+        WM_HOTKEY if wp == HOTKEY_ID as usize => {
+            with(|a| {
+                let old = a.cfg.clone();
+                a.cfg.widget_click_through = !a.cfg.widget_click_through;
+                a.save();
+                a.apply(&old);
+                a.balloon_entry = None;
+                let (t, b) = if a.cfg.widget_click_through {
+                    ("Click-through is on", "Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off.")
+                } else {
+                    ("Click-through is off", "You can drag the widget again.")
+                };
+                a.tray.balloon(t, b);
+            });
+            0
+        }
+        WM_DEVICECHANGE => {
+            let event = wp as u32;
+            if event == DBT_DEVICEQUERYREMOVE && lp != 0 {
+                let hdr = &*(lp as *const DEV_BROADCAST_HDR);
+                if hdr.dbch_devicetype == DBT_DEVTYP_HANDLE {
+                    let b = &*(lp as *const DEV_BROADCAST_HANDLE);
+                    let dn = b.dbch_hdevnotify as isize;
+                    // Let go of the drive so "Safely remove" succeeds.
+                    with(|a| {
+                        let now = now_secs();
+                        for (wt, d) in &a.watches {
+                            if *d == dn {
+                                wt.cancel();
+                                a.watch_tried.insert(wt.volume.clone(), now);
+                            }
+                        }
+                    });
+                }
+            }
+            1 // TRUE: allow the removal.
+        }
+        WM_QUERYENDSESSION => 1,
+        WM_ENDSESSION => {
+            if wp != 0 {
+                with(|a| a.cleanup());
+            }
+            0
+        }
+        WM_DESTROY => {
+            PostQuitMessage(0);
+            0
+        }
+        _ => {
+            let tc = with(|a| a.taskbar_created).unwrap_or(0);
+            if tc != 0 && msg == tc {
+                // Explorer restarted: it lost our tray icon and AppBar.
+                with(|a| {
+                    a.tray.add();
+                    a.make_panel();
+                    a.update_tray();
+                });
+                return 0;
+            }
+            DefWindowProcW(hwnd, msg, wp, lp)
+        }
+    }
+}

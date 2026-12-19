@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Unit tests (core logic)
+        run: cargo test --workspace --locked
+      - name: Lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Release build
+        run: cargo build --release --locked
+      - name: Size of the exe
+        shell: pwsh
+        run: (Get-Item target/release/MecresResourceMonitor.exe).Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MecresResourceMonitor-windows
+          path: target/release/MecresResourceMonitor.exe

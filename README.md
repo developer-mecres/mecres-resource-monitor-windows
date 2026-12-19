@@ -1,7 +1,82 @@
 # Mecres Resource Monitor for Windows
 
-Shows free and used RAM, CPU, network and disk storage, with alerts for low memory, high CPU, full drives and sudden storage growth.
+A small, fast Windows app that shows free memory, CPU, network and disk use,
+and warns you when a folder suddenly grows (for example 1 GB in 30 seconds).
 
-By Mecres LLC. Code coming soon.
+- Single native exe (Rust + Win32). No .NET, no browser engine, no installer needed.
+- Three ways to show the numbers: a desktop widget, a taskbar readout, or a
+  screen-edge sidebar that maximized windows can't cover.
+- Alerts for memory above 80%, CPU above 90% and storage above 90% (all on by
+  default and adjustable), plus storage spike alerts (on), memory and CPU
+  spike alerts (off by default). There are no network alerts.
+- An Activity window lists every alert; clicking a notification opens it.
 
 License: GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE.
+
+## Build and run
+
+You need Windows 10 (version 1709 or later) or Windows 11.
+
+1. Install the Rust toolchain from <https://rustup.rs> (pick the default,
+   which installs the MSVC toolchain).
+2. Install **Visual Studio Build Tools 2022** with the
+   "Desktop development with C++" workload (rustup offers this; it provides
+   the linker and the Windows SDK).
+3. Open **Developer PowerShell** or a normal PowerShell and run:
+
+   ```powershell
+   git clone https://github.com/developer-mecres/mecres-resource-monitor-windows.git
+   cd mecres-resource-monitor-windows
+   cargo test --workspace
+   cargo build --release
+   .\target\release\MecresResourceMonitor.exe
+   ```
+
+The app starts in the notification area (next to the clock). Right-click its
+icon for the menu; left-click or click a notification to open Activity.
+If the icon is hidden, click the **^** arrow next to the clock.
+
+To run it again later, use `target\release\MecresResourceMonitor.exe`, or
+leave **Start with Windows** on (it is on by default).
+
+### Where it keeps data
+
+`%LOCALAPPDATA%\Mecres\ResourceMonitor\`
+
+- `settings.json`: every setting. **Edit all settings...** in the menu opens
+  it in Notepad; the app picks up your changes within one refresh. A value
+  it can't read is reset to its default; the rest are kept.
+- `activity.jsonl`: the alert history (newest 2,000 alerts, at most 90 days).
+
+To reset the app, quit it and delete that folder.
+
+### Uninstall
+
+Quit the app from its menu, turn off **Start with Windows** first if you
+want the startup entry removed (or delete the `MecresResourceMonitor` value
+under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), then delete the
+exe and the data folder.
+
+## Project layout
+
+- `crates/core`: all the logic (alerts, spike detection, settings, consent,
+  version choice, Activity log, telemetry filter). Pure Rust with no Windows
+  calls, so it is unit tested on any OS: `cargo test -p monitor-core`.
+- `app/src/win`: the Windows layer (sampler, folder watcher, tray icon,
+  widget/taskbar/sidebar windows, Activity window).
+- `.github/workflows`: CI build and tests, the Semgrep and cargo-audit
+  security scan, and the release build.
+
+## Releases and the security scan
+
+Push a tag like `v2026.12.19`. The release workflow runs Semgrep first and
+stops if it finds any high-risk issue, then builds the exe with the scan
+date stamped into the About box, and creates a draft GitHub release. Mark the
+release as a pre-release to make it a beta.
+
+## Not built yet
+
+See `REVIEW.md` for the full list. In short: the in-app updater download,
+Sentry and PostHog sending, naming the app behind a storage spike (admin
+mode), the full Settings and Overview screens from the mockup (settings are
+in the tray menu and `settings.json` for now), and the rating prompt.
