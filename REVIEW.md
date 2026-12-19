@@ -1,0 +1,122 @@
+# Code review: Mecres Resource Monitor for Windows
+
+Review date: 19 Dec 2026. Reviewed: the whole repository at the commit
+before "Add REVIEW.md". Order of review, as asked: functionality and edge
+cases first, then workflow, thread safety and race conditions, security,
+and efficiency. Every finding marked **Fixed** is fixed in this repository.
+
+## How it was checked
+
+| Check | Where | Result |
+|---|---|---|
+| Unit tests, core logic (`cargo test --workspace`) | GitHub Actions, Windows | 77 core tests + 1 app test pass |
+| Lint with warnings as errors (`cargo clippy -D warnings`) | GitHub Actions, Windows | Clean |
+| Release build and link | GitHub Actions, Windows | Builds; exe is about 375 KB |
+| Smoke test: start the exe, keep it running 10 s | GitHub Actions, Windows | Stays up; 10.8 MB working set, 2.0 MB private memory, 0.08 s CPU in 10 s |
+| Semgrep (Rust, secrets, GitHub Actions rules), blocks on high risk | GitHub Actions | No findings |
+| cargo-audit (known vulnerable dependencies) | GitHub Actions | No findings |
+
+**Not checked yet:** nobody has clicked through the app on a real Windows
+desktop. The smoke test proves it starts and stays up, not that every window
+looks right. See "Edge cases not verified" at the end.
+
+## Thread safety and race conditions
+
+- All app state lives in one struct owned by the UI thread (a thread-local).
+  It is never shared, so there is nothing to lock and nothing to race.
+- Folder watcher threads (one per fixed drive) share only two things with
+  the UI thread: an `mpsc` channel (they send, the UI thread receives), and
+  a `Mutex<Option<handle>>` per drive. The watcher closes its handle while
+  holding that lock, and the UI thread only cancels I/O while holding it,
+  so the UI thread can never touch a handle that was closed and reused.
+- Windows can call a window procedure again from inside some API calls
+  (tray icon and AppBar calls wait on Explorer). Every window procedure
+  reaches the state with `try_borrow_mut`, so a call that arrives while the
+  state is busy is skipped (timer ticks) or re-posted (clicks), never a panic.
+- Menus and message boxes run with no borrow held.
+- `panic = "abort"` in release: a bug ends the app rather than leaving
+  half-updated state behind.
+
+## Findings
+
+| # | Area | Finding | Status |
+|---|---|---|---|
+| 1 | Thread safety | A drive-removal request ("Safely remove") arriving while the state was busy was ignored, so Windows could report the drive as in use. | **Fixed**: the watcher list lives apart from the main state and is read without waiting. |
+| 2 | Thread safety | An Explorer restart message arriving while the state was busy was dropped, so the tray icon could vanish. | **Fixed**: the message id is stored apart from the state; a busy moment re-posts it. |
+| 3 | Edge case | A drive that stays above 90% full alerted at every sign-in, because cool-downs reset on restart. | **Fixed**: a storage-full alert for the same drive inside 24 hours of the last one is skipped (tested). |
+| 4 | Edge case | Activity entries dated in the future (after a wrong clock was corrected) would sit at the top forever. | **Fixed**: entries more than a day ahead are dropped on load (tested). |
+| 5 | Edge case | A corrupt Activity line with a huge time value could overflow the time conversion. | **Fixed**: checked arithmetic; the label is left blank. |
+| 6 | Edge case | One bad value in a hand-edited `settings.json` reset every setting. | **Fixed**: fields are read one at a time; only the bad one resets (tested). |
+| 7 | Edge case | A SUBST drive (a folder shown as a drive letter) was counted as a second disk, doubling disk numbers and spike alerts. | **Fixed**: SUBST drives are skipped. |
+| 8 | Edge case | Empty card readers could pop "There is no disk in the drive". | **Fixed** (in the first version): errors are silenced while drives are read. |
+| 9 | Edge case | Network adapters that appear or vanish between ticks (VPN, USB Wi-Fi) could show as a huge spike. | **Fixed** (first version): only adapters present in both readings count; counters that go backwards count as zero. |
+| 10 | Edge case | Sleep, hibernate or a clock change could look like a spike or a sustained load. | **Fixed** (first version): a gap over 2 minutes resets history (tested). |
+| 11 | Edge case | A widget saved on a monitor that was later unplugged would be off screen. | **Fixed** (first version): it moves to the default corner when less than 40 px would be visible. |
+| 12 | Edge case | The sidebar could reappear over a full-screen game after a display or setting change. | **Fixed**: the full-screen state is remembered across re-placement. |
+| 13 | Edge case | A sidebar monitor number that no longer exists. | **Fixed** (first version): falls back to the primary monitor. |
+| 14 | Edge case | Very small screens: the sidebar could take most of the width. | **Fixed** (first version): never more than a third of the monitor. |
+| 15 | Screen sizes | The Activity window didn't rescale when moved to a monitor with another scale (for example a 4K screen at 150% next to a 1080p screen at 100%). | **Fixed**: it takes Windows' suggested size and a new font on DPI change. |
+| 16 | Screen sizes | Widget, sidebar and taskbar readout sizes. | **Checked**: all sizes are scaled from 96 DPI per monitor (per-monitor DPI v2 in the manifest); the Activity window is clamped to the work area, so it fits 1366x768 and 1280x720. |
+| 17 | Functionality | The EU/UK consent question used Yes/No buttons, not "Share data" and "Don't share" as in the mockup. | **Fixed**: a task dialog with "Share data" as the default button (Enter), nothing pre-ticked; closing it counts as "Don't share". |
+| 18 | Functionality | The first CPU and network numbers were 0 for one refresh. | **Fixed**: a first reading is taken at start and the first tick follows half a second later. |
+| 19 | Functionality | Ctrl+Shift+M toggled click-through even when the widget wasn't shown. | **Fixed**: it only acts in widget mode. |
+| 20 | Workflow | Explorer restarts drop tray icons and AppBars. | **Fixed** (first version): both are re-added on TaskbarCreated. |
+| 21 | Efficiency | Folder watcher threads kept running with storage spike alerts turned off. | **Fixed**: watchers stop when the alert is off and restart when it's on. |
+| 22 | Efficiency | The data folder path was worked out, and the folder created, on every tick. | **Fixed**: worked out once. |
+| 23 | Efficiency | The Activity file grew without limit between restarts (memory was capped, the file wasn't). | **Fixed**: the file is rewritten from memory when it has grown well past 2,000 entries. |
+| 24 | Security | The app could be made to open a program through a crafted link in `settings.json`. | **Not possible**: only fixed `https://` links built into the app are opened; nothing from the settings file is opened. |
+| 25 | Security | Data leaving the machine. | **Checked**: the app makes no network calls at all yet. The telemetry filter (allow-listed events and keys, no paths, names, free text or long digit runs) is in place and tested for when sending is added. |
+| 26 | Security | Privileges. | **Checked**: runs as the signed-in user (`asInvoker`), never asks for admin, writes only to `%LOCALAPPDATA%` and its own Run entry. |
+| 27 | Security | The release pipeline. | **Checked**: workflows use read-only tokens except the release job; tag names reach shell commands only through environment variables (no script injection). |
+| 28 | Known limit | The taskbar readout is a separate window placed over the taskbar (Windows 11 has no supported way to add to the taskbar). Clicking the taskbar can cover it until the next refresh, it only appears on the main monitor's taskbar, and it can overlap pinned icons when the taskbar is full. | Open, by design. Needs a check on a real Windows 11 machine. |
+| 29 | Known limit | A spike can only name the folder, not the app that wrote it. Naming the app needs admin rights (ETW or the USN journal). | Open: admin mode is not built yet. |
+| 30 | Known limit | Drives mounted in a folder (no drive letter) and network drives are not shown. | Open, on purpose: network drives can freeze the readout when the server is away. |
+
+## Edge cases covered by tests
+
+Settings: corrupt file, empty file, non-object JSON, unknown fields, one bad
+field, out-of-range numbers, duplicate metrics, more than two taskbar
+metrics, round trip. Alerts: exactly at the limit (no alert), fire once and
+re-arm, 15-minute cool-down, CPU must stay high a full minute, sleep gap,
+clock going backwards, spikes off by default. Storage spikes: below the limit,
+drop outside the window, folder naming at 70%, too little evidence to name a
+folder, ignored folders (case-insensitive), the same drop not firing twice,
+removable drives appearing. Consent: EU, UK (including "UK" and Windows
+time-zone names), India, missing region or time zone. Versions: tags with
+`v`, build numbers, beta suffixes, drafts, pre-releases only for beta users,
+invalid dates. Activity log: broken lines skipped, newlines inside values,
+retention by count and age, future dates, ids. Telemetry: unknown events,
+unknown keys, paths, card-like numbers, NaN.
+
+## Edge cases not verified (need a real Windows PC)
+
+1. How the widget, taskbar readout and sidebar look at 100%, 125%, 150% and
+   200% scaling, and on 1366x768, 1920x1080, 2560x1440 and 4K screens.
+2. The taskbar readout with the taskbar on the left, top or right, set to
+   auto-hide, or with many pinned apps; and on Windows 10 versus 11.
+3. The sidebar next to another AppBar, and moving between monitors.
+4. Notifications with Focus assist or Do not disturb on, and clicking a
+   notification after it moved to the notification center.
+5. "Safely remove" on an external drive that Windows reports as fixed.
+6. A real spike, for example copying a 2 GB file into Downloads, to see the
+   folder named in the alert.
+7. Explorer restarting (Task Manager > Restart Windows Explorer).
+8. The EU/UK consent dialog (set Region to Germany in Settings to see it).
+
+## Not built yet
+
+- In-app updater (download, signature check, swap on restart). The two
+  update switches are stored but don't do anything yet; "Check for updates"
+  opens the Releases page.
+- Sentry crash reports and PostHog usage events (the filter exists, the
+  sending doesn't). The app sends nothing today.
+- Admin mode to name the app behind a spike.
+- Overview, Memory, CPU, Network, Disks, Display modes, Settings and
+  Help screens from the mockup; today there is the tray menu, the Activity
+  window and `settings.json`. Thresholds and the spike size are changed in
+  `settings.json` for now.
+- The "Liking Mecres Resource Monitor so far?" prompt. Contact support and
+  Submit feedback open the repository's issue page until a support address
+  is chosen.
+- A real app icon (the tray icon is drawn at run time).
+- Code signing (Windows SmartScreen will warn on first run).
