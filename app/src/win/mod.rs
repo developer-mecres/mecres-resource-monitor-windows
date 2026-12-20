@@ -76,6 +76,7 @@ const ID_FEEDBACK: u16 = 91;
 const ID_CHECK_UPDATES: u16 = 92;
 const ID_ABOUT: u16 = 93;
 const ID_SOURCE: u16 = 94;
+const ID_CHOOSE_DISPLAY: u16 = 13;
 const ID_EXIT: u16 = 99;
 
 const OPACITIES: [u32; 4] = [100, 85, 70, 50];
@@ -160,6 +161,14 @@ pub fn run() {
         cfg.consent = if yes { Consent::Granted } else { Consent::Denied };
         cfg.share_data = yes;
     }
+    let first_run = !cfg.display_chosen;
+    if first_run {
+        if let Some(m) = ask_display_mode(cfg.display_mode) {
+            cfg.display_mode = m;
+        }
+        // Asked once. Closing it keeps the widget; the menu can change it.
+        cfg.display_chosen = true;
+    }
     let saved = store::save_settings(&cfg);
     system::set_start_with_windows(cfg.start_with_os);
 
@@ -227,6 +236,12 @@ pub fn run() {
         unsafe { SetTimer(a.hwnd, TIMER_ID, 500, None) };
         if !saved {
             a.tray.balloon("Settings can't be saved", "The app's data folder can't be written. Changes last until you quit.");
+        } else if first_run {
+            // Windows 11 hides new tray icons, so say where the app went.
+            a.tray.balloon(
+                "Mecres Resource Monitor is running",
+                "Right-click its icon next to the clock for display options and alerts. If it's hidden, click the ^ arrow.",
+            );
         }
     });
     // Ctrl+Shift+M always gets you out of click-through. If another app
@@ -249,52 +264,86 @@ const CONSENT_BODY: &str = "This helps us fix crashes and see which features peo
     The app is open source, so anyone can check the code:\n{REPO}\n\n\
     You can change this later in the tray menu.";
 
-/// The one-time EU/UK question, with "Share data" as the default button
-/// (Enter picks it). Nothing is pre-ticked.
-fn ask_consent() -> bool {
-    use windows_sys::Win32::UI::Controls::{TASKDIALOGCONFIG, TASKDIALOG_BUTTON, TDF_ALLOW_DIALOG_CANCELLATION};
+/// Shows a task dialog and returns the id of the button picked, or None if
+/// task dialogs aren't available. Closing it with Esc or X returns Some(2)
+/// (IDCANCEL).
+fn task_dialog(main: &str, body: &str, buttons: &[(i32, &str)], default: i32, command_links: bool) -> Option<i32> {
     use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+    use windows_sys::Win32::UI::Controls::{
+        TASKDIALOGCONFIG, TASKDIALOG_BUTTON, TDF_ALLOW_DIALOG_CANCELLATION, TDF_USE_COMMAND_LINKS,
+    };
     type TaskDialogFn = unsafe extern "system" fn(*const TASKDIALOGCONFIG, *mut i32, *mut i32, *mut i32) -> i32;
     let title = w("Mecres Resource Monitor");
-    let main = w("Share usage and diagnostic data?");
-    let body = w(&CONSENT_BODY.replace("{REPO}", REPO));
-    let share = w("Share data");
-    let dont = w("Don't share");
-    let buttons = [
-        TASKDIALOG_BUTTON { nButtonID: 100, pszButtonText: share.as_ptr() },
-        TASKDIALOG_BUTTON { nButtonID: 101, pszButtonText: dont.as_ptr() },
-    ];
+    let main_w = w(main);
+    let body_w = w(body);
+    let texts: Vec<Vec<u16>> = buttons.iter().map(|(_, t)| w(t)).collect();
+    let btns: Vec<TASKDIALOG_BUTTON> = buttons
+        .iter()
+        .zip(&texts)
+        .map(|((id, _), t)| TASKDIALOG_BUTTON { nButtonID: *id, pszButtonText: t.as_ptr() })
+        .collect();
     // SAFETY: every pointer refers to a buffer that lives until the call returns.
     unsafe {
         let mut c: TASKDIALOGCONFIG = std::mem::zeroed();
         c.cbSize = std::mem::size_of::<TASKDIALOGCONFIG>() as u32;
-        c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION;
+        c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | if command_links { TDF_USE_COMMAND_LINKS } else { 0 };
         c.pszWindowTitle = title.as_ptr();
-        c.pszMainInstruction = main.as_ptr();
-        c.pszContent = body.as_ptr();
-        c.cButtons = buttons.len() as u32;
-        c.pButtons = buttons.as_ptr();
-        c.nDefaultButton = 100;
-        let mut picked = 0i32;
+        c.pszMainInstruction = main_w.as_ptr();
+        c.pszContent = body_w.as_ptr();
+        c.cButtons = btns.len() as u32;
+        c.pButtons = btns.as_ptr();
+        c.nDefaultButton = default;
         // Looked up at run time, not linked: the function only exists in the
         // modern controls library, and linking it would stop the app from
         // starting at all if that library weren't loaded.
         let lib = w("comctl32.dll");
         let module = LoadLibraryW(lib.as_ptr());
-        let f = if module.is_null() { None } else { GetProcAddress(module, c"TaskDialogIndirect".as_ptr() as *const u8) };
-        // SAFETY: the documented signature of TaskDialogIndirect.
-        let td: Option<TaskDialogFn> = f.map(|p| std::mem::transmute::<unsafe extern "system" fn() -> isize, TaskDialogFn>(p));
-        let shown = match td {
-            Some(td) => td(&c, &mut picked, std::ptr::null_mut(), std::ptr::null_mut()) >= 0,
-            None => false,
-        };
-        if shown {
-            // Closing the dialog (Esc or X) counts as "Don't share".
-            return picked == 100;
+        if module.is_null() {
+            return None;
         }
-        // Task dialogs need the modern controls manifest; fall back if absent.
-        let t = w(&format!("{}\n\nYes shares data. No doesn't.", CONSENT_BODY.replace("{REPO}", REPO)));
-        MessageBoxW(std::ptr::null_mut(), t.as_ptr(), main.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON1 | MB_SETFOREGROUND) == IDYES
+        let f = GetProcAddress(module, c"TaskDialogIndirect".as_ptr() as *const u8)?;
+        // SAFETY: the documented signature of TaskDialogIndirect.
+        let td = std::mem::transmute::<unsafe extern "system" fn() -> isize, TaskDialogFn>(f);
+        let mut picked = 0i32;
+        (td(&c, &mut picked, std::ptr::null_mut(), std::ptr::null_mut()) >= 0).then_some(picked)
+    }
+}
+
+/// The one-time EU/UK question, with "Share data" as the default button
+/// (Enter picks it). Nothing is pre-ticked.
+fn ask_consent() -> bool {
+    let body = CONSENT_BODY.replace("{REPO}", REPO);
+    match task_dialog("Share usage and diagnostic data?", &body, &[(100, "Share data"), (101, "Don't share")], 100, false) {
+        // Closing the dialog (Esc or X) counts as "Don't share".
+        Some(picked) => picked == 100,
+        None => {
+            // Task dialogs need the modern controls manifest; fall back if absent.
+            let t = w(&format!("{body}\n\nYes shares data. No doesn't."));
+            let c = w("Share usage and diagnostic data?");
+            // SAFETY: modal box with no owner.
+            unsafe {
+                MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON1 | MB_SETFOREGROUND) == IDYES
+            }
+        }
+    }
+}
+
+const MODES: [DisplayMode; 3] = [DisplayMode::Widget, DisplayMode::Taskbar, DisplayMode::Sidebar];
+
+/// Asks how to show the numbers. Shown on first run and from the tray menu
+/// ("Choose how to show..."). Returns None if closed without a pick.
+fn ask_display_mode(current: DisplayMode) -> Option<DisplayMode> {
+    let buttons = [
+        (200, "Desktop widget\nA small panel you can drag anywhere. Can stay on top, see-through and click-through."),
+        (201, "Taskbar readout\nOne or two numbers on the taskbar, next to the clock."),
+        (202, "Screen-edge strip\nA bar on the left or right edge. It reserves its space, so maximized windows don't cover it."),
+    ];
+    let default = 200 + MODES.iter().position(|m| *m == current).unwrap_or(0) as i32;
+    let body = "You can change this any time: right-click the app's icon next to the clock and pick Display. \
+        If you don't see the icon, click the ^ arrow next to the clock.";
+    match task_dialog("How do you want to see your numbers?", body, &buttons, default, true) {
+        Some(id) if (200..203).contains(&id) => Some(MODES[(id - 200) as usize]),
+        _ => None,
     }
 }
 
@@ -571,8 +620,10 @@ impl App {
                 return None;
             }
             x if (ID_MODE..ID_MODE + 3).contains(&x) => {
-                c.display_mode = [DisplayMode::Widget, DisplayMode::Taskbar, DisplayMode::Sidebar][(x - ID_MODE) as usize];
+                c.display_mode = MODES[(x - ID_MODE) as usize];
+                c.display_chosen = true;
             }
+            ID_CHOOSE_DISPLAY => return Some(Deferred::ChooseDisplay(c.display_mode)),
             ID_ONTOP => c.widget_on_top = !c.widget_on_top,
             ID_CLICK => c.widget_click_through = !c.widget_click_through,
             x if (ID_OPACITY..ID_OPACITY + OPACITIES.len() as u16).contains(&x) => {
@@ -641,12 +692,14 @@ impl App {
             let m = CreatePopupMenu();
             add(m, ID_ACTIVITY, "Open Activity", false, false);
             sep(m);
-            let modes = CreatePopupMenu();
-            for (i, name) in ["Desktop widget", "Taskbar readout", "Screen-edge sidebar"].iter().enumerate() {
-                let on = c.display_mode == [DisplayMode::Widget, DisplayMode::Taskbar, DisplayMode::Sidebar][i];
-                add(modes, ID_MODE + i as u16, name, on, false);
+            // The display choice sits at the top level, not in a submenu,
+            // so it's the first thing seen on right-click.
+            add_disabled_label(m, "Display");
+            for (i, name) in ["Desktop widget", "Taskbar readout", "Screen-edge strip (reserves space)"].iter().enumerate() {
+                radio(m, ID_MODE + i as u16, name, c.display_mode == MODES[i]);
             }
-            sub(m, modes, "Display");
+            add(m, ID_CHOOSE_DISPLAY, "Help me choose...", false, false);
+            sep(m);
             let widget = CreatePopupMenu();
             add(widget, ID_ONTOP, "Always on top", c.widget_on_top, false);
             add(widget, ID_CLICK, "Click-through (Ctrl+Shift+M)", c.widget_click_through, false);
@@ -663,7 +716,7 @@ impl App {
             let side = CreatePopupMenu();
             add(side, ID_EDGE_LEFT, "Left edge", c.sidebar_edge == Edge::Left, false);
             add(side, ID_EDGE_RIGHT, "Right edge", c.sidebar_edge == Edge::Right, false);
-            sub(m, side, "Sidebar");
+            sub(m, side, "Screen-edge strip");
             let tray = CreatePopupMenu();
             for (i, (t, name)) in TRAY_SHOWS.iter().enumerate() {
                 add(tray, ID_TRAY_SHOWS + i as u16, name, c.tray_shows == *t, false);
@@ -732,6 +785,7 @@ impl App {
 
 enum Deferred {
     Url(String),
+    ChooseDisplay(DisplayMode),
     EditSettings,
     About(bool),
     Exit,
@@ -740,6 +794,14 @@ enum Deferred {
 fn run_deferred(d: Deferred) {
     match d {
         Deferred::Url(u) => system::open_url(&u),
+        Deferred::ChooseDisplay(current) => {
+            // The dialog runs with no borrow held; the pick is applied after.
+            if let Some(m) = ask_display_mode(current) {
+                if let Some(id) = MODES.iter().position(|x| *x == m) {
+                    with(|a| a.command(ID_MODE + id as u16));
+                }
+            }
+        }
         Deferred::EditSettings => {
             if let Some(dir) = store::data_dir() {
                 system::open_in_notepad(&dir.join("settings.json").to_string_lossy());
@@ -780,6 +842,19 @@ unsafe fn add(m: HMENU, id: u16, text: &str, checked: bool, disabled: bool) {
         f |= MF_GRAYED;
     }
     AppendMenuW(m, f, id as usize, t.as_ptr());
+}
+
+unsafe fn radio(m: HMENU, id: u16, text: &str, on: bool) {
+    let t = w(text);
+    AppendMenuW(m, MF_STRING, id as usize, t.as_ptr());
+    if on {
+        CheckMenuRadioItem(m, id as u32, id as u32, id as u32, MF_BYCOMMAND);
+    }
+}
+
+unsafe fn add_disabled_label(m: HMENU, text: &str) {
+    let t = w(text);
+    AppendMenuW(m, MF_STRING | MF_DISABLED | MF_GRAYED, 0, t.as_ptr());
 }
 
 unsafe fn sep(m: HMENU) {

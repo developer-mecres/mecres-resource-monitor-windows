@@ -61,6 +61,8 @@ pub struct Settings {
     pub tray_shows: TrayShows,
 
     pub display_mode: DisplayMode,
+    /// False until the user has been asked how to show the numbers.
+    pub display_chosen: bool,
     pub widget_on_top: bool,
     pub widget_opacity: u32,
     pub widget_click_through: bool,
@@ -105,6 +107,7 @@ impl Default for Settings {
             start_with_os: true,
             tray_shows: TrayShows::Cpu,
             display_mode: DisplayMode::Widget,
+            display_chosen: false,
             widget_on_top: true,
             widget_opacity: 85,
             widget_click_through: false,
@@ -246,6 +249,16 @@ mod tests {
         assert!(!s.beta);
         assert!(s.share_data);
         assert_eq!(s.taskbar_metrics.len(), 2);
+    }
+
+    #[test]
+    fn display_choice_asked_once() {
+        // A new install and a file from before this setting both get asked.
+        assert!(!Settings::default().display_chosen);
+        assert!(!Settings::from_json(r#"{"display_mode":"sidebar"}"#).display_chosen);
+        let mut s = Settings::default();
+        s.display_chosen = true;
+        assert!(Settings::from_json(&s.to_json()).display_chosen);
     }
 
     #[test]
