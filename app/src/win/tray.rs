@@ -1,6 +1,6 @@
 //! The notification-area icon, its tooltip, and balloon tips.
-//! The icon is drawn at run time with the current value, so no icon file is
-//! needed and it stays readable on light and dark taskbars.
+//! The icon is drawn at run time with the current value, so it stays readable
+//! on light and dark taskbars. With no value to show, it is the Mecres icon.
 
 use windows_sys::Win32::Foundation::{HWND, RECT};
 use windows_sys::Win32::Graphics::Gdi::*;
@@ -108,6 +108,13 @@ fn make_icon(text: &str) -> Option<HICON> {
     // SAFETY: standard GDI sequence; every object created is deleted.
     unsafe {
         let size = GetSystemMetrics(SM_CXSMICON).max(16);
+        if text.is_empty() {
+            // Nothing to show: use the Mecres icon from the exe (we own this copy).
+            let own = super::util::app_icon(size, size, false);
+            if !own.is_null() {
+                return Some(own);
+            }
+        }
         let screen = GetDC(std::ptr::null_mut());
         let dc = CreateCompatibleDC(screen);
         let mut bi: BITMAPINFO = std::mem::zeroed();
