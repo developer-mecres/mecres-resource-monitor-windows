@@ -32,9 +32,15 @@ You need Windows 10 (version 1709 or later) or Windows 11.
    .\target\release\MecresResourceMonitor.exe
    ```
 
-The app starts in the notification area (next to the clock). Right-click its
-icon for the menu; left-click or click a notification to open Activity.
-If the icon is hidden, click the **^** arrow next to the clock.
+On first run the app asks how you want to see your numbers: **Desktop
+widget**, **Taskbar readout**, or **Screen-edge strip** (reserves its space
+so maximized windows don't cover it). It then lives in the notification area
+next to the clock. Right-click its icon (or the widget) for the menu: the
+three display choices are at the top, with **Help me choose...** to see the
+question again. Left-click the icon, or click a notification, to open
+Activity. Windows 11 hides new icons, so if you don't see it, click the
+**^** arrow next to the clock (you can drag it onto the taskbar to keep it
+in view).
 
 To run it again later, use `target\release\MecresResourceMonitor.exe`, or
 leave **Start with Windows** on (it is on by default).
