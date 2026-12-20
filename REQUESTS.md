@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Mac repo has its own copy.
 
-Summary: 31 done, 2 not started, 3 partly.
+Summary: 31 done, 1 not started, 4 partly.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Summary: 31 done, 2 not started, 3 partly.
 | 4 | Display mode 2: taskbar readout (Mac: menu bar), at most two numbers | 19 Dec | Done |  |
 | 5 | Display mode 3: reserved screen-edge strip (Mac: floating sidebar; macOS can't reserve space) | 19 Dec | Done |  |
 | 6 | Storage spike alert ON: folder grows 1-2 GB in 30 s-1 min, clickable notification with folder, growth and window; size and window settable | 19 Dec | Done |  |
-| 7 | Spike alert also names the app that wrote the files | 19 Dec | Not started | needs admin rights |
+| 7 | Spike alert also names the app that wrote the files | 19 Dec, 20 Dec | Partly | Names the likely app (biggest writer in the window, from Windows write totals, no admin); folder only if no app wrote enough. Exact per-file app needs admin mode: not built |
 | 8 | Memory and CPU spike alerts, OFF by default | 19 Dec | Done |  |
 | 9 | Threshold alerts memory 80 / CPU 90 / storage 90, ON, each with a switch and an editable limit | 19 Dec | Done |  |
 | 10 | No network alerts of any kind | 19 Dec | Done |  |
