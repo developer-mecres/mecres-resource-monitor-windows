@@ -17,6 +17,7 @@ pub mod settings;
 pub mod spike;
 pub mod telemetry;
 pub mod version;
+pub mod writers;
 
 /// One reading of the whole system, taken by the platform sampler.
 #[derive(Debug, Clone, Default, PartialEq)]

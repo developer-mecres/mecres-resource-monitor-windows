@@ -8,6 +8,7 @@
 //! panicking. Message boxes and menus run with no borrow held.
 
 mod hovertip;
+mod iowrites;
 mod mainwin;
 mod panel;
 mod sampler;
@@ -25,7 +26,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::SystemTime;
 
 use monitor_core::activity::{self, Entry};
-use monitor_core::alerts::{self, AlertEngine};
+use monitor_core::alerts::{self, AlertEngine, AlertKind};
 use monitor_core::settings::{Consent, DisplayMode, Edge, Metric, Settings, TrayShows, REFRESH_CHOICES};
 use monitor_core::spike::SpikeDetector;
 use monitor_core::{consent, format, picks, Snapshot};
@@ -106,6 +107,7 @@ struct App {
     sampler: sampler::Sampler,
     alerts: AlertEngine,
     spikes: SpikeDetector,
+    io: iowrites::IoReader,
     last: Option<Snapshot>,
     /// Every drive found, turned-off ones included, for the Settings list.
     all_volumes: Vec<monitor_core::Volume>,
@@ -225,6 +227,7 @@ pub fn run() {
         sampler: sampler::Sampler::new(),
         alerts: AlertEngine::new(),
         spikes: SpikeDetector::new(),
+        io: iowrites::IoReader::new(),
         last: None,
         all_volumes: Vec::new(),
         paused_until: None,
@@ -419,7 +422,15 @@ impl App {
         }
 
         let mut fired = self.alerts.evaluate(&snap, &self.cfg);
-        fired.extend(self.spikes.check(&snap, &self.cfg).into_iter().map(|(a, _)| a));
+        if self.cfg.storage_spike {
+            // Write totals, to name the app that most likely caused a spike.
+            // Skipped while spike alerts are off, so they cost nothing then.
+            let io = self.io.read();
+            self.spikes.record_writes(snap.at, io, &self.cfg);
+        }
+        let spikes = self.spikes.check(&snap, &self.cfg);
+        let app_line = spikes.last().and_then(|(_, i)| i.app_line());
+        fired.extend(spikes.into_iter().map(|(a, _)| a));
         let notify = alerts::should_notify(&self.cfg, snap.at, self.paused_until);
         let mut last_id = None;
         if !fired.is_empty() {
@@ -444,10 +455,15 @@ impl App {
             if notify {
                 let newest = fired.last().map(|a| a.title.clone()).unwrap_or_default();
                 let more = fired.len() - 1;
+                // The newest alert is a storage spike: say which app did it.
+                let who = match (fired.last().map(|a| a.kind), &app_line) {
+                    (Some(AlertKind::StorageSpike), Some(l)) => format!("{l} "),
+                    _ => String::new(),
+                };
                 let body = if more > 0 {
-                    format!("And {more} more. Click to see details.")
+                    format!("{who}And {more} more. Click to see details.")
                 } else {
-                    "Click to see details.".to_string()
+                    format!("{who}Click to see details.")
                 };
                 self.balloon_entry = last_id;
                 self.tray.balloon(&newest, &body);

@@ -7,12 +7,18 @@
 //! where, and (when the OS allows it) which app wrote it. When a spike fires
 //! we name the deepest folder holding at least 70% of the growth, and the app
 //! that wrote most of it.
+//!
+//! Without admin rights the watcher can't say which app wrote a file, so we
+//! also keep each process's running write total (see `writers`) and name the
+//! app that wrote the most during the window as "likely". If no app wrote
+//! enough, the alert names the folder only.
 
 use std::collections::{HashMap, VecDeque};
 
 use crate::alerts::{Alert, AlertKind, MAX_GAP_SECS};
 use crate::format;
 use crate::settings::Settings;
+use crate::writers::{IoSample, LikelyWriter, WriteTracker};
 use crate::Snapshot;
 
 pub const GB: u64 = 1024 * 1024 * 1024;
@@ -45,13 +51,27 @@ pub struct SpikeInfo {
     pub grew: u64,
     pub window_secs: u32,
     pub app: Option<String>,
+    /// The app that most likely did it, from write totals, when `app` is
+    /// unknown.
+    pub likely: Option<LikelyWriter>,
     pub free_now: u64,
+}
+
+impl SpikeInfo {
+    /// One short line for the notification, naming the app if we can.
+    pub fn app_line(&self) -> Option<String> {
+        if let Some(a) = &self.app {
+            return Some(format!("Written by {a}."));
+        }
+        self.likely.as_ref().map(|l| format!("Likely {}.", l.name))
+    }
 }
 
 #[derive(Debug, Default)]
 pub struct SpikeDetector {
     free: HashMap<String, VecDeque<(u64, u64)>>,
     growth: VecDeque<Growth>,
+    writes: WriteTracker,
     last_at: Option<u64>,
     /// Per drive: when it last alerted and its free space then.
     alerted: HashMap<String, (u64, u64)>,
@@ -70,6 +90,12 @@ impl SpikeDetector {
         }
     }
 
+    /// Feed one reading of every process's write total. Call it on each tick
+    /// before `check`, only while storage spike alerts are on.
+    pub fn record_writes(&mut self, at: u64, samples: Vec<IoSample>, cfg: &Settings) {
+        self.writes.record(at, samples, cfg.spike_window_secs as u64);
+    }
+
     /// Feed a snapshot; returns spikes that fire now.
     pub fn check(&mut self, s: &Snapshot, cfg: &Settings) -> Vec<(Alert, SpikeInfo)> {
         let now = s.at;
@@ -79,6 +105,7 @@ impl SpikeDetector {
                 self.free.clear();
                 self.growth.clear();
                 self.alerted.clear();
+                self.writes.clear();
             }
         }
         self.last_at = Some(now);
@@ -127,12 +154,14 @@ impl SpikeDetector {
                     continue;
                 }
             }
+            let likely = if app.is_none() { self.writes.likely(keep_from, drop) } else { None };
             let info = SpikeInfo {
                 volume: v.id.clone(),
                 folder: folder.clone(),
                 grew: drop,
                 window_secs: cfg.spike_window_secs,
                 app: app.clone(),
+                likely: likely.clone(),
                 free_now: v.free,
             };
             let name = folder.as_deref().map(last_segment).unwrap_or(v.label.as_str()).to_string();
@@ -140,9 +169,9 @@ impl SpikeDetector {
                 ("Folder".to_string(), folder.clone().unwrap_or_else(|| "Couldn't name the folder".into())),
                 ("Grew by".to_string(), format::bytes(drop)),
                 ("Window".to_string(), format::window(cfg.spike_window_secs)),
-                ("Written by".to_string(), app.clone().unwrap_or_else(|| "Unknown app".into())),
-                ("Drive".to_string(), format!("{}, {} free", v.label, format::bytes(v.free))),
             ];
+            details.extend(writer_details(app.as_deref(), likely.as_ref()));
+            details.push(("Drive".to_string(), format!("{}, {} free", v.label, format::bytes(v.free))));
             if folder.is_none() {
                 details.push(("Why".into(), "The app can't see where this happened without more access".into()));
             }
@@ -167,6 +196,26 @@ impl SpikeDetector {
         out.retain(|(a, _)| seen.insert(a.title.clone()));
         out
     }
+}
+
+/// Detail rows naming the app: the exact one, the likely one, or neither.
+fn writer_details(app: Option<&str>, likely: Option<&LikelyWriter>) -> Vec<(String, String)> {
+    if let Some(a) = app {
+        return vec![("Written by".into(), a.to_string())];
+    }
+    let Some(l) = likely else {
+        return vec![("Written by".into(), "Unknown app".into())];
+    };
+    let who = if l.count > 1 { format!("{} ({} processes)", l.name, l.count) } else { l.name.clone() };
+    let mut v = vec![("Likely written by".into(), format!("{who}, wrote {} in this time", format::bytes(l.written)))];
+    if let Some((n, b)) = &l.also {
+        v.push(("Also writing".into(), format!("{n}, {}", format::bytes(*b))));
+    }
+    v.push((
+        "How we know".into(),
+        "From how much each app wrote during this time. Naming the exact app needs admin rights".into(),
+    ));
+    v
 }
 
 /// Name the deepest folder that holds at least 70% of the observed growth.
@@ -441,6 +490,93 @@ mod tests {
         d.check(&snap(0, 162.0), &cfg);
         d.check(&Snapshot { at: 3, ..Default::default() }, &cfg);
         assert!(d.free.is_empty());
+    }
+
+    fn io(pid: u32, name: &str, gb: f64) -> IoSample {
+        IoSample { pid, start: 1, name: name.into(), written: (gb * GB as f64) as u64 }
+    }
+
+    #[test]
+    fn likely_app_named_from_write_totals() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        d.record_writes(0, vec![io(1, "steam.exe", 10.0), io(2, "code.exe", 1.0)], &cfg);
+        d.check(&snap(0, 162.0), &cfg);
+        d.record_growth(grow(10, r"C:\Program Files\Steam\steamapps", 2.0, None));
+        d.record_writes(20, vec![io(1, "steam.exe", 12.1), io(2, "code.exe", 1.0)], &cfg);
+        let out = d.check(&snap(20, 160.0), &cfg);
+        let (a, info) = &out[0];
+        assert_eq!(info.app, None);
+        assert_eq!(info.likely.as_ref().map(|l| l.name.as_str()), Some("steam.exe"));
+        assert_eq!(info.app_line().as_deref(), Some("Likely steam.exe."));
+        let row = a.details.iter().find(|(k, _)| k == "Likely written by").unwrap();
+        assert_eq!(row.1, "steam.exe, wrote 2.1 GB in this time");
+        assert!(a.details.iter().any(|(k, _)| k == "How we know"));
+        assert!(!a.details.iter().any(|(k, _)| k == "Written by"));
+    }
+
+    #[test]
+    fn likely_app_named_even_when_folder_unknown() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        d.record_writes(0, vec![io(1, "backup.exe", 0.0)], &cfg);
+        d.check(&snap(0, 162.0), &cfg);
+        d.record_writes(20, vec![io(1, "backup.exe", 2.0)], &cfg);
+        let out = d.check(&snap(20, 160.0), &cfg);
+        assert_eq!(out[0].1.folder, None);
+        assert_eq!(out[0].1.likely.as_ref().unwrap().name, "backup.exe");
+    }
+
+    #[test]
+    fn exact_app_wins_over_likely() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        d.record_writes(0, vec![io(1, "other.exe", 0.0)], &cfg);
+        d.check(&snap(0, 162.0), &cfg);
+        d.record_growth(grow(5, r"C:\Users\you\Downloads", 2.0, Some("chrome.exe")));
+        d.record_writes(20, vec![io(1, "other.exe", 5.0)], &cfg);
+        let out = d.check(&snap(20, 160.0), &cfg);
+        assert_eq!(out[0].1.likely, None);
+        assert_eq!(out[0].1.app_line().as_deref(), Some("Written by chrome.exe."));
+        assert!(out[0].0.details.contains(&("Written by".to_string(), "chrome.exe".to_string())));
+    }
+
+    #[test]
+    fn small_writers_fall_back_to_folder_only() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        d.record_writes(0, vec![io(1, "a.exe", 0.0)], &cfg);
+        d.check(&snap(0, 162.0), &cfg);
+        d.record_growth(grow(5, r"C:\Users\you\Downloads", 2.0, None));
+        d.record_writes(20, vec![io(1, "a.exe", 0.3)], &cfg);
+        let out = d.check(&snap(20, 160.0), &cfg);
+        assert_eq!(out[0].1.folder.as_deref(), Some(r"C:\Users\you\Downloads"));
+        assert_eq!(out[0].1.likely, None);
+        assert_eq!(out[0].1.app_line(), None);
+        assert!(out[0].0.details.contains(&("Written by".to_string(), "Unknown app".to_string())));
+    }
+
+    #[test]
+    fn second_big_writer_is_mentioned() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        d.record_writes(0, vec![io(1, "a.exe", 0.0), io(2, "b.exe", 0.0)], &cfg);
+        d.check(&snap(0, 162.0), &cfg);
+        d.record_writes(20, vec![io(1, "a.exe", 1.5), io(2, "b.exe", 0.8)], &cfg);
+        let out = d.check(&snap(20, 160.0), &cfg);
+        let also = out[0].0.details.iter().find(|(k, _)| k == "Also writing").unwrap();
+        assert!(also.1.starts_with("b.exe, "));
+    }
+
+    #[test]
+    fn sleep_gap_forgets_write_totals() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        d.record_writes(0, vec![io(1, "a.exe", 0.0)], &cfg);
+        d.check(&snap(0, 162.0), &cfg);
+        d.record_writes(3600, vec![io(1, "a.exe", 50.0)], &cfg);
+        d.check(&snap(3600, 162.0), &cfg);
+        assert!(d.writes.len() <= 1);
     }
 
     #[test]
