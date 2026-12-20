@@ -16,6 +16,7 @@ pub mod rates;
 pub mod settings;
 pub mod spike;
 pub mod telemetry;
+pub mod update;
 pub mod version;
 pub mod writers;
 

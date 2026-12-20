@@ -22,8 +22,8 @@ Summary: 31 done, 1 not started, 4 partly.
 | 12 | Activity screen listing every alert, each clickable for details | 19 Dec | Done |  |
 | 13 | About screen: version, branding, open-source repo link, AGPL 3.0 | 19 Dec | Done |  |
 | 14 | About screen: "Security scanned with Semgrep" with the scan date; Semgrep before every release | 19 Dec | Done | date filled in by the release build |
-| 15 | Auto update from GitHub Releases; "Install updates automatically" ON, user can turn off | 19 Dec | Partly | switch is there; download and install not built |
-| 16 | Beta versions opt-in, OFF by default | 19 Dec | Partly | switch is there; needs the updater |
+| 15 | Auto update from GitHub Releases; "Install updates automatically" ON, user can turn off | 19 Dec | Partly | built: daily check of GitHub Releases, SHA-256 check, swap the exe, restart; switch on = installs by itself, off = offers it (tray menu, Settings > Updates). Left: repo must be public (private repo answers 404), first real release, not yet tried on a real PC, exe not code-signed |
+| 16 | Beta versions opt-in, OFF by default | 19 Dec | Partly | built: beta on also installs GitHub pre-releases; off never goes back to an older version. Left: same as row 15 |
 | 17 | Help and support: open a support ticket and submit feedback | 19 Dec | Done | both open GitHub issues until a support address is chosen |
 | 18 | "Liking it so far?" thumbs up / down; down offers feedback, up asks for a TrustRadius or Capterra review | 19 Dec | Partly | review links missing: needs Arif's TrustRadius and Capterra pages |
 | 19 | Sentry crash reports and PostHog usage data | 19 Dec | Not started | the never-sent filter exists; nothing is sent |
