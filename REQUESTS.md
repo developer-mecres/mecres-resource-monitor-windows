@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Mac repo has its own copy.
 
-Summary: 31 done, 1 not started, 4 partly.
+Summary: 31 done, 0 not started, 5 partly.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Summary: 31 done, 1 not started, 4 partly.
 | 16 | Beta versions opt-in, OFF by default | 19 Dec | Partly | built: beta on also installs GitHub pre-releases; off never goes back to an older version. Left: same as row 15 |
 | 17 | Help and support: open a support ticket and submit feedback | 19 Dec | Done | both open GitHub issues until a support address is chosen |
 | 18 | "Liking it so far?" thumbs up / down; down offers feedback, up asks for a TrustRadius or Capterra review | 19 Dec | Partly | review links missing: needs Arif's TrustRadius and Capterra pages |
-| 19 | Sentry crash reports and PostHog usage data | 19 Dec | Not started | the never-sent filter exists; nothing is sent |
+| 19 | Sentry crash reports and PostHog usage data | 19 Dec | Partly | built and tested offline (docs/TELEMETRY.md); sends nothing until the SENTRY_DSN and POSTHOG_KEY secrets are added; real delivery not yet checked |
 | 20 | Usage data ON by default, except EU/UK: one-time consent from OS region and time zone, no network calls, "Share data" highlighted, nothing pre-ticked | 19 Dec | Done |  |
 | 21 | Never-sent list includes file, folder and app names, anything typed, and any personal or financial information | 19 Dec | Done |  |
 | 22 | Comprehensive test suites | 19 Dec | Done | 86 core tests in CI |

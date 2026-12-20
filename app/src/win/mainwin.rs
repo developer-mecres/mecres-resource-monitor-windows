@@ -28,6 +28,8 @@ const PANEL_CLASS: &str = "MecresResourceMonitorPanelHost";
 pub const PAGES: [&str; 10] = [
     "Overview", "Activity", "Memory", "CPU", "Network", "Disks", "Display modes", "Help and support", "About", "Settings",
 ];
+/// Page names as sent in usage events (identifiers, same order as PAGES).
+pub const PAGE_IDS: [&str; 10] = ["overview", "activity", "memory", "cpu", "network", "disks", "display", "help", "about", "settings"];
 pub const P_OVERVIEW: usize = 0;
 pub const P_ACTIVITY: usize = 1;
 pub const P_MEMORY: usize = 2;
@@ -639,6 +641,9 @@ impl Ui {
 
     pub fn set_page(&mut self, page: usize) {
         let page = page.min(PAGES.len() - 1);
+        if page != self.page {
+            super::report::track("screen_viewed", &[("screen", monitor_core::telemetry::Value::Text(PAGE_IDS[page].into()))]);
+        }
         self.page = page;
         PAGE.with(|p| p.set(page));
         SCROLL.with(|s| s.set(0));

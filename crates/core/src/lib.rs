@@ -18,6 +18,7 @@ pub mod spike;
 pub mod telemetry;
 pub mod update;
 pub mod version;
+pub mod wire;
 pub mod writers;
 
 /// One reading of the whole system, taken by the platform sampler.
