@@ -257,13 +257,15 @@ pub fn register_class(inst: HINSTANCE) {
     // SAFETY: valid class descriptions; names outlive the calls.
     unsafe {
         let name = w(CLASS);
+        let icons = super::util::class_icons();
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(proc_),
             hInstance: inst,
             hCursor: LoadCursorW(std::ptr::null_mut(), IDC_ARROW),
             hbrBackground: (COLOR_WINDOW + 1) as isize as HBRUSH,
-            hIcon: LoadIconW(std::ptr::null_mut(), IDI_APPLICATION),
+            hIcon: icons.0,
+            hIconSm: icons.1,
             lpszClassName: name.as_ptr(),
             ..std::mem::zeroed()
         };

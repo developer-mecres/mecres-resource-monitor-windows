@@ -31,6 +31,7 @@ pub struct Line {
 
 pub fn register_class(inst: windows_sys::Win32::Foundation::HINSTANCE) {
     let name = w(CLASS);
+    let icons = super::util::class_icons();
     // SAFETY: valid class description; the name outlives the call.
     unsafe {
         let wc = WNDCLASSEXW {
@@ -39,6 +40,8 @@ pub fn register_class(inst: windows_sys::Win32::Foundation::HINSTANCE) {
             lpfnWndProc: Some(proc_),
             hInstance: inst,
             hCursor: LoadCursorW(std::ptr::null_mut(), IDC_ARROW),
+            hIcon: icons.0,
+            hIconSm: icons.1,
             lpszClassName: name.as_ptr(),
             ..std::mem::zeroed()
         };
