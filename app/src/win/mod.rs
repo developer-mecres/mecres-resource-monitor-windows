@@ -182,10 +182,13 @@ pub fn run() {
     let class = w(MAIN_CLASS);
     // SAFETY: standard class registration and window creation.
     let hwnd = unsafe {
+        let (icon, icon_sm) = util::class_icons();
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(main_proc),
             hInstance: inst,
+            hIcon: icon,
+            hIconSm: icon_sm,
             lpszClassName: class.as_ptr(),
             ..std::mem::zeroed()
         };
