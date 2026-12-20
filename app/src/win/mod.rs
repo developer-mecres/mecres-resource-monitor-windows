@@ -11,10 +11,12 @@ mod mainwin;
 mod panel;
 mod sampler;
 mod store;
+mod style;
 mod system;
 mod tray;
 mod util;
 mod watcher;
+mod welcome;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -90,7 +92,7 @@ const TRAY_SHOWS: [(TrayShows, &str); 4] = [
     (TrayShows::Cpu, "CPU"),
     (TrayShows::Ram, "Memory"),
     (TrayShows::Net, "Network"),
-    (TrayShows::IconOnly, "Icon only"),
+    (TrayShows::IconOnly, "Mecres icon"),
 ];
 
 struct App {
@@ -104,6 +106,8 @@ struct App {
     alerts: AlertEngine,
     spikes: SpikeDetector,
     last: Option<Snapshot>,
+    /// Every drive found, turned-off ones included, for the Settings list.
+    all_volumes: Vec<monitor_core::Volume>,
     paused_until: Option<u64>,
     entries: Vec<Entry>,
     next_id: u64,
@@ -170,7 +174,8 @@ pub fn run() {
     }
     let first_run = !cfg.display_chosen;
     if first_run {
-        if let Some(m) = ask_display_mode(cfg.display_mode) {
+        welcome::register_class(inst);
+        if let Some(m) = welcome::ask(inst, cfg.display_mode, std::ptr::null_mut()) {
             cfg.display_mode = m;
         }
         // Asked once. Closing it keeps the widget; the menu can change it.
@@ -195,6 +200,7 @@ pub fn run() {
         RegisterClassExW(&wc);
         panel::register_class(inst);
         mainwin::register_class(inst);
+        welcome::register_class(inst);
         // A hidden top-level window (not message-only) so it also receives
         // broadcasts such as TaskbarCreated and WM_DEVICECHANGE.
         CreateWindowExW(0, class.as_ptr(), class.as_ptr(), WS_OVERLAPPED, 0, 0, 0, 0,
@@ -218,6 +224,7 @@ pub fn run() {
         alerts: AlertEngine::new(),
         spikes: SpikeDetector::new(),
         last: None,
+        all_volumes: Vec::new(),
         paused_until: None,
         entries,
         next_id,
@@ -349,23 +356,6 @@ fn ask_consent() -> bool {
 
 const MODES: [DisplayMode; 3] = [DisplayMode::Widget, DisplayMode::Taskbar, DisplayMode::Sidebar];
 
-/// Asks how to show the numbers. Shown on first run and from the tray menu
-/// ("Choose how to show..."). Returns None if closed without a pick.
-fn ask_display_mode(current: DisplayMode) -> Option<DisplayMode> {
-    let buttons = [
-        (200, "Desktop widget\nA small panel you can drag anywhere. Can stay on top, see-through and click-through."),
-        (201, "Taskbar readout\nOne or two numbers on the taskbar, next to the clock."),
-        (202, "Screen-edge strip\nA bar on the left or right edge. It reserves its space, so maximized windows don't cover it."),
-    ];
-    let default = 200 + MODES.iter().position(|m| *m == current).unwrap_or(0) as i32;
-    let body = "You can change this any time: right-click the app's icon next to the clock and pick Display. \
-        If you don't see the icon, click the ^ arrow next to the clock.";
-    match task_dialog("How do you want to see your numbers?", body, &buttons, default, true) {
-        Some(id) if (200..203).contains(&id) => Some(MODES[(id - 200) as usize]),
-        _ => None,
-    }
-}
-
 fn settings_mtime() -> Option<SystemTime> {
     store::data_dir().and_then(|d| std::fs::metadata(d.join("settings.json")).ok()).and_then(|m| m.modified().ok())
 }
@@ -415,8 +405,16 @@ impl App {
                 WatchMsg::Stopped(v) => self.drop_watch(&v),
             }
         }
-        let snap = self.sampler.sample();
+        let mut snap = self.sampler.sample();
+        // Drives the user turned off leave everything: screens, readouts,
+        // alerts and growth tracking. New drives start on.
+        let list_changed = snap.volumes.iter().map(|v| &v.id).ne(self.all_volumes.iter().map(|v| &v.id));
+        self.all_volumes = snap.volumes.clone();
+        snap.volumes.retain(|v| self.cfg.monitors_volume(&v.id));
         self.start_watchers(&snap);
+        if list_changed {
+            self.sync_main();
+        }
 
         let mut fired = self.alerts.evaluate(&snap, &self.cfg);
         fired.extend(self.spikes.check(&snap, &self.cfg).into_iter().map(|(a, _)| a));
@@ -489,6 +487,14 @@ impl App {
 
     /// Side effects of a settings change.
     fn apply(&mut self, old: &Settings) {
+        if self.cfg.hidden_volumes != old.hidden_volumes {
+            // A drive turned off leaves the readout now, not at the next reading.
+            let cfg = &self.cfg;
+            if let Some(s) = self.last.as_mut() {
+                s.volumes.retain(|v| cfg.monitors_volume(&v.id));
+            }
+            self.push_view();
+        }
         let c = &self.cfg;
         if c.refresh_secs != old.refresh_secs {
             self.set_timer();
@@ -520,6 +526,20 @@ impl App {
             // Nothing needs folder events: stop watching and free the threads.
             stop_all_watches();
             return;
+        }
+        // A drive that was turned off stops being watched.
+        let stale: Vec<String> = WATCHES.with(|w_| {
+            w_.borrow().iter().filter(|(x, _)| !snap.volumes.iter().any(|v| v.id == x.volume)).map(|(x, _)| x.volume.clone()).collect()
+        });
+        for vol in stale {
+            WATCHES.with(|w_| {
+                for (x, _) in w_.borrow().iter().filter(|(x, _)| x.volume == vol) {
+                    x.cancel();
+                }
+            });
+            self.drop_watch(&vol);
+            // Turned back on, it is watched again at once.
+            self.watch_tried.remove(&vol);
         }
         let now = snap.at;
         for v in &snap.volumes {
@@ -580,7 +600,7 @@ impl App {
 
     fn refresh_lines(&self) {
         let lines = match &self.last {
-            None => vec![Line { text: "Reading...".into(), level: 0 }],
+            None => vec![Line::text("Reading...", 0)],
             Some(s) => {
                 let (metrics, compact) = match self.cfg.display_mode {
                     DisplayMode::Widget => (&self.cfg.widget_metrics, false),
@@ -588,11 +608,17 @@ impl App {
                     DisplayMode::Taskbar => (&self.cfg.taskbar_metrics, true),
                 };
                 let mut out = Vec::new();
+                if !compact {
+                    out.push(Line::pair(panel::Kind::Heading, "Resource Monitor", "", 0));
+                }
                 for m in metrics.iter() {
+                    if !compact {
+                        out.push(Line::pair(panel::Kind::Separator, "", "", 0));
+                    }
                     metric_lines(*m, s, &self.cfg, compact, &mut out);
                 }
-                if out.is_empty() {
-                    out.push(Line { text: "No metrics picked".into(), level: 0 });
+                if metrics.is_empty() {
+                    out.push(Line::text("Nothing picked. Pick under Display.", 0));
                 }
                 out
             }
@@ -610,7 +636,7 @@ impl App {
         }
         let n = panel::monitors().len();
         let Some(ui) = self.act.as_mut() else { return };
-        ui.sync(&self.cfg, n);
+        ui.sync(&self.cfg, n, &self.all_volumes);
         if let Some(id) = select {
             // An alert hidden by the current filter: switch to All.
             let key = ui.filter_key();
@@ -634,11 +660,6 @@ impl App {
     fn push_view(&self) {
         let Some(ui) = &self.act else { return };
         let c = &self.cfg;
-        let mode = match c.display_mode {
-            DisplayMode::Widget => "Showing as: desktop widget.",
-            DisplayMode::Taskbar => "Showing as: taskbar readout.",
-            DisplayMode::Sidebar => "Showing as: screen-edge strip.",
-        };
         let spike = if c.storage_spike {
             format!("On: alert when a folder grows by {} GB within {}.", c.spike_gb, format::window(c.spike_window_secs))
         } else {
@@ -647,11 +668,15 @@ impl App {
         mainwin::set_view(mainwin::View {
             snap: self.last.clone(),
             hist: self.hist.iter().copied().collect(),
+            refresh_secs: c.refresh_secs,
             mem_limit: c.mem_limit,
             cpu_limit: c.cpu_limit,
             disk_limit: c.disk_limit,
-            mode_text: format!("{mode} Change it under Display."),
+            mem_on: c.mem_alert,
+            cpu_on: c.cpu_alert,
+            disk_on: c.disk_alert,
             spike_text: spike,
+            recent: self.entries.iter().take(3).map(|e| (e.title.clone(), e.at)).collect(),
         });
         ui.invalidate();
     }
@@ -659,7 +684,7 @@ impl App {
     fn sync_main(&mut self) {
         let n = panel::monitors().len();
         if let Some(ui) = self.act.as_mut() {
-            ui.sync(&self.cfg, n);
+            ui.sync(&self.cfg, n, &self.all_volumes);
         }
         self.push_view();
     }
@@ -670,14 +695,15 @@ impl App {
         let ui = self.act.as_ref()?;
         match (id, code) {
             (ID_NAV, LBN_SELCHANGE) => {
-                if let Some(p) = ui.nav_index() {
-                    if let Some(ui) = self.act.as_mut() {
-                        ui.set_page(p);
-                    }
-                    self.push_view();
+                // The blank gap in the list puts the selection back.
+                let p = ui.nav_index().unwrap_or(ui.page);
+                if let Some(ui) = self.act.as_mut() {
+                    ui.set_page(p);
                 }
+                self.push_view();
                 return None;
             }
+            (ID_WELCOME, BN_CLICKED) => return Some(Deferred::ChooseDisplay(self.cfg.display_mode)),
             (ID_FILTER, CBN_SELCHANGE) => {
                 self.refill_activity(None);
                 return None;
@@ -717,6 +743,28 @@ impl App {
             (ID_OPACITY, CBN_SELCHANGE) => c.widget_opacity = combo.and_then(|i| OPACITIES.get(i)).copied().unwrap_or(c.widget_opacity),
             (x, BN_CLICKED) if (ID_TB_CPU..ID_TB_CPU + 4).contains(&x) => {
                 picks::toggle_taskbar_metric(&mut c.taskbar_metrics, METRICS[(x - ID_TB_CPU) as usize]);
+            }
+            (x, BN_CLICKED) if (ID_SHOW_CPU..ID_SHOW_CPU + 4).contains(&x) => {
+                // One choice for both the widget and the strip. The last
+                // one can't be turned off, or they would show nothing.
+                let m = METRICS[(x - ID_SHOW_CPU) as usize];
+                let on = c.widget_metrics.contains(&m);
+                if !(on && c.widget_metrics.len() == 1) {
+                    for list in [&mut c.widget_metrics, &mut c.sidebar_metrics] {
+                        list.retain(|y| *y != m);
+                        if !on {
+                            list.push(m);
+                            // Keep the usual order: CPU, memory, network, disk.
+                            list.sort_by_key(|y| METRICS.iter().position(|z| z == y));
+                        }
+                    }
+                }
+            }
+            (x, BN_CLICKED) if (ID_DRIVE..ID_DRIVE + MAX_DRIVES as i32).contains(&x) => {
+                if let Some(id) = self.act.as_ref().and_then(|u| u.drive_id(x)) {
+                    let on = c.monitors_volume(&id);
+                    c.set_volume_monitored(&id, !on);
+                }
             }
             (ID_EDGE, CBN_SELCHANGE) => c.sidebar_edge = if combo == Some(0) { Edge::Left } else { Edge::Right },
             (ID_WIDTH, CBN_SELCHANGE) => c.sidebar_width = combo.and_then(|i| WIDTHS.get(i)).copied().unwrap_or(c.sidebar_width),
@@ -975,7 +1023,8 @@ fn run_deferred(d: Deferred) {
         Deferred::Url(u) => system::open_url(&u),
         Deferred::ChooseDisplay(current) => {
             // The dialog runs with no borrow held; the pick is applied after.
-            if let Some(m) = ask_display_mode(current) {
+            let (inst, owner) = with(|a| (a.inst, a.act.as_ref().map(|u| u.hwnd).unwrap_or(std::ptr::null_mut()))).unwrap_or((std::ptr::null_mut(), std::ptr::null_mut()));
+            if let Some(m) = welcome::ask(inst, current, owner) {
                 if let Some(id) = MODES.iter().position(|x| *x == m) {
                     with(|a| a.command(ID_MODE + id as u16));
                 }
@@ -1043,44 +1092,44 @@ fn level(value: f64, limit: u32, on: bool) -> u8 {
 }
 
 fn metric_lines(m: Metric, s: &Snapshot, c: &Settings, compact: bool, out: &mut Vec<Line>) {
+    use panel::Kind;
     let color = c.taskbar_color_on_limit || !compact;
-    match m {
-        Metric::Cpu => out.push(Line {
-            text: format!("CPU  {}", format::percent(s.cpu_percent)),
-            level: level(s.cpu_percent, c.cpu_limit, color),
-        }),
-        Metric::Ram => out.push(Line {
-            text: if compact {
-                format!("RAM  {}", format::percent(s.mem_percent()))
-            } else {
-                format!("RAM  {}   {} free", format::percent(s.mem_percent()), format::bytes(s.mem_free()))
-            },
-            level: level(s.mem_percent(), c.mem_limit, color),
-        }),
-        Metric::Net => out.push(Line {
-            text: if compact {
-                format!("\u{2193} {}", format::mbps(s.net_down_bps))
-            } else {
-                format!("Net  \u{2193} {}   \u{2191} {}", format::mbps(s.net_down_bps), format::mbps(s.net_up_bps))
-            },
-            level: 0,
-        }),
-        Metric::Disk => {
-            if compact {
+    if compact {
+        // The taskbar readout: only the numbers, each with its short name.
+        match m {
+            Metric::Cpu => out.push(Line::text(format!("CPU {}", format::percent(s.cpu_percent)), level(s.cpu_percent, c.cpu_limit, color))),
+            Metric::Ram => out.push(Line::text(format!("RAM {}", format::percent(s.mem_percent())), level(s.mem_percent(), c.mem_limit, color))),
+            Metric::Net => out.push(Line::text(format!("\u{2193} {}", format::mbps(s.net_down_bps)), 0)),
+            Metric::Disk => {
                 // The fullest drive is the one worth a glance.
                 if let Some(v) = s.volumes.iter().max_by(|a, b| a.used_percent().total_cmp(&b.used_percent())) {
-                    out.push(Line {
-                        text: format!("{} {}", v.id, format::percent(v.used_percent())),
-                        level: level(v.used_percent(), c.disk_limit, color),
-                    });
+                    out.push(Line::text(format!("{} {}", v.id, format::percent(v.used_percent())), level(v.used_percent(), c.disk_limit, color)));
                 }
-            } else {
-                for v in &s.volumes {
-                    out.push(Line {
-                        text: format!("{}  {} used   {} free", v.id, format::percent(v.used_percent()), format::bytes(v.free)),
-                        level: level(v.used_percent(), c.disk_limit, color),
-                    });
-                }
+            }
+        }
+        return;
+    }
+    // The widget and the strip. Each number has its own row with the value
+    // on the right, so nothing is cut off even on the 180 px strip.
+    match m {
+        Metric::Cpu => out.push(Line::pair(Kind::Label, "CPU", format::percent(s.cpu_percent), level(s.cpu_percent, c.cpu_limit, color))),
+        Metric::Ram => {
+            out.push(Line::pair(Kind::Label, "Memory", format::percent(s.mem_percent()), level(s.mem_percent(), c.mem_limit, color)));
+            out.push(Line::pair(Kind::Sub, "Free", format::bytes(s.mem_free()), 0));
+        }
+        Metric::Net => {
+            out.push(Line::pair(Kind::Label, "Network", "", 0));
+            out.push(Line::pair(Kind::Text, "\u{2193} Down", format::mbps(s.net_down_bps), 0));
+            out.push(Line::pair(Kind::Text, "\u{2191} Up", format::mbps(s.net_up_bps), 0));
+        }
+        Metric::Disk => {
+            out.push(Line::pair(Kind::Label, "Disks", "", 0));
+            if s.volumes.is_empty() {
+                out.push(Line::pair(Kind::Sub, "None monitored", "", 0));
+            }
+            for v in &s.volumes {
+                out.push(Line::pair(Kind::Text, v.id.clone(), format!("{} used", format::percent(v.used_percent())), level(v.used_percent(), c.disk_limit, color)));
+                out.push(Line::pair(Kind::Sub, "Free", format::bytes(v.free), 0));
             }
         }
     }
@@ -1161,6 +1210,11 @@ enum UiEvent {
     Resize,
     Dpi,
     Command(i32, u32),
+    /// Scroll a settings page by this many pixels, or to a spot.
+    Scroll(i32),
+    ScrollTo(i32),
+    /// A card on the Overview was clicked: open that screen.
+    Nav(usize),
     Closed,
 }
 
@@ -1179,6 +1233,25 @@ fn ui_event(e: UiEvent) {
             None
         }
         UiEvent::Command(id, code) => a.ui_command(id, code),
+        UiEvent::Scroll(dy) => {
+            if let Some(ui) = a.act.as_mut() {
+                ui.scroll_by(dy);
+            }
+            None
+        }
+        UiEvent::ScrollTo(y) => {
+            if let Some(ui) = a.act.as_mut() {
+                ui.scroll_to(y);
+            }
+            None
+        }
+        UiEvent::Nav(page) => {
+            if let Some(ui) = a.act.as_mut() {
+                ui.set_page(page);
+            }
+            a.push_view();
+            None
+        }
         UiEvent::Closed => {
             if let Some(ui) = a.act.take() {
                 ui.destroy_fonts();

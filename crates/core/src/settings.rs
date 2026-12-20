@@ -3,7 +3,8 @@
 
 use serde::{Deserialize, Serialize};
 
-pub const SCHEMA_VERSION: u32 = 1;
+/// 2: network is off by default in the widget and strip (Arif, 20 Dec).
+pub const SCHEMA_VERSION: u32 = 2;
 
 /// Refresh choices offered in Settings (seconds).
 pub const REFRESH_CHOICES: [u32; 4] = [1, 3, 5, 10];
@@ -89,6 +90,9 @@ pub struct Settings {
     pub mem_spike: bool,
     pub cpu_spike: bool,
     pub ignored_folders: Vec<String>,
+    /// Drives the user turned off ("C:", or a mount point on Mac). Everything
+    /// else is watched, so a new drive starts on.
+    pub hidden_volumes: Vec<String>,
     /// Opt-in: run elevated so spikes can name the app (Windows only).
     pub admin_mode: bool,
 
@@ -105,20 +109,20 @@ impl Default for Settings {
             schema_version: SCHEMA_VERSION,
             refresh_secs: 3,
             start_with_os: true,
-            tray_shows: TrayShows::Cpu,
+            tray_shows: TrayShows::IconOnly,
             display_mode: DisplayMode::Widget,
             display_chosen: false,
             widget_on_top: true,
             widget_opacity: 85,
             widget_click_through: false,
             widget_pos: None,
-            widget_metrics: vec![Metric::Cpu, Metric::Ram, Metric::Net, Metric::Disk],
+            widget_metrics: vec![Metric::Cpu, Metric::Ram, Metric::Disk],
             taskbar_metrics: vec![Metric::Cpu, Metric::Ram],
             taskbar_color_on_limit: true,
             sidebar_edge: Edge::Right,
             sidebar_width: 240,
             sidebar_monitor: 0,
-            sidebar_metrics: vec![Metric::Cpu, Metric::Ram, Metric::Net, Metric::Disk],
+            sidebar_metrics: vec![Metric::Cpu, Metric::Ram, Metric::Disk],
             notifications: true,
             mem_alert: true,
             mem_limit: 80,
@@ -132,6 +136,7 @@ impl Default for Settings {
             mem_spike: false,
             cpu_spike: false,
             ignored_folders: Vec::new(),
+            hidden_volumes: Vec::new(),
             admin_mode: false,
             share_data: true,
             consent: Consent::Unknown,
@@ -161,6 +166,24 @@ impl Settings {
     /// Bring older schemas up to date. Version 0 means a file written before
     /// versioning existed; serde defaults already filled the new fields.
     pub fn migrate(&mut self) {
+        if self.schema_version < 2 {
+            // Network was on by default, and there was no screen to turn it
+            // off, so files from before version 2 lose it. It can be turned
+            // back on under Display.
+            self.widget_metrics.retain(|m| *m != Metric::Net);
+            self.sidebar_metrics.retain(|m| *m != Metric::Net);
+            // A list that was only network would show nothing.
+            for list in [&mut self.widget_metrics, &mut self.sidebar_metrics] {
+                if list.is_empty() {
+                    *list = vec![Metric::Cpu, Metric::Ram, Metric::Disk];
+                }
+            }
+            // The tray icon is the Mecres icon from version 2 (Arif, 20 Dec).
+            // The live number is still one setting away.
+            if self.tray_shows == TrayShows::Cpu {
+                self.tray_shows = TrayShows::IconOnly;
+            }
+        }
         if self.schema_version < SCHEMA_VERSION {
             self.schema_version = SCHEMA_VERSION;
         }
@@ -186,6 +209,19 @@ impl Settings {
         self.taskbar_metrics.truncate(crate::picks::TASKBAR_MAX);
     }
 
+    /// Whether this drive is monitored (shown, alerted on, watched).
+    pub fn monitors_volume(&self, id: &str) -> bool {
+        !self.hidden_volumes.iter().any(|h| h.eq_ignore_ascii_case(id))
+    }
+
+    /// Turns one drive on or off.
+    pub fn set_volume_monitored(&mut self, id: &str, on: bool) {
+        self.hidden_volumes.retain(|h| !h.eq_ignore_ascii_case(id));
+        if !on {
+            self.hidden_volumes.push(id.to_string());
+        }
+    }
+
     /// Whether usage data and crash reports may be sent right now.
     pub fn may_send_data(&self, needs_consent: bool) -> bool {
         if !self.share_data {
@@ -203,6 +239,8 @@ fn merge_fields(text: &str) -> Settings {
     let Ok(Value::Object(mut merged)) = serde_json::to_value(Settings::default()) else {
         return Settings::default();
     };
+    // A file with no version number is older than versioning: version 0.
+    merged.insert("schema_version".into(), Value::from(0));
     for (k, v) in user {
         if !merged.contains_key(&k) {
             continue; // Unknown field, maybe from a newer version: ignore.
@@ -249,6 +287,46 @@ mod tests {
         assert!(!s.beta);
         assert!(s.share_data);
         assert_eq!(s.taskbar_metrics.len(), 2);
+    }
+
+    #[test]
+    fn drives_on_by_default_and_can_be_turned_off() {
+        let mut s = Settings::default();
+        assert!(s.monitors_volume("C:"));
+        assert!(s.monitors_volume("Z:")); // A drive seen for the first time is on.
+        s.set_volume_monitored("G:", false);
+        assert!(!s.monitors_volume("g:"));
+        s.set_volume_monitored("G:", false);
+        assert_eq!(s.hidden_volumes.len(), 1);
+        s.set_volume_monitored("g:", true);
+        assert!(s.monitors_volume("G:"));
+        assert!(s.hidden_volumes.is_empty());
+        let back = Settings::from_json(&{ let mut t = Settings::default(); t.set_volume_monitored("D:", false); t.to_json() });
+        assert!(!back.monitors_volume("D:"));
+    }
+
+    #[test]
+    fn network_off_by_default_and_for_old_files() {
+        let d = Settings::default();
+        assert!(!d.widget_metrics.contains(&Metric::Net));
+        assert!(!d.sidebar_metrics.contains(&Metric::Net));
+        let old = Settings::from_json(r#"{"schema_version":1,"widget_metrics":["cpu","ram","net","disk"],"sidebar_metrics":["net"]}"#);
+        assert_eq!(old.widget_metrics, vec![Metric::Cpu, Metric::Ram, Metric::Disk]);
+        assert_eq!(old.sidebar_metrics, vec![Metric::Cpu, Metric::Ram, Metric::Disk]);
+        let unversioned = Settings::from_json(r#"{"widget_metrics":["net","cpu"]}"#);
+        assert_eq!(unversioned.widget_metrics, vec![Metric::Cpu]);
+        // Turned back on after the change, it stays on.
+        let new = Settings::from_json(r#"{"schema_version":2,"widget_metrics":["net"]}"#);
+        assert_eq!(new.widget_metrics, vec![Metric::Net]);
+        assert_eq!(new.schema_version, SCHEMA_VERSION);
+    }
+
+    #[test]
+    fn tray_icon_is_the_mecres_icon_by_default() {
+        assert_eq!(Settings::default().tray_shows, TrayShows::IconOnly);
+        assert_eq!(Settings::from_json(r#"{"schema_version":1,"tray_shows":"cpu"}"#).tray_shows, TrayShows::IconOnly);
+        assert_eq!(Settings::from_json(r#"{"schema_version":1,"tray_shows":"ram"}"#).tray_shows, TrayShows::Ram);
+        assert_eq!(Settings::from_json(r#"{"schema_version":2,"tray_shows":"cpu"}"#).tray_shows, TrayShows::Cpu);
     }
 
     #[test]
