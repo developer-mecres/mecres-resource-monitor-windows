@@ -21,6 +21,7 @@ fn main() {
         println!("cargo:rustc-link-arg-bins={}", res_path.display());
     }
     println!("cargo:rerun-if-env-changed=MRM_SEMGREP_DATE");
+    println!("cargo:rerun-if-env-changed=MRM_VERSION");
 }
 
 const RT_ICON: u16 = 3;

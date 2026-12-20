@@ -1,5 +1,9 @@
-# Push a tag such as v2026.12.19 to build a release. Mark it as a
-# pre-release on GitHub to make it a beta. The scan date shown on the
+# Push a tag such as v2026.12.21 (or v2026.12.21.2 for a second build that
+# day) to build a draft release. Publish the draft on GitHub to ship it to
+# everyone with "Install updates automatically" on; tick "Set as a
+# pre-release" first to ship it to beta users only. The app installs only
+# MecresResourceMonitor.exe whose SHA-256 matches SHA256SUMS.txt (and
+# GitHub's own digest), both attached here. The scan date shown on the
 # About screen is stamped here, after the security scan passes.
 name: Release
 on:
@@ -22,15 +26,27 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --workspace --locked
-      - name: Build with scan date
+      - name: Build with the tag's version and the scan date
         shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
+          # The app compares this version with the newest release, so it must
+          # be the tag's, or it would update itself again and again.
+          if ($env:TAG -notmatch '^v\d{4}\.\d{2}\.\d{2}(\.\d{1,4})?$') { throw "Tag must look like v2026.12.21 or v2026.12.21.2, not $env:TAG" }
+          $env:MRM_VERSION = $env:TAG.Substring(1)
           $env:MRM_SEMGREP_DATE = (Get-Date -Format "d MMM yyyy")
           cargo build --release --locked
+      - name: Checksum file
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash target/release/MecresResourceMonitor.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  MecresResourceMonitor.exe" | Out-File -Encoding ascii -NoNewline target/release/SHA256SUMS.txt
+          Get-Content target/release/SHA256SUMS.txt
       - name: Draft release with the exe
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
         shell: pwsh
-        run: gh release create "$env:TAG" target/release/MecresResourceMonitor.exe --draft --title "$env:TAG" --notes "Built from $env:SHA."
+        run: gh release create "$env:TAG" target/release/MecresResourceMonitor.exe target/release/SHA256SUMS.txt --draft --title "$env:TAG" --notes "Built from $env:SHA."
