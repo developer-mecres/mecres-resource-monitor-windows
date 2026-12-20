@@ -41,7 +41,10 @@ impl Tray {
         // SAFETY: shared system icon; never destroyed.
         let icon = made.unwrap_or_else(|| unsafe { LoadIconW(std::ptr::null_mut(), IDI_APPLICATION) });
         let mut d = base(self.hwnd);
-        d.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
+        // No NIF_SHOWTIP: Windows then sends NIN_POPUPOPEN and NIN_POPUPCLOSE,
+        // and the app shows its own card with the top processes. The plain
+        // tip text is still set for screen readers.
+        d.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
         d.uCallbackMessage = WM_TRAY;
         d.hIcon = icon;
         copy_wide(&mut d.szTip, "Mecres Resource Monitor");
@@ -60,7 +63,7 @@ impl Tray {
 
     pub fn update(&mut self, icon_text: &str, tip: &str) {
         let mut d = base(self.hwnd);
-        d.uFlags = NIF_TIP | NIF_SHOWTIP;
+        d.uFlags = NIF_TIP;
         copy_wide(&mut d.szTip, tip);
         let new_icon = if icon_text != self.shown_text { make_icon(icon_text) } else { None };
         if let Some(i) = new_icon {

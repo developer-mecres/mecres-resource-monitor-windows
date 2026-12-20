@@ -11,6 +11,7 @@ pub mod alerts;
 pub mod consent;
 pub mod format;
 pub mod picks;
+pub mod procs;
 pub mod rates;
 pub mod settings;
 pub mod spike;
