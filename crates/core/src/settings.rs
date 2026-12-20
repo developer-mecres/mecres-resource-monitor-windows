@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// 2: network is off by default in the widget and strip (Arif, 20 Dec).
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 3;
 
 /// Refresh choices offered in Settings (seconds).
 pub const REFRESH_CHOICES: [u32; 4] = [1, 3, 5, 10];
@@ -184,6 +184,11 @@ impl Settings {
                 self.tray_shows = TrayShows::IconOnly;
             }
         }
+        if self.schema_version < 3 {
+            // The welcome window with previews is new: show it once after
+            // the update, also to people who already picked a display.
+            self.display_chosen = false;
+        }
         if self.schema_version < SCHEMA_VERSION {
             self.schema_version = SCHEMA_VERSION;
         }
@@ -337,6 +342,8 @@ mod tests {
         let mut s = Settings::default();
         s.display_chosen = true;
         assert!(Settings::from_json(&s.to_json()).display_chosen);
+        // Files from before the welcome window ask once more.
+        assert!(!Settings::from_json(r#"{"schema_version":2,"display_chosen":true}"#).display_chosen);
     }
 
     #[test]
