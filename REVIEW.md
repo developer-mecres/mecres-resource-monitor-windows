@@ -70,6 +70,8 @@ looks right. See "Edge cases not verified" at the end.
 | 27 | Security | The release pipeline. | **Checked**: workflows use read-only tokens except the release job; tag names reach shell commands only through environment variables (no script injection). |
 | 31 | Functionality (found by Arif on his PC, 20 Dec) | Nothing asked how to show the numbers, and the choice was hidden in a "Display" submenu of the tray menu, whose icon Windows 11 hides by default. | **Fixed**: a first-run question with the three choices; the choices now sit at the top of the right-click menu, plus "Help me choose..."; a first-run notification says where the icon is. Existing installs get the question once on their next start. |
 | 32 | Functionality (found by Arif on his PC, 20 Dec) | The mockup's screens weren't in the app: only the tray menu and an Activity window, with no main window showing RAM, CPU, network and disks, and no way to reach one. | **Fixed**: a main window with all ten screens (Overview, Activity, Memory, CPU, Network, Disks, Display, Settings, Help and support, About). It opens on start, from a click on the tray icon, and from the menu. Settings and Display have every option from the mockup, including the alert limits and spike size. |
+| 33 | Functionality (found by Arif on his PC, 20 Dec) | The 180 px strip cut off the upload speed and drives' free space, and a long Google Drive name cut off the free space on the Overview disk card. | **Fixed**: in the widget and strip every number has its own row with the value drawn first, right-aligned, so only a long name is ever shortened. On the Overview and Disks screens the free space is measured and drawn first, then the name fills what is left. |
+| 34 | Design (Arif, 20 Dec) | The main window didn't look like the mockup: plain controls, no left list styling, no cards. | **Fixed**: 240 px list with the mockup's icons and blue marker, light panel with a rounded corner, white cards with 8 px corners, the mockup's colours and Segoe UI Variable, the four coloured Overview cards with graphs, and a title bar in the same grey on Windows 11. Settings pages scroll when the window is short. |
 | 28 | Known limit | The taskbar readout is a separate window placed over the taskbar (Windows 11 has no supported way to add to the taskbar). Clicking the taskbar can cover it until the next refresh, it only appears on the main monitor's taskbar, and it can overlap pinned icons when the taskbar is full. | Open, by design. Needs a check on a real Windows 11 machine. |
 | 29 | Known limit | A spike can only name the folder, not the app that wrote it. Naming the app needs admin rights (ETW or the USN journal). | Open: admin mode is not built yet. |
 | 30 | Known limit | Drives mounted in a folder (no drive letter) and network drives are not shown. | Open, on purpose: network drives can freeze the readout when the server is away. |
@@ -92,8 +94,8 @@ unknown keys, paths, card-like numbers, NaN.
 
 ## Edge cases not verified (need a real Windows PC)
 
-1. How the main window's ten screens look, and Tab moving between
-   controls. How the widget, taskbar readout and sidebar look at 100%, 125%, 150% and
+1. How the main window's ten screens and the welcome window look next to
+   the mockup, scrolling on short windows, and Tab moving between controls. How the widget, taskbar readout and sidebar look at 100%, 125%, 150% and
    200% scaling, and on 1366x768, 1920x1080, 2560x1440 and 4K screens.
 2. The taskbar readout with the taskbar on the left, top or right, set to
    auto-hide, or with many pinned apps; and on Windows 10 versus 11.

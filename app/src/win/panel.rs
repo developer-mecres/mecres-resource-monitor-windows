@@ -22,11 +22,49 @@ const CLASS: &str = "MecresResourceMonitorPanel";
 const BG: u32 = 0x00_30_24_1F; // BGR
 const FG: u32 = 0x00_F2_EE_EA;
 
-#[derive(Clone)]
+const MUTED: u32 = 0x00_B4_AA_A3;
+const RULE: u32 = 0x00_4A_3E_38;
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Kind {
+    /// The Mecres icon and the app's name (widget and strip only).
+    Heading,
+    /// A thin line between CPU, memory, network and disk.
+    Separator,
+    /// A section's name, small and grey, with the value on the right.
+    Label,
+    /// A normal row.
+    Text,
+    /// A small grey row under a value.
+    Sub,
+}
+
+#[derive(Clone, Debug)]
 pub struct Line {
     pub text: String,
+    /// Drawn right-aligned; the left text is the part that gets cut short.
+    pub right: String,
     /// 0 normal, 1 near limit, 2 over limit.
     pub level: u8,
+    pub kind: Kind,
+}
+
+impl Line {
+    pub fn text(text: impl Into<String>, level: u8) -> Line {
+        Line { text: text.into(), right: String::new(), level, kind: Kind::Text }
+    }
+    pub fn pair(kind: Kind, text: impl Into<String>, right: impl Into<String>, level: u8) -> Line {
+        Line { text: text.into(), right: right.into(), level, kind }
+    }
+    fn height(&self, d: i32) -> i32 {
+        scale(match self.kind {
+            Kind::Heading => 34,
+            Kind::Separator => 13,
+            Kind::Label => 24,
+            Kind::Text => 21,
+            Kind::Sub => 18,
+        }, d)
+    }
 }
 
 pub fn register_class(inst: windows_sys::Win32::Foundation::HINSTANCE) {
@@ -147,8 +185,9 @@ pub fn monitors() -> Vec<(HMONITOR, RECT, RECT)> {
     out.into_iter().map(|(m, r, wk, _)| (m, r, wk)).collect()
 }
 
-pub fn content_height(lines: usize, dpi: i32) -> i32 {
-    scale(10, dpi) * 2 + scale(20, dpi) * lines.max(1) as i32
+pub fn content_height(lines: &[Line], dpi: i32) -> i32 {
+    let rows: i32 = lines.iter().map(|l| l.height(dpi)).sum();
+    scale(8, dpi) + scale(12, dpi) + rows.max(scale(20, dpi))
 }
 
 /// Puts the window where its mode says. Called on create, on every tick for
@@ -165,9 +204,9 @@ pub fn place(hwnd: HWND, cfg: &Settings, line_count: usize) {
     }
 }
 
-fn place_widget(hwnd: HWND, cfg: &Settings, lines: usize, d: i32) {
+fn place_widget(hwnd: HWND, cfg: &Settings, _lines: usize, d: i32) {
     let wdt = scale(230, d);
-    let hgt = content_height(lines, d);
+    let hgt = content_height(&super::panel_lines(), d);
     let mons = monitors();
     let (x, y) = match cfg.widget_pos {
         // Use the saved spot only if part of the widget is still on a
@@ -362,28 +401,119 @@ unsafe fn paint(hwnd: HWND) {
         DeleteObject(bg);
         let lines = super::panel_lines();
         let d = dpi(hwnd);
-        let taskbar = super::panel_mode() == Some(DisplayMode::Taskbar);
-        let row = if taskbar { (ht / lines.len().max(1) as i32).max(1) } else { scale(20, d) };
-        let px = if taskbar { (row * 2 / 3).clamp(scale(9, d), scale(14, d)) } else { scale(14, d) };
-        let face = w("Segoe UI");
-        let font = CreateFontW(-px, 0, 0, 0, 500, 0, 0, 0, 0, 0, 0, 5, 0, face.as_ptr());
-        let of = SelectObject(mem, font);
-        SetBkMode(mem, TRANSPARENT as i32);
-        let pad = if taskbar { scale(4, d) } else { scale(10, d) };
-        for (i, l) in lines.iter().enumerate() {
-            SetTextColor(mem, match l.level { 2 => 0x0050_60FF, 1 => 0x0040_C0FF, _ => FG });
-            let mut r = RECT { left: pad, top: pad.min(scale(10, d)) * (!taskbar as i32) + row * i as i32, right: wd - pad, bottom: 0 };
-            r.bottom = r.top + row;
-            let mut t: Vec<u16> = l.text.encode_utf16().collect();
-            DrawTextW(mem, t.as_mut_ptr(), t.len() as i32, &mut r,
-                DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+        if super::panel_mode() == Some(DisplayMode::Taskbar) {
+            paint_taskbar(mem, &lines, wd, ht, d);
+        } else {
+            paint_rows(mem, &lines, wd, d);
         }
-        SelectObject(mem, of);
-        DeleteObject(font);
         BitBlt(hdc, 0, 0, wd, ht, mem, 0, 0, SRCCOPY);
         SelectObject(mem, old);
         DeleteObject(bmp);
         DeleteDC(mem);
     }
     EndPaint(hwnd, &ps);
+}
+
+fn color(level: u8, normal: u32) -> u32 {
+    match level {
+        2 => 0x0050_60FF,
+        1 => 0x0040_C0FF,
+        _ => normal,
+    }
+}
+
+unsafe fn font(px: i32, weight: i32) -> HFONT {
+    let face = w(super::style::face(false));
+    CreateFontW(-px, 0, 0, 0, weight, 0, 0, 0, 0, 0, 0, 5, 0, face.as_ptr())
+}
+
+unsafe fn draw(dc: HDC, text: &str, r: RECT, flags: u32) {
+    let mut t: Vec<u16> = text.encode_utf16().collect();
+    let mut r = r;
+    DrawTextW(dc, t.as_mut_ptr(), t.len() as i32, &mut r, flags | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+}
+
+unsafe fn width_of(dc: HDC, text: &str) -> i32 {
+    let t: Vec<u16> = text.encode_utf16().collect();
+    let mut sz = windows_sys::Win32::Foundation::SIZE { cx: 0, cy: 0 };
+    GetTextExtentPoint32W(dc, t.as_ptr(), t.len() as i32, &mut sz);
+    sz.cx
+}
+
+/// The taskbar readout: only the numbers, no heading or lines.
+unsafe fn paint_taskbar(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
+    let row = (ht / lines.len().max(1) as i32).max(1);
+    let px = (row * 2 / 3).clamp(scale(9, d), scale(14, d));
+    let f = font(px, 500);
+    let of = SelectObject(dc, f);
+    SetBkMode(dc, TRANSPARENT as i32);
+    let pad = scale(4, d);
+    for (i, l) in lines.iter().enumerate() {
+        SetTextColor(dc, color(l.level, FG));
+        let r = RECT { left: pad, top: row * i as i32, right: wd - pad, bottom: row * (i as i32 + 1) };
+        draw(dc, &l.text, r, DT_LEFT | DT_END_ELLIPSIS);
+    }
+    SelectObject(dc, of);
+    DeleteObject(f);
+}
+
+/// The widget and the strip: a heading with the Mecres icon, then each
+/// part with a line between them. A value on the right is drawn first, so
+/// on a narrow strip it's a long name that gets cut, never a number.
+unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, d: i32) {
+    let fonts = [font(scale(15, d), 600), font(scale(12, d), 400), font(scale(14, d), 500), font(scale(12, d), 400)];
+    let of = SelectObject(dc, fonts[2]);
+    SetBkMode(dc, TRANSPARENT as i32);
+    let pad = scale(12, d);
+    let mut y = scale(8, d);
+    for l in lines {
+        let h = l.height(d);
+        let r = RECT { left: pad, top: y, right: wd - pad, bottom: y + h };
+        match l.kind {
+            Kind::Separator => {
+                let p = CreatePen(PS_SOLID, 1, RULE);
+                let op = SelectObject(dc, p);
+                MoveToEx(dc, pad, y + h / 2, std::ptr::null_mut());
+                LineTo(dc, wd - pad, y + h / 2);
+                SelectObject(dc, op);
+                DeleteObject(p);
+            }
+            Kind::Heading => {
+                let icon_px = scale(20, d);
+                let icon = super::util::app_icon(icon_px, icon_px, false);
+                let mut left = pad;
+                if !icon.is_null() {
+                    DrawIconEx(dc, pad, y + (h - icon_px) / 2, icon, icon_px, icon_px, 0, std::ptr::null_mut(), DI_NORMAL);
+                    DestroyIcon(icon);
+                    left += icon_px + scale(8, d);
+                }
+                SelectObject(dc, fonts[0]);
+                SetTextColor(dc, FG);
+                draw(dc, &l.text, RECT { left, ..r }, DT_LEFT | DT_END_ELLIPSIS);
+            }
+            _ => {
+                let (f, normal) = match l.kind {
+                    Kind::Label => (fonts[1], MUTED),
+                    Kind::Sub => (fonts[3], MUTED),
+                    _ => (fonts[2], FG),
+                };
+                SelectObject(dc, if l.kind == Kind::Label { fonts[2] } else { f });
+                let mut right_w = 0;
+                if !l.right.is_empty() {
+                    SetTextColor(dc, color(l.level, FG));
+                    right_w = width_of(dc, &l.right).min(r.right - r.left);
+                    draw(dc, &l.right, r, DT_RIGHT);
+                }
+                SelectObject(dc, f);
+                SetTextColor(dc, if l.right.is_empty() { color(l.level, normal) } else { normal });
+                let gap = if right_w > 0 { scale(8, d) } else { 0 };
+                draw(dc, &l.text, RECT { right: r.right - right_w - gap, ..r }, DT_LEFT | DT_END_ELLIPSIS);
+            }
+        }
+        y += h;
+    }
+    SelectObject(dc, of);
+    for f in fonts {
+        DeleteObject(f);
+    }
 }

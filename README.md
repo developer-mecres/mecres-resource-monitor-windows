@@ -32,11 +32,25 @@ You need Windows 10 (version 1709 or later) or Windows 11.
    .\target\release\MecresResourceMonitor.exe
    ```
 
-On first run the app asks how you want to see your numbers: **Desktop
-widget**, **Taskbar readout**, or **Screen-edge strip** (reserves its space
-so maximized windows don't cover it). Then the main window opens. It has the
-screens from the mockup on the left: Overview, Activity, Memory, CPU,
-Network, Disks, Display, Settings, Help and support, and About.
+On first run a welcome window asks how you want to see your numbers:
+**Desktop widget**, **Taskbar readout**, or **Screen-edge strip** (reserves
+its space so maximized windows don't cover it). Picking one shows a preview
+of it and what it means; **Next** confirms. Display > See previews shows it
+again. Then the main window opens, laid out like the mockup: the screens on
+the left (Overview, Activity, Memory, CPU, Network, Disks, Display modes, and
+Help and support, About and Settings at the bottom), and white cards on a
+light panel on the right.
+
+- The widget and strip show a heading with the Mecres icon and a line
+  between CPU, memory, network and disk. The taskbar readout shows only the
+  numbers (for example "CPU 23%").
+- Network is off by default in the widget and strip; turn it on under
+  Display > Widget and strip show.
+- Settings > Drives to monitor lists every drive. All are on, and new ones
+  start on. A drive turned off leaves the screens, the readouts, the alerts
+  and the growth tracking.
+- The tray icon is the Mecres icon. Settings > Tray icon shows can put a
+  live number there instead.
 
 After that the app lives in the notification area next to the clock.
 Click its icon to open the main window; right-click it (or the widget) for
