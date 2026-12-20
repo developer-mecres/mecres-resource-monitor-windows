@@ -22,6 +22,22 @@ jobs:
       - name: Size of the exe
         shell: pwsh
         run: (Get-Item target/release/MecresResourceMonitor.exe).Length
+      - name: Check the exe needs no other files
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -products * -find "VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+          $out = & $dumpbin /nologo /dependents target/release/MecresResourceMonitor.exe
+          $dlls = $out | Where-Object { $_ -match '^\s+\S+\.dll\s*$' } | ForEach-Object { $_.Trim().ToLower() }
+          "Imported DLLs:"; $dlls
+          # Any of these would mean a C runtime or library that Windows doesn't ship.
+          $bad = $dlls | Where-Object { $_ -match '^(vcruntime|msvcp|ucrtbase|api-ms-win-crt-|concrt|libgcc|libstdc|libwinpthread)' }
+          if ($bad) { throw "The exe needs files that aren't part of Windows: $($bad -join ', ')" }
+          # Everything else must be a DLL that every Windows 10 and 11 PC has.
+          $system = 'kernel32.dll','user32.dll','gdi32.dll','shell32.dll','advapi32.dll','iphlpapi.dll','ntdll.dll','ws2_32.dll','bcrypt.dll','bcryptprimitives.dll','ole32.dll','oleaut32.dll','comctl32.dll','shlwapi.dll','uxtheme.dll','userenv.dll','secur32.dll','crypt32.dll'
+          $unknown = $dlls | Where-Object { ($system -notcontains $_) -and ($_ -notmatch '^api-ms-win-core-') }
+          if ($unknown) { throw "Unexpected DLLs: $($unknown -join ', ')" }
+          "OK: only Windows' own DLLs. The exe is the only file needed."
       - name: Smoke test (starts, stays up, memory use)
         shell: pwsh
         run: |
