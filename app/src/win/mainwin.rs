@@ -1411,16 +1411,18 @@ unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
     let r = g.alerts;
     c.card(r, CARD, BORDER, 1);
     c.text(c.h2, TEXT, RECT { left: r.left + s(16), top: r.top + s(14), right: r.right - s(16), bottom: r.top + s(38) }, "Alerts", 0);
-    let mut over: Vec<String> = Vec::new();
+    // A short title and the limit on the line under it, so neither is cut
+    // in the narrow Alerts card.
+    let mut over: Vec<(String, String)> = Vec::new();
     if v.mem_on && snap.mem_percent() > v.mem_limit as f64 {
-        over.push(format!("Memory is {}, over your {}% limit", format::percent(snap.mem_percent()), v.mem_limit));
+        over.push((format!("Memory {}", format::percent(snap.mem_percent())), format!("Over your {}% limit", v.mem_limit)));
     }
     if v.cpu_on && snap.cpu_percent > v.cpu_limit as f64 {
-        over.push(format!("CPU is {}, over your {}% limit", format::percent(snap.cpu_percent), v.cpu_limit));
+        over.push((format!("CPU {}", format::percent(snap.cpu_percent)), format!("Over your {}% limit", v.cpu_limit)));
     }
     if v.disk_on {
         for vol in snap.volumes.iter().filter(|x| x.used_percent() > v.disk_limit as f64) {
-            over.push(format!("{} is {} full", vol.id, format::percent(vol.used_percent())));
+            over.push((format!("{} {} full", vol.id, format::percent(vol.used_percent())), format!("Over your {}% limit", v.disk_limit)));
         }
     }
     let mut y = r.top + s(48);
@@ -1432,18 +1434,20 @@ unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
         c.text(c.small, MUTED, RECT { left: b.left + s(34), top: b.top + s(28), right: b.right - s(8), bottom: b.bottom - s(4) }, sub, 0);
     };
     if over.is_empty() {
-        box_(y, OK_BG, DISK_GREEN, "Memory, CPU and drives are fine", "Nothing is over your limits right now.");
+        box_(y, OK_BG, DISK_GREEN, "All within your limits", "Memory, CPU and drives are fine.");
         y += s(62);
     } else {
-        for o in over.iter().take(2) {
-            box_(y, WARN_BG, WARN_FG, o, "Change limits in Settings.");
+        for (t, sub) in over.iter().take(2) {
+            box_(y, WARN_BG, WARN_FG, t, sub);
             y += s(62);
         }
     }
     if let Some((t, at)) = v.recent.first() {
         if y + s(40) < r.bottom {
             c.text(c.small, MUTED, RECT { left: r.left + s(16), top: y + s(4), right: r.right - s(16), bottom: y + s(22) }, &format!("Last alert, {}", local_time_text(*at)), 0);
-            c.text(c.body, TEXT, RECT { left: r.left + s(16), top: y + s(22), right: r.right - s(16), bottom: y + s(42) }, t, 0);
+            // Up to three lines, so a long alert title is not cut off.
+            let bottom = (y + s(22) + s(60)).min(r.bottom - s(8));
+            c.text(c.body, TEXT, RECT { left: r.left + s(16), top: y + s(22), right: r.right - s(16), bottom }, t, DT_WORDBREAK | DT_END_ELLIPSIS);
         }
     }
 }

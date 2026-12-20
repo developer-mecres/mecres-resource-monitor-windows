@@ -20,6 +20,11 @@ pub const GB: u64 = 1024 * 1024 * 1024;
 pub const ATTRIBUTION_SHARE: f64 = 0.70;
 /// Below this share of the drop, the watcher saw too little to name a folder.
 pub const MIN_COVERAGE: f64 = 0.50;
+/// After a spike on a drive, the same drive alerts again within this time
+/// only if it lost another full limit beyond where it was at the alert.
+/// Cloud drives (Google Drive, OneDrive) fill and empty their cache in
+/// waves, and each wave looked like a new spike (Arif's laptop, 20 Dec).
+pub const REPEAT_SECS: u64 = 10 * 60;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Growth {
@@ -48,6 +53,8 @@ pub struct SpikeDetector {
     free: HashMap<String, VecDeque<(u64, u64)>>,
     growth: VecDeque<Growth>,
     last_at: Option<u64>,
+    /// Per drive: when it last alerted and its free space then.
+    alerted: HashMap<String, (u64, u64)>,
 }
 
 impl SpikeDetector {
@@ -71,6 +78,7 @@ impl SpikeDetector {
             if now < prev || now - prev > MAX_GAP_SECS {
                 self.free.clear();
                 self.growth.clear();
+                self.alerted.clear();
             }
         }
         self.last_at = Some(now);
@@ -84,6 +92,7 @@ impl SpikeDetector {
         let limit = cfg.spike_gb as u64 * GB;
         let live: Vec<String> = s.volumes.iter().map(|v| v.id.clone()).collect();
         self.free.retain(|k, _| live.contains(k));
+        self.alerted.retain(|k, (at, _)| live.contains(k) && now.saturating_sub(*at) < REPEAT_SECS && *at <= now);
 
         for v in &s.volumes {
             let hist = self.free.entry(v.id.clone()).or_default();
@@ -98,6 +107,14 @@ impl SpikeDetector {
             let drop = max_free.saturating_sub(v.free);
             if drop < limit {
                 continue;
+            }
+            if let Some((_, free_then)) = self.alerted.get(&v.id) {
+                // A cache wave that comes back down to where it was: not new.
+                if v.free.saturating_add(limit) > *free_then {
+                    hist.clear();
+                    hist.push_back((now, v.free));
+                    continue;
+                }
             }
             let (folder, app) = attribute(
                 self.growth.iter().filter(|g| g.volume == v.id && g.at >= keep_from),
@@ -138,11 +155,16 @@ impl SpikeDetector {
                 },
                 info,
             ));
+            self.alerted.insert(v.id.clone(), (now, v.free));
             // Start a fresh baseline so the same drop doesn't fire again.
             hist.clear();
             hist.push_back((now, v.free));
             self.growth.retain(|g| g.volume != v.id);
         }
+        // Two drives can show the same folder (a cloud drive mounted twice):
+        // one alert for it.
+        let mut seen = std::collections::HashSet::new();
+        out.retain(|(a, _)| seen.insert(a.title.clone()));
         out
     }
 }
@@ -218,6 +240,37 @@ fn is_within(path: &str, folder: &str) -> bool {
     }
     let windows = path.contains('\\') || folder.contains('\\');
     a.iter().zip(b.iter()).all(|(x, y)| if windows { x.eq_ignore_ascii_case(y) } else { x == y })
+}
+
+#[cfg(test)]
+mod repeat_tests {
+    use super::*;
+    use crate::{Snapshot, Volume};
+
+    fn snap(at: u64, free: u64) -> Snapshot {
+        Snapshot { at, volumes: vec![Volume { id: "G:".into(), label: "Google Drive (G:)".into(), free, total: 100 * GB }], ..Default::default() }
+    }
+
+    #[test]
+    fn cloud_cache_waves_alert_once() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        assert!(d.check(&snap(0, 50 * GB), &cfg).is_empty());
+        assert_eq!(d.check(&snap(3, 48 * GB), &cfg).len(), 1);
+        // The cache empties and fills again, three times.
+        let mut t = 6;
+        for _ in 0..3 {
+            assert!(d.check(&snap(t, 50 * GB), &cfg).is_empty());
+            assert!(d.check(&snap(t + 3, 48 * GB), &cfg).is_empty(), "wave at {t} alerted again");
+            t += 6;
+        }
+        // Real growth past the first alert by another full limit alerts again.
+        assert_eq!(d.check(&snap(t, 46 * GB), &cfg).len(), 1);
+        // After the quiet time, a new spike alerts as usual.
+        let later = t + REPEAT_SECS + 3;
+        assert!(d.check(&snap(later, 48 * GB), &cfg).is_empty());
+        assert_eq!(d.check(&snap(later + 3, 45 * GB), &cfg).len(), 1);
+    }
 }
 
 #[cfg(test)]
