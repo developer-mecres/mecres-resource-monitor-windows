@@ -79,10 +79,37 @@ installer: people download the exe from GitHub Releases and run it. A good
 place to keep it is `%LOCALAPPDATA%\Programs\Mecres\`; **Start with
 Windows** points at wherever the exe is.
 
-Updating means replacing that one file, which is how the planned auto-update
-works: download the new exe from GitHub Releases, check its signature, swap
-it in on restart. Releases should be code-signed (not set up yet), or
-Windows SmartScreen warns on first run.
+### Updates
+
+The app updates itself from this repo's GitHub Releases, and from nowhere else.
+
+- It checks 2 minutes after it starts and then once a day (after a failed
+  check: 1 hour, 2, 4 ... up to a day). **Check now** in Settings > Updates,
+  or **Check for updates** in the tray menu, checks at once.
+- **Install updates automatically** (on by default): a new version is
+  downloaded, checked and installed, and the app restarts by itself. Off: the
+  app says a new version is ready, and installs it when you pick **Install**.
+- **Get beta versions** (off by default): also installs pre-releases. Turning
+  it off never goes back to an older version; you stay on the beta until a
+  newer full release comes out.
+- The exe is installed only if it comes from
+  `github.com/developer-mecres/mecres-resource-monitor-windows/releases/download/`
+  over HTTPS (TLS 1.2+), is under 32 MB, has the size GitHub lists, starts
+  like a Windows program, and its SHA-256 matches the release's
+  `SHA256SUMS.txt` and GitHub's own digest (they must agree when both exist).
+- How it swaps: the new exe is saved as `MecresResourceMonitor.exe.new`
+  next to the running one, the running exe is renamed to `.old` (Windows
+  allows renaming a running exe), the new one takes its name, it starts with
+  `--after-update <old pid>` and waits for the old copy to quit. Both
+  leftovers are deleted at the next start. If any step fails, the old exe is
+  put back.
+- If the exe's folder can't be written (for example `C:\Program Files`), the
+  app can't update itself and says so; keep it in a folder of your own, such
+  as `%LOCALAPPDATA%\Programs\Mecres\`.
+
+While this repo is **private**, GitHub answers 404 to the app, so updates
+can't work until the repo is public. Releases aren't code-signed yet, so
+Windows SmartScreen warns on first run (updates aren't affected by that).
 
 ### Where it keeps data
 
@@ -116,11 +143,14 @@ exe and the data folder.
 
 Push a tag like `v2026.12.19`. The release workflow runs Semgrep first and
 stops if it finds any high-risk issue, then builds the exe with the scan
-date stamped into the About box, and creates a draft GitHub release. Mark the
-release as a pre-release to make it a beta.
+date stamped into the About box, and creates a draft GitHub release with the
+exe and `SHA256SUMS.txt`. The tag's version is built into the exe (the app
+compares it with the newest release), so tags must look like `v2026.12.21`,
+or `v2026.12.21.2` for a second build that day. Nobody gets it until you
+publish the draft; tick "Set as a pre-release" first to send it to beta users
+only.
 
 ## Not built yet
 
-See `REVIEW.md` for the full list. In short: the in-app updater download,
-Sentry and PostHog sending, naming the app behind a storage spike (admin
+See `REVIEW.md` for the full list. In short: Sentry and PostHog sending, naming the app behind a storage spike (admin
 mode), the review links on the rating prompt, an app icon and code signing.

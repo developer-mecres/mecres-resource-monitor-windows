@@ -16,6 +16,7 @@ mod store;
 mod style;
 mod system;
 mod tray;
+mod updater;
 mod util;
 mod watcher;
 mod welcome;
@@ -29,6 +30,7 @@ use monitor_core::activity::{self, Entry};
 use monitor_core::alerts::{self, AlertEngine, AlertKind};
 use monitor_core::settings::{Consent, DisplayMode, Edge, Metric, Settings, TrayShows, REFRESH_CHOICES};
 use monitor_core::spike::SpikeDetector;
+use monitor_core::update;
 use monitor_core::{consent, format, picks, Snapshot};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -129,6 +131,12 @@ struct App {
     appended: usize,
     /// False until the first real reading (the first tick only primes rates).
     primed: bool,
+    upd: updater::Updater,
+    upd_sched: update::Schedule,
+    /// An update found while "Install updates automatically" is off, waiting for the user.
+    upd_offer: Option<update::Plan>,
+    /// One line for Settings > Updates.
+    upd_status: String,
 }
 
 thread_local! {
@@ -150,6 +158,8 @@ fn with<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 }
 
 pub fn run() {
+    // After an update, wait for the old copy to quit before taking its place.
+    let updated = updater::after_start();
     let Some(_mutex) = system::single_instance() else {
         // Already running: ask that copy to show its window, then leave.
         let class = w(MAIN_CLASS);
@@ -245,6 +255,10 @@ pub fn run() {
         watch_tried: HashMap::new(),
         appended: 0,
         primed: false,
+        upd: updater::Updater::new(hwnd),
+        upd_sched: update::Schedule::new(now),
+        upd_offer: None,
+        upd_status: "Checks GitHub for a new version".to_string(),
         cfg,
     };
     // SAFETY: valid string.
@@ -259,6 +273,11 @@ pub fn run() {
         unsafe { SetTimer(a.hwnd, TIMER_ID, 500, None) };
         if !saved {
             a.tray.balloon("Settings can't be saved", "The app's data folder can't be written. Changes last until you quit.");
+        } else if updated {
+            a.tray.balloon(
+                "Mecres Resource Monitor was updated",
+                &format!("You now have version {}.", updater::current_version().display()),
+            );
         } else if first_run {
             // Windows 11 hides new tray icons, so say where the app went.
             a.tray.balloon(
@@ -410,6 +429,7 @@ impl App {
                 WatchMsg::Stopped(v) => self.drop_watch(&v),
             }
         }
+        self.maybe_check_updates();
         let mut snap = self.sampler.sample();
         // Drives the user turned off leave everything: screens, readouts,
         // alerts and growth tracking. New drives start on.
@@ -512,6 +532,15 @@ impl App {
                 s.volumes.retain(|v| cfg.monitors_volume(&v.id));
             }
             self.push_view();
+        }
+        if self.cfg.beta != old.beta {
+            // Leaving beta drops a waiting pre-release; joining checks soon.
+            if !self.cfg.beta && self.upd_offer.as_ref().is_some_and(|p| p.prerelease) {
+                self.upd_offer = None;
+                self.upd_status = "Checks GitHub for a new version".into();
+                self.sync_update_ui();
+            }
+            self.upd_sched.check_soon(now_secs());
         }
         let c = &self.cfg;
         if c.refresh_secs != old.refresh_secs {
@@ -651,6 +680,7 @@ impl App {
         if !alive {
             self.act = mainwin::create(self.inst, &version_text(self.cfg.beta), &scan_text());
             self.act_ids.clear();
+            self.sync_update_ui();
         }
         let n = panel::monitors().len();
         let Some(ui) = self.act.as_mut() else { return };
@@ -743,7 +773,10 @@ impl App {
                 ui.rated(false);
                 return None;
             }
-            (ID_CHECK_UPDATES, BN_CLICKED) => return Some(Deferred::Url(format!("{REPO}/releases"))),
+            (ID_CHECK_UPDATES, BN_CLICKED) => {
+                self.check_or_install();
+                return None;
+            }
             (ID_SOURCE, BN_CLICKED) => return Some(Deferred::Url(REPO.to_string())),
             (ID_EDIT_FILE, BN_CLICKED) => return Some(Deferred::EditSettings),
             _ => {}
@@ -907,7 +940,10 @@ impl App {
             ID_EDIT_SETTINGS => return Some(Deferred::EditSettings),
             ID_SUPPORT => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=support"))),
             ID_FEEDBACK => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=feedback"))),
-            ID_CHECK_UPDATES => return Some(Deferred::Url(format!("{REPO}/releases"))),
+            ID_CHECK_UPDATES => {
+                self.check_or_install();
+                return None;
+            }
             ID_SOURCE => return Some(Deferred::Url(REPO.to_string())),
             ID_ABOUT => {
                 self.open_main(mainwin::P_ABOUT, None);
@@ -1001,12 +1037,110 @@ impl App {
             add(help, ID_SUPPORT, "Contact support", false, false);
             add(help, ID_FEEDBACK, "Submit feedback", false, false);
             sub(m, help, "Help and support");
-            add(m, ID_CHECK_UPDATES, "Check for updates", false, false);
+            let upd = match &self.upd_offer {
+                Some(p) => format!("Install update {}", p.version.display()),
+                None => "Check for updates".to_string(),
+            };
+            add(m, ID_CHECK_UPDATES, &upd, false, self.upd.busy());
             add(m, ID_SOURCE, "View source code", false, false);
             add(m, ID_ABOUT, "About", false, false);
             sep(m);
             add(m, ID_EXIT, "Exit", false, false);
             m
+        }
+    }
+
+    /// Starts the daily check when it's due. Runs whether or not "Install
+    /// updates automatically" is on: when off, a new version is only offered.
+    fn maybe_check_updates(&mut self) {
+        let now = now_secs();
+        self.upd_sched.clock_moved(now);
+        if self.upd_offer.is_none() && self.upd_sched.due(now) && !self.upd.busy() {
+            let install = update::action(self.cfg.auto_update) == update::Action::Install;
+            self.upd.check(false, self.cfg.beta, install);
+        }
+    }
+
+    /// "Check now" in Settings and "Check for updates" in the tray menu.
+    fn check_or_install(&mut self) {
+        if self.upd.busy() {
+            self.upd_status = "Already checking...".into();
+        } else if let Some(plan) = self.upd_offer.take() {
+            if self.upd.install(plan.clone(), true) {
+                self.upd_status = format!("Downloading version {}...", plan.version.display());
+            } else {
+                self.upd_offer = Some(plan);
+            }
+        } else {
+            self.upd.check(true, self.cfg.beta, self.cfg.auto_update);
+            self.upd_status = "Checking GitHub for a new version...".into();
+        }
+        self.sync_update_ui();
+    }
+
+    fn update_failed(&mut self, manual: bool, text: &str) {
+        self.upd_status = text.to_string();
+        self.sync_update_ui();
+        if manual {
+            self.balloon_entry = None;
+            self.tray.balloon("Couldn't update", text);
+        }
+    }
+
+    /// Results from the update worker.
+    fn update_msgs(&mut self) -> Option<Deferred> {
+        let mut deferred = None;
+        while let Some(m) = self.upd.try_recv() {
+            let now = now_secs();
+            match m {
+                updater::Msg::Checked { manual, result: Ok(None) } => {
+                    self.upd_sched.succeeded(now);
+                    self.upd_status = format!("You have the newest version, {}.", updater::current_version().display());
+                    if manual {
+                        self.balloon_entry = None;
+                        self.tray.balloon("No update needed", &self.upd_status.clone());
+                    }
+                }
+                updater::Msg::Checked { manual, result: Ok(Some(plan)) } => {
+                    self.upd_sched.succeeded(now);
+                    let v = plan.version.display();
+                    self.upd_status = format!("Version {v} is ready to install.");
+                    if manual {
+                        deferred = Some(Deferred::AskInstall(plan.clone()));
+                    } else {
+                        self.balloon_entry = None;
+                        self.tray.balloon(
+                            &format!("Version {v} is available"),
+                            "To install it, right-click the tray icon and pick Install update, or use Settings > Updates.",
+                        );
+                    }
+                    self.upd_offer = Some(plan);
+                }
+                updater::Msg::Checked { manual, result: Err(text) } => {
+                    self.upd_sched.failed(now);
+                    self.update_failed(manual, &text);
+                }
+                updater::Msg::Staged { version, path } => {
+                    self.upd_sched.succeeded(now);
+                    self.upd_offer = None;
+                    self.upd_status = format!("Installing version {}...", version.display());
+                    deferred = Some(Deferred::Restart(path));
+                }
+                updater::Msg::Failed { manual, text } => {
+                    // A download that failed is tried again later, not at once.
+                    self.upd_sched.failed(now);
+                    self.update_failed(manual, &text);
+                }
+            }
+        }
+        self.sync_update_ui();
+        deferred
+    }
+
+    fn sync_update_ui(&self) {
+        if let Some(ui) = &self.act {
+            let button = if self.upd_offer.is_some() { "Install" } else { "Check now" };
+            ui.set_update(&self.upd_status, button, !self.upd.busy());
         }
     }
 
@@ -1031,6 +1165,10 @@ impl App {
 
 enum Deferred {
     Url(String),
+    /// Ask whether to install this update now.
+    AskInstall(update::Plan),
+    /// Swap in the staged exe and restart.
+    Restart(std::path::PathBuf),
     ChooseDisplay(DisplayMode),
     EditSettings,
     Exit,
@@ -1045,6 +1183,33 @@ fn run_deferred(d: Deferred) {
             if let Some(m) = welcome::ask(inst, current, owner) {
                 if let Some(id) = MODES.iter().position(|x| *x == m) {
                     with(|a| a.command(ID_MODE + id as u16));
+                }
+            }
+        }
+        Deferred::AskInstall(plan) => {
+            let main = format!("Version {} is ready to install", plan.version.display());
+            let body = "The app restarts in a second or two. Your settings and Activity list stay as they are.";
+            if task_dialog(&main, body, &[(100, "Install and restart"), (101, "Later")], 100, false) == Some(100) {
+                with(|a| {
+                    if a.upd.install(plan, true) {
+                        a.upd_status = "Downloading the update...".into();
+                        a.sync_update_ui();
+                    }
+                });
+            }
+        }
+        Deferred::Restart(path) => {
+            // Quiet (no main window) unless the main window is open now.
+            let quiet = with(|a| a.act.is_none()).unwrap_or(true);
+            match updater::swap_and_restart(&path, quiet) {
+                Ok(()) => {
+                    with(|a| a.cleanup());
+                    // SAFETY: ends the message loop; the new copy is starting.
+                    unsafe { PostQuitMessage(0) };
+                }
+                Err(text) => {
+                    let _ = std::fs::remove_file(&path);
+                    with(|a| a.update_failed(true, &text));
                 }
             }
         }
@@ -1300,7 +1465,7 @@ fn ui_event(e: UiEvent) {
 }
 
 fn version_text(beta: bool) -> String {
-    format!("Version {} ({})", env!("CARGO_PKG_VERSION"), if beta { "beta" } else { "stable" })
+    format!("Version {} ({})", updater::current_version().display(), if beta { "beta" } else { "stable" })
 }
 
 fn scan_text() -> String {
@@ -1344,6 +1509,16 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 }
                 NIN_POPUPCLOSE => hovertip::hide(),
                 _ => {}
+            }
+            0
+        }
+        updater::WM_UPDATE => {
+            match with(|a| a.update_msgs()) {
+                Some(Some(d)) => run_deferred(d),
+                Some(None) => {}
+                None => {
+                    PostMessageW(hwnd, msg, wp, lp); // Busy: try again shortly.
+                }
             }
             0
         }
