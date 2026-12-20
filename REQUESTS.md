@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Mac repo has its own copy.
 
-Summary: 28 done, 2 not started, 3 partly.
+Summary: 31 done, 2 not started, 3 partly.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -41,4 +41,7 @@ Summary: 28 done, 2 not started, 3 partly.
 | 31 | Heading with an icon and separator lines in the widget and strip; taskbar shows only numbers | 20 Dec | Done | 767b70b |
 | 32 | Tray / menu bar icon is the Mecres icon | 20 Dec | Done | 767b70b |
 | 33 | Hover on widget, strip or tray icon shows top 3 processes by CPU and top 5 by memory | 20 Dec | Done | 08add47; protected system processes can't be read without admin |
+| 34 | Bug (laptop check): welcome screen's last line of explanation cut off just above Next | 20 Dec | Done | text measured first, preview shrinks to fit |
+| 35 | Bug (laptop check): Overview alert titles cut off ("over your 80...") | 20 Dec | Done | short title, limit on its own line |
+| 36 | Bug (laptop check): repeated "Google Drive grew by" storage alerts | 20 Dec | Done | a drive re-alerts within 10 min only after losing another full limit |
 

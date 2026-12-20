@@ -82,9 +82,9 @@ pub fn ask(inst: HINSTANCE, current: DisplayMode, owner: HWND) -> Option<Display
         let d = GetDpiForWindow(hwnd).max(96) as i32;
         let mut wa: RECT = std::mem::zeroed();
         SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut wa as *mut _ as *mut _, 0);
-        // 960x620 at 100%, and never bigger than the screen's work area.
+        // 960x660 at 100%, and never bigger than the screen's work area.
         let ww = (960 * d / 96).min(wa.right - wa.left);
-        let wh = (620 * d / 96).min(wa.bottom - wa.top);
+        let wh = (660 * d / 96).min(wa.bottom - wa.top);
         SetWindowPos(hwnd, std::ptr::null_mut(), wa.left + (wa.right - wa.left - ww) / 2,
             wa.top + (wa.bottom - wa.top - wh) / 2, ww, wh, SWP_NOZORDER);
         let bc = w("BUTTON");
@@ -167,11 +167,30 @@ unsafe fn geo(hwnd: HWND) -> Geo {
     }
     let px = pad + left_w + s(24);
     let pw = (rc.right - px - pad).max(s(200));
-    let ph = (pw * 9 / 16).min(rc.bottom - top - s(150)).max(s(120));
+    // The explanation is measured first, so the preview shrinks to make
+    // room for all of it above the Next button, at any size or scaling.
+    let pick = PICK.with(|p| p.get());
+    let text_h = s(28) + wrapped_height(hwnd, explain(pick), pw, d) + s(8);
+    let text_bottom = rc.bottom - s(56) - s(16);
+    let ph = (pw * 9 / 16).min(text_bottom - text_h - s(16) - top).max(s(120));
     let preview = RECT { left: px, top, right: px + pw, bottom: top + ph };
-    let text = RECT { left: px, top: top + ph + s(16), right: px + pw, bottom: rc.bottom - s(70) };
+    let text = RECT { left: px, top: top + ph + s(16), right: px + pw, bottom: (top + ph + s(16) + text_h).max(text_bottom) };
     let next = RECT { left: rc.right - pad - s(120), top: rc.bottom - s(56), right: rc.right - pad, bottom: rc.bottom - s(24) };
     Geo { s: Box::new(s), cards, preview, text, next }
+}
+
+/// How tall a paragraph is in the body font when wrapped to `width`.
+unsafe fn wrapped_height(hwnd: HWND, text: &str, width: i32, d: i32) -> i32 {
+    let dc = GetDC(hwnd);
+    let f = ui_font(d, 14, 400);
+    let of = SelectObject(dc, f);
+    let mut r = RECT { left: 0, top: 0, right: width.max(1), bottom: 0 };
+    let mut t: Vec<u16> = text.encode_utf16().collect();
+    DrawTextW(dc, t.as_mut_ptr(), t.len() as i32, &mut r, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX);
+    SelectObject(dc, of);
+    DeleteObject(f);
+    ReleaseDC(hwnd, dc);
+    r.bottom - r.top
 }
 
 unsafe fn layout(hwnd: HWND) {
