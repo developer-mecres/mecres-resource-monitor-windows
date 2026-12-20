@@ -1,0 +1,7 @@
+# Link the C runtime into the exe, so Windows needs no Visual C++
+# Redistributable: the app is one self-contained file.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
