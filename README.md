@@ -150,7 +150,22 @@ or `v2026.12.21.2` for a second build that day. Nobody gets it until you
 publish the draft; tick "Set as a pre-release" first to send it to beta users
 only.
 
+## Crash reports and usage data
+
+Crash reports go to Sentry and usage events to PostHog, only while
+"Share usage and diagnostic data" is on (EU/UK: only after the user picks
+"Share data" on first launch). No SDK is linked; the app posts small JSON
+bodies with Windows' own WinHTTP. What is and isn't sent:
+`docs/TELEMETRY.md`.
+
+The keys are not in the code. Add these secrets to the repo (Settings >
+Secrets and variables > Actions) and the release build picks them up:
+`SENTRY_DSN`, `POSTHOG_KEY`, and `POSTHOG_HOST` only for an EU PostHog
+project (`https://eu.i.posthog.com`). A build without them sends nothing.
+To try it on your own PC, set `MECRES_SENTRY_DSN` and `MECRES_POSTHOG_KEY`
+in the terminal before `cargo build --release`.
+
 ## Not built yet
 
-See `REVIEW.md` for the full list. In short: Sentry and PostHog sending, naming the app behind a storage spike (admin
+See `REVIEW.md` for the full list. In short: real delivery to Sentry and PostHog (needs the keys), naming the app behind a storage spike (admin
 mode), the review links on the rating prompt, an app icon and code signing.
