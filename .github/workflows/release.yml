@@ -26,15 +26,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --workspace --locked
-      - name: Build with the tag's version and the scan date
+      - name: Build with the tag's version, the scan date and the crash report / usage keys
         shell: pwsh
         env:
           TAG: ${{ github.ref_name }}
+          # Empty when the secrets aren't set: the build then sends nothing.
+          MECRES_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          MECRES_POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          MECRES_POSTHOG_HOST: ${{ secrets.POSTHOG_HOST }}
         run: |
           # The app compares this version with the newest release, so it must
           # be the tag's, or it would update itself again and again.
           if ($env:TAG -notmatch '^v\d{4}\.\d{2}\.\d{2}(\.\d{1,4})?$') { throw "Tag must look like v2026.12.21 or v2026.12.21.2, not $env:TAG" }
           $env:MRM_VERSION = $env:TAG.Substring(1)
+          if (-not $env:MECRES_SENTRY_DSN) { "::warning::SENTRY_DSN secret not set: this release sends no crash reports" }
+          if (-not $env:MECRES_POSTHOG_KEY) { "::warning::POSTHOG_KEY secret not set: this release sends no usage data" }
           $env:MRM_SEMGREP_DATE = (Get-Date -Format "d MMM yyyy")
           cargo build --release --locked
       - name: Checksum file

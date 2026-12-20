@@ -22,6 +22,10 @@ fn main() {
     }
     println!("cargo:rerun-if-env-changed=MRM_SEMGREP_DATE");
     println!("cargo:rerun-if-env-changed=MRM_VERSION");
+    // Crash report and usage keys (docs/TELEMETRY.md); empty means off.
+    for k in ["MECRES_SENTRY_DSN", "MECRES_POSTHOG_KEY", "MECRES_POSTHOG_HOST"] {
+        println!("cargo:rerun-if-env-changed={k}");
+    }
 }
 
 const RT_ICON: u16 = 3;

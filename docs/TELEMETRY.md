@@ -1,0 +1,114 @@
+# Crash reports and usage data
+
+Mecres Resource Monitor sends two kinds of data, and only while the user allows it:
+
+- **Crash reports** to Sentry, so crashes can be found and fixed.
+- **Usage events** to PostHog, so we know which screens and settings people use.
+
+Both use small hand-written senders over the operating system's own HTTPS
+(WinHTTP on Windows, URLSession on Mac). No Sentry or PostHog SDK is linked,
+which keeps the download tiny and memory low.
+
+## When anything is sent
+
+| Situation | Sent? |
+|---|---|
+| Outside the EU/UK, "Share usage and diagnostic data" on (the default) | Yes |
+| EU/UK (OS region or time zone), user picked "Share data" on the first-launch question | Yes |
+| EU/UK, user picked "Don't share", or hasn't answered | No |
+| User turned the switch off in Settings or the menu | No, from that moment |
+| No key built in (see "What Arif supplies") | No, and the app runs normally |
+
+Turning the switch off at once drops every queued event, deletes waiting
+crash reports and deletes the random install id. Turning it back on makes a
+new id, so the two periods can't be linked.
+
+EU/UK detection reads only the OS region and time zone. No network call.
+
+## What is never sent
+
+File, folder, drive and app names; window titles; anything typed; user name,
+computer name, email, phone, IP-derived location (`$geoip_disable`), and any
+personal or financial information. Every usage event passes an allow-list of
+event names and property keys, and every text value must be a short
+identifier (letters, digits, `.-_,`, at most 40 characters, no run of 6+
+digits). Crash messages are scrubbed: paths, emails, URLs and long numbers
+are replaced with `<removed>`, and the text is cut to 300 characters.
+
+## Install id
+
+A random 128-bit id (UUID v4 form) kept in `telemetry_id` in the app's data
+folder. It is the PostHog `distinct_id`. It is not derived from the machine
+or the user. PostHog person profiles are off (`$process_person_profile: false`).
+
+## Usage events
+
+Allowed names (anything else is dropped):
+`app_opened, session_ended, screen_viewed, display_mode_chosen,
+readout_metrics_picked, refresh_rate_set, alert_switch_changed, alert_shown,
+alert_clicked, activity_opened, update_installed, update_failed,
+rating_answered, review_link_clicked, feedback_sent, self_usage`
+
+Allowed property keys: `screen, mode, metrics, refresh_secs, alert, enabled,
+kind, channel, from_version, to_version, answer, site, self_mem_mb,
+self_cpu_pct`
+
+Every event also carries `$lib` (`mecres-rm-windows` / `mecres-rm-mac`),
+`$lib_version` (app version), `$os` (`Windows` / `Mac OS X`),
+`$os_version`, `$process_person_profile: false`, `$geoip_disable: true`.
+
+Queue: in memory only, at most 200 events (oldest dropped). Sent in batches
+of at most 50, every 60 seconds, and once more when the app quits (waits at
+most 2 seconds). A failed send keeps the batch for the next try.
+
+Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
+
+```json
+{"api_key":"phc_...","batch":[{"event":"app_opened","timestamp":"2026-12-20T09:00:00Z","properties":{"distinct_id":"...","mode":"widget","$lib":"mecres-rm-windows","$lib_version":"2026.12.19","$os":"Windows","$os_version":"10.0.22631","$process_person_profile":false,"$geoip_disable":true}}]}
+```
+
+## Crash reports
+
+On a crash the app writes a small JSON file to `crashes/` in its data
+folder (at most 5 kept, older than 30 days deleted) and sends it on the next
+launch, then deletes it. Nothing is sent at the moment of the crash.
+
+- Windows: Rust panics (message + source file and line) and Windows
+  exceptions (exception code + address as an offset inside the exe, plus up
+  to 32 return addresses as offsets).
+- Mac: uncaught Objective-C exceptions (name + reason, scrubbed) and fatal
+  signals (signal number + up to 32 return addresses as offsets inside the
+  app binary). Swift runtime traps arrive as SIGTRAP/SIGILL.
+
+Crash file:
+
+```json
+{"kind":"panic","message":"index out of bounds","location":"app/src/win/panel.rs:120","code":null,"offset":null,"frames":["0x1a2b"],"release":"2026.12.19","os_version":"10.0.22631","at":1797757200}
+```
+
+Wire format: `POST https://{dsn_host}/api/{project_id}/envelope/`,
+`Content-Type: application/x-sentry-envelope`,
+`X-Sentry-Auth: Sentry sentry_version=7, sentry_key={public_key}, sentry_client=mecres-rm/{version}`.
+Body (three lines):
+
+```
+{"event_id":"<32 hex>","sent_at":"2026-12-20T09:00:00Z"}
+{"type":"event"}
+{"event_id":"<32 hex>","timestamp":1797757200,"platform":"native","level":"fatal","release":"mecres-resource-monitor-windows@2026.12.19","environment":"production","contexts":{"os":{"name":"Windows","version":"10.0.22631"}},"exception":{"values":[{"type":"panic","value":"index out of bounds","mechanism":{"type":"panic","handled":false}}]},"tags":{"location":"app/src/win/panel.rs:120"},"extra":{"frames":["0x1a2b"]}}
+```
+
+`server_name`, `user` and IP are never set. Return addresses are not
+symbolicated yet (release builds keep no debug symbols).
+
+## What Arif supplies
+
+The keys are not in the code. Builds read them at build time; a build
+without them sends nothing.
+
+| GitHub Actions secret (each repo) | What |
+|---|---|
+| `SENTRY_DSN` | Client key (DSN) of a Sentry project, e.g. `mecres-llc/resource-monitor-windows` |
+| `POSTHOG_KEY` | PostHog project API key (starts `phc_`) |
+| `POSTHOG_HOST` | Optional, default `https://us.i.posthog.com` (use `https://eu.i.posthog.com` for an EU project) |
+
+In PostHog, also turn on "Discard client IP data" in the project settings.

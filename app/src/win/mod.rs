@@ -11,6 +11,7 @@ mod hovertip;
 mod iowrites;
 mod mainwin;
 mod panel;
+mod report;
 mod sampler;
 mod store;
 mod style;
@@ -196,6 +197,8 @@ pub fn run() {
     }
     let saved = store::save_settings(&cfg);
     system::set_start_with_windows(cfg.start_with_os);
+    report::start(&cfg, needs_consent);
+    report::app_opened(&cfg, first_run);
 
     let class = w(MAIN_CLASS);
     // SAFETY: standard class registration and window creation.
@@ -457,6 +460,7 @@ impl App {
             // A drive that stays full alerts once a day, not at every sign-in.
             fired.retain(|a| !activity::is_repeat(&self.entries, a));
             for a in &fired {
+                report::track("alert_shown", &[("kind", report::kind_name(a.kind))]);
                 let e = Entry::from_alert(self.next_id, a);
                 self.next_id += 1;
                 store::append_activity(&e);
@@ -525,6 +529,7 @@ impl App {
 
     /// Side effects of a settings change.
     fn apply(&mut self, old: &Settings) {
+        report::settings_changed(&self.cfg, self.needs_consent);
         if self.cfg.hidden_volumes != old.hidden_volumes {
             // A drive turned off leaves the readout now, not at the next reading.
             let cfg = &self.cfg;
@@ -692,6 +697,10 @@ impl App {
             if !visible {
                 ui.set_filter("all");
             }
+        }
+        if !alive && ui.page == page {
+            // A new window starts on this page, so set_page sees no change.
+            report::track("screen_viewed", &[("screen", monitor_core::telemetry::Value::Text(mainwin::PAGE_IDS[page.min(9)].into()))]);
         }
         ui.set_page(page);
         let hwnd = ui.hwnd;
@@ -1145,6 +1154,7 @@ impl App {
     }
 
     fn cleanup(&mut self) {
+        report::shutdown();
         let p = self.panel;
         self.panel = std::ptr::null_mut();
         panel::destroy(p, self.panel_mode);
@@ -1488,6 +1498,7 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             let y = ((wp >> 16) & 0xFFFF) as i16 as i32;
             match event {
                 NIN_BALLOONUSERCLICK => {
+                    report::track("alert_clicked", &[]);
                     if with(|a| { let id = a.balloon_entry; a.open_main(mainwin::P_ACTIVITY, id); }).is_none() {
                         PostMessageW(hwnd, msg, wp, lp); // Busy: try again shortly.
                     }
