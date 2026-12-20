@@ -7,7 +7,7 @@
 //! again from inside some API calls) is skipped or re-posted instead of
 //! panicking. Message boxes and menus run with no borrow held.
 
-mod actwin;
+mod mainwin;
 mod panel;
 mod sampler;
 mod store;
@@ -44,6 +44,11 @@ const WM_SHOW_ACTIVITY: u32 = WM_APP + 3;
 const TIMER_ID: usize = 1;
 const HOTKEY_ID: i32 = 1;
 const WATCH_RETRY_SECS: u64 = 60;
+/// Readings kept for the graphs (2 minutes at the default 3 seconds... and
+/// 10 minutes at 5 seconds); small enough to never matter for memory.
+const HISTORY: usize = 120;
+const ID_OPEN_MAIN: u16 = 2;
+const ID_SETTINGS_PAGE: u16 = 3;
 const REPO: &str = "https://github.com/developer-mecres/mecres-resource-monitor-windows";
 
 // Menu command ids.
@@ -106,7 +111,9 @@ struct App {
     balloon_entry: Option<u64>,
     panel: HWND,
     panel_mode: DisplayMode,
-    act: Option<actwin::Ui>,
+    act: Option<mainwin::Ui>,
+    /// Recent readings for the graphs: (cpu %, memory %, down, up).
+    hist: std::collections::VecDeque<(f64, f64, f64, f64)>,
     act_ids: Vec<u64>,
     tx: Sender<WatchMsg>,
     rx: Receiver<WatchMsg>,
@@ -184,7 +191,7 @@ pub fn run() {
         };
         RegisterClassExW(&wc);
         panel::register_class(inst);
-        actwin::register_class(inst);
+        mainwin::register_class(inst);
         // A hidden top-level window (not message-only) so it also receives
         // broadcasts such as TaskbarCreated and WM_DEVICECHANGE.
         CreateWindowExW(0, class.as_ptr(), class.as_ptr(), WS_OVERLAPPED, 0, 0, 0, 0,
@@ -216,6 +223,7 @@ pub fn run() {
         panel: std::ptr::null_mut(),
         panel_mode: cfg.display_mode,
         act: None,
+        hist: std::collections::VecDeque::new(),
         act_ids: Vec::new(),
         tx,
         rx,
@@ -240,8 +248,12 @@ pub fn run() {
             // Windows 11 hides new tray icons, so say where the app went.
             a.tray.balloon(
                 "Mecres Resource Monitor is running",
-                "Right-click its icon next to the clock for display options and alerts. If it's hidden, click the ^ arrow.",
+                "Click its icon next to the clock to open it, or right-click for options. If it's hidden, click the ^ arrow.",
             );
+        }
+        // Open the main window, except when Windows starts the app at sign-in.
+        if !std::env::args().any(|x| x == "--autostart") {
+            a.open_main(mainwin::P_OVERVIEW, None);
         }
     });
     // Ctrl+Shift+M always gets you out of click-through. If another app
@@ -253,6 +265,10 @@ pub fn run() {
     unsafe {
         let mut msg: MSG = std::mem::zeroed();
         while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+            let main = mainwin::OPEN.with(|o| o.get());
+            if !main.is_null() && IsDialogMessageW(main, &msg) != 0 {
+                continue; // Tab, Shift+Tab and arrow keys between controls.
+            }
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
@@ -435,7 +451,12 @@ impl App {
             }
             self.refill_activity(None);
         }
+        self.hist.push_back((snap.cpu_percent, snap.mem_percent(), snap.net_down_bps, snap.net_up_bps));
+        while self.hist.len() > HISTORY {
+            self.hist.pop_front();
+        }
         self.last = Some(snap);
+        self.push_view();
         self.update_tray();
         self.refresh_lines();
         if self.panel_mode == DisplayMode::Taskbar {
@@ -488,6 +509,7 @@ impl App {
             self.place_panel();
         }
         self.update_tray();
+        self.sync_main();
     }
 
     fn start_watchers(&mut self, snap: &Snapshot) {
@@ -575,12 +597,17 @@ impl App {
         LINES.with(|l| *l.borrow_mut() = lines);
     }
 
-    fn open_activity(&mut self, select: Option<u64>) {
+    /// Opens the main window on a page. `select` picks an alert on the
+    /// Activity page (for a clicked notification).
+    fn open_main(&mut self, page: usize, select: Option<u64>) {
         let alive = self.act.as_ref().is_some_and(|u| unsafe { IsWindow(u.hwnd) } != 0);
         if !alive {
-            self.act = actwin::create(self.inst);
+            self.act = mainwin::create(self.inst, &version_text(self.cfg.beta), &scan_text());
+            self.act_ids.clear();
         }
-        let Some(ui) = &self.act else { return };
+        let n = panel::monitors().len();
+        let Some(ui) = self.act.as_mut() else { return };
+        ui.sync(&self.cfg, n);
         if let Some(id) = select {
             // An alert hidden by the current filter: switch to All.
             let key = ui.filter_key();
@@ -589,13 +616,150 @@ impl App {
                 ui.set_filter("all");
             }
         }
+        ui.set_page(page);
         let hwnd = ui.hwnd;
+        self.push_view();
         self.refill_activity(select);
         // SAFETY: our window.
         unsafe {
             ShowWindow(hwnd, if IsIconic(hwnd) != 0 { SW_RESTORE } else { SW_SHOW });
             SetForegroundWindow(hwnd);
         }
+    }
+
+    /// Hands the latest numbers to the canvas and repaints it if shown.
+    fn push_view(&self) {
+        let Some(ui) = &self.act else { return };
+        let c = &self.cfg;
+        let mode = match c.display_mode {
+            DisplayMode::Widget => "Showing as: desktop widget.",
+            DisplayMode::Taskbar => "Showing as: taskbar readout.",
+            DisplayMode::Sidebar => "Showing as: screen-edge strip.",
+        };
+        let spike = if c.storage_spike {
+            format!("On: alert when a folder grows by {} GB within {}.", c.spike_gb, format::window(c.spike_window_secs))
+        } else {
+            "Off.".to_string()
+        };
+        mainwin::set_view(mainwin::View {
+            snap: self.last.clone(),
+            hist: self.hist.iter().copied().collect(),
+            mem_limit: c.mem_limit,
+            cpu_limit: c.cpu_limit,
+            disk_limit: c.disk_limit,
+            mode_text: format!("{mode} Change it under Display."),
+            spike_text: spike,
+        });
+        ui.invalidate();
+    }
+
+    fn sync_main(&mut self) {
+        let n = panel::monitors().len();
+        if let Some(ui) = self.act.as_mut() {
+            ui.sync(&self.cfg, n);
+        }
+        self.push_view();
+    }
+
+    /// A control on the main window was used.
+    fn ui_command(&mut self, id: i32, code: u32) -> Option<Deferred> {
+        use mainwin::*;
+        let ui = self.act.as_ref()?;
+        match (id, code) {
+            (ID_NAV, LBN_SELCHANGE) => {
+                if let Some(p) = ui.nav_index() {
+                    if let Some(ui) = self.act.as_mut() {
+                        ui.set_page(p);
+                    }
+                    self.push_view();
+                }
+                return None;
+            }
+            (ID_FILTER, CBN_SELCHANGE) => {
+                self.refill_activity(None);
+                return None;
+            }
+            (ID_LIST, LBN_SELCHANGE) => {
+                let entry = ui.selected_index().and_then(|i| self.act_ids.get(i)).and_then(|id| self.entries.iter().find(|e| e.id == *id));
+                ui.show_details(entry, self.act_ids.is_empty());
+                return None;
+            }
+            (ID_SUPPORT, BN_CLICKED) => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=support"))),
+            (ID_FEEDBACK, BN_CLICKED) | (ID_SHARE_DETAILS, BN_CLICKED) => {
+                return Some(Deferred::Url(format!("{REPO}/issues/new?labels=feedback")))
+            }
+            (ID_LIKE, BN_CLICKED) => {
+                ui.rated(true);
+                return None;
+            }
+            (ID_DISLIKE, BN_CLICKED) => {
+                ui.rated(false);
+                return None;
+            }
+            (ID_CHECK_UPDATES, BN_CLICKED) => return Some(Deferred::Url(format!("{REPO}/releases"))),
+            (ID_SOURCE, BN_CLICKED) => return Some(Deferred::Url(REPO.to_string())),
+            (ID_EDIT_FILE, BN_CLICKED) => return Some(Deferred::EditSettings),
+            _ => {}
+        }
+        let old = self.cfg.clone();
+        let combo = ui.combo_index(id);
+        let num = ui.number(id);
+        let c = &mut self.cfg;
+        match (id, code) {
+            (ID_MODE_WIDGET, BN_CLICKED) => c.display_mode = DisplayMode::Widget,
+            (ID_MODE_TASKBAR, BN_CLICKED) => c.display_mode = DisplayMode::Taskbar,
+            (ID_MODE_STRIP, BN_CLICKED) => c.display_mode = DisplayMode::Sidebar,
+            (ID_ONTOP, BN_CLICKED) => c.widget_on_top = !c.widget_on_top,
+            (ID_CLICK, BN_CLICKED) => c.widget_click_through = !c.widget_click_through,
+            (ID_OPACITY, CBN_SELCHANGE) => c.widget_opacity = combo.and_then(|i| OPACITIES.get(i)).copied().unwrap_or(c.widget_opacity),
+            (x, BN_CLICKED) if (ID_TB_CPU..ID_TB_CPU + 4).contains(&x) => {
+                picks::toggle_taskbar_metric(&mut c.taskbar_metrics, METRICS[(x - ID_TB_CPU) as usize]);
+            }
+            (ID_EDGE, CBN_SELCHANGE) => c.sidebar_edge = if combo == Some(0) { Edge::Left } else { Edge::Right },
+            (ID_WIDTH, CBN_SELCHANGE) => c.sidebar_width = combo.and_then(|i| WIDTHS.get(i)).copied().unwrap_or(c.sidebar_width),
+            (ID_MONITOR, CBN_SELCHANGE) => c.sidebar_monitor = combo.unwrap_or(0) as u32,
+            (ID_REFRESH, CBN_SELCHANGE) => c.refresh_secs = combo.and_then(|i| REFRESH_CHOICES.get(i)).copied().unwrap_or(c.refresh_secs),
+            (ID_STARTUP, BN_CLICKED) => c.start_with_os = !c.start_with_os,
+            (ID_TRAY, CBN_SELCHANGE) => c.tray_shows = combo.and_then(|i| TRAY_SHOWS.get(i)).copied().unwrap_or(c.tray_shows),
+            (ID_NOTIFY, BN_CLICKED) => c.notifications = !c.notifications,
+            (ID_MEM_ON, BN_CLICKED) => c.mem_alert = !c.mem_alert,
+            (ID_CPU_ON, BN_CLICKED) => c.cpu_alert = !c.cpu_alert,
+            (ID_DISK_ON, BN_CLICKED) => c.disk_alert = !c.disk_alert,
+            (ID_SPIKE_ON, BN_CLICKED) => c.storage_spike = !c.storage_spike,
+            (ID_MEMSPIKE, BN_CLICKED) => c.mem_spike = !c.mem_spike,
+            (ID_CPUSPIKE, BN_CLICKED) => c.cpu_spike = !c.cpu_spike,
+            (ID_SPIKE_WIN, CBN_SELCHANGE) => {
+                c.spike_window_secs = combo.and_then(|i| monitor_core::settings::SPIKE_WINDOWS.get(i)).copied().unwrap_or(c.spike_window_secs)
+            }
+            // Numbers are applied when the box loses focus; an empty or
+            // non-number box goes back to the saved value.
+            (ID_MEM_LIMIT, EN_KILLFOCUS) => c.mem_limit = num.unwrap_or(c.mem_limit),
+            (ID_CPU_LIMIT, EN_KILLFOCUS) => c.cpu_limit = num.unwrap_or(c.cpu_limit),
+            (ID_DISK_LIMIT, EN_KILLFOCUS) => c.disk_limit = num.unwrap_or(c.disk_limit),
+            (ID_SPIKE_GB, EN_KILLFOCUS) => c.spike_gb = num.unwrap_or(c.spike_gb),
+            (ID_SHARE, BN_CLICKED) => {
+                c.share_data = !c.share_data;
+                if self.needs_consent {
+                    c.consent = if c.share_data { Consent::Granted } else { Consent::Denied };
+                }
+            }
+            (ID_AUTO_UPDATE, BN_CLICKED) => c.auto_update = !c.auto_update,
+            (ID_BETA, BN_CLICKED) => c.beta = !c.beta,
+            _ => return None,
+        }
+        if matches!(id, ID_MODE_WIDGET | ID_MODE_TASKBAR | ID_MODE_STRIP) {
+            self.cfg.display_chosen = true;
+        }
+        self.cfg.sanitize();
+        if self.cfg != old {
+            self.save();
+            self.apply(&old);
+        } else {
+            // Nothing changed (a refused pick or a clamped number): put the
+            // controls back to what is saved.
+            self.sync_main();
+        }
+        None
     }
 
     /// Fills the list, keeping the selection (by id, not position) when
@@ -616,7 +780,11 @@ impl App {
         let c = &mut self.cfg;
         match id {
             ID_ACTIVITY => {
-                self.open_activity(None);
+                self.open_main(mainwin::P_ACTIVITY, None);
+                return None;
+            }
+            ID_OPEN_MAIN => {
+                self.open_main(mainwin::P_OVERVIEW, None);
                 return None;
             }
             x if (ID_MODE..ID_MODE + 3).contains(&x) => {
@@ -672,7 +840,14 @@ impl App {
             ID_FEEDBACK => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=feedback"))),
             ID_CHECK_UPDATES => return Some(Deferred::Url(format!("{REPO}/releases"))),
             ID_SOURCE => return Some(Deferred::Url(REPO.to_string())),
-            ID_ABOUT => return Some(Deferred::About(self.cfg.beta)),
+            ID_ABOUT => {
+                self.open_main(mainwin::P_ABOUT, None);
+                return None;
+            }
+            ID_SETTINGS_PAGE => {
+                self.open_main(mainwin::P_SETTINGS, None);
+                return None;
+            }
             ID_EXIT => return Some(Deferred::Exit),
             _ => return None,
         }
@@ -690,7 +865,8 @@ impl App {
         // SAFETY: menus are created here and destroyed by the caller.
         unsafe {
             let m = CreatePopupMenu();
-            add(m, ID_ACTIVITY, "Open Activity", false, false);
+            add(m, ID_OPEN_MAIN, "Open Mecres Resource Monitor", false, false);
+            add(m, ID_ACTIVITY, "Activity", false, false);
             sep(m);
             // The display choice sits at the top level, not in a submenu,
             // so it's the first thing seen on right-click.
@@ -749,7 +925,8 @@ impl App {
             add(m, ID_SHARE, "Share usage and diagnostic data", c.share_data, false);
             add(m, ID_AUTO_UPDATE, "Install updates automatically", c.auto_update, false);
             add(m, ID_BETA, "Get beta versions", c.beta, false);
-            add(m, ID_EDIT_SETTINGS, "Edit all settings...", false, false);
+            add(m, ID_SETTINGS_PAGE, "Settings...", false, false);
+            add(m, ID_EDIT_SETTINGS, "Open the settings file", false, false);
             sep(m);
             let help = CreatePopupMenu();
             add(help, ID_SUPPORT, "Contact support", false, false);
@@ -771,7 +948,7 @@ impl App {
         if let Some(ui) = self.act.take() {
             // SAFETY: our window.
             unsafe { DestroyWindow(ui.hwnd) };
-            ui.destroy_font();
+            ui.destroy_fonts();
         }
         stop_all_watches();
         self.tray.remove();
@@ -787,7 +964,6 @@ enum Deferred {
     Url(String),
     ChooseDisplay(DisplayMode),
     EditSettings,
-    About(bool),
     Exit,
 }
 
@@ -806,23 +982,6 @@ fn run_deferred(d: Deferred) {
             if let Some(dir) = store::data_dir() {
                 system::open_in_notepad(&dir.join("settings.json").to_string_lossy());
             }
-        }
-        Deferred::About(beta) => {
-            let scan = match option_env!("MRM_SEMGREP_DATE") {
-                Some(d) if !d.is_empty() => format!("Security scanned with Semgrep on {d} before release. No high-risk findings."),
-                _ => "This copy was built locally and wasn't security scanned.".to_string(),
-            };
-            let text = format!(
-                "Mecres Resource Monitor\nVersion {} ({})\n\n{}\n\nOpen source under the GNU AGPL 3.0. The full code is public:\n{}\n\n\u{a9} 2026 Mecres LLC",
-                env!("CARGO_PKG_VERSION"),
-                if beta { "beta" } else { "stable" },
-                scan,
-                REPO
-            );
-            let t = w(&text);
-            let c = w("About Mecres Resource Monitor");
-            // SAFETY: modal box, no borrow of the app state is held.
-            unsafe { MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), MB_OK | MB_ICONINFORMATION) };
         }
         Deferred::Exit => {
             with(|a| a.cleanup());
@@ -995,40 +1154,50 @@ fn show_menu_at(p: POINT) {
     }
 }
 
-enum ActEvent {
+enum UiEvent {
     Resize,
     Dpi,
-    Filter,
-    Select,
+    Command(i32, u32),
     Closed,
 }
 
-fn activity_event(e: ActEvent) {
-    with(|a| match e {
-        ActEvent::Resize => {
+fn ui_event(e: UiEvent) {
+    let deferred = with(|a| match e {
+        UiEvent::Resize => {
             if let Some(ui) = &a.act {
                 ui.layout();
             }
+            None
         }
-        ActEvent::Dpi => {
+        UiEvent::Dpi => {
             if let Some(ui) = a.act.as_mut() {
                 ui.rescale();
             }
+            None
         }
-        ActEvent::Filter => a.refill_activity(None),
-        ActEvent::Select => {
-            if let Some(ui) = &a.act {
-                let entry = ui.selected_index().and_then(|i| a.act_ids.get(i)).and_then(|id| a.entries.iter().find(|e| e.id == *id));
-                ui.show_details(entry, a.act_ids.is_empty());
-            }
-        }
-        ActEvent::Closed => {
+        UiEvent::Command(id, code) => a.ui_command(id, code),
+        UiEvent::Closed => {
             if let Some(ui) = a.act.take() {
-                ui.destroy_font();
+                ui.destroy_fonts();
             }
             a.act_ids.clear();
+            None
         }
     });
+    if let Some(Some(d)) = deferred {
+        run_deferred(d);
+    }
+}
+
+fn version_text(beta: bool) -> String {
+    format!("Version {} ({})", env!("CARGO_PKG_VERSION"), if beta { "beta" } else { "stable" })
+}
+
+fn scan_text() -> String {
+    match option_env!("MRM_SEMGREP_DATE") {
+        Some(d) if !d.is_empty() => format!("Security scanned with Semgrep. This version was scanned on {d} before release. No high-risk findings."),
+        _ => "This copy was built on your own computer, so it wasn't security scanned. Release builds are.".to_string(),
+    }
 }
 
 unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -1044,12 +1213,12 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             let y = ((wp >> 16) & 0xFFFF) as i16 as i32;
             match event {
                 NIN_BALLOONUSERCLICK => {
-                    if with(|a| { let id = a.balloon_entry; a.open_activity(id); }).is_none() {
+                    if with(|a| { let id = a.balloon_entry; a.open_main(mainwin::P_ACTIVITY, id); }).is_none() {
                         PostMessageW(hwnd, msg, wp, lp); // Busy: try again shortly.
                     }
                 }
                 NIN_SELECT | NIN_KEYSELECT => {
-                    if with(|a| a.open_activity(None)).is_none() {
+                    if with(|a| a.open_main(mainwin::P_OVERVIEW, None)).is_none() {
                         PostMessageW(hwnd, msg, wp, lp);
                     }
                 }
@@ -1059,7 +1228,7 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             0
         }
         WM_SHOW_ACTIVITY => {
-            with(|a| a.open_activity(None));
+            with(|a| a.open_main(mainwin::P_OVERVIEW, None));
             0
         }
         WM_HOTKEY if wp == HOTKEY_ID as usize => {

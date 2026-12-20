@@ -34,13 +34,16 @@ You need Windows 10 (version 1709 or later) or Windows 11.
 
 On first run the app asks how you want to see your numbers: **Desktop
 widget**, **Taskbar readout**, or **Screen-edge strip** (reserves its space
-so maximized windows don't cover it). It then lives in the notification area
-next to the clock. Right-click its icon (or the widget) for the menu: the
-three display choices are at the top, with **Help me choose...** to see the
-question again. Left-click the icon, or click a notification, to open
-Activity. Windows 11 hides new icons, so if you don't see it, click the
-**^** arrow next to the clock (you can drag it onto the taskbar to keep it
-in view).
+so maximized windows don't cover it). Then the main window opens. It has the
+screens from the mockup on the left: Overview, Activity, Memory, CPU,
+Network, Disks, Display, Settings, Help and support, and About.
+
+After that the app lives in the notification area next to the clock.
+Click its icon to open the main window; right-click it (or the widget) for
+the menu, which has the three display choices at the top. Clicking an alert
+notification opens Activity on that alert. Windows 11 hides new icons, so if
+you don't see it, click the **^** arrow next to the clock (you can drag the
+icon onto the taskbar to keep it in view).
 
 To run it again later, use `target\release\MecresResourceMonitor.exe`, or
 leave **Start with Windows** on (it is on by default).
@@ -49,8 +52,8 @@ leave **Start with Windows** on (it is on by default).
 
 `%LOCALAPPDATA%\Mecres\ResourceMonitor\`
 
-- `settings.json`: every setting. **Edit all settings...** in the menu opens
-  it in Notepad; the app picks up your changes within one refresh. A value
+- `settings.json`: every setting (the same ones as the Settings and
+  Display screens). **Open the settings file** opens it in Notepad; the app picks up your changes within one refresh. A value
   it can't read is reset to its default; the rest are kept.
 - `activity.jsonl`: the alert history (newest 2,000 alerts, at most 90 days).
 
@@ -84,5 +87,4 @@ release as a pre-release to make it a beta.
 
 See `REVIEW.md` for the full list. In short: the in-app updater download,
 Sentry and PostHog sending, naming the app behind a storage spike (admin
-mode), the full Settings and Overview screens from the mockup (settings are
-in the tray menu and `settings.json` for now), and the rating prompt.
+mode), the review links on the rating prompt, an app icon and code signing.

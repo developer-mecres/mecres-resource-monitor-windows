@@ -69,6 +69,7 @@ looks right. See "Edge cases not verified" at the end.
 | 26 | Security | Privileges. | **Checked**: runs as the signed-in user (`asInvoker`), never asks for admin, writes only to `%LOCALAPPDATA%` and its own Run entry. |
 | 27 | Security | The release pipeline. | **Checked**: workflows use read-only tokens except the release job; tag names reach shell commands only through environment variables (no script injection). |
 | 31 | Functionality (found by Arif on his PC, 20 Dec) | Nothing asked how to show the numbers, and the choice was hidden in a "Display" submenu of the tray menu, whose icon Windows 11 hides by default. | **Fixed**: a first-run question with the three choices; the choices now sit at the top of the right-click menu, plus "Help me choose..."; a first-run notification says where the icon is. Existing installs get the question once on their next start. |
+| 32 | Functionality (found by Arif on his PC, 20 Dec) | The mockup's screens weren't in the app: only the tray menu and an Activity window, with no main window showing RAM, CPU, network and disks, and no way to reach one. | **Fixed**: a main window with all ten screens (Overview, Activity, Memory, CPU, Network, Disks, Display, Settings, Help and support, About). It opens on start, from a click on the tray icon, and from the menu. Settings and Display have every option from the mockup, including the alert limits and spike size. |
 | 28 | Known limit | The taskbar readout is a separate window placed over the taskbar (Windows 11 has no supported way to add to the taskbar). Clicking the taskbar can cover it until the next refresh, it only appears on the main monitor's taskbar, and it can overlap pinned icons when the taskbar is full. | Open, by design. Needs a check on a real Windows 11 machine. |
 | 29 | Known limit | A spike can only name the folder, not the app that wrote it. Naming the app needs admin rights (ETW or the USN journal). | Open: admin mode is not built yet. |
 | 30 | Known limit | Drives mounted in a folder (no drive letter) and network drives are not shown. | Open, on purpose: network drives can freeze the readout when the server is away. |
@@ -91,7 +92,8 @@ unknown keys, paths, card-like numbers, NaN.
 
 ## Edge cases not verified (need a real Windows PC)
 
-1. How the widget, taskbar readout and sidebar look at 100%, 125%, 150% and
+1. How the main window's ten screens look, and Tab moving between
+   controls. How the widget, taskbar readout and sidebar look at 100%, 125%, 150% and
    200% scaling, and on 1366x768, 1920x1080, 2560x1440 and 4K screens.
 2. The taskbar readout with the taskbar on the left, top or right, set to
    auto-hide, or with many pinned apps; and on Windows 10 versus 11.
@@ -107,17 +109,16 @@ unknown keys, paths, card-like numbers, NaN.
 ## Not built yet
 
 - In-app updater (download, signature check, swap on restart). The two
-  update switches are stored but don't do anything yet; "Check for updates"
-  opens the Releases page.
+  update switches on the About screen are stored but don't do anything yet;
+  "Check for updates" opens the Releases page.
 - Sentry crash reports and PostHog usage events (the filter exists, the
   sending doesn't). The app sends nothing today.
 - Admin mode to name the app behind a spike.
-- Overview, Memory, CPU, Network, Disks, Display modes, Settings and
-  Help screens from the mockup; today there is the tray menu, the Activity
-  window and `settings.json`. Thresholds and the spike size are changed in
-  `settings.json` for now.
-- The "Liking Mecres Resource Monitor so far?" prompt. Contact support and
-  Submit feedback open the repository's issue page until a support address
-  is chosen.
+- The TrustRadius and Capterra review links on the "Liking Mecres Resource
+  Monitor so far?" prompt (the thank-you text is there; the links aren't yet).
+  Contact support and Submit feedback open the repository's issue page until
+  a support address is chosen.
+- The mockup's per-folder ignore list editor; for now ignored folders go in
+  `settings.json`.
 - A real app icon (the tray icon is drawn at run time).
 - Code signing (Windows SmartScreen will warn on first run).
