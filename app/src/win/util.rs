@@ -2,6 +2,34 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
+/// Resource id of the Mecres icon that build.rs embeds in the exe (app/mecres.ico).
+pub const APP_ICON_ID: u16 = 1;
+
+/// The exe's Mecres icon at the given size. `shared`: owned by the system (never
+/// destroy it); otherwise the caller owns it and must DestroyIcon it. Null if missing.
+pub fn app_icon(cx: i32, cy: i32, shared: bool) -> windows_sys::Win32::UI::WindowsAndMessaging::HICON {
+    use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{LoadImageW, IMAGE_ICON, LR_DEFAULTCOLOR, LR_SHARED};
+    // SAFETY: our own module; the id is a MAKEINTRESOURCE integer, not a pointer to read.
+    unsafe {
+        let inst = GetModuleHandleW(std::ptr::null());
+        let flags = if shared { LR_SHARED } else { LR_DEFAULTCOLOR };
+        LoadImageW(inst, APP_ICON_ID as usize as *const u16, IMAGE_ICON, cx, cy, flags) as _
+    }
+}
+
+/// The Mecres icon for a window class: (large, small). Falls back to the system's app icon.
+pub fn class_icons() -> (windows_sys::Win32::UI::WindowsAndMessaging::HICON, windows_sys::Win32::UI::WindowsAndMessaging::HICON) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
+    // SAFETY: plain system-metric reads and shared icons.
+    unsafe {
+        let big = app_icon(GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), true);
+        let small = app_icon(GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), true);
+        let fallback = || LoadIconW(std::ptr::null_mut(), IDI_APPLICATION);
+        (if big.is_null() { fallback() } else { big }, if small.is_null() { fallback() } else { small })
+    }
+}
+
 /// UTF-16, null-terminated, for Win32 wide-string parameters.
 pub fn w(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
