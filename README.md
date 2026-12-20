@@ -48,6 +48,23 @@ icon onto the taskbar to keep it in view).
 To run it again later, use `target\release\MecresResourceMonitor.exe`, or
 leave **Start with Windows** on (it is on by default).
 
+### One file, no installer
+
+The release build is a single `MecresResourceMonitor.exe` (about 500 KB).
+It needs no DLLs, no Visual C++ Redistributable and no other files: the C
+runtime is linked in, and the Mecres icon, the manifest and all text are
+inside the exe as resources.
+Every build's CI run checks this, listing the DLLs the exe uses and failing
+if any isn't part of Windows itself. So there is no Inno Setup, NSIS or WiX
+installer: people download the exe from GitHub Releases and run it. A good
+place to keep it is `%LOCALAPPDATA%\Programs\Mecres\`; **Start with
+Windows** points at wherever the exe is.
+
+Updating means replacing that one file, which is how the planned auto-update
+works: download the new exe from GitHub Releases, check its signature, swap
+it in on restart. Releases should be code-signed (not set up yet), or
+Windows SmartScreen warns on first run.
+
 ### Where it keeps data
 
 `%LOCALAPPDATA%\Mecres\ResourceMonitor\`
