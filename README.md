@@ -49,6 +49,11 @@ light panel on the right.
 - Settings > Drives to monitor lists every drive. All are on, and new ones
   start on. A drive turned off leaves the screens, the readouts, the alerts
   and the growth tracking.
+- Rest the pointer on the widget, the strip, the taskbar readout or the
+  tray icon to see the top 3 processes by CPU and the top 5 by memory.
+  Processes are read only while that card shows. A few protected system
+  processes can't be read without admin rights; the card says how many.
+  Process names are never logged or sent.
 - The tray icon is the Mecres icon. Settings > Tray icon shows can put a
   live number there instead.
 

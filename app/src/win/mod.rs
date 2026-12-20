@@ -7,6 +7,7 @@
 //! again from inside some API calls) is skipped or re-posted instead of
 //! panicking. Message boxes and menus run with no borrow held.
 
+mod hovertip;
 mod mainwin;
 mod panel;
 mod sampler;
@@ -32,7 +33,7 @@ use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WP
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{RegisterHotKey, UnregisterHotKey, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT};
-use windows_sys::Win32::UI::Shell::{NIN_BALLOONUSERCLICK, NIN_SELECT};
+use windows_sys::Win32::UI::Shell::{NIN_BALLOONUSERCLICK, NIN_POPUPCLOSE, NIN_POPUPOPEN, NIN_SELECT};
 // NIN_SELECT | NINF_KEY: the user picked the icon with the keyboard.
 const NIN_KEYSELECT: u32 = NIN_SELECT | 1;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -201,6 +202,7 @@ pub fn run() {
         panel::register_class(inst);
         mainwin::register_class(inst);
         welcome::register_class(inst);
+        hovertip::register_class(inst);
         // A hidden top-level window (not message-only) so it also receives
         // broadcasts such as TaskbarCreated and WM_DEVICECHANGE.
         CreateWindowExW(0, class.as_ptr(), class.as_ptr(), WS_OVERLAPPED, 0, 0, 0, 0,
@@ -1188,7 +1190,23 @@ fn replace_panel() {
     with(|a| a.place_panel());
 }
 
+/// The pointer rests on the widget, strip or taskbar readout.
+fn panel_hover(on: bool) {
+    if !on {
+        hovertip::hide();
+        return;
+    }
+    let mut p = POINT { x: 0, y: 0 };
+    // SAFETY: plain out-struct; handle of our own exe.
+    unsafe {
+        GetCursorPos(&mut p);
+        let above = panel_mode() == Some(DisplayMode::Taskbar);
+        hovertip::show(GetModuleHandleW(std::ptr::null()) as HINSTANCE, p, above);
+    }
+}
+
 fn show_menu_at(p: POINT) {
+    hovertip::hide();
     let Some((hwnd, menu)) = with(|a| (a.hwnd, a.build_menu())) else { return };
     // SAFETY: documented tray-menu sequence: foreground first so the menu
     // closes on an outside click, WM_NULL after so it closes reliably.
@@ -1294,11 +1312,21 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                     }
                 }
                 NIN_SELECT | NIN_KEYSELECT => {
+                    hovertip::hide();
                     if with(|a| a.open_main(mainwin::P_OVERVIEW, None)).is_none() {
                         PostMessageW(hwnd, msg, wp, lp);
                     }
                 }
-                WM_CONTEXTMENU => show_menu_at(POINT { x, y }),
+                WM_CONTEXTMENU => {
+                    hovertip::hide();
+                    show_menu_at(POINT { x, y })
+                }
+                NIN_POPUPOPEN => {
+                    let mut p = POINT { x, y };
+                    GetCursorPos(&mut p);
+                    hovertip::show(GetModuleHandleW(std::ptr::null()) as HINSTANCE, p, true);
+                }
+                NIN_POPUPCLOSE => hovertip::hide(),
                 _ => {}
             }
             0

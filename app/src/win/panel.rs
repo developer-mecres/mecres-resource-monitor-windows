@@ -4,6 +4,7 @@
 use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{TrackMouseEvent, TME_HOVER, TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT};
 use windows_sys::Win32::UI::Shell::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -12,6 +13,9 @@ use monitor_core::settings::{DisplayMode, Edge, Settings};
 use super::util::w;
 
 pub const WM_APPBAR: u32 = WM_APP + 2;
+const WM_MOUSEHOVER: u32 = 0x02A1;
+const WM_MOUSELEAVE: u32 = 0x02A3;
+const HOVER_DEFAULT: u32 = 0xFFFF_FFFF;
 
 thread_local! {
     /// Set while a full-screen app covers the sidebar's monitor, so a later
@@ -352,6 +356,31 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             if super::panel_mode() == Some(DisplayMode::Widget) {
                 return HTCAPTION as LRESULT;
             }
+            DefWindowProcW(hwnd, msg, wp, lp)
+        }
+        // Rest the pointer on the readout to see the busiest processes.
+        // The widget is dragged by its body, so its mouse messages are the
+        // non-client ones.
+        WM_MOUSEMOVE | WM_NCMOUSEMOVE => {
+            let mut t = TRACKMOUSEEVENT {
+                cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32,
+                dwFlags: TME_HOVER | TME_LEAVE | if msg == WM_NCMOUSEMOVE { TME_NONCLIENT } else { 0 },
+                hwndTrack: hwnd,
+                dwHoverTime: HOVER_DEFAULT,
+            };
+            TrackMouseEvent(&mut t);
+            DefWindowProcW(hwnd, msg, wp, lp)
+        }
+        WM_MOUSEHOVER | WM_NCMOUSEHOVER => {
+            super::panel_hover(true);
+            0
+        }
+        WM_MOUSELEAVE | WM_NCMOUSELEAVE => {
+            super::panel_hover(false);
+            0
+        }
+        WM_NCLBUTTONDOWN | WM_LBUTTONDOWN => {
+            super::panel_hover(false);
             DefWindowProcW(hwnd, msg, wp, lp)
         }
         WM_EXITSIZEMOVE => {
