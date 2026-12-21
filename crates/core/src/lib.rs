@@ -10,6 +10,7 @@ pub mod activity;
 pub mod alerts;
 pub mod consent;
 pub mod folders;
+pub mod feedback;
 pub mod format;
 pub mod picks;
 pub mod procs;

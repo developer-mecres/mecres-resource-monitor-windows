@@ -357,7 +357,7 @@ fn layout_table() -> Layout {
 
     b.page(P_HELP);
     b.head("Get help");
-    b.button(ID_SUPPORT, "Contact support", "Open a support ticket", "We reply by email.", 150);
+    b.button(ID_SUPPORT, "Contact support", "Send a support request", "We reply by email.", 150);
     b.button(ID_FEEDBACK, "Submit feedback", "Tell us what you think", "Ideas, bugs, anything you'd change.", 150);
     b.head("Liking Mecres Resource Monitor so far?");
     b.card(150);
@@ -1725,7 +1725,7 @@ unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
         DeleteObject(bar);
         DeleteObject(p);
     }
-    draw_icon(dc, page, inner.left + s(12), (inner.top + inner.bottom) / 2 - s(8), s(16));
+    draw_icon(dc, page, inner.left + s(12), (inner.top + inner.bottom) / 2 - s(8), s(16), TEXT);
     let font = ui_font(d, 14, if selected { 600 } else { 400 });
     let of = SelectObject(dc, font);
     SetBkMode(dc, TRANSPARENT as i32);
@@ -1742,9 +1742,9 @@ unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
 
 /// The mockup's 16 px line icons, drawn with GDI. No emoji or symbol
 /// characters are used as icons anywhere (Arif, 21 Dec).
-unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32) {
+pub unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32, color: u32) {
     let u = |v: f64| (v * size as f64 / 16.0).round() as i32;
-    let pen = CreatePen(PS_SOLID, (size / 12).max(1), TEXT);
+    let pen = CreatePen(PS_SOLID, (size / 12).max(1), color);
     let op = SelectObject(dc, pen);
     let ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
     let rect = |l: f64, t: f64, r: f64, b: f64| {
