@@ -137,10 +137,10 @@ fn app_folder(path: &str, paths: &OsPaths) -> (String, String) {
 
 fn exe_stem(name: &str) -> &str {
     let n = name.len();
-    if n > 4 && name[n - 4..].eq_ignore_ascii_case(".exe") {
-        &name[..n - 4]
-    } else {
-        name
+    // `get` and not slicing: a name can end in letters of several bytes.
+    match (n > 4).then(|| name.get(n - 4..)).flatten() {
+        Some(ext) if ext.eq_ignore_ascii_case(".exe") => &name[..n - 4],
+        _ => name,
     }
 }
 
@@ -771,6 +771,9 @@ mod tests {
         assert_eq!(exe_stem("a.EXE"), "a");
         assert_eq!(exe_stem(".exe"), ".exe");
         assert_eq!(exe_stem("System"), "System");
+        // Names ending in letters of several bytes don't panic.
+        assert_eq!(exe_stem("\u{e9}\u{20ac}"), "\u{e9}\u{20ac}");
+        assert_eq!(exe_stem("\u{65e5}\u{672c}.exe"), "\u{65e5}\u{672c}");
     }
 
     fn cpu(pid: u32, name: &str, created: u64, secs: f64) -> Proc {

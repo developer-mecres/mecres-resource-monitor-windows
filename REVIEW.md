@@ -9,10 +9,10 @@ and efficiency. Every finding marked **Fixed** is fixed in this repository.
 
 | Check | Where | Result |
 |---|---|---|
-| Unit tests, core logic (`cargo test --workspace`) | GitHub Actions, Windows | 77 core tests + 1 app test pass |
+| Unit tests, core logic (`cargo test --workspace`) | GitHub Actions, Windows | 21 Dec: 192 core tests + 9 app tests pass (19 Dec: 77 + 1) |
 | Lint with warnings as errors (`cargo clippy -D warnings`) | GitHub Actions, Windows | Clean |
-| Release build and link | GitHub Actions, Windows | Builds; exe is about 375 KB |
-| Smoke test: start the exe, keep it running 10 s | GitHub Actions, Windows | Stays up; 10.8 MB working set, 2.0 MB private memory, 0.08 s CPU in 10 s |
+| Release build and link | GitHub Actions, Windows | Builds; 21 Dec: exe about 0.96 MB, importing only Windows' own DLLs (19 Dec: about 375 KB) |
+| Smoke test: start the exe, keep it running 10 s | GitHub Actions, Windows | Stays up; 21 Dec: 16.9 MB working set, 2.3 MB private memory, under 0.1 s CPU in 10 s |
 | Semgrep (Rust, secrets, GitHub Actions rules), blocks on high risk | GitHub Actions | No findings |
 | cargo-audit (known vulnerable dependencies) | GitHub Actions | No findings |
 

@@ -107,10 +107,11 @@ impl Scanner {
                 SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, std::ptr::null_mut());
                 SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
             }
-            let mut last = Instant::now() - Duration::from_secs(1);
+            let start = Instant::now();
+            let mut last = start.checked_sub(Duration::from_secs(1)).unwrap_or(start);
             let mut send = |t: &Totals| {
                 // A few updates a second is plenty to watch it count.
-                if t.finished || last.elapsed() >= Duration::from_millis(300) {
+                if t.finished || last == start || last.elapsed() >= Duration::from_millis(300) {
                     last = Instant::now();
                     if tx.send(t.clone()).is_ok() {
                         // SAFETY: posting to the app's own window; a window that's
