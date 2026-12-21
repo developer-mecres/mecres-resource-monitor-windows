@@ -15,11 +15,19 @@ pub struct Entry {
     pub at: u64,
     pub title: String,
     pub details: Vec<(String, String)>,
+    /// The drive ("C:") of a storage alert. Lines written before 21 Dec
+    /// don't have it; `drive_of` then reads it from the details.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drive: Option<String>,
 }
 
 impl Entry {
     pub fn from_alert(id: u64, a: &Alert) -> Entry {
-        Entry { id, kind: a.kind, at: a.at, title: a.title.clone(), details: a.details.clone() }
+        Entry { id, kind: a.kind, at: a.at, title: a.title.clone(), details: a.details.clone(), drive: a.drive.clone() }
+    }
+
+    fn detail(&self, key: &str) -> Option<&str> {
+        self.details.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
     }
 
     pub fn to_line(&self) -> String {
@@ -65,6 +73,167 @@ pub fn filter<'a>(entries: &'a [Entry], f: &str) -> Vec<&'a Entry> {
     entries.iter().filter(|e| f == "all" || e.kind.filter() == f).collect()
 }
 
+/// The drive of a storage alert, as "C:". Older lines have no `drive`, so
+/// it's read from the "Drive" detail ("Local Disk (C:)", "Google Drive
+/// (G:), 12 GB free" or plain "C:").
+pub fn drive_of(e: &Entry) -> Option<String> {
+    if e.kind.filter() != "storage" {
+        return None;
+    }
+    if let Some(d) = &e.drive {
+        return (!d.is_empty()).then(|| d.to_ascii_uppercase());
+    }
+    let v = e.detail("Drive")?;
+    let b = v.as_bytes();
+    // "(X:)" anywhere, else "X:" at the start.
+    for i in 0..b.len().saturating_sub(3) {
+        if b[i] == b'(' && b[i + 1].is_ascii_alphabetic() && b[i + 2] == b':' && b[i + 3] == b')' {
+            return Some(format!("{}:", (b[i + 1] as char).to_ascii_uppercase()));
+        }
+    }
+    if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' && (b.len() == 2 || !b[2].is_ascii_alphanumeric()) {
+        return Some(format!("{}:", (b[0] as char).to_ascii_uppercase()));
+    }
+    None
+}
+
+/// The Activity list with the kind filter and, for Storage, the drive
+/// picked in the second drop-down (None = all drives).
+pub fn filter_drive<'a>(entries: &'a [Entry], f: &str, drive: Option<&str>) -> Vec<&'a Entry> {
+    let mut v = filter(entries, f);
+    if let (true, Some(d)) = (f == "storage", drive) {
+        v.retain(|e| drive_of(e).is_some_and(|x| x.eq_ignore_ascii_case(d)));
+    }
+    v
+}
+
+/// The drives the Storage drop-down offers after "All drives": every drive
+/// on the PC now, plus any older alert's drive that's gone since. Sorted.
+pub fn drive_choices(volumes: &[String], entries: &[Entry]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut add = |d: String| {
+        let d = d.to_ascii_uppercase();
+        if !d.is_empty() && !out.contains(&d) {
+            out.push(d);
+        }
+    };
+    for v in volumes {
+        add(v.clone());
+    }
+    for e in entries {
+        if let Some(d) = drive_of(e) {
+            add(d);
+        }
+    }
+    out.sort();
+    out
+}
+
+/// The drive drop-down shows only for Storage, and only with two or more drives.
+pub fn shows_drive_picker(f: &str, choices: usize) -> bool {
+    f == "storage" && choices > 1
+}
+
+/// What a suggestion's button does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Action {
+    OpenMemory,
+    OpenCpu,
+    OpenDisks,
+    RestartAsAdmin,
+}
+
+impl Action {
+    pub fn label(self) -> &'static str {
+        match self {
+            Action::OpenMemory => "Open the Memory screen",
+            Action::OpenCpu => "Open the CPU screen",
+            Action::OpenDisks => "Open the Disks screen",
+            Action::RestartAsAdmin => "Restart as administrator",
+        }
+    }
+}
+
+/// The advice under an alert's details on the Activity screen.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Suggestion {
+    pub text: String,
+    /// At most two buttons.
+    pub actions: Vec<Action>,
+}
+
+/// Arif's words (21 Dec), with the repository link filled in.
+pub fn admin_text(repo: &str) -> String {
+    format!(
+        "If you want to see which folder grew, or which app caused it, run this app as administrator. \
+         This app never changes any setting on your computer. Its source code is public at {repo} \
+         and is scanned with Semgrep before every release."
+    )
+}
+
+/// Whether a storage alert is missing the folder or the app behind it.
+pub fn lacks_source(e: &Entry) -> bool {
+    match e.kind {
+        // A drive-full alert names neither.
+        AlertKind::Storage => true,
+        AlertKind::StorageSpike => {
+            let folder = e.detail("Folder").is_some_and(|f| !f.is_empty() && !f.starts_with("Couldn't"));
+            let app = e
+                .details
+                .iter()
+                .any(|(k, v)| (k == "Written by" || k == "Likely written by") && !v.is_empty() && v != "Unknown app");
+            !(folder && app)
+        }
+        _ => false,
+    }
+}
+
+/// The suggestion for an alert. `elevated`: the app runs as administrator.
+pub fn suggestion(e: &Entry, elevated: bool, repo: &str) -> Suggestion {
+    suggestion_for(e.kind.filter(), e.kind == AlertKind::Storage, lacks_source(e), elevated, repo)
+}
+
+/// The same, from the filter key ("storage", "memory", "cpu", or anything
+/// else such as "network" from data this version can't have written).
+pub fn suggestion_for(key: &str, drive_full: bool, lacks: bool, elevated: bool, repo: &str) -> Suggestion {
+    let mut actions = Vec::new();
+    let mut text = String::new();
+    match key {
+        "storage" => {
+            if drive_full {
+                text.push_str("To find what fills the drive, open the Disks screen and click the drive: its folders are listed largest first.");
+                actions.push(Action::OpenDisks);
+            } else {
+                text.push_str("To see what is filling the drive now, open the Disks screen and click the drive.");
+                actions.push(Action::OpenDisks);
+            }
+            if lacks && !elevated {
+                text.push_str("\r\n\r\n");
+                text.push_str(&admin_text(repo));
+                actions.push(Action::RestartAsAdmin);
+            }
+        }
+        "memory" => {
+            text.push_str(
+                "The Memory screen lists the apps using the most memory right now. Closing or restarting \
+                 the biggest one frees its memory; save your work in it first.",
+            );
+            actions.push(Action::OpenMemory);
+        }
+        "cpu" => {
+            text.push_str(
+                "The CPU screen lists the apps keeping the processor busy right now. If one stays high \
+                 while you aren't using it, closing or restarting it usually helps.",
+            );
+            actions.push(Action::OpenCpu);
+        }
+        _ => {
+            text.push_str("This app doesn't alert on network use, so there's nothing to do here.");
+        }
+    }
+    Suggestion { text, actions }
+}
+
 /// True when this alert repeats a storage-full alert for the same drive
 /// from the last day. Other kinds already have their own cool-down.
 pub fn is_repeat(entries: &[Entry], a: &Alert) -> bool {
@@ -88,7 +257,119 @@ mod tests {
     use super::*;
 
     fn e(id: u64, kind: AlertKind, at: u64) -> Entry {
-        Entry { id, kind, at, title: format!("t{id}"), details: vec![("k".into(), "v\nwith newline".into())] }
+        Entry { id, kind, at, title: format!("t{id}"), details: vec![("k".into(), "v\nwith newline".into())], drive: None }
+    }
+
+    fn storage(id: u64, drive: Option<&str>, detail: &str) -> Entry {
+        Entry {
+            id,
+            kind: AlertKind::Storage,
+            at: id,
+            title: "full".into(),
+            details: vec![("Drive".into(), detail.into())],
+            drive: drive.map(String::from),
+        }
+    }
+
+    const REPO: &str = "https://github.com/developer-mecres/mecres-resource-monitor-windows";
+
+    #[test]
+    fn drive_from_field_or_old_details() {
+        assert_eq!(drive_of(&storage(1, Some("c:"), "")).as_deref(), Some("C:"));
+        assert_eq!(drive_of(&storage(1, None, "Local Disk (C:)")).as_deref(), Some("C:"));
+        assert_eq!(drive_of(&storage(1, None, "Google Drive (g:), 12 GB free")).as_deref(), Some("G:"));
+        assert_eq!(drive_of(&storage(1, None, "D:")).as_deref(), Some("D:"));
+        assert_eq!(drive_of(&storage(1, None, "D:, 3 GB free")).as_deref(), Some("D:"));
+        assert_eq!(drive_of(&storage(1, None, "Backup")), None);
+        assert_eq!(drive_of(&storage(1, None, "")), None);
+        assert_eq!(drive_of(&storage(1, None, "(")), None);
+        assert_eq!(drive_of(&storage(1, None, "Data2:")), None);
+        // Not a storage alert: no drive.
+        let mut m = storage(1, Some("C:"), "C:");
+        m.kind = AlertKind::Memory;
+        assert_eq!(drive_of(&m), None);
+    }
+
+    #[test]
+    fn old_lines_without_drive_still_parse_and_new_lines_round_trip() {
+        let old = r#"{"id":5,"kind":"storage","at":9,"title":"x","details":[["Drive","Data (E:)"]]}"#;
+        let v = parse(old);
+        assert_eq!(v.len(), 1);
+        assert_eq!(v[0].drive, None);
+        assert_eq!(drive_of(&v[0]).as_deref(), Some("E:"));
+        let new = storage(2, Some("C:"), "Local Disk (C:)");
+        assert!(new.to_line().contains("\"drive\":\"C:\""));
+        assert_eq!(parse(&new.to_line()), vec![new]);
+        // A non-storage entry writes no drive field at all.
+        assert!(!e(1, AlertKind::Cpu, 1).to_line().contains("drive"));
+        // Data from a network alert (a kind this version never wrote) is skipped.
+        assert!(parse(r#"{"id":1,"kind":"network","at":1,"title":"x","details":[]}"#).is_empty());
+    }
+
+    #[test]
+    fn storage_drive_filter() {
+        let mut spike = storage(3, Some("D:"), "");
+        spike.kind = AlertKind::StorageSpike;
+        let v = vec![storage(1, Some("C:"), ""), storage(2, None, "Data (D:)"), spike, e(4, AlertKind::Cpu, 4)];
+        assert_eq!(filter_drive(&v, "storage", None).len(), 3);
+        assert_eq!(filter_drive(&v, "storage", Some("d:")).iter().map(|x| x.id).collect::<Vec<_>>(), vec![2, 3]);
+        assert_eq!(filter_drive(&v, "storage", Some("Z:")).len(), 0);
+        // The drive is ignored for other filters.
+        assert_eq!(filter_drive(&v, "cpu", Some("C:")).len(), 1);
+        assert_eq!(filter_drive(&v, "all", Some("C:")).len(), 4);
+        let choices = drive_choices(&["c:".into(), "E:".into()], &v);
+        assert_eq!(choices, vec!["C:", "D:", "E:"]);
+        assert!(shows_drive_picker("storage", 2));
+        assert!(!shows_drive_picker("storage", 1));
+        assert!(!shows_drive_picker("all", 5));
+        assert_eq!(drive_choices(&[], &[]), Vec::<String>::new());
+    }
+
+    #[test]
+    fn storage_suggestion_mentions_admin_only_when_needed() {
+        let full = storage(1, Some("C:"), "");
+        let s = suggestion(&full, false, REPO);
+        assert!(s.text.contains("run this app as administrator"));
+        assert!(s.text.contains(REPO));
+        assert!(s.text.contains("Semgrep"));
+        assert!(s.text.contains("never changes any setting"));
+        assert_eq!(s.actions, vec![Action::OpenDisks, Action::RestartAsAdmin]);
+        let s = suggestion(&full, true, REPO);
+        assert!(!s.text.contains("administrator"));
+        assert_eq!(s.actions, vec![Action::OpenDisks]);
+        // A spike that named both the folder and the app needs no admin.
+        let mut spike = storage(2, Some("C:"), "");
+        spike.kind = AlertKind::StorageSpike;
+        spike.details = vec![("Folder".into(), "C:\\Users\\a\\Downloads".into()), ("Written by".into(), "chrome.exe".into())];
+        assert!(!lacks_source(&spike));
+        assert!(!suggestion(&spike, false, REPO).text.contains("administrator"));
+        spike.details[1] = ("Likely written by".into(), "Unknown app".into());
+        assert!(lacks_source(&spike));
+        spike.details = vec![("Folder".into(), "Couldn't name the folder".into()), ("Written by".into(), "x.exe".into())];
+        assert!(lacks_source(&spike));
+        assert!(suggestion(&spike, false, REPO).actions.contains(&Action::RestartAsAdmin));
+    }
+
+    #[test]
+    fn memory_cpu_and_network_suggestions() {
+        let m = suggestion(&e(1, AlertKind::Memory, 1), false, REPO);
+        assert!(m.text.contains("Memory screen") && m.text.contains("frees"));
+        assert_eq!(m.actions, vec![Action::OpenMemory]);
+        assert_eq!(suggestion(&e(1, AlertKind::MemorySpike, 1), false, REPO).actions, vec![Action::OpenMemory]);
+        let c = suggestion(&e(1, AlertKind::Cpu, 1), false, REPO);
+        assert!(c.text.contains("CPU screen"));
+        assert_eq!(c.actions, vec![Action::OpenCpu]);
+        assert_eq!(suggestion(&e(1, AlertKind::CpuSpike, 1), true, REPO).actions, vec![Action::OpenCpu]);
+        // Never the admin text outside storage.
+        for k in [AlertKind::Memory, AlertKind::Cpu, AlertKind::MemorySpike, AlertKind::CpuSpike] {
+            assert!(!suggestion(&e(1, k, 1), false, REPO).text.contains("administrator"));
+        }
+        let n = suggestion_for("network", false, true, false, REPO);
+        assert!(n.text.contains("network"));
+        assert!(n.actions.is_empty());
+        for a in [Action::OpenMemory, Action::OpenCpu, Action::OpenDisks, Action::RestartAsAdmin] {
+            assert!(!a.label().is_empty());
+        }
     }
 
     #[test]
@@ -126,6 +407,7 @@ mod tests {
             at,
             title: "x".into(),
             details: vec![("Drive".into(), drive.into())],
+            drive: None,
         };
         let log = vec![Entry::from_alert(1, &full(1000, "C:"))];
         assert!(is_repeat(&log, &full(5000, "C:")));

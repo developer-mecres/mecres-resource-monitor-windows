@@ -9,10 +9,10 @@ and efficiency. Every finding marked **Fixed** is fixed in this repository.
 
 | Check | Where | Result |
 |---|---|---|
-| Unit tests, core logic (`cargo test --workspace`) | GitHub Actions, Windows | 77 core tests + 1 app test pass |
+| Unit tests, core logic (`cargo test --workspace`) | GitHub Actions, Windows | 21 Dec: 192 core tests + 9 app tests pass (19 Dec: 77 + 1) |
 | Lint with warnings as errors (`cargo clippy -D warnings`) | GitHub Actions, Windows | Clean |
-| Release build and link | GitHub Actions, Windows | Builds; exe is about 375 KB |
-| Smoke test: start the exe, keep it running 10 s | GitHub Actions, Windows | Stays up; 10.8 MB working set, 2.0 MB private memory, 0.08 s CPU in 10 s |
+| Release build and link | GitHub Actions, Windows | Builds; 21 Dec: exe about 0.96 MB, importing only Windows' own DLLs (19 Dec: about 375 KB) |
+| Smoke test: start the exe, keep it running 10 s | GitHub Actions, Windows | Stays up; 21 Dec: 16.9 MB working set, 2.3 MB private memory, under 0.1 s CPU in 10 s |
 | Semgrep (Rust, secrets, GitHub Actions rules), blocks on high risk | GitHub Actions | No findings |
 | cargo-audit (known vulnerable dependencies) | GitHub Actions | No findings |
 
@@ -33,7 +33,16 @@ looks right. See "Edge cases not verified" at the end.
   (tray icon and AppBar calls wait on Explorer). Every window procedure
   reaches the state with `try_borrow_mut`, so a call that arrives while the
   state is busy is skipped (timer ticks) or re-posted (clicks), never a panic.
-- Menus and message boxes run with no borrow held.
+- Menus and message boxes run with no borrow held. Since 21 Dec this also
+  covers the End task warning, the right-click menu on the process lists,
+  the "can't end" messages and Windows' "run as administrator" question:
+  each is a `Deferred` step run after the borrow is released.
+- Three more background threads (21 Dec), each talking to the UI thread
+  only through a channel: the folder-size scan (plus a `PostMessage` to the
+  app's hidden window, tagged with the scan's number so a cancelled scan's
+  late results are ignored), the GPU and temperature reader (the UI thread
+  takes its newest reading on its own timer), and none for processes, which
+  are read on the UI thread only while the Memory or CPU screen shows.
 - `panic = "abort"` in release: a bug ends the app rather than leaving
   half-updated state behind.
 
@@ -76,6 +85,23 @@ looks right. See "Edge cases not verified" at the end.
 | 28 | Known limit | The taskbar readout is a separate window placed over the taskbar (Windows 11 has no supported way to add to the taskbar). Clicking the taskbar can cover it until the next refresh, it only appears on the main monitor's taskbar, and it can overlap pinned icons when the taskbar is full. | Open, by design. Needs a check on a real Windows 11 machine. |
 | 29 | Known limit | A spike can only name the folder, not the app that wrote it. Naming the app needs admin rights (ETW or the USN journal). | Open: admin mode is not built yet. |
 | 30 | Known limit | Drives mounted in a folder (no drive letter) and network drives are not shown. | Open, on purpose: network drives can freeze the readout when the server is away. |
+| 36 | Functionality (Arif, 21 Dec) | Changing "Taskbar readout shows" (and "Widget and strip show") seemed to do nothing: the BN_CLICKED did reach the settings (the panel window forwards WM_COMMAND), the new lines were built and the window re-placed, but nothing asked it to repaint, so it changed only at the next refresh, up to 10 s later. | **Fixed**: every settings change repaints the readout at once. |
+| 37 | Security | dwmapi.dll was loaded with LoadLibraryW, whose search starts in the exe's folder: a DLL of that name dropped next to the exe (in Downloads, say) would have been loaded. | **Fixed**: dwmapi and the new pdh.dll load from System32 only (`LoadLibraryExW` with `LOAD_LIBRARY_SEARCH_SYSTEM32`). comctl32 is the side-by-side version 6 named in the manifest. pdh.dll is loaded at run time, only while GPU or temperature shows, so the exe imports no new DLL and the CI allow-list is unchanged. |
+| 38 | Security (End task) | Ending the wrong process. | **Checked**: never pid 0 or 4, this app, smss, csrss, wininit, winlogon, services, lsass, LsaIso, Registry, Memory Compression, Secure System, or anything in the "Windows operating system" row; a tree that reaches one of them is refused as a whole, with a message. Right before each TerminateProcess the process's start time is compared with the one read when the list was made, so a pid that another program got meanwhile is skipped. Kill process tree ends children before parents and uses the parent links only when the parent started before the child (pid reuse). Access denied is reported once, never retried, with Restart as administrator. The warning's default button is Cancel; "Don't show this again" is saved only when the user goes ahead. |
+| 39 | Thread safety | A task dialog that failed, or was closed because its owner window went away (Exit from the tray menu while the End task warning showed), fell back to a message box asking again. | **Fixed**: the message box is used only when task dialogs don't exist at all; any other failure counts as Cancel. |
+| 40 | Functionality (hang) | Reading another app's window title with GetWindowTextLength can send that app a message, which waits forever on a hung app (exactly the app someone wants to end). | **Fixed**: titles are read with GetWindowTextW into a fixed buffer, which never sends a message to another process. |
+| 41 | Efficiency / edge cases (folder sizes) | A big drive can hold millions of files and very deep folders. | **Checked**: the scan runs on its own thread at background priority (low CPU and disk priority), keeps one total per folder (never a file list), walks with its own stack (a 5000-deep test), doesn't follow junctions or symbolic links, counts cloud-only OneDrive files as 0 bytes, uses long paths, turns off Windows' "insert a disk" box, is cancelled when the user leaves the screen or picks another drive, and sends at most about three updates a second. Folders it can't read are marked; a drive that went away says so. |
+| 42 | Efficiency | Process lists and sensors could cost CPU and memory all the time. | **Checked**: processes are read only while the Memory or CPU screen shows (at the refresh rate, plus one quick second reading so CPU % shows within a second); exe paths are kept per process start and dropped when the screens close. The GPU and temperature thread runs only while they show, and frees pdh.dll when they don't. The hover card is unchanged. |
+| 43 | Security (Restart as administrator) | Running as administrator. | **Checked**: only on the user's click, through Windows' own prompt; saying no there (error 1223) leaves the app as it is. The new copy waits for the old one to quit. While elevated, Windows blocks messages from normal programs; only three are let through (Explorer's restart notice, the tray icon's clicks, a second copy's "show yourself"), none carrying pointers. **Open**: the exe isn't code-signed, so Windows' prompt says "Unknown publisher"; and a copy run from a folder the user can write to (Downloads) could be swapped by other software running as that user before it's elevated. Code signing and keeping the exe in Program Files close both. |
+| 44 | Privacy | Process names, exe paths and window titles are new data on screen. | **Checked**: they are shown only. They are never logged, written to the Activity file or sent (telemetry still sends only screen ids, which now include "gpu"). Activity entries gained only the drive letter ("C:"). |
+| 45 | Edge cases (process groups) | Grouping by parent pid alone breaks when a parent ends and its pid is reused, or when parents form a loop. | **Checked** (tests): a parent counts only if it started before its child; loops end at the first repeat; a process with no readable path joins its parent's app, or the Windows row with no app parent; an app's service (SYSTEM) and user part share a row by install folder; vendor folders (Microsoft, Google, Adobe, WindowsApps...) use the next folder, so Edge and Chrome aren't lumped together. Design call: Explorer and every process in the Windows folder are "Windows operating system" unless an app started them (conhost, cmd under an app join that app); Windows Defender's folders count as Windows. |
+| 46 | Edge cases (Activity) | Activity lines written before 21 Dec have no drive. | **Checked** (tests): the drive is read from their "Drive" detail ("Local Disk (C:)", "Google Drive (G:), 12 GB free"); a line of a kind this version never wrote (network) is skipped, as before. |
+| 47 | Known limit | GPU and temperature were never seen on real hardware here (CI has no GPU counters or thermal zones). Many PCs report no thermal zone without a vendor driver, and some report a fixed fake value. | Open: needs a check on a real PC with a GPU. The reading code is fail-soft (a missing counter hides the number and says so). |
+| 48 | Known limit | Rounded corners: on Windows 10 (and for the see-through widget on Windows 11) they come from a window region, whose edge isn't smoothed. | Open, by design; check on a real screen. |
+| 49 | Known limit | With GPU and temperature both on, the Overview has six cards; at the window's smallest height the bottom of the Drives and Alerts cards is cut (that screen doesn't scroll). | Open: needs a check on a real screen. |
+| 50 | Known limit | Folder sizes count a hard-linked file once per link, as Explorer does. | Open, by design. |
+| 51 | Known limit | Restart as administrator with another account's password (a standard user) runs the app as that account, with its own settings. | Open, by design. |
+| 52 | Design | The Help and support icon is a drawn circled question mark; the other Mecres apps' icon can't be seen from here. | Open: compare with Battery Doctor's. |
 
 ## Edge cases covered by tests
 
@@ -93,6 +119,18 @@ invalid dates. Activity log: broken lines skipped, newlines inside values,
 retention by count and age, future dates, ids. Telemetry: unknown events,
 unknown keys, paths, card-like numbers, NaN.
 
+Since 21 Dec: process grouping (a browser with 40 children, a service and
+its user app, unreadable processes, pid reuse, parent loops, odd install
+places), the CPU list (not grouped, the 1% line, pid reuse, time going
+back, NaN and zero intervals), End task plans (children first, refusals,
+groups, End task closing windows first), the warning text (duplicates,
+long and multi-line titles, more than 12 windows), folder sizes (sorting,
+unreadable folders, links, cancel, partial results, overflow, 5000 deep),
+the Activity drive filter and suggestions, taskbar text on a vertical
+taskbar, GPU sums per engine, temperature conversion and limits, and
+settings migration of every new field and of GPU and temperature in old
+or hand-edited files.
+
 ## Edge cases not verified (need a real Windows PC)
 
 1. How the main window's ten screens and the welcome window look next to
@@ -108,6 +146,18 @@ unknown keys, paths, card-like numbers, NaN.
    folder named in the alert.
 7. Explorer restarting (Task Manager > Restart Windows Explorer).
 8. The EU/UK consent dialog (set Region to Germany in Settings to see it).
+9. The 21 Dec screens: Disks (drive check boxes, folder sizes on a full C:
+   drive, drilling in and out, a removable drive pulled out mid-scan),
+   Memory groups (Chrome, Edge, Teams, TeamViewer), CPU with and without
+   "Show all processes", End task / Kill process / Kill process tree on
+   Notepad with unsaved text (the warning should list it), Del and
+   Shift+Del, the right-click menu, Restart as administrator (and saying
+   No), the X on the memory graph, coloured Activity rows and the drive
+   drop-down, the cogwheel and help icons.
+10. Rounded corners on the widget and hover card on Windows 10 and 11.
+11. A taskbar docked to the left or right (numbers only).
+12. GPU on a PC with a graphics card and on one without; temperature on a
+    laptop (many report no thermal zone).
 
 ## Not built yet
 

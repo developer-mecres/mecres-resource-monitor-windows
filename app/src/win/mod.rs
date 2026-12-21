@@ -7,15 +7,18 @@
 //! again from inside some API calls) is skipped or re-posted instead of
 //! panicking. Message boxes and menus run with no borrow held.
 
+mod folderscan;
 mod hovertip;
 mod iowrites;
 mod mainwin;
 mod panel;
 mod report;
 mod sampler;
+mod sensors;
 mod store;
 mod style;
 mod system;
+mod tasks;
 mod tray;
 mod updater;
 mod util;
@@ -23,16 +26,18 @@ mod watcher;
 mod welcome;
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::SystemTime;
 
 use monitor_core::activity::{self, Entry};
+use monitor_core::folders::Totals;
+use monitor_core::tasks::{KillAction, OsPaths, Proc, Target};
 use monitor_core::alerts::{self, AlertEngine, AlertKind};
 use monitor_core::settings::{Consent, DisplayMode, Edge, Metric, Settings, TrayShows, REFRESH_CHOICES};
 use monitor_core::spike::SpikeDetector;
 use monitor_core::update;
-use monitor_core::{consent, format, picks, Snapshot};
+use monitor_core::{consent, format, picks, sensors as sensor_logic, Snapshot};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
@@ -49,6 +54,9 @@ use watcher::{Watch, WatchMsg};
 const MAIN_CLASS: &str = "MecresResourceMonitorMain";
 const WM_SHOW_ACTIVITY: u32 = WM_APP + 3;
 const TIMER_ID: usize = 1;
+/// One quick second reading of the processes when the CPU screen opens
+/// (CPU % needs two readings).
+const TIMER_PROCS: usize = 2;
 const HOTKEY_ID: i32 = 1;
 const WATCH_RETRY_SECS: u64 = 60;
 /// Readings kept for the graphs (2 minutes at the default 3 seconds... and
@@ -64,7 +72,7 @@ const ID_MODE: u16 = 10; // +0 widget, +1 taskbar, +2 sidebar
 const ID_ONTOP: u16 = 20;
 const ID_CLICK: u16 = 21;
 const ID_OPACITY: u16 = 30; // +index into OPACITIES
-const ID_TASKBAR_METRIC: u16 = 40; // +index into METRICS
+const ID_TASKBAR_METRIC: u16 = 40; // +index into METRICS (40..45)
 const ID_EDGE_LEFT: u16 = 50;
 const ID_EDGE_RIGHT: u16 = 51;
 const ID_REFRESH: u16 = 60; // +index into REFRESH_CHOICES
@@ -92,11 +100,19 @@ const ID_CHOOSE_DISPLAY: u16 = 13;
 const ID_EXIT: u16 = 99;
 
 const OPACITIES: [u32; 4] = [100, 85, 70, 50];
-const METRICS: [(Metric, &str); 4] = [(Metric::Cpu, "CPU"), (Metric::Ram, "Memory"), (Metric::Net, "Network"), (Metric::Disk, "Disk")];
-const TRAY_SHOWS: [(TrayShows, &str); 4] = [
+const METRICS: [(Metric, &str); 6] = [
+    (Metric::Cpu, "CPU"),
+    (Metric::Ram, "Memory"),
+    (Metric::Net, "Network"),
+    (Metric::Disk, "Disk"),
+    (Metric::Gpu, "GPU"),
+    (Metric::Temp, "Temperature"),
+];
+const TRAY_SHOWS: [(TrayShows, &str); 5] = [
     (TrayShows::Cpu, "CPU"),
     (TrayShows::Ram, "Memory"),
     (TrayShows::Net, "Network"),
+    (TrayShows::Temp, "Temperature"),
     (TrayShows::IconOnly, "Mecres icon"),
 ];
 
@@ -122,8 +138,29 @@ struct App {
     panel: HWND,
     panel_mode: DisplayMode,
     act: Option<mainwin::Ui>,
-    /// Recent readings for the graphs: (cpu %, memory %, down, up).
-    hist: std::collections::VecDeque<(f64, f64, f64, f64)>,
+    /// Recent readings for the graphs.
+    hist: std::collections::VecDeque<mainwin::Point>,
+    /// GPU use and temperature (a thread runs only while they're shown).
+    sensors: sensors::Sensors,
+    /// This copy runs as administrator.
+    elevated: bool,
+    /// Processes for the Memory and CPU screens, read only while one shows.
+    procs: tasks::ProcReader,
+    procs_now: Vec<Proc>,
+    procs_prev: Option<(std::time::Instant, Vec<Proc>)>,
+    os_paths: OsPaths,
+    /// Memory groups opened by the user, by group key.
+    open_groups: HashSet<String>,
+    /// Folder sizes on the Disks screen: the scan, what it found, and the
+    /// folders above it (finished ones are shown again without a rescan).
+    scanner: folderscan::Scanner,
+    folder_now: Option<Totals>,
+    folder_up: Vec<(String, Option<Totals>)>,
+    /// The CPU list with every process, filtered for "Show all processes".
+    cpu_all: Vec<monitor_core::tasks::CpuRow>,
+    proc_note: String,
+    /// The lines under Settings' GPU and temperature switches, as shown.
+    sensor_notes: (String, String),
     act_ids: Vec<u64>,
     tx: Sender<WatchMsg>,
     rx: Receiver<WatchMsg>,
@@ -161,6 +198,8 @@ fn with<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 pub fn run() {
     // After an update, wait for the old copy to quit before taking its place.
     let updated = updater::after_start();
+    // After "Restart as administrator", wait for the old copy to quit.
+    system::wait_after_restart();
     let Some(_mutex) = system::single_instance() else {
         // Already running: ask that copy to show its window, then leave.
         let class = w(MAIN_CLASS);
@@ -252,6 +291,19 @@ pub fn run() {
         panel_mode: cfg.display_mode,
         act: None,
         hist: std::collections::VecDeque::new(),
+        sensors: sensors::Sensors::new(),
+        elevated: tasks::is_elevated(),
+        procs: tasks::ProcReader::new(),
+        procs_now: Vec::new(),
+        procs_prev: None,
+        os_paths: tasks::os_paths(),
+        open_groups: HashSet::new(),
+        scanner: folderscan::Scanner::new(),
+        folder_now: None,
+        folder_up: Vec::new(),
+        cpu_all: Vec::new(),
+        proc_note: String::new(),
+        sensor_notes: (String::new(), String::new()),
         act_ids: Vec::new(),
         tx,
         rx,
@@ -265,7 +317,19 @@ pub fn run() {
         cfg,
     };
     // SAFETY: valid string.
-    TASKBAR_CREATED.with(|c| c.set(unsafe { RegisterWindowMessageW(tc.as_ptr()) }));
+    let tc_msg = unsafe { RegisterWindowMessageW(tc.as_ptr()) };
+    TASKBAR_CREATED.with(|c| c.set(tc_msg));
+    // When the app runs as administrator, Windows blocks messages from
+    // normal programs. Let through only Explorer's restart notice, the tray
+    // icon's clicks and a second copy's "show yourself"; none carry pointers.
+    // SAFETY: our window.
+    unsafe {
+        for m in [tc_msg, tray::WM_TRAY, WM_SHOW_ACTIVITY] {
+            if m != 0 {
+                ChangeWindowMessageFilterEx(hwnd, m, MSGFLT_ALLOW, std::ptr::null_mut());
+            }
+        }
+    }
     APP.with(|c| *c.borrow_mut() = Some(app));
     with(|a| {
         a.make_panel();
@@ -302,6 +366,14 @@ pub fn run() {
     unsafe {
         let mut msg: MSG = std::mem::zeroed();
         while GetMessageW(&mut msg, std::ptr::null_mut(), 0, 0) > 0 {
+            // Shortcut keys and clicks on the lists (Del, Shift+Del, Space
+            // on a drive, Enter on a folder), before the dialog manager.
+            if let Some((e, stop)) = mainwin::pretranslate(&msg) {
+                ui_event(UiEvent::List(e));
+                if stop {
+                    continue;
+                }
+            }
             let main = mainwin::OPEN.with(|o| o.get());
             if !main.is_null() && IsDialogMessageW(main, &msg) != 0 {
                 continue; // Tab, Shift+Tab and arrow keys between controls.
@@ -321,6 +393,12 @@ const CONSENT_BODY: &str = "This helps us fix crashes and see which features peo
 /// task dialogs aren't available. Closing it with Esc or X returns Some(2)
 /// (IDCANCEL).
 fn task_dialog(main: &str, body: &str, buttons: &[(i32, &str)], default: i32, command_links: bool) -> Option<i32> {
+    task_dialog_ex(main, body, buttons, default, command_links, None, std::ptr::null_mut()).map(|(p, _)| p)
+}
+
+/// The same, with an optional check box under the buttons ("Don't show
+/// this again") and an owner window. Returns the button and the check box.
+fn task_dialog_ex(main: &str, body: &str, buttons: &[(i32, &str)], default: i32, command_links: bool, verify: Option<&str>, owner: HWND) -> Option<(i32, bool)> {
     use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
     use windows_sys::Win32::UI::Controls::{
         TASKDIALOGCONFIG, TASKDIALOG_BUTTON, TDF_ALLOW_DIALOG_CANCELLATION, TDF_USE_COMMAND_LINKS,
@@ -330,6 +408,7 @@ fn task_dialog(main: &str, body: &str, buttons: &[(i32, &str)], default: i32, co
     let main_w = w(main);
     let body_w = w(body);
     let texts: Vec<Vec<u16>> = buttons.iter().map(|(_, t)| w(t)).collect();
+    let verify_w = verify.map(w);
     let btns: Vec<TASKDIALOG_BUTTON> = buttons
         .iter()
         .zip(&texts)
@@ -339,7 +418,11 @@ fn task_dialog(main: &str, body: &str, buttons: &[(i32, &str)], default: i32, co
     unsafe {
         let mut c: TASKDIALOGCONFIG = std::mem::zeroed();
         c.cbSize = std::mem::size_of::<TASKDIALOGCONFIG>() as u32;
+        c.hwndParent = owner;
         c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | if command_links { TDF_USE_COMMAND_LINKS } else { 0 };
+        if let Some(v) = &verify_w {
+            c.pszVerificationText = v.as_ptr();
+        }
         c.pszWindowTitle = title.as_ptr();
         c.pszMainInstruction = main_w.as_ptr();
         c.pszContent = body_w.as_ptr();
@@ -358,7 +441,14 @@ fn task_dialog(main: &str, body: &str, buttons: &[(i32, &str)], default: i32, co
         // SAFETY: the documented signature of TaskDialogIndirect.
         let td = std::mem::transmute::<unsafe extern "system" fn() -> isize, TaskDialogFn>(f);
         let mut picked = 0i32;
-        (td(&c, &mut picked, std::ptr::null_mut(), std::ptr::null_mut()) >= 0).then_some(picked)
+        let mut checked = 0i32;
+        // None only when task dialogs aren't there at all (callers then use
+        // a message box). A dialog that failed or was closed by its owner
+        // going away counts as Cancel, never as a yes.
+        if td(&c, &mut picked, std::ptr::null_mut(), &mut checked) < 0 {
+            return Some((2, false));
+        }
+        Some((picked, checked != 0))
     }
 }
 
@@ -433,7 +523,10 @@ impl App {
             }
         }
         self.maybe_check_updates();
+        self.sensors.poll();
         let mut snap = self.sampler.sample();
+        snap.gpu_percent = self.sensors.gpu.value();
+        snap.temp_c = self.sensors.temp.value();
         // Drives the user turned off leave everything: screens, readouts,
         // alerts and growth tracking. New drives start on.
         let list_changed = snap.volumes.iter().map(|v| &v.id).ne(self.all_volumes.iter().map(|v| &v.id));
@@ -494,11 +587,25 @@ impl App {
             }
             self.refill_activity(None);
         }
-        self.hist.push_back((snap.cpu_percent, snap.mem_percent(), snap.net_down_bps, snap.net_up_bps));
+        self.hist.push_back(mainwin::Point {
+            cpu: snap.cpu_percent,
+            mem: snap.mem_percent(),
+            down: snap.net_down_bps,
+            up: snap.net_up_bps,
+            gpu: snap.gpu_percent.unwrap_or(f64::NAN),
+            temp: snap.temp_c.unwrap_or(f64::NAN),
+        });
         while self.hist.len() > HISTORY {
             self.hist.pop_front();
         }
         self.last = Some(snap);
+        if let Some(ui) = self.act.as_mut().filter(|u| u.page == mainwin::P_DISKS) {
+            // Free space changes: keep the drive list's numbers fresh.
+            ui.refresh_drives(&self.cfg, &self.all_volumes);
+        }
+        self.refresh_procs();
+        self.update_sensor_wants();
+        self.sync_sensor_notes();
         self.push_view();
         self.update_tray();
         self.refresh_lines();
@@ -566,9 +673,24 @@ impl App {
             if c.widget_click_through != old.widget_click_through && self.panel_mode == DisplayMode::Widget {
                 panel::set_click_through(self.panel, c.widget_click_through);
             }
+            // Every change shows at once: new lines, new size, and a repaint
+            // now rather than at the next reading (Arif, 21 Dec: picking what
+            // the taskbar readout shows used to wait for the next refresh).
             self.refresh_lines();
             self.place_panel();
+            if !self.panel.is_null() {
+                // SAFETY: our window.
+                unsafe { windows_sys::Win32::Graphics::Gdi::InvalidateRect(self.panel, std::ptr::null(), 0) };
+            }
         }
+        if self.cfg.cpu_show_all != old.cpu_show_all {
+            self.show_cpu_rows();
+        }
+        let (g, t) = (self.cfg.show_gpu && !old.show_gpu, self.cfg.show_temp && !old.show_temp);
+        if g || t {
+            self.sensors.look_again(g, t);
+        }
+        self.update_sensor_wants();
         self.update_tray();
         self.sync_main();
     }
@@ -635,6 +757,8 @@ impl App {
                 let v = (s.net_down_bps.max(0.0) * 8.0 / 1_000_000.0).round().min(999.0);
                 format!("{v:.0}")
             }
+            // No reading (yet): the Mecres icon.
+            TrayShows::Temp => s.temp_c.map(|t| format!("{:.0}", t.clamp(0.0, 999.0))).unwrap_or_default(),
             TrayShows::IconOnly => String::new(),
         };
         let mut tip = format!(
@@ -644,6 +768,12 @@ impl App {
             format::mbps(s.net_down_bps),
             format::mbps(s.net_up_bps)
         );
+        if let Some(g) = s.gpu_percent {
+            tip.push_str(&format!("\nGPU {}", format::percent(g)));
+        }
+        if let Some(t) = s.temp_c {
+            tip.push_str(&format!("\nTemperature {}", format::celsius(t)));
+        }
         if self.paused_until.is_some_and(|p| p > s.at) {
             tip.push_str("\nAlerts paused");
         }
@@ -659,15 +789,26 @@ impl App {
                     DisplayMode::Sidebar => (&self.cfg.sidebar_metrics, false),
                     DisplayMode::Taskbar => (&self.cfg.taskbar_metrics, true),
                 };
+                // A taskbar at the left or right: numbers only (Arif, 21 Dec).
+                let vertical = compact && panel::taskbar_vertical();
                 let mut out = Vec::new();
                 if !compact {
                     out.push(Line::pair(panel::Kind::Heading, "Resource Monitor", "", 0));
                 }
                 for m in metrics.iter() {
+                    // A number this PC doesn't report isn't shown at all.
+                    let missing = match m {
+                        Metric::Gpu => self.sensors.gpu == sensors::Sensor::Missing,
+                        Metric::Temp => self.sensors.temp == sensors::Sensor::Missing,
+                        _ => false,
+                    };
+                    if missing {
+                        continue;
+                    }
                     if !compact {
                         out.push(Line::pair(panel::Kind::Separator, "", "", 0));
                     }
-                    metric_lines(*m, s, &self.cfg, compact, &mut out);
+                    metric_lines(*m, s, &self.cfg, compact, vertical, &mut out);
                 }
                 if metrics.is_empty() {
                     out.push(Line::text("Nothing picked. Pick under Display.", 0));
@@ -685,32 +826,35 @@ impl App {
         if !alive {
             self.act = mainwin::create(self.inst, &version_text(self.cfg.beta), &scan_text());
             self.act_ids.clear();
+            // A new window shows its own first texts: fill them in again.
+            self.sensor_notes = (String::new(), String::new());
             self.sync_update_ui();
         }
         let n = panel::monitors().len();
         let Some(ui) = self.act.as_mut() else { return };
         ui.sync(&self.cfg, n, &self.all_volumes);
         if let Some(id) = select {
-            // An alert hidden by the current filter: switch to All.
-            let key = ui.filter_key();
-            let visible = self.entries.iter().any(|e| e.id == id && (key == "all" || e.kind.filter() == key));
+            // An alert hidden by the current filters: switch to All.
+            let drive = ui.drive_key();
+            let visible = activity::filter_drive(&self.entries, ui.filter_key(), drive.as_deref()).iter().any(|e| e.id == id);
             if !visible {
                 ui.set_filter("all");
             }
         }
         if !alive && ui.page == page {
             // A new window starts on this page, so set_page sees no change.
-            report::track("screen_viewed", &[("screen", monitor_core::telemetry::Value::Text(mainwin::PAGE_IDS[page.min(9)].into()))]);
+            report::track("screen_viewed", &[("screen", monitor_core::telemetry::Value::Text(mainwin::PAGE_IDS[page.min(mainwin::N_PAGES - 1)].into()))]);
         }
         ui.set_page(page);
         let hwnd = ui.hwnd;
-        self.push_view();
         self.refill_activity(select);
         // SAFETY: our window.
         unsafe {
             ShowWindow(hwnd, if IsIconic(hwnd) != 0 { SW_RESTORE } else { SW_SHOW });
             SetForegroundWindow(hwnd);
         }
+        self.sync_sensor_notes();
+        self.page_changed();
     }
 
     /// Hands the latest numbers to the canvas and repaints it if shown.
@@ -734,6 +878,12 @@ impl App {
             disk_on: c.disk_alert,
             spike_text: spike,
             recent: self.entries.iter().take(3).map(|e| (e.title.clone(), e.at)).collect(),
+            show_gpu: self.gpu_shown(),
+            show_temp: self.temp_shown(),
+            gpu_note: view_note(self.sensors.gpu, "This PC doesn't report GPU use the app can read."),
+            temp_note: view_note(self.sensors.temp, "This PC doesn't report a temperature the app can read."),
+            mem_graph: c.mem_graph,
+            proc_note: self.proc_note.clone(),
         });
         ui.invalidate();
     }
@@ -743,7 +893,256 @@ impl App {
         if let Some(ui) = self.act.as_mut() {
             ui.sync(&self.cfg, n, &self.all_volumes);
         }
+        self.sync_sensor_notes();
         self.push_view();
+    }
+
+    /// GPU and temperature are read only while something shows them: the
+    /// main window, the readout, or the tray icon's number.
+    fn update_sensor_wants(&mut self) {
+        let c = &self.cfg;
+        // SAFETY: our window.
+        let main = self.act.as_ref().is_some_and(|u| unsafe { IsWindowVisible(u.hwnd) != 0 && IsIconic(u.hwnd) == 0 });
+        let list = match c.display_mode {
+            DisplayMode::Widget => &c.widget_metrics,
+            DisplayMode::Sidebar => &c.sidebar_metrics,
+            DisplayMode::Taskbar => &c.taskbar_metrics,
+        };
+        let gpu = c.show_gpu && (main || list.contains(&Metric::Gpu));
+        let temp = c.show_temp && (main || list.contains(&Metric::Temp) || c.tray_shows == TrayShows::Temp);
+        self.sensors.set_wanted(gpu, temp, c.refresh_secs);
+    }
+
+    /// GPU shows when switched on, unless this PC doesn't report it.
+    fn gpu_shown(&self) -> bool {
+        self.cfg.show_gpu && self.sensors.gpu != sensors::Sensor::Missing
+    }
+
+    fn temp_shown(&self) -> bool {
+        self.cfg.show_temp && self.sensors.temp != sensors::Sensor::Missing
+    }
+
+    /// The grey lines under Settings' GPU and temperature switches, and the
+    /// GPU screen in the left list.
+    fn sync_sensor_notes(&mut self) {
+        let gpu_page = self.gpu_shown();
+        if let Some(ui) = self.act.as_mut() {
+            ui.show_gpu_page(gpu_page);
+        }
+        let gpu = match (self.cfg.show_gpu, self.sensors.gpu) {
+            (false, _) => mainwin::GPU_OFF_NOTE.to_string(),
+            (true, sensors::Sensor::Value(v)) => format!("On. GPU use now: {}.", format::percent(v)),
+            (true, sensors::Sensor::Missing) => "This PC doesn't report GPU use the app can read, so GPU isn't shown.".to_string(),
+            (true, _) => "On. Reading GPU use...".to_string(),
+        };
+        let temp = match (self.cfg.show_temp, self.sensors.temp) {
+            (false, _) => mainwin::TEMP_OFF_NOTE.to_string(),
+            (true, sensors::Sensor::Value(v)) => format!("On. The hottest sensor is at {} now.", format::celsius(v)),
+            (true, sensors::Sensor::Missing) => "This PC doesn't report a temperature the app can read.".to_string(),
+            (true, _) => "On. Reading the temperature...".to_string(),
+        };
+        if (gpu.as_str(), temp.as_str()) != (self.sensor_notes.0.as_str(), self.sensor_notes.1.as_str()) {
+            if let Some(ui) = &self.act {
+                ui.set_sensor_notes(&gpu, &temp);
+                self.sensor_notes = (gpu, temp);
+            }
+        }
+    }
+
+    /// The main window moved to another screen (or opened): start or stop
+    /// what that screen needs.
+    fn page_changed(&mut self) {
+        let page = self.act.as_ref().map(|u| u.page);
+        if page != Some(mainwin::P_DISKS) {
+            // Folder sizes are counted only while the Disks screen shows.
+            self.scanner.stop();
+        } else if let Some(t) = &self.folder_now {
+            if !t.finished && !self.scanner.running() {
+                let p = t.path.clone();
+                self.start_folder(p);
+            }
+        }
+        self.refresh_procs();
+        self.update_sensor_wants();
+        self.push_view();
+    }
+
+    /// Reads processes for the Memory or CPU screen, only while one shows.
+    fn refresh_procs(&mut self) {
+        // SAFETY: our window.
+        let visible = self.act.as_ref().is_some_and(|u| unsafe { IsWindowVisible(u.hwnd) != 0 && IsIconic(u.hwnd) == 0 });
+        let page = self.act.as_ref().map(|u| u.page).unwrap_or(0);
+        if !(visible && (page == mainwin::P_MEMORY || page == mainwin::P_CPU)) {
+            if !self.procs_now.is_empty() || self.procs_prev.is_some() {
+                // Nothing is kept once the screens close.
+                self.procs_now = Vec::new();
+                self.procs_prev = None;
+                self.cpu_all = Vec::new();
+                self.procs.clear();
+                if let Some(ui) = self.act.as_mut() {
+                    ui.clear_processes();
+                }
+            }
+            return;
+        }
+        let now = self.procs.read(true);
+        let at = std::time::Instant::now();
+        let unreadable = now.iter().filter(|p| p.pid != 0 && p.mem.is_none() && p.cpu_secs.is_none()).count();
+        let count = now.iter().filter(|p| p.pid != 0).count();
+        let mut note = format!("{count} processes");
+        if unreadable > 0 && !self.elevated {
+            note.push_str(&format!("  \u{b7}  {unreadable} can't be read without administrator rights"));
+        }
+        self.proc_note = note;
+        let mut measuring = false;
+        if page == mainwin::P_MEMORY {
+            let groups = monitor_core::tasks::group_memory(&now, &self.os_paths);
+            if let Some(ui) = self.act.as_mut() {
+                ui.fill_memory(&groups, &self.open_groups, false);
+            }
+        } else {
+            match &self.procs_prev {
+                Some((t, before)) => {
+                    let secs = at.duration_since(*t).as_secs_f64();
+                    self.cpu_all = monitor_core::tasks::cpu_rows(before, &now, secs, tasks::cores(), true);
+                }
+                None => {
+                    measuring = true;
+                    self.cpu_all = Vec::new();
+                }
+            }
+            self.show_cpu_rows_measuring(measuring);
+        }
+        self.procs_prev = Some((at, now.clone()));
+        self.procs_now = now;
+        if measuring {
+            // CPU % needs a second reading: take it soon, not a full refresh later.
+            // SAFETY: our window; a one-shot timer, killed when it fires.
+            unsafe { SetTimer(self.hwnd, TIMER_PROCS, 700, None) };
+        }
+    }
+
+    fn show_cpu_rows(&mut self) {
+        self.show_cpu_rows_measuring(false);
+    }
+
+    fn show_cpu_rows_measuring(&mut self, measuring: bool) {
+        let show_all = self.cfg.cpu_show_all;
+        let rows = monitor_core::tasks::visible_cpu(self.cpu_all.clone(), show_all);
+        if let Some(ui) = self.act.as_mut() {
+            if ui.page == mainwin::P_CPU {
+                ui.fill_cpu(&rows, measuring, show_all);
+            }
+        }
+    }
+
+    /// Opens or closes a Memory group, and redraws the list from the last
+    /// reading (no new reading needed).
+    fn set_group(&mut self, row: usize, open: Option<bool>) {
+        let Some(r) = self.act.as_ref().and_then(|u| u.mem_row(row)) else { return };
+        let is_open = self.open_groups.contains(&r.key);
+        let want = match open {
+            Some(o) => o,
+            None if r.group => !is_open,
+            None => return,
+        };
+        if want == is_open {
+            return;
+        }
+        if want {
+            self.open_groups.insert(r.key.clone());
+        } else {
+            self.open_groups.remove(&r.key);
+        }
+        let groups = monitor_core::tasks::group_memory(&self.procs_now, &self.os_paths);
+        if let Some(ui) = self.act.as_mut() {
+            ui.fill_memory(&groups, &self.open_groups, false);
+        }
+    }
+
+    /// End task, Kill process or Kill process tree on the picked row. The
+    /// shortcuts do nothing unless the Memory or CPU screen shows and a
+    /// process is picked.
+    fn kill_request(&mut self, action: KillAction) -> Option<Deferred> {
+        let ui = self.act.as_ref()?;
+        if ui.page != mainwin::P_MEMORY && ui.page != mainwin::P_CPU {
+            return None;
+        }
+        let pids = ui.selected_pids()?;
+        let owner = ui.hwnd;
+        if ui.os_row_selected() {
+            return Some(Deferred::Message(
+                format!("Can't {}", action.label().to_lowercase()),
+                "These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them.".into(),
+            ));
+        }
+        match monitor_core::tasks::plan(action, &pids, &self.procs_now, &self.os_paths, std::process::id()) {
+            Err(r) => Some(Deferred::Message(format!("Can't {}", action.label().to_lowercase()), monitor_core::tasks::refusal_text(&r))),
+            Ok(targets) => {
+                let set: HashSet<u32> = targets.iter().map(|t| t.pid).collect();
+                let wins = tasks::windows_of(&set);
+                Some(Deferred::ConfirmKill { action, targets, wins, warn: self.cfg.kill_warning, owner })
+            }
+        }
+    }
+
+    // ---- Folder sizes on the Disks screen ----
+
+    fn start_folder(&mut self, path: String) {
+        self.folder_now = Some(Totals { path: path.clone(), ..Default::default() });
+        self.scanner.start(self.hwnd, &path);
+        if let Some(ui) = self.act.as_mut() {
+            ui.show_folders(self.folder_now.as_ref(), "");
+        }
+    }
+
+    /// A drive was clicked: show its folders.
+    fn open_drive(&mut self, id: &str) {
+        let root = format!("{}\\", id.trim_end_matches(['\\', '/']));
+        if self.folder_now.as_ref().is_some_and(|t| t.path.eq_ignore_ascii_case(&root)) {
+            return;
+        }
+        self.folder_up.clear();
+        self.start_folder(root);
+    }
+
+    fn open_folder(&mut self) {
+        let Some(name) = self.act.as_ref().and_then(|u| u.selected_folder()) else { return };
+        let Some(cur) = self.folder_now.take() else { return };
+        let path = monitor_core::folders::join(&cur.path, &name);
+        // A finished folder is kept, to show again at once on the way back.
+        let keep = cur.finished.then(|| cur.clone());
+        self.folder_up.push((cur.path, keep));
+        // At most this many levels kept; deeper ones are counted again.
+        if self.folder_up.len() > 32 {
+            self.folder_up.remove(0);
+        }
+        self.start_folder(path);
+    }
+
+    fn folder_up(&mut self) {
+        let Some(cur) = &self.folder_now else { return };
+        let Some(parent) = monitor_core::folders::parent(&cur.path) else { return };
+        match self.folder_up.pop() {
+            Some((p, Some(t))) if p.eq_ignore_ascii_case(&parent) => {
+                self.scanner.stop();
+                self.folder_now = Some(t);
+                if let Some(ui) = self.act.as_mut() {
+                    ui.show_folders(self.folder_now.as_ref(), "");
+                }
+            }
+            _ => self.start_folder(parent),
+        }
+    }
+
+    /// Newer folder totals from the scan thread.
+    fn folder_msg(&mut self, gen: usize) {
+        if let Some(t) = self.scanner.poll(gen) {
+            self.folder_now = Some(t);
+            if let Some(ui) = self.act.as_mut() {
+                ui.show_folders(self.folder_now.as_ref(), "");
+            }
+        }
     }
 
     /// A control on the main window was used.
@@ -754,22 +1153,77 @@ impl App {
             (ID_NAV, LBN_SELCHANGE) => {
                 // The blank gap in the list puts the selection back.
                 let p = ui.nav_index().unwrap_or(ui.page);
-                if let Some(ui) = self.act.as_mut() {
-                    ui.set_page(p);
-                }
-                self.push_view();
+                self.go_to(p);
                 return None;
             }
             (ID_WELCOME, BN_CLICKED) => return Some(Deferred::ChooseDisplay(self.cfg.display_mode)),
-            (ID_FILTER, CBN_SELCHANGE) => {
+            (ID_FILTER, CBN_SELCHANGE) | (ID_DRIVE_FILTER, CBN_SELCHANGE) => {
                 self.refill_activity(None);
                 return None;
             }
             (ID_LIST, LBN_SELCHANGE) => {
                 let entry = ui.selected_index().and_then(|i| self.act_ids.get(i)).and_then(|id| self.entries.iter().find(|e| e.id == *id));
-                ui.show_details(entry, self.act_ids.is_empty());
+                let sug = entry.map(|e| activity::suggestion(e, self.elevated, REPO));
+                let empty = self.act_ids.is_empty();
+                if let Some(ui) = self.act.as_mut() {
+                    ui.show_details(entry, empty, sug.as_ref());
+                }
                 return None;
             }
+            (ID_SUGGEST1, BN_CLICKED) | (ID_SUGGEST2, BN_CLICKED) => {
+                return match ui.suggestion_action(id) {
+                    Some(activity::Action::OpenMemory) => {
+                        self.go_to(P_MEMORY);
+                        None
+                    }
+                    Some(activity::Action::OpenCpu) => {
+                        self.go_to(P_CPU);
+                        None
+                    }
+                    Some(activity::Action::OpenDisks) => {
+                        // Open the alert's drive, when it names one.
+                        let drive = ui
+                            .selected_index()
+                            .and_then(|i| self.act_ids.get(i))
+                            .and_then(|id| self.entries.iter().find(|e| e.id == *id))
+                            .and_then(activity::drive_of);
+                        self.go_to(P_DISKS);
+                        if let Some(d) = drive {
+                            self.open_drive(&d);
+                        }
+                        None
+                    }
+                    Some(activity::Action::RestartAsAdmin) => Some(Deferred::RestartAdmin),
+                    None => None,
+                };
+            }
+            (ID_OPEN_DISKS, BN_CLICKED) => {
+                self.go_to(P_DISKS);
+                return None;
+            }
+            (ID_DRIVES, LBN_SELCHANGE) => {
+                if let Some(d) = ui.selected_drive() {
+                    self.open_drive(&d);
+                }
+                return None;
+            }
+            (ID_FOLDERS, LBN_DBLCLK) => {
+                self.open_folder();
+                return None;
+            }
+            (ID_FOLDER_UP, BN_CLICKED) => {
+                self.folder_up();
+                return None;
+            }
+            (ID_MEM_LIST, LBN_DBLCLK) => {
+                if let Some(i) = ui.mem_selected() {
+                    self.set_group(i, None);
+                }
+                return None;
+            }
+            (ID_END_TASK, BN_CLICKED) => return self.kill_request(KillAction::EndTask),
+            (ID_KILL, BN_CLICKED) => return self.kill_request(KillAction::Kill),
+            (ID_KILL_TREE, BN_CLICKED) => return self.kill_request(KillAction::KillTree),
             (ID_SUPPORT, BN_CLICKED) => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=support"))),
             (ID_FEEDBACK, BN_CLICKED) | (ID_SHARE_DETAILS, BN_CLICKED) => {
                 return Some(Deferred::Url(format!("{REPO}/issues/new?labels=feedback")))
@@ -801,10 +1255,10 @@ impl App {
             (ID_ONTOP, BN_CLICKED) => c.widget_on_top = !c.widget_on_top,
             (ID_CLICK, BN_CLICKED) => c.widget_click_through = !c.widget_click_through,
             (ID_OPACITY, CBN_SELCHANGE) => c.widget_opacity = combo.and_then(|i| OPACITIES.get(i)).copied().unwrap_or(c.widget_opacity),
-            (x, BN_CLICKED) if (ID_TB_CPU..ID_TB_CPU + 4).contains(&x) => {
+            (x, BN_CLICKED) if (ID_TB_CPU..ID_TB_CPU + METRICS.len() as i32).contains(&x) => {
                 picks::toggle_taskbar_metric(&mut c.taskbar_metrics, METRICS[(x - ID_TB_CPU) as usize]);
             }
-            (x, BN_CLICKED) if (ID_SHOW_CPU..ID_SHOW_CPU + 4).contains(&x) => {
+            (x, BN_CLICKED) if (ID_SHOW_CPU..ID_SHOW_CPU + METRICS.len() as i32).contains(&x) => {
                 // One choice for both the widget and the strip. The last
                 // one can't be turned off, or they would show nothing.
                 let m = METRICS[(x - ID_SHOW_CPU) as usize];
@@ -820,12 +1274,15 @@ impl App {
                     }
                 }
             }
-            (x, BN_CLICKED) if (ID_DRIVE..ID_DRIVE + MAX_DRIVES as i32).contains(&x) => {
-                if let Some(id) = self.act.as_ref().and_then(|u| u.drive_id(x)) {
-                    let on = c.monitors_volume(&id);
-                    c.set_volume_monitored(&id, !on);
-                }
+            (ID_SHOW_GPU, BN_CLICKED) => {
+                let on = !c.show_gpu;
+                c.set_extra(Metric::Gpu, on);
             }
+            (ID_SHOW_TEMP, BN_CLICKED) => {
+                let on = !c.show_temp;
+                c.set_extra(Metric::Temp, on);
+            }
+            (ID_SHOW_ALL, BN_CLICKED) => c.cpu_show_all = !c.cpu_show_all,
             (ID_EDGE, CBN_SELCHANGE) => c.sidebar_edge = if combo == Some(0) { Edge::Left } else { Edge::Right },
             (ID_WIDTH, CBN_SELCHANGE) => c.sidebar_width = combo.and_then(|i| WIDTHS.get(i)).copied().unwrap_or(c.sidebar_width),
             (ID_MONITOR, CBN_SELCHANGE) => c.sidebar_monitor = combo.unwrap_or(0) as u32,
@@ -876,14 +1333,27 @@ impl App {
     /// Fills the list, keeping the selection (by id, not position) when
     /// new alerts arrive while the window is open.
     fn refill_activity(&mut self, select: Option<u64>) {
-        let Some(ui) = &self.act else { return };
+        let vols: Vec<String> = self.all_volumes.iter().map(|v| v.id.clone()).collect();
+        let choices = activity::drive_choices(&vols, &self.entries);
+        let Some(ui) = self.act.as_mut() else { return };
+        ui.set_drive_choices(choices);
         let keep = select.or_else(|| ui.selected_index().and_then(|i| self.act_ids.get(i).copied()));
-        let shown = activity::filter(&self.entries, ui.filter_key());
+        let drive = ui.drive_key();
+        let shown = activity::filter_drive(&self.entries, ui.filter_key(), drive.as_deref());
         self.act_ids = shown.iter().map(|e| e.id).collect();
         let idx = keep.and_then(|id| self.act_ids.iter().position(|x| *x == id));
         ui.fill(&shown, idx);
         let entry = idx.and_then(|i| shown.get(i).copied());
-        ui.show_details(entry, shown.is_empty());
+        let sug = entry.map(|e| activity::suggestion(e, self.elevated, REPO));
+        ui.show_details(entry, shown.is_empty(), sug.as_ref());
+    }
+
+    /// Shows another screen of the main window.
+    fn go_to(&mut self, page: usize) {
+        if let Some(ui) = self.act.as_mut() {
+            ui.set_page(page);
+        }
+        self.page_changed();
     }
 
     fn command(&mut self, id: u16) -> Option<Deferred> {
@@ -909,6 +1379,8 @@ impl App {
                 c.widget_opacity = OPACITIES[(x - ID_OPACITY) as usize];
             }
             x if (ID_TASKBAR_METRIC..ID_TASKBAR_METRIC + METRICS.len() as u16).contains(&x) => {
+                // GPU and temperature are offered only while switched on;
+                // sanitize() takes them out again otherwise.
                 picks::toggle_taskbar_metric(&mut c.taskbar_metrics, METRICS[(x - ID_TASKBAR_METRIC) as usize].0);
             }
             ID_EDGE_LEFT => c.sidebar_edge = Edge::Left,
@@ -999,6 +1471,14 @@ impl App {
             sub(m, widget, "Widget");
             let tb = CreatePopupMenu();
             for (i, (metric, name)) in METRICS.iter().enumerate() {
+                let allowed = match metric {
+                    Metric::Gpu => c.show_gpu,
+                    Metric::Temp => c.show_temp,
+                    _ => true,
+                };
+                if !allowed {
+                    continue;
+                }
                 let on = c.taskbar_metrics.contains(metric);
                 add(tb, ID_TASKBAR_METRIC + i as u16, name, on, picks::is_disabled(&c.taskbar_metrics, *metric));
             }
@@ -1009,6 +1489,9 @@ impl App {
             sub(m, side, "Screen-edge strip");
             let tray = CreatePopupMenu();
             for (i, (t, name)) in TRAY_SHOWS.iter().enumerate() {
+                if *t == TrayShows::Temp && !c.show_temp {
+                    continue;
+                }
                 add(tray, ID_TRAY_SHOWS + i as u16, name, c.tray_shows == *t, false);
             }
             sub(m, tray, "Tray icon shows");
@@ -1182,6 +1665,86 @@ enum Deferred {
     ChooseDisplay(DisplayMode),
     EditSettings,
     Exit,
+    /// A short message box: (heading, text).
+    Message(String, String),
+    /// The right-click menu on the Memory or CPU list, at this screen point.
+    ProcMenu(i32, i32),
+    /// Warn (unless turned off), then end the processes.
+    ConfirmKill { action: KillAction, targets: Vec<Target>, wins: Vec<tasks::Win>, warn: bool, owner: HWND },
+    /// Start again as administrator (Windows asks first).
+    RestartAdmin,
+}
+
+fn main_owner() -> HWND {
+    with(|a| a.act.as_ref().map(|u| u.hwnd)).flatten().unwrap_or(std::ptr::null_mut())
+}
+
+fn message(main: &str, body: &str) {
+    let owner = main_owner();
+    if task_dialog_ex(main, body, &[(100, "OK")], 100, false, None, owner).is_none() {
+        let (t, c) = (w(&format!("{main}\n\n{body}")), w("Mecres Resource Monitor"));
+        // SAFETY: modal box; strings live through the call.
+        unsafe { MessageBoxW(owner, t.as_ptr(), c.as_ptr(), MB_OK | MB_ICONINFORMATION) };
+    }
+}
+
+/// Ends the processes after the warning (with no borrow of the state held,
+/// as the dialog runs its own message loop).
+fn confirm_and_kill(action: KillAction, targets: Vec<Target>, wins: Vec<tasks::Win>, warn: bool, owner: HWND) {
+    if warn {
+        let name = |pid: u32| targets.iter().find(|t| t.pid == pid).map(|t| t.name.clone()).unwrap_or_default();
+        let pairs: Vec<(String, String)> = wins.iter().map(|x| (x.title.clone(), name(x.pid))).collect();
+        let (main, body) = monitor_core::tasks::warning(action, &targets, &pairs);
+        // Cancel is the default button: Enter alone never ends anything.
+        let r = task_dialog_ex(&main, &body, &[(100, action.label()), (101, "Cancel")], 101, false, Some("Don't show this again"), owner);
+        match r {
+            Some((100, dont_show)) => {
+                if dont_show {
+                    with(|a| {
+                        let old = a.cfg.clone();
+                        a.cfg.kill_warning = false;
+                        a.save();
+                        a.apply(&old);
+                    });
+                }
+            }
+            Some(_) => return,
+            None => {
+                let (t, c) = (w(&format!("{main}\n\n{body}")), w("Mecres Resource Monitor"));
+                // SAFETY: modal box; strings live through the call.
+                let ok = unsafe { MessageBoxW(owner, t.as_ptr(), c.as_ptr(), MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2) } == IDOK;
+                if !ok {
+                    return;
+                }
+            }
+        }
+    }
+    let with_windows: HashSet<u32> = wins.iter().map(|x| x.pid).collect();
+    let steps = monitor_core::tasks::steps(action, &targets, &with_windows);
+    let out = tasks::execute(&steps, &targets, &wins);
+    let elevated = with(|a| {
+        a.refresh_procs();
+        a.push_view();
+        a.elevated
+    })
+    .unwrap_or(true);
+    if !out.denied.is_empty() {
+        let mut names: Vec<String> = out.denied.clone();
+        names.sort();
+        names.dedup();
+        let main = "Windows needs administrator rights to end this process.";
+        let body = format!("Not ended: {}.", names.join(", "));
+        if elevated {
+            message(main, &body);
+        } else {
+            let pick = task_dialog_ex(main, &body, &[(100, "Restart as administrator"), (101, "Close")], 101, false, None, owner);
+            if pick.map(|p| p.0) == Some(100) {
+                run_deferred(Deferred::RestartAdmin);
+            }
+        }
+    } else if !out.failed.is_empty() {
+        message("Couldn't end every process.", &format!("Not ended: {}.", out.failed.join(", ")));
+    }
 }
 
 fn run_deferred(d: Deferred) {
@@ -1233,6 +1796,41 @@ fn run_deferred(d: Deferred) {
             // SAFETY: ends the message loop.
             unsafe { PostQuitMessage(0) };
         }
+        Deferred::Message(main, body) => message(&main, &body),
+        Deferred::ProcMenu(x, y) => {
+            let owner = main_owner();
+            // SAFETY: the menu is ours and destroyed here; no borrow is held
+            // while it runs its own message loop.
+            let cmd = unsafe {
+                let m = CreatePopupMenu();
+                add(m, 1, "End task", false, false);
+                add(m, 2, "Kill process\tDel", false, false);
+                add(m, 3, "Kill process tree\tShift+Del", false, false);
+                let cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, x, y, 0, owner, std::ptr::null());
+                DestroyMenu(m);
+                cmd
+            };
+            let action = match cmd {
+                1 => KillAction::EndTask,
+                2 => KillAction::Kill,
+                3 => KillAction::KillTree,
+                _ => return,
+            };
+            if let Some(Some(d)) = with(|a| a.kill_request(action)) {
+                run_deferred(d);
+            }
+        }
+        Deferred::ConfirmKill { action, targets, wins, warn, owner } => confirm_and_kill(action, targets, wins, warn, owner),
+        Deferred::RestartAdmin => match tasks::restart_as_admin(main_owner()) {
+            tasks::Elevate::Started => {
+                with(|a| a.cleanup());
+                // SAFETY: ends the message loop; the new copy waits for this one.
+                unsafe { PostQuitMessage(0) };
+            }
+            // The user said no to Windows' question: stay as we are.
+            tasks::Elevate::Cancelled => {}
+            tasks::Elevate::Failed => message("Couldn't restart as administrator.", "The app keeps running as it is."),
+        },
     }
 }
 
@@ -1284,22 +1882,32 @@ fn level(value: f64, limit: u32, on: bool) -> u8 {
     }
 }
 
-fn metric_lines(m: Metric, s: &Snapshot, c: &Settings, compact: bool, out: &mut Vec<Line>) {
+fn metric_lines(m: Metric, s: &Snapshot, c: &Settings, compact: bool, vertical: bool, out: &mut Vec<Line>) {
     use panel::Kind;
+    use picks::Reading;
     let color = c.taskbar_color_on_limit || !compact;
     if compact {
-        // The taskbar readout: only the numbers, each with its short name.
-        match m {
-            Metric::Cpu => out.push(Line::text(format!("CPU {}", format::percent(s.cpu_percent)), level(s.cpu_percent, c.cpu_limit, color))),
-            Metric::Ram => out.push(Line::text(format!("RAM {}", format::percent(s.mem_percent())), level(s.mem_percent(), c.mem_limit, color))),
-            Metric::Net => out.push(Line::text(format!("\u{2193} {}", format::mbps(s.net_down_bps)), 0)),
+        // The taskbar readout: only the numbers, each with its short name,
+        // or the bare number on a vertical taskbar.
+        let (reading, lvl) = match m {
+            Metric::Cpu => (Reading::Percent(s.cpu_percent), level(s.cpu_percent, c.cpu_limit, color)),
+            Metric::Ram => (Reading::Percent(s.mem_percent()), level(s.mem_percent(), c.mem_limit, color)),
+            Metric::Net => (Reading::Speed(s.net_down_bps), 0),
             Metric::Disk => {
                 // The fullest drive is the one worth a glance.
-                if let Some(v) = s.volumes.iter().max_by(|a, b| a.used_percent().total_cmp(&b.used_percent())) {
-                    out.push(Line::text(format!("{} {}", v.id, format::percent(v.used_percent())), level(v.used_percent(), c.disk_limit, color)));
-                }
+                let Some(v) = s.volumes.iter().max_by(|a, b| a.used_percent().total_cmp(&b.used_percent())) else { return };
+                (Reading::Drive(&v.id, v.used_percent()), level(v.used_percent(), c.disk_limit, color))
             }
-        }
+            Metric::Gpu => match s.gpu_percent {
+                Some(g) => (Reading::Percent(g), 0),
+                None => return,
+            },
+            Metric::Temp => match s.temp_c {
+                Some(t) => (Reading::Celsius(t), if color { sensor_logic::temp_level(t) } else { 0 }),
+                None => return,
+            },
+        };
+        out.push(Line::text(picks::taskbar_text(m, reading, vertical), lvl));
         return;
     }
     // The widget and the strip. Each number has its own row with the value
@@ -1325,6 +1933,26 @@ fn metric_lines(m: Metric, s: &Snapshot, c: &Settings, compact: bool, out: &mut 
                 out.push(Line::pair(Kind::Sub, "Free", format::bytes(v.free), 0));
             }
         }
+        Metric::Gpu => {
+            let v = s.gpu_percent.map(format::percent).unwrap_or_else(|| "...".into());
+            out.push(Line::pair(Kind::Label, "GPU", v, 0));
+        }
+        Metric::Temp => {
+            let (v, lvl) = match s.temp_c {
+                Some(t) => (format::celsius(t), sensor_logic::temp_level(t)),
+                None => ("...".to_string(), 0),
+            };
+            out.push(Line::pair(Kind::Label, "Temperature", v, lvl));
+        }
+    }
+}
+
+/// What the Overview and GPU screen say when a sensor has no number.
+fn view_note(s: sensors::Sensor, missing: &str) -> String {
+    match s {
+        sensors::Sensor::Missing => missing.to_string(),
+        sensors::Sensor::Value(_) => String::new(),
+        _ => "Reading...".to_string(),
     }
 }
 
@@ -1424,6 +2052,12 @@ enum UiEvent {
     ScrollTo(i32),
     /// A card on the Overview was clicked: open that screen.
     Nav(usize),
+    /// The memory graph's X or "Show graph" was clicked.
+    ToggleGraph,
+    /// Right-click on the Memory or CPU list, at this screen point.
+    ProcMenu(i32, i32),
+    /// A shortcut key or click on one of the lists.
+    List(mainwin::ListEvent),
     Closed,
 }
 
@@ -1455,17 +2089,53 @@ fn ui_event(e: UiEvent) {
             None
         }
         UiEvent::Nav(page) => {
-            if let Some(ui) = a.act.as_mut() {
-                ui.set_page(page);
-            }
-            a.push_view();
+            a.go_to(page);
             None
         }
+        UiEvent::ToggleGraph => {
+            let old = a.cfg.clone();
+            a.cfg.mem_graph = !a.cfg.mem_graph;
+            a.save();
+            a.apply(&old);
+            None
+        }
+        UiEvent::ProcMenu(x, y) => Some(Deferred::ProcMenu(x, y)),
+        UiEvent::List(e) => match e {
+            mainwin::ListEvent::Kill(k) => a.kill_request(k),
+            mainwin::ListEvent::ToggleDrive(i) => {
+                if let Some(id) = a.act.as_ref().and_then(|u| u.drive_at(i)) {
+                    let old = a.cfg.clone();
+                    let on = a.cfg.monitors_volume(&id);
+                    a.cfg.set_volume_monitored(&id, !on);
+                    a.save();
+                    a.apply(&old);
+                }
+                None
+            }
+            mainwin::ListEvent::Group(i, open) => {
+                a.set_group(i, open);
+                None
+            }
+            mainwin::ListEvent::OpenFolder => {
+                a.open_folder();
+                None
+            }
+            mainwin::ListEvent::FolderUp => {
+                a.folder_up();
+                None
+            }
+        },
         UiEvent::Closed => {
             if let Some(ui) = a.act.take() {
                 ui.destroy_fonts();
             }
             a.act_ids.clear();
+            // Nothing runs or is kept for screens that are gone.
+            a.scanner.stop();
+            a.folder_now = None;
+            a.folder_up.clear();
+            a.refresh_procs();
+            a.update_sensor_wants();
             None
         }
     });
@@ -1490,6 +2160,20 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
         WM_TIMER if wp == TIMER_ID => {
             // If the state is busy (re-entered), skip this tick; the next comes soon.
             with(|a| a.tick());
+            0
+        }
+        WM_TIMER if wp == TIMER_PROCS => {
+            KillTimer(hwnd, TIMER_PROCS);
+            with(|a| {
+                a.refresh_procs();
+                a.push_view();
+            });
+            0
+        }
+        folderscan::WM_FOLDERS => {
+            if with(|a| a.folder_msg(wp)).is_none() {
+                PostMessageW(hwnd, msg, wp, lp); // Busy: try again shortly.
+            }
             0
         }
         tray::WM_TRAY => {
