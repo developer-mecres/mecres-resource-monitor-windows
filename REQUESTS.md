@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Mac repo has its own copy.
 
-Summary: 49 done, 6 partly.
+Summary: 49 done, 6 partly, 6 not started, 1 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -63,3 +63,10 @@ Summary: 49 done, 6 partly.
 | 53 | GPU: a GPU screen, a GPU graph on Overview, and GPU in the widget and taskbar, only when the computer has a GPU; off by default | 21 Dec | Done | Off by default; Settings > Show GPU use adds a GPU screen, an Overview graph and GPU in the widget, strip and taskbar choices. Read with PDH (GPU Engine counters, busiest engine) only while shown; a PC without the counter says so and hides GPU. Not yet seen on real GPU hardware |
 | 54 | Temperature: a setting, off by default, to show temperature as a graph on Overview and in the widget, taskbar and tray icon | 21 Dec | Done | Off by default; Settings > Show temperature adds an Overview graph and a choice for the widget, strip, taskbar and tray icon. PDH thermal zones (Kelvin to Celsius, hottest believable zone); a PC that reports none says "This PC doesn't report a temperature the app can read." Not yet seen on real hardware; many PCs report no zone |
 | 55 | Tests for all of the above, a detailed security review and code review (edge cases, races, efficiency), fixes, then merge to main | 21 Dec | Done | tests and REVIEW.md findings in PR #6, merged to main 21 Dec; real-machine checks still open |
+| 56 | Offline review: no or flaky network at start and while running | 21 Dec | Not started |  |
+| 57 | Offline review: update check and download interrupted or timing out: no partial install, safe retry with backoff | 21 Dec | Not started |  |
+| 58 | Offline review: Sparkle (Mac updater) offline | 21 Dec | Not applicable | Mac only |
+| 59 | Offline review: Sentry and PostHog buffering while offline (code paths only; keys still not set) | 21 Dec | Not started |  |
+| 60 | Offline review: network numbers when adapters are down or removed | 21 Dec | Not started |  |
+| 61 | Offline review: no hangs or crashes in the UI while offline | 21 Dec | Not started |  |
+| 62 | Offline review: everything resumes correctly when the network comes back | 21 Dec | Not started |  |
