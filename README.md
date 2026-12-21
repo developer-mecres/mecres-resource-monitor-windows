@@ -137,7 +137,15 @@ The app updates itself from this repo's GitHub Releases, and from nowhere else.
 
 - It checks 2 minutes after it starts and then once a day (after a failed
   check: 1 hour, 2, 4 ... up to a day). **Check now** in Settings > Updates,
-  or **Check for updates** in the tray menu, checks at once.
+  or **Check for updates** in the tray menu, checks at once; if that fails
+  (offline, say) it says why and doesn't lengthen the automatic wait.
+- Offline: every request runs on a worker thread with timeouts (name lookup,
+  connect, send, each read) and a total deadline, so the app never waits on
+  the network. No network, a Wi-Fi sign-in page, a filter's block page or
+  redirect, a TLS or proxy error are all just a failed check. After waking
+  from sleep an overdue check waits a minute for Wi-Fi; when the network
+  comes back after failed checks, the next one runs within a minute (once
+  per run of failures).
 - **Install updates automatically** (on by default): a new version is
   downloaded, checked and installed, and the app restarts by itself. Off: the
   app says a new version is ready, and installs it when you pick **Install**.
@@ -154,7 +162,10 @@ The app updates itself from this repo's GitHub Releases, and from nowhere else.
   allows renaming a running exe), the new one takes its name, it starts with
   `--after-update <old pid>` and waits for the old copy to quit. Both
   leftovers are deleted at the next start. If any step fails, the old exe is
-  put back.
+  put back. A download that was cut off or doesn't match is never written to
+  disk. The two renames take a moment; if power fails exactly between them,
+  `MecresResourceMonitor.exe` is missing and `MecresResourceMonitor.exe.old`
+  is the app: rename it back.
 - If the exe's folder can't be written (for example `C:\Program Files`), the
   app can't update itself and says so; keep it in a folder of your own, such
   as `%LOCALAPPDATA%\Programs\Mecres\`.

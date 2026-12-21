@@ -59,7 +59,10 @@ Every event also carries `$lib` (`mecres-rm-windows` / `mecres-rm-mac`),
 
 Queue: in memory only, at most 200 events (oldest dropped). Sent in batches
 of at most 50, every 60 seconds, and once more when the app quits (waits at
-most 2 seconds). A failed send keeps the batch for the next try.
+most 2 seconds; skipped while sends are failing, so quitting offline is
+instant). A failed send (no answer, 408, 429, 5xx) keeps the batch and waits
+1 minute, then 2, 4 ... up to an hour; other 4xx answers drop it. When the
+network comes back or the PC wakes, a waiting retry runs within 30 seconds.
 
 Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
 
@@ -71,7 +74,10 @@ Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
 
 On a crash the app writes a small JSON file to `crashes/` in its data
 folder (at most 5 kept, older than 30 days deleted) and sends it on the next
-launch, then deletes it. Nothing is sent at the moment of the crash.
+launch, then deletes it. Nothing is sent at the moment of the crash. If the
+next launch is offline, the files stay and are retried after 5 minutes, then
+10, 20 ... up to 6 hours, and within 30 seconds of the network coming back.
+A file that can't be read, or is over 16 KB, is deleted, never retried.
 
 - Windows: Rust panics (message + source file and line) and Windows
   exceptions (exception code + address as an offset inside the exe, plus up
