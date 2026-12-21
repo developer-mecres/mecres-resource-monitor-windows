@@ -4,7 +4,9 @@
 use serde::{Deserialize, Serialize};
 
 /// 2: network is off by default in the widget and strip (Arif, 20 Dec).
-pub const SCHEMA_VERSION: u32 = 3;
+/// 3: the welcome window with previews is shown once more.
+/// 4: GPU, temperature, the process lists and End task (Arif, 21 Dec).
+pub const SCHEMA_VERSION: u32 = 4;
 
 /// Refresh choices offered in Settings (seconds).
 pub const REFRESH_CHOICES: [u32; 4] = [1, 3, 5, 10];
@@ -26,6 +28,10 @@ pub enum Metric {
     Ram,
     Net,
     Disk,
+    /// Shown only while "Show GPU" is on (off by default).
+    Gpu,
+    /// Shown only while "Show temperature" is on (off by default).
+    Temp,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -41,6 +47,8 @@ pub enum TrayShows {
     Cpu,
     Ram,
     Net,
+    /// Only while "Show temperature" is on.
+    Temp,
     IconOnly,
 }
 
@@ -101,6 +109,17 @@ pub struct Settings {
 
     pub auto_update: bool,
     pub beta: bool,
+
+    /// GPU screen, Overview card and readout choice (off by default).
+    pub show_gpu: bool,
+    /// Temperature graph and readout choice (off by default).
+    pub show_temp: bool,
+    /// CPU screen: list every process, not only those above 1%.
+    pub cpu_show_all: bool,
+    /// Warn before End task / Kill process ("Don't show this again" turns it off).
+    pub kill_warning: bool,
+    /// Memory screen: the graph card is shown (its X hides it).
+    pub mem_graph: bool,
 }
 
 impl Default for Settings {
@@ -142,6 +161,11 @@ impl Default for Settings {
             consent: Consent::Unknown,
             auto_update: true,
             beta: false,
+            show_gpu: false,
+            show_temp: false,
+            cpu_show_all: false,
+            kill_warning: true,
+            mem_graph: true,
         }
     }
 }
@@ -208,10 +232,41 @@ impl Settings {
         self.cpu_limit = self.cpu_limit.clamp(50, 100);
         self.disk_limit = self.disk_limit.clamp(50, 99);
         self.spike_gb = self.spike_gb.clamp(1, 100);
-        dedup(&mut self.widget_metrics);
-        dedup(&mut self.sidebar_metrics);
-        dedup(&mut self.taskbar_metrics);
+        // GPU and temperature appear only while their switch is on, so a
+        // list never holds a number that can't be shown.
+        let (gpu, temp) = (self.show_gpu, self.show_temp);
+        for list in [&mut self.widget_metrics, &mut self.sidebar_metrics, &mut self.taskbar_metrics] {
+            list.retain(|m| (gpu || *m != Metric::Gpu) && (temp || *m != Metric::Temp));
+            dedup(list);
+        }
+        for list in [&mut self.widget_metrics, &mut self.sidebar_metrics] {
+            if list.is_empty() {
+                *list = vec![Metric::Cpu, Metric::Ram, Metric::Disk];
+            }
+        }
+        if !temp && self.tray_shows == TrayShows::Temp {
+            self.tray_shows = TrayShows::IconOnly;
+        }
         self.taskbar_metrics.truncate(crate::picks::TASKBAR_MAX);
+    }
+
+    /// Turns "Show GPU" or "Show temperature" on or off. On adds the number
+    /// to the widget and the strip (that's where people look first); the
+    /// taskbar and tray stay as picked. Off takes it out of every list.
+    pub fn set_extra(&mut self, m: Metric, on: bool) {
+        match m {
+            Metric::Gpu => self.show_gpu = on,
+            Metric::Temp => self.show_temp = on,
+            _ => return,
+        }
+        if on {
+            for list in [&mut self.widget_metrics, &mut self.sidebar_metrics] {
+                if !list.contains(&m) {
+                    list.push(m);
+                }
+            }
+        }
+        self.sanitize();
     }
 
     /// Whether this drive is monitored (shown, alerted on, watched).
@@ -409,6 +464,72 @@ mod tests {
         s.beta = true;
         s.ignored_folders.push("x".into());
         assert_eq!(Settings::from_json(&s.to_json()), s);
+    }
+
+    #[test]
+    fn new_switches_default_off_and_old_files_get_them() {
+        let d = Settings::default();
+        assert!(!d.show_gpu && !d.show_temp && !d.cpu_show_all);
+        assert!(d.kill_warning && d.mem_graph);
+        let old = Settings::from_json(r#"{"schema_version":3,"display_chosen":true,"refresh_secs":5}"#);
+        assert!(!old.show_gpu && !old.show_temp && old.kill_warning && old.mem_graph);
+        assert_eq!(old.schema_version, SCHEMA_VERSION);
+        // Version 3 already saw the welcome window: not asked again.
+        assert!(old.display_chosen);
+        assert_eq!(old.refresh_secs, 5);
+    }
+
+    #[test]
+    fn gpu_and_temp_need_their_switch() {
+        // A hand-edited file with GPU picked but the switch off drops it.
+        let s = Settings::from_json(r#"{"widget_metrics":["cpu","gpu","temp"],"taskbar_metrics":["gpu","cpu"],"tray_shows":"temp"}"#);
+        assert_eq!(s.widget_metrics, vec![Metric::Cpu]);
+        assert_eq!(s.taskbar_metrics, vec![Metric::Cpu]);
+        assert_eq!(s.tray_shows, TrayShows::IconOnly);
+        let s = Settings::from_json(r#"{"show_gpu":true,"show_temp":true,"widget_metrics":["gpu","temp"],"taskbar_metrics":["gpu","temp"],"tray_shows":"temp","schema_version":4}"#);
+        assert_eq!(s.widget_metrics, vec![Metric::Gpu, Metric::Temp]);
+        assert_eq!(s.taskbar_metrics, vec![Metric::Gpu, Metric::Temp]);
+        assert_eq!(s.tray_shows, TrayShows::Temp);
+        // Serde names are stable.
+        assert!(s.to_json().contains("\"gpu\"") && s.to_json().contains("\"temp\""));
+        assert_eq!(Settings::from_json(&s.to_json()), s);
+    }
+
+    #[test]
+    fn a_list_of_only_gpu_falls_back_when_gpu_goes_off() {
+        let s = Settings::from_json(r#"{"widget_metrics":["gpu"],"sidebar_metrics":["temp"]}"#);
+        assert_eq!(s.widget_metrics, vec![Metric::Cpu, Metric::Ram, Metric::Disk]);
+        assert_eq!(s.sidebar_metrics, vec![Metric::Cpu, Metric::Ram, Metric::Disk]);
+    }
+
+    #[test]
+    fn switching_extras() {
+        let mut s = Settings::default();
+        s.set_extra(Metric::Gpu, true);
+        assert!(s.show_gpu);
+        assert!(s.widget_metrics.contains(&Metric::Gpu) && s.sidebar_metrics.contains(&Metric::Gpu));
+        assert!(!s.taskbar_metrics.contains(&Metric::Gpu), "the taskbar stays as picked");
+        s.taskbar_metrics = vec![Metric::Gpu];
+        s.set_extra(Metric::Gpu, true); // Twice: no duplicate.
+        assert_eq!(s.widget_metrics.iter().filter(|m| **m == Metric::Gpu).count(), 1);
+        s.set_extra(Metric::Temp, true);
+        s.tray_shows = TrayShows::Temp;
+        s.set_extra(Metric::Gpu, false);
+        assert!(!s.widget_metrics.contains(&Metric::Gpu) && s.taskbar_metrics.is_empty());
+        s.set_extra(Metric::Temp, false);
+        assert_eq!(s.tray_shows, TrayShows::IconOnly);
+        assert!(!s.widget_metrics.contains(&Metric::Temp));
+        // Not an extra: nothing happens.
+        let before = s.clone();
+        s.set_extra(Metric::Cpu, false);
+        assert_eq!(s, before);
+    }
+
+    #[test]
+    fn unknown_metric_from_a_newer_version_resets_only_that_list() {
+        let s = Settings::from_json(r#"{"widget_metrics":["cpu","fan"],"refresh_secs":10}"#);
+        assert_eq!(s.widget_metrics, Settings::default().widget_metrics);
+        assert_eq!(s.refresh_secs, 10);
     }
 
     #[test]

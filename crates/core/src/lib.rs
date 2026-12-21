@@ -9,12 +9,15 @@
 pub mod activity;
 pub mod alerts;
 pub mod consent;
+pub mod folders;
 pub mod format;
 pub mod picks;
 pub mod procs;
 pub mod rates;
 pub mod settings;
+pub mod sensors;
 pub mod spike;
+pub mod tasks;
 pub mod telemetry;
 pub mod update;
 pub mod version;

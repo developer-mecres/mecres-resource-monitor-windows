@@ -32,6 +32,11 @@ pub fn percent(v: f64) -> String {
     format!("{:.0}%", v.clamp(0.0, 100.0))
 }
 
+/// "54 °C", whole degrees.
+pub fn celsius(c: f64) -> String {
+    format!("{:.0} \u{b0}C", c.clamp(-99.0, 999.0))
+}
+
 /// "30 seconds", "1 minute", "5 minutes".
 pub fn window(secs: u32) -> String {
     match secs {

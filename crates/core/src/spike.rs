@@ -181,6 +181,7 @@ impl SpikeDetector {
                     at: now,
                     title: format!("{} grew by {} in {}", name, format::bytes(drop), format::window(cfg.spike_window_secs)),
                     details,
+                    drive: Some(v.id.clone()),
                 },
                 info,
             ));
