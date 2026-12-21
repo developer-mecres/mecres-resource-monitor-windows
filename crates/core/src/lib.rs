@@ -39,6 +39,10 @@ pub struct Snapshot {
     pub net_up_bps: f64,
     /// Fixed and removable volumes.
     pub volumes: Vec<Volume>,
+    /// GPU busy %, when "Show GPU" is on and the PC reports it.
+    pub gpu_percent: Option<f64>,
+    /// The hottest sensor in °C, when "Show temperature" is on and readable.
+    pub temp_c: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]

@@ -57,8 +57,10 @@ pub struct Totals {
     pub loose_bytes: u64,
     pub loose_files: u64,
     pub links_skipped: u32,
-    /// The folder being shown couldn't be read at all.
+    /// The folder being shown couldn't be read at all: without more rights
+    /// (`root_denied`), or for another reason such as a drive that went away.
     pub root_denied: bool,
+    pub root_failed: bool,
     pub finished: bool,
 }
 
@@ -106,8 +108,9 @@ pub fn scan<F: Fs + ?Sized>(fs: &F, root: &str, cancel: &AtomicBool, every: u64,
     if cancel.load(Ordering::Relaxed) {
         return None;
     }
-    if listed.is_err() {
-        t.root_denied = true;
+    if let Err(e) = listed {
+        t.root_denied = e == ListError::Denied;
+        t.root_failed = e == ListError::Other;
         t.finished = true;
         progress(&t);
         return Some(t);
@@ -170,6 +173,9 @@ pub fn sorted(t: &Totals) -> Vec<&Folder> {
 pub fn status(t: &Totals) -> String {
     if t.root_denied {
         return "This folder can't be read without administrator rights.".to_string();
+    }
+    if t.root_failed {
+        return "This folder can't be read right now. If it's on a removable drive, check that the drive is plugged in.".to_string();
     }
     let done = t.folders.iter().filter(|f| f.done).count();
     let missed = t.folders.iter().filter(|f| f.denied || f.unreadable > 0).count();
@@ -287,6 +293,9 @@ mod tests {
         assert!(status(&t).contains("administrator"));
         let t = scan(&tree(), "C:\\Empty", &AtomicBool::new(false), 1, &mut |_| {}).unwrap();
         assert_eq!(status(&t), "No folders here.");
+        let t = scan(&tree(), "Q:\\", &AtomicBool::new(false), 1, &mut |_| {}).unwrap();
+        assert!(t.root_failed && !t.root_denied);
+        assert!(status(&t).contains("plugged in"));
     }
 
     #[test]

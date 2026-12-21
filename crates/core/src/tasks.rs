@@ -39,6 +39,15 @@ pub struct Proc {
 pub struct OsPaths {
     pub windows: String,
     pub programs: Vec<String>,
+    /// Other folders of Windows' own programs (Windows Defender's), treated
+    /// like the Windows folder.
+    pub os_dirs: Vec<String>,
+}
+
+impl OsPaths {
+    fn is_os_path(&self, path: &str) -> bool {
+        (!self.windows.is_empty() && is_under(path, &self.windows)) || self.os_dirs.iter().any(|d| is_under(path, d))
+    }
 }
 
 pub const OS_LABEL: &str = "Windows operating system";
@@ -183,7 +192,7 @@ pub fn classify(procs: &[Proc], paths: &OsPaths) -> Vec<Owner> {
                 return Own::Final(Owner::Os);
             }
             match &p.path {
-                Some(path) if !paths.windows.is_empty() && is_under(path, &paths.windows) => Own::Follow,
+                Some(path) if paths.is_os_path(path) => Own::Follow,
                 Some(path) if !segs(path).is_empty() => Own::Final(Owner::App(app_folder(path, paths).0)),
                 _ => Own::Follow,
             }
@@ -334,13 +343,22 @@ pub fn cpu_rows(before: &[Proc], now: &[Proc], elapsed_secs: f64, cores: usize, 
             })();
             CpuRow { pid: p.pid, name: p.name.clone(), created: p.created, pct }
         })
-        .filter(|r| show_all || r.pct.is_some_and(|v| v > CPU_MIN_PCT))
         .collect();
+    rows = visible_cpu(rows, show_all);
     rows.sort_by(|a, b| {
         let (x, y) = (a.pct.unwrap_or(-1.0), b.pct.unwrap_or(-1.0));
         y.total_cmp(&x).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())).then(a.pid.cmp(&b.pid))
     });
     rows
+}
+
+/// The rows "Show all processes" lets through: all of them when ticked,
+/// else only those above 1%.
+pub fn visible_cpu(rows: Vec<CpuRow>, show_all: bool) -> Vec<CpuRow> {
+    if show_all {
+        return rows;
+    }
+    rows.into_iter().filter(|r| r.pct.is_some_and(|v| v > CPU_MIN_PCT)).collect()
 }
 
 /// CPU on that screen is shown in whole numbers (Arif, 21 Dec).
@@ -554,6 +572,7 @@ mod tests {
                 "C:\\Users\\arif\\AppData\\Local".into(),
                 "C:\\Users\\arif\\AppData\\Local\\Programs".into(),
             ],
+            os_dirs: vec!["C:\\ProgramData\\Microsoft\\Windows Defender".into()],
         }
     }
 
@@ -576,6 +595,8 @@ mod tests {
             p(1000, 9999, "explorer.exe", Some("C:\\Windows\\explorer.exe"), 120),
             // Defender is protected: no path, started by services.
             p(1100, 800, "MsMpEng.exe", None, 200),
+            // Or with a path in its own folder.
+            p(1101, 800, "NisSrv.exe", Some("C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18\\NisSrv.exe"), 10),
         ]
     }
 
@@ -591,7 +612,7 @@ mod tests {
         assert!(g[0].os);
         // pid 0 is idle time, not listed.
         assert_eq!(g[0].members.len(), os_base().len() - 1);
-        assert_eq!(g[0].mem, 100 + 50 + 30 + 40 + 60 + 120 + 200);
+        assert_eq!(g[0].mem, 100 + 50 + 30 + 40 + 60 + 120 + 200 + 10);
     }
 
     #[test]
@@ -767,6 +788,9 @@ mod tests {
         assert!((r[1].pct.unwrap() - 10.0).abs() < 1e-9);
         let all = cpu_rows(&before, &now, 1.0, 4, true);
         assert_eq!(all.len(), 4);
+        // Unticking "Show all processes" filters the same rows, in order.
+        assert_eq!(visible_cpu(all.clone(), false), r);
+        assert_eq!(visible_cpu(all.clone(), true), all);
         assert_eq!(all.last().unwrap().pid, 3, "0% last");
         // Exactly 1% is not "more than 1%".
         let r = cpu_rows(&[cpu(9, "a", 9, 0.0)], &[cpu(9, "a", 9, 1.0)], 25.0, 4, false);
@@ -845,7 +869,7 @@ mod tests {
     #[test]
     fn windows_and_this_app_are_refused() {
         let v = app_tree();
-        for pid in [0u32, 4, 120, 500, 600, 700, 800, 900, 950, 1000, 1100] {
+        for pid in [0u32, 4, 120, 500, 600, 700, 800, 900, 950, 1000, 1100, 1101] {
             let r = plan(KillAction::Kill, &[pid], &v, &paths(), 1);
             if pid == 0 {
                 // Not in the list (idle is skipped by nobody here, but it's critical).

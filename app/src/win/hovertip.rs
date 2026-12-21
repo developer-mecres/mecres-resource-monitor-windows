@@ -32,6 +32,9 @@ thread_local! {
     static TIP_TEXT: RefCell<String> = const { RefCell::new(String::new()) };
     static PREV: RefCell<Option<(Instant, Vec<ProcSample>)>> = const { RefCell::new(None) };
     static ANCHOR: Cell<(i32, i32, bool)> = const { Cell::new((0, 0, false)) };
+    /// True when the card's corners come from a window region (Windows 10),
+    /// false when Windows 11 rounds it.
+    static REGION: Cell<bool> = const { Cell::new(true) };
 }
 
 /// Every process now. Some (System, csrss and other protected ones) can't
@@ -133,6 +136,9 @@ pub fn show(inst: HINSTANCE, at: POINT, above: bool) {
                 return;
             }
             HWND_.with(|h| h.set(hwnd));
+            // Rounded like the main window (Arif, 21 Dec).
+            let d = GetDpiForWindow(hwnd).max(96) as i32;
+            REGION.with(|r| r.set(round_corners(hwnd, 8 * d / 96, true)));
         }
         if IsWindowVisible(hwnd) != 0 {
             return;
@@ -182,6 +188,10 @@ unsafe fn place(hwnd: HWND) {
     left = left.clamp(wa.left, (wa.right - wd).max(wa.left));
     top = top.clamp(wa.top, (wa.bottom - ht).max(wa.top));
     SetWindowPos(hwnd, HWND_TOPMOST, left, top, wd, ht, SWP_NOACTIVATE);
+    if REGION.with(|r| r.get()) {
+        // Windows 10: a rounded region, made again for the new size.
+        round_corners(hwnd, s(8), false);
+    }
 }
 
 fn is_note(line: &str) -> bool {
@@ -213,8 +223,14 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             GetClientRect(hwnd, &mut rc);
             let d = GetDpiForWindow(hwnd).max(96) as i32;
             let c = Canvas::begin(hdc, rc, d);
-            c.fill(rc, BORDER);
-            c.fill(RECT { left: 1, top: 1, right: rc.right - 1, bottom: rc.bottom - 1 }, CARD);
+            if REGION.with(|r| r.get()) {
+                // Our own rounded border, inside the rounded region.
+                c.fill(rc, CARD);
+                c.card(RECT { left: 0, top: 0, right: rc.right - 1, bottom: rc.bottom - 1 }, CARD, BORDER, 1);
+            } else {
+                // Windows 11 draws the border of a rounded window itself.
+                c.fill(rc, CARD);
+            }
             let text = TIP_TEXT.with(|t| t.borrow().clone());
             let mut y = c.s(10);
             let line_h = c.s(17);

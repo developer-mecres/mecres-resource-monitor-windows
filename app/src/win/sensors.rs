@@ -1,0 +1,345 @@
+//! GPU use and temperature from Windows' performance counters (PDH), read on
+//! a background thread only while something on screen shows them. Both are
+//! off by default (Arif, 21 Dec), and then no thread runs and pdh.dll isn't
+//! even loaded.
+//!
+//! pdh.dll is loaded from System32 at run time, not linked, so the exe's
+//! imports don't change and a planted pdh.dll next to the exe is never used.
+//! The thread talks to the UI thread only through channels; the UI thread
+//! picks up the newest reading on its own timer.
+
+use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
+use std::time::Duration;
+
+use monitor_core::sensors;
+use windows_sys::Win32::Foundation::{FreeLibrary, HMODULE};
+use windows_sys::Win32::System::LibraryLoader::GetProcAddress;
+
+use super::util::w;
+
+/// What a sensor shows.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Sensor {
+    /// Not asked for.
+    Off,
+    /// Asked for, first reading not in yet.
+    Waiting,
+    /// This PC doesn't report it (no counter, or nothing believable).
+    Missing,
+    Value(f64),
+}
+
+impl Sensor {
+    pub fn value(self) -> Option<f64> {
+        match self {
+            Sensor::Value(v) => Some(v),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Want {
+    gpu: bool,
+    temp: bool,
+    every_ms: u64,
+}
+
+pub struct Sensors {
+    tx: Option<Sender<Want>>,
+    rx: Option<Receiver<(Sensor, Sensor)>>,
+    want: Want,
+    pub gpu: Sensor,
+    pub temp: Sensor,
+}
+
+impl Sensors {
+    pub fn new() -> Sensors {
+        Sensors { tx: None, rx: None, want: Want { gpu: false, temp: false, every_ms: 3000 }, gpu: Sensor::Off, temp: Sensor::Off }
+    }
+
+    /// Says what is needed now. Starts the thread on first need, stops it
+    /// (and frees pdh.dll) when nothing is needed.
+    pub fn set_wanted(&mut self, gpu: bool, temp: bool, every_secs: u32) {
+        let want = Want { gpu, temp, every_ms: every_secs.max(1) as u64 * 1000 };
+        if want == self.want && (self.tx.is_some() || (!gpu && !temp)) {
+            return;
+        }
+        self.want = want;
+        if !gpu {
+            self.gpu = Sensor::Off;
+        } else if self.gpu == Sensor::Off {
+            self.gpu = Sensor::Waiting;
+        }
+        if !temp {
+            self.temp = Sensor::Off;
+        } else if self.temp == Sensor::Off {
+            self.temp = Sensor::Waiting;
+        }
+        if !gpu && !temp {
+            // Dropping the sender ends the thread at its next wake-up.
+            self.tx = None;
+            self.rx = None;
+            return;
+        }
+        if let Some(tx) = &self.tx {
+            if tx.send(want).is_ok() {
+                return;
+            }
+        }
+        let (tx, rx_want) = channel();
+        let (tx_read, rx) = channel();
+        if tx.send(want).is_err() {
+            return;
+        }
+        let ok = std::thread::Builder::new().name("sensors".into()).stack_size(128 * 1024).spawn(move || run(rx_want, tx_read)).is_ok();
+        if ok {
+            self.tx = Some(tx);
+            self.rx = Some(rx);
+        } else {
+            self.gpu = if gpu { Sensor::Missing } else { Sensor::Off };
+            self.temp = if temp { Sensor::Missing } else { Sensor::Off };
+        }
+    }
+
+    /// Takes the newest reading, if one came in.
+    pub fn poll(&mut self) {
+        let Some(rx) = &self.rx else { return };
+        while let Ok((g, t)) = rx.try_recv() {
+            if self.want.gpu {
+                self.gpu = g;
+            }
+            if self.want.temp {
+                self.temp = t;
+            }
+        }
+    }
+}
+
+type OpenQuery = unsafe extern "system" fn(*const u16, usize, *mut isize) -> u32;
+type AddCounter = unsafe extern "system" fn(isize, *const u16, usize, *mut isize) -> u32;
+type Collect = unsafe extern "system" fn(isize) -> u32;
+type GetArray = unsafe extern "system" fn(isize, u32, *mut u32, *mut u32, *mut u8) -> u32;
+type CloseQuery = unsafe extern "system" fn(isize) -> u32;
+
+const PDH_FMT_DOUBLE: u32 = 0x0000_0200;
+const PDH_MORE_DATA: u32 = 0x8000_07D2;
+const PDH_CSTATUS_VALID_DATA: u32 = 0;
+const PDH_CSTATUS_NEW_DATA: u32 = 1;
+
+/// PDH_FMT_COUNTERVALUE_ITEM_W with a double value. The value union is
+/// 8-byte aligned, so there are 4 padding bytes after the status.
+#[repr(C)]
+struct Item {
+    name: *const u16,
+    status: u32,
+    _pad: u32,
+    value: f64,
+}
+
+struct Pdh {
+    lib: HMODULE,
+    open: OpenQuery,
+    add: AddCounter,
+    collect: Collect,
+    array: GetArray,
+    close: CloseQuery,
+}
+
+impl Pdh {
+    fn load() -> Option<Pdh> {
+        let lib = super::style::system_dll("pdh.dll");
+        if lib.is_null() {
+            return None;
+        }
+        // SAFETY: documented exports of pdh.dll with these signatures; the
+        // library stays loaded until Drop.
+        unsafe {
+            let f = |n: &std::ffi::CStr| GetProcAddress(lib, n.as_ptr().cast());
+            let (Some(o), Some(a), Some(c), Some(g), Some(x)) = (
+                f(c"PdhOpenQueryW"),
+                f(c"PdhAddEnglishCounterW"),
+                f(c"PdhCollectQueryData"),
+                f(c"PdhGetFormattedCounterArrayW"),
+                f(c"PdhCloseQuery"),
+            ) else {
+                FreeLibrary(lib);
+                return None;
+            };
+            Some(Pdh {
+                lib,
+                open: std::mem::transmute::<unsafe extern "system" fn() -> isize, OpenQuery>(o),
+                add: std::mem::transmute::<unsafe extern "system" fn() -> isize, AddCounter>(a),
+                collect: std::mem::transmute::<unsafe extern "system" fn() -> isize, Collect>(c),
+                array: std::mem::transmute::<unsafe extern "system" fn() -> isize, GetArray>(g),
+                close: std::mem::transmute::<unsafe extern "system" fn() -> isize, CloseQuery>(x),
+            })
+        }
+    }
+
+    /// A query with one wildcard counter, or None if this PC hasn't got it.
+    fn query(&self, path: &str) -> Option<Query<'_>> {
+        let p = w(path);
+        let mut q: isize = 0;
+        let mut c: isize = 0;
+        // SAFETY: out-handles on the stack; the path lives through the call.
+        unsafe {
+            if (self.open)(std::ptr::null(), 0, &mut q) != 0 || q == 0 {
+                return None;
+            }
+            if (self.add)(q, p.as_ptr(), 0, &mut c) != 0 || c == 0 {
+                (self.close)(q);
+                return None;
+            }
+            (self.collect)(q); // Rates need a first reading to compare with.
+        }
+        Some(Query { pdh: self, q, c })
+    }
+}
+
+impl Drop for Pdh {
+    fn drop(&mut self) {
+        // SAFETY: loaded in `load`; every query is closed before this.
+        unsafe { FreeLibrary(self.lib) };
+    }
+}
+
+struct Query<'a> {
+    pdh: &'a Pdh,
+    q: isize,
+    c: isize,
+}
+
+impl Query<'_> {
+    /// Every instance's value now, as (instance name, value). None when
+    /// the collection failed.
+    fn read(&self) -> Option<Vec<(String, f64)>> {
+        // SAFETY: our query; the buffer is sized by PDH, 8-byte aligned (u64),
+        // and the names it points into are read before the buffer is freed.
+        unsafe {
+            if (self.pdh.collect)(self.q) != 0 {
+                return None;
+            }
+            // Instances can come and go between the size call and the read.
+            for _ in 0..3 {
+                let mut size: u32 = 0;
+                let mut count: u32 = 0;
+                let r = (self.pdh.array)(self.c, PDH_FMT_DOUBLE, &mut size, &mut count, std::ptr::null_mut());
+                if r != PDH_MORE_DATA {
+                    // No instances at all (or an error): an empty list.
+                    return Some(Vec::new());
+                }
+                // At most 4 MB: thousands of GPU engine instances fit easily.
+                if size == 0 || size > 4 << 20 {
+                    return None;
+                }
+                let mut buf: Vec<u64> = vec![0; (size as usize).div_ceil(8) + 1];
+                let r = (self.pdh.array)(self.c, PDH_FMT_DOUBLE, &mut size, &mut count, buf.as_mut_ptr() as *mut u8);
+                if r == PDH_MORE_DATA {
+                    continue;
+                }
+                if r != 0 {
+                    return None;
+                }
+                let max_items = buf.len() * 8 / std::mem::size_of::<Item>();
+                let items = std::slice::from_raw_parts(buf.as_ptr() as *const Item, (count as usize).min(max_items));
+                let mut out = Vec::with_capacity(items.len());
+                for it in items {
+                    if it.status != PDH_CSTATUS_VALID_DATA && it.status != PDH_CSTATUS_NEW_DATA {
+                        continue;
+                    }
+                    let name = if it.name.is_null() {
+                        String::new()
+                    } else {
+                        let mut n = 0;
+                        while n < 512 && *it.name.add(n) != 0 {
+                            n += 1;
+                        }
+                        String::from_utf16_lossy(std::slice::from_raw_parts(it.name, n))
+                    };
+                    out.push((name, it.value));
+                }
+                return Some(out);
+            }
+            None
+        }
+    }
+}
+
+impl Drop for Query<'_> {
+    fn drop(&mut self) {
+        // SAFETY: our query; closing it also removes its counter.
+        unsafe { (self.pdh.close)(self.q) };
+    }
+}
+
+const GPU_PATH: &str = "\\GPU Engine(*)\\Utilization Percentage";
+const TEMP_PATH: &str = "\\Thermal Zone Information(*)\\Temperature";
+
+fn run(rx: Receiver<Want>, tx: Sender<(Sensor, Sensor)>) {
+    let Ok(mut want) = rx.recv() else { return };
+    let Some(pdh) = Pdh::load() else {
+        // No PDH at all: report both missing, then wait to be stopped.
+        let _ = tx.send((Sensor::Missing, Sensor::Missing));
+        while rx.recv().is_ok() {
+            let _ = tx.send((Sensor::Missing, Sensor::Missing));
+        }
+        return;
+    };
+    let mut gpu: Option<Option<Query>> = None;
+    let mut temp: Option<Option<Query>> = None;
+    let mut first = true;
+    loop {
+        // Open or close each query to match what is wanted. Some(None)
+        // remembers that the counter isn't on this PC.
+        if want.gpu && gpu.is_none() {
+            gpu = Some(pdh.query(GPU_PATH));
+            first = true;
+        } else if !want.gpu {
+            gpu = None;
+        }
+        if want.temp && temp.is_none() {
+            temp = Some(pdh.query(TEMP_PATH));
+        } else if !want.temp {
+            temp = None;
+        }
+        // A GPU rate needs two readings: the first comes half a second
+        // after the query opened, then one per refresh.
+        let wait = if first { 500 } else { want.every_ms };
+        first = false;
+        match rx.recv_timeout(Duration::from_millis(wait)) {
+            Ok(w_) => {
+                want = w_;
+                continue;
+            }
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(RecvTimeoutError::Disconnected) => break,
+        }
+        let g = match &gpu {
+            None => Sensor::Off,
+            Some(None) => Sensor::Missing,
+            Some(Some(q)) => match q.read() {
+                Some(items) => sensors::gpu_busy(&items).map_or(Sensor::Missing, Sensor::Value),
+                None => Sensor::Missing,
+            },
+        };
+        let t = match &temp {
+            None => Sensor::Off,
+            Some(None) => Sensor::Missing,
+            Some(Some(q)) => match q.read() {
+                Some(items) => {
+                    let k: Vec<f64> = items.iter().map(|(_, v)| *v).collect();
+                    sensors::hottest_celsius(&k).map_or(Sensor::Missing, Sensor::Value)
+                }
+                None => Sensor::Missing,
+            },
+        };
+        if tx.send((g, t)).is_err() {
+            break;
+        }
+    }
+    // Queries close before the library is freed.
+    drop(gpu);
+    drop(temp);
+    drop(pdh);
+}

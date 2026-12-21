@@ -24,6 +24,12 @@ pub const WARN_BG: u32 = 0x00CE_F4FF; // #fff4ce
 pub const WARN_FG: u32 = 0x0000_5D9D; // #9d5d00
 pub const OK_BG: u32 = 0x00DD_F6DD; // #dff6dd
 pub const RED: u32 = 0x001C_2BC4; // #c42b1c
+/// Every other row of a list, so rows are easy to tell apart.
+pub const ZEBRA: u32 = 0x00F6_F6F6; // #f6f6f6
+/// A picked row.
+pub const ROW_SELECTED: u32 = 0x00F7_E6CC; // #cce6f7
+pub const GPU_TEAL: u32 = 0x0080_7A00; // #007a80
+pub const TEMP_RED: u32 = 0x0029_3AB0; // #b03a29
 
 /// `color` mixed over white at `alpha` (0..1): the 12% graph fill.
 pub fn tint(color: u32, alpha: f64) -> u32 {
@@ -257,23 +263,94 @@ impl Canvas {
     }
 }
 
+/// Loads a DLL from System32 only, never from the exe's folder, so a DLL
+/// dropped next to the exe (say in Downloads) can't be loaded instead.
+pub fn system_dll(name: &str) -> windows_sys::Win32::Foundation::HMODULE {
+    use windows_sys::Win32::System::LibraryLoader::{LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
+    let n = super::util::w(name);
+    // SAFETY: valid string; the flag limits the search to System32.
+    unsafe { LoadLibraryExW(n.as_ptr(), std::ptr::null_mut(), LOAD_LIBRARY_SEARCH_SYSTEM32) }
+}
+
+type SetAttr = unsafe extern "system" fn(windows_sys::Win32::Foundation::HWND, u32, *const core::ffi::c_void, u32) -> i32;
+
+/// DwmSetWindowAttribute, looked up at run time so the exe imports nothing new.
+fn dwm_set(hwnd: windows_sys::Win32::Foundation::HWND, attr: u32, value: u32) -> bool {
+    use std::sync::OnceLock;
+    use windows_sys::Win32::System::LibraryLoader::GetProcAddress;
+    static F: OnceLock<usize> = OnceLock::new();
+    let f = *F.get_or_init(|| {
+        let lib = system_dll("dwmapi.dll");
+        if lib.is_null() {
+            return 0;
+        }
+        // SAFETY: a system DLL that stays loaded; the name is a C string.
+        unsafe { GetProcAddress(lib, c"DwmSetWindowAttribute".as_ptr().cast()) }.map_or(0, |p| p as usize)
+    });
+    if f == 0 {
+        return false;
+    }
+    // SAFETY: the documented signature of DwmSetWindowAttribute; the value
+    // outlives the call.
+    unsafe {
+        let f: SetAttr = std::mem::transmute(f);
+        f(hwnd, attr, &value as *const u32 as *const _, 4) >= 0
+    }
+}
+
 /// Gives a window's title bar the mockup's light grey, so it blends into
 /// the window as in the mockup. Windows 11 only; Windows 10 keeps its own
-/// title bar. dwmapi is loaded at run time so the exe imports nothing new.
+/// title bar.
 pub fn match_title_bar(hwnd: windows_sys::Win32::Foundation::HWND, color: u32) {
-    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
-    type SetAttr = unsafe extern "system" fn(windows_sys::Win32::Foundation::HWND, u32, *const core::ffi::c_void, u32) -> i32;
     const DWMWA_CAPTION_COLOR: u32 = 35;
-    // SAFETY: dwmapi is a system DLL; the function has this signature.
-    unsafe {
-        let name = super::util::w("dwmapi.dll");
-        let lib = LoadLibraryW(name.as_ptr());
-        if lib.is_null() {
-            return;
+    dwm_set(hwnd, DWMWA_CAPTION_COLOR, color);
+}
+
+/// True on Windows 11 (build 22000 and later).
+pub fn is_windows_11() -> bool {
+    use std::sync::OnceLock;
+    use windows_sys::Win32::System::SystemInformation::{GetVersionExW, OSVERSIONINFOW};
+    static W11: OnceLock<bool> = OnceLock::new();
+    *W11.get_or_init(|| {
+        // SAFETY: plain out-struct; the manifest declares Windows 10 and
+        // later, so the real build number is reported.
+        unsafe {
+            let mut v: OSVERSIONINFOW = std::mem::zeroed();
+            v.dwOSVersionInfoSize = std::mem::size_of::<OSVERSIONINFOW>() as u32;
+            GetVersionExW(&mut v) != 0 && v.dwMajorVersion >= 10 && v.dwBuildNumber >= 22000
         }
-        if let Some(f) = GetProcAddress(lib, c"DwmSetWindowAttribute".as_ptr().cast()) {
-            let f: SetAttr = std::mem::transmute(f);
-            f(hwnd, DWMWA_CAPTION_COLOR, &color as *const u32 as *const _, 4);
+    })
+}
+
+/// Rounded corners like the main window's (Arif, 21 Dec).
+///
+/// Windows 11 rounds the window itself (DWMWCP_ROUND, with its smooth edge
+/// and thin border) when `dwm` is true. Otherwise, and on Windows 10, the
+/// window gets a rounded region of `radius` pixels; call it again after
+/// every size change. Returns true when the region path was used, so the
+/// caller can draw its own rounded border.
+pub fn round_corners(hwnd: windows_sys::Win32::Foundation::HWND, radius: i32, dwm: bool) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetWindowRect;
+    const DWMWA_WINDOW_CORNER_PREFERENCE: u32 = 33;
+    const DWMWCP_ROUND: u32 = 2;
+    if dwm && is_windows_11() && dwm_set(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND) {
+        return false;
+    }
+    // SAFETY: our window. SetWindowRgn owns the region once it succeeds; on
+    // failure the region is ours to delete.
+    unsafe {
+        let mut r: RECT = std::mem::zeroed();
+        if GetWindowRect(hwnd, &mut r) == 0 {
+            return true;
+        }
+        let (w_, h) = (r.right - r.left, r.bottom - r.top);
+        if w_ <= 0 || h <= 0 {
+            return true;
+        }
+        let rgn = CreateRoundRectRgn(0, 0, w_ + 1, h + 1, radius * 2, radius * 2);
+        if !rgn.is_null() && SetWindowRgn(hwnd, rgn, 1) == 0 {
+            DeleteObject(rgn);
         }
     }
+    true
 }

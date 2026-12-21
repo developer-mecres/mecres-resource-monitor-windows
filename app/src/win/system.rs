@@ -51,6 +51,23 @@ pub fn exe_path() -> Option<String> {
     }
 }
 
+/// Started by "Restart as administrator": waits (up to 20 s) for the old
+/// copy to quit, so the single-instance check passes.
+pub fn wait_after_restart() {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};
+    let args: Vec<String> = std::env::args().collect();
+    let Some(pid) = monitor_core::update::pid_after(&args, monitor_core::update::AFTER_RESTART_FLAG) else { return };
+    // SAFETY: a wait-only handle; a missing process gives a null handle.
+    unsafe {
+        let h = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid);
+        if !h.is_null() {
+            WaitForSingleObject(h, 20_000);
+            CloseHandle(h);
+        }
+    }
+}
+
 /// Writes or removes the Run entry. Rewriting it each start heals the entry
 /// if the user moved the exe.
 pub fn set_start_with_windows(on: bool) -> bool {

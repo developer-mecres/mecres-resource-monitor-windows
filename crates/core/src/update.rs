@@ -283,9 +283,18 @@ pub fn action(auto_install: bool) -> Action {
 /// waits for the old one to quit before it starts.
 pub const AFTER_UPDATE_FLAG: &str = "--after-update";
 
+/// Given to the copy started by "Restart as administrator", with the old
+/// copy's pid, so the new one waits for the old one to quit.
+pub const AFTER_RESTART_FLAG: &str = "--after-restart";
+
 /// Reads "--after-update <pid>" from the arguments.
 pub fn after_update_pid(args: &[String]) -> Option<u32> {
-    let i = args.iter().position(|a| a == AFTER_UPDATE_FLAG)?;
+    pid_after(args, AFTER_UPDATE_FLAG)
+}
+
+/// Reads "<flag> <pid>" from the arguments. Pid 0 is never a real process.
+pub fn pid_after(args: &[String], flag: &str) -> Option<u32> {
+    let i = args.iter().position(|a| a == flag)?;
     args.get(i + 1)?.parse().ok().filter(|p| *p != 0)
 }
 
@@ -512,5 +521,16 @@ mod tests {
     #[test]
     fn api_address() {
         assert_eq!(releases_api_url(), format!("https://api.github.com/repos/{REPO}/releases?per_page=30"));
+    }
+
+    #[test]
+    fn restart_flag() {
+        let a = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        assert_eq!(pid_after(&a(&["x", AFTER_RESTART_FLAG, "42"]), AFTER_RESTART_FLAG), Some(42));
+        assert_eq!(pid_after(&a(&["x", AFTER_RESTART_FLAG, "0"]), AFTER_RESTART_FLAG), None);
+        assert_eq!(pid_after(&a(&["x", AFTER_RESTART_FLAG]), AFTER_RESTART_FLAG), None);
+        assert_eq!(pid_after(&a(&["x", AFTER_RESTART_FLAG, "-1"]), AFTER_RESTART_FLAG), None);
+        assert_eq!(pid_after(&a(&["x", AFTER_UPDATE_FLAG, "7"]), AFTER_RESTART_FLAG), None);
+        assert_eq!(after_update_pid(&a(&["x", AFTER_UPDATE_FLAG, "7"])), Some(7));
     }
 }
