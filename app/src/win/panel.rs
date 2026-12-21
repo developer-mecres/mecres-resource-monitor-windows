@@ -579,7 +579,7 @@ unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, d: i32) {
                 let mut left = r.left;
                 if let Some(page) = l.icon {
                     let size = scale(16, d);
-                    super::mainwin::draw_icon(dc, page, left, y + (h - size) / 2, size, FG);
+                    super::mainwin::draw_icon(dc, page, left, y + (h - size) / 2, size);
                     left += size + scale(8, d);
                 }
                 SelectObject(dc, f);
