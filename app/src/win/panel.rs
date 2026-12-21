@@ -51,14 +51,21 @@ pub struct Line {
     /// 0 normal, 1 near limit, 2 over limit.
     pub level: u8,
     pub kind: Kind,
+    /// The main window screen whose icon goes before the text, if any.
+    pub icon: Option<usize>,
 }
 
 impl Line {
     pub fn text(text: impl Into<String>, level: u8) -> Line {
-        Line { text: text.into(), right: String::new(), level, kind: Kind::Text }
+        Line { text: text.into(), right: String::new(), level, kind: Kind::Text, icon: None }
     }
     pub fn pair(kind: Kind, text: impl Into<String>, right: impl Into<String>, level: u8) -> Line {
-        Line { text: text.into(), right: right.into(), level, kind }
+        Line { text: text.into(), right: right.into(), level, kind, icon: None }
+    }
+    /// The same icon as that screen in the main window's list.
+    pub fn with_icon(mut self, page: usize) -> Line {
+        self.icon = Some(page);
+        self
     }
     fn height(&self, d: i32) -> i32 {
         scale(match self.kind {
@@ -488,6 +495,9 @@ unsafe fn font(px: i32, weight: i32) -> HFONT {
 }
 
 unsafe fn draw(dc: HDC, text: &str, r: RECT, flags: u32) {
+    if text.is_empty() {
+        return; // See `style::Canvas::text`: an empty string can crash.
+    }
     let mut t: Vec<u16> = text.encode_utf16().collect();
     let mut r = r;
     DrawTextW(dc, t.as_mut_ptr(), t.len() as i32, &mut r, flags | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
@@ -566,10 +576,16 @@ unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, d: i32) {
                     right_w = width_of(dc, &l.right).min(r.right - r.left);
                     draw(dc, &l.right, r, DT_RIGHT);
                 }
+                let mut left = r.left;
+                if let Some(page) = l.icon {
+                    let size = scale(16, d);
+                    super::mainwin::draw_icon(dc, page, left, y + (h - size) / 2, size, FG);
+                    left += size + scale(8, d);
+                }
                 SelectObject(dc, f);
                 SetTextColor(dc, if l.right.is_empty() { color(l.level, normal) } else { normal });
                 let gap = if right_w > 0 { scale(8, d) } else { 0 };
-                draw(dc, &l.text, RECT { right: r.right - right_w - gap, ..r }, DT_LEFT | DT_END_ELLIPSIS);
+                draw(dc, &l.text, RECT { left, right: r.right - right_w - gap, ..r }, DT_LEFT | DT_END_ELLIPSIS);
             }
         }
         y += h;

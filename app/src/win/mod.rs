@@ -8,6 +8,7 @@
 //! panicking. Message boxes and menus run with no borrow held.
 
 mod folderscan;
+mod feedback;
 mod hovertip;
 mod iowrites;
 mod mainwin;
@@ -228,6 +229,7 @@ pub fn run() {
     let first_run = !cfg.display_chosen;
     if first_run {
         welcome::register_class(inst);
+        feedback::register_class(inst);
         if let Some(m) = welcome::ask(inst, cfg.display_mode, std::ptr::null_mut()) {
             cfg.display_mode = m;
         }
@@ -256,6 +258,7 @@ pub fn run() {
         panel::register_class(inst);
         mainwin::register_class(inst);
         welcome::register_class(inst);
+        feedback::register_class(inst);
         hovertip::register_class(inst);
         // A hidden top-level window (not message-only) so it also receives
         // broadcasts such as TaskbarCreated and WM_DEVICECHANGE.
@@ -608,8 +611,14 @@ impl App {
         self.sync_sensor_notes();
         self.push_view();
         self.update_tray();
+        let height = || panel::content_height(&panel_lines(), 96);
+        let before = height();
         self.refresh_lines();
-        if self.panel_mode == DisplayMode::Taskbar {
+        // The widget is created before the first reading, so it has to grow
+        // when its rows change. Only then, so a drag isn't interrupted.
+        if self.panel_mode == DisplayMode::Taskbar
+            || (self.panel_mode == DisplayMode::Widget && height() != before)
+        {
             self.place_panel();
         }
         if !self.panel.is_null() {
@@ -1224,17 +1233,15 @@ impl App {
             (ID_END_TASK, BN_CLICKED) => return self.kill_request(KillAction::EndTask),
             (ID_KILL, BN_CLICKED) => return self.kill_request(KillAction::Kill),
             (ID_KILL_TREE, BN_CLICKED) => return self.kill_request(KillAction::KillTree),
-            (ID_SUPPORT, BN_CLICKED) => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=support"))),
-            (ID_FEEDBACK, BN_CLICKED) | (ID_SHARE_DETAILS, BN_CLICKED) => {
-                return Some(Deferred::Url(format!("{REPO}/issues/new?labels=feedback")))
-            }
+            (ID_SUPPORT, BN_CLICKED) => return Some(Deferred::Support),
+            (ID_FEEDBACK, BN_CLICKED) | (ID_SHARE_DETAILS, BN_CLICKED) => return Some(Deferred::Feedback),
             (ID_LIKE, BN_CLICKED) => {
                 ui.rated(true);
                 return None;
             }
             (ID_DISLIKE, BN_CLICKED) => {
                 ui.rated(false);
-                return None;
+                return Some(Deferred::Feedback);
             }
             (ID_CHECK_UPDATES, BN_CLICKED) => {
                 self.check_or_install();
@@ -1419,8 +1426,8 @@ impl App {
             ID_AUTO_UPDATE => c.auto_update = !c.auto_update,
             ID_BETA => c.beta = !c.beta,
             ID_EDIT_SETTINGS => return Some(Deferred::EditSettings),
-            ID_SUPPORT => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=support"))),
-            ID_FEEDBACK => return Some(Deferred::Url(format!("{REPO}/issues/new?labels=feedback"))),
+            ID_SUPPORT => return Some(Deferred::Support),
+            ID_FEEDBACK => return Some(Deferred::Feedback),
             ID_CHECK_UPDATES => {
                 self.check_or_install();
                 return None;
@@ -1663,6 +1670,8 @@ enum Deferred {
     /// Swap in the staged exe and restart.
     Restart(std::path::PathBuf),
     ChooseDisplay(DisplayMode),
+    Feedback,
+    Support,
     EditSettings,
     Exit,
     /// A short message box: (heading, text).
@@ -1785,6 +1794,11 @@ fn run_deferred(d: Deferred) {
                     with(|a| a.update_failed(true, &text));
                 }
             }
+        }
+        Deferred::Feedback | Deferred::Support => {
+            let kind = if matches!(d, Deferred::Support) { monitor_core::feedback::Kind::Support } else { monitor_core::feedback::Kind::Feedback };
+            let (inst, owner) = with(|a| (a.inst, a.act.as_ref().map(|u| u.hwnd).unwrap_or(std::ptr::null_mut()))).unwrap_or((std::ptr::null_mut(), std::ptr::null_mut()));
+            feedback::ask(inst, owner, kind);
         }
         Deferred::EditSettings => {
             if let Some(dir) = store::data_dir() {
@@ -1913,18 +1927,18 @@ fn metric_lines(m: Metric, s: &Snapshot, c: &Settings, compact: bool, vertical: 
     // The widget and the strip. Each number has its own row with the value
     // on the right, so nothing is cut off even on the 180 px strip.
     match m {
-        Metric::Cpu => out.push(Line::pair(Kind::Label, "CPU", format::percent(s.cpu_percent), level(s.cpu_percent, c.cpu_limit, color))),
+        Metric::Cpu => out.push(Line::pair(Kind::Label, "CPU", format::percent(s.cpu_percent), level(s.cpu_percent, c.cpu_limit, color)).with_icon(mainwin::P_CPU)),
         Metric::Ram => {
-            out.push(Line::pair(Kind::Label, "Memory", format::percent(s.mem_percent()), level(s.mem_percent(), c.mem_limit, color)));
+            out.push(Line::pair(Kind::Label, "Memory", format::percent(s.mem_percent()), level(s.mem_percent(), c.mem_limit, color)).with_icon(mainwin::P_MEMORY));
             out.push(Line::pair(Kind::Sub, "Free", format::bytes(s.mem_free()), 0));
         }
         Metric::Net => {
-            out.push(Line::pair(Kind::Label, "Network", "", 0));
+            out.push(Line::pair(Kind::Label, "Network", "", 0).with_icon(mainwin::P_NETWORK));
             out.push(Line::pair(Kind::Text, "\u{2193} Down", format::mbps(s.net_down_bps), 0));
             out.push(Line::pair(Kind::Text, "\u{2191} Up", format::mbps(s.net_up_bps), 0));
         }
         Metric::Disk => {
-            out.push(Line::pair(Kind::Label, "Disks", "", 0));
+            out.push(Line::pair(Kind::Label, "Disks", "", 0).with_icon(mainwin::P_DISKS));
             if s.volumes.is_empty() {
                 out.push(Line::pair(Kind::Sub, "None monitored", "", 0));
             }

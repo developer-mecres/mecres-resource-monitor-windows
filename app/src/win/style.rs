@@ -189,6 +189,11 @@ impl Canvas {
 
     /// Text in a box. `flags` 0 means one line, cut with "..." if too long.
     pub unsafe fn text(&self, font: HFONT, color: u32, r: RECT, t: &str, flags: u32) {
+        // Never hand DrawTextW an empty string: it has no buffer, and with
+        // "..." turned on Windows reads it anyway and the app crashes.
+        if t.is_empty() {
+            return;
+        }
         let of = SelectObject(self.dc, font);
         SetTextColor(self.dc, color);
         let mut rr = r;
@@ -200,6 +205,9 @@ impl Canvas {
 
     /// Width of a line of text in this font.
     pub unsafe fn measure(&self, font: HFONT, t: &str) -> i32 {
+        if t.is_empty() {
+            return 0;
+        }
         let of = SelectObject(self.dc, font);
         let mut r = RECT { left: 0, top: 0, right: 10_000, bottom: 100 };
         let mut v: Vec<u16> = t.encode_utf16().collect();
@@ -353,4 +361,25 @@ pub fn round_corners(hwnd: windows_sys::Win32::Foundation::HWND, radius: i32, dw
         }
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An empty string has no buffer (Rust hands Windows the address 0x2),
+    /// and DrawTextW reads it anyway when asked to add "...".
+    #[test]
+    fn empty_text_does_not_crash() {
+        let rc = RECT { left: 0, top: 0, right: 100, bottom: 20 };
+        // SAFETY: a memory device context we create and delete.
+        unsafe {
+            let dc = CreateCompatibleDC(std::ptr::null_mut());
+            let c = Canvas::begin(dc, rc, 96);
+            c.text(c.body, TEXT, rc, "", 0);
+            assert_eq!(c.measure(c.body, ""), 0);
+            c.end(dc);
+            DeleteDC(dc);
+        }
+    }
 }
