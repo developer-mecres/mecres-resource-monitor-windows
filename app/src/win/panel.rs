@@ -123,6 +123,11 @@ pub fn create(inst: windows_sys::Win32::Foundation::HINSTANCE, cfg: &Settings) -
         unsafe { SetLayeredWindowAttributes(hwnd, 0, a, LWA_ALPHA) };
     }
     if mode == DisplayMode::Sidebar {
+        // The shell's AppBar messages still arrive when the app runs as
+        // administrator (Windows blocks most messages from a normal process
+        // to an elevated one). The message carries no pointers.
+        // SAFETY: our window.
+        unsafe { ChangeWindowMessageFilterEx(hwnd, WM_APPBAR, MSGFLT_ALLOW, std::ptr::null_mut()) };
         let mut abd = appbar_data(hwnd);
         abd.uCallbackMessage = WM_APPBAR;
         // SAFETY: valid struct.
@@ -233,6 +238,21 @@ fn on_some_screen(mons: &[(HMONITOR, RECT, RECT)], x: i32, y: i32, w_: i32, h: i
     mons.iter().any(|(_, r, _)| {
         x + w_ - grab > r.left && x + grab < r.right && y + h.min(grab) > r.top && y + grab / 2 < r.bottom
     })
+}
+
+/// True when the taskbar is docked to the left or right of the screen, where
+/// there's room only for the numbers (Arif, 21 Dec).
+pub fn taskbar_vertical() -> bool {
+    let tray_class = w("Shell_TrayWnd");
+    // SAFETY: read-only queries on Explorer's window.
+    unsafe {
+        let bar = FindWindowW(tray_class.as_ptr(), std::ptr::null());
+        if bar.is_null() {
+            return false;
+        }
+        let mut br: RECT = std::mem::zeroed();
+        GetWindowRect(bar, &mut br) != 0 && (br.bottom - br.top) > (br.right - br.left)
+    }
 }
 
 fn place_taskbar(hwnd: HWND, d: i32) {
@@ -351,6 +371,17 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             0
         }
         WM_ERASEBKGND => 1,
+        WM_SIZE => {
+            // The widget has rounded corners like the main window. It is a
+            // see-through (layered) window, which Windows 11 doesn't
+            // reliably round by itself, so it gets a rounded region on both
+            // Windows 10 and 11. The taskbar readout and the strip stay
+            // square: they sit flush against the taskbar and the screen edge.
+            if super::panel_mode() == Some(DisplayMode::Widget) {
+                super::style::round_corners(hwnd, scale(8, dpi(hwnd)), false);
+            }
+            DefWindowProcW(hwnd, msg, wp, lp)
+        }
         // Drag the widget from anywhere on it.
         WM_NCHITTEST => {
             if super::panel_mode() == Some(DisplayMode::Widget) {
@@ -469,8 +500,10 @@ unsafe fn width_of(dc: HDC, text: &str) -> i32 {
     sz.cx
 }
 
-/// The taskbar readout: only the numbers, no heading or lines.
+/// The taskbar readout: only the numbers, no heading or lines. On a narrow
+/// vertical taskbar they are centred, one above the other.
 unsafe fn paint_taskbar(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
+    let centre = taskbar_vertical();
     let row = (ht / lines.len().max(1) as i32).max(1);
     let px = (row * 2 / 3).clamp(scale(9, d), scale(14, d));
     let f = font(px, 500);
@@ -480,7 +513,7 @@ unsafe fn paint_taskbar(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
     for (i, l) in lines.iter().enumerate() {
         SetTextColor(dc, color(l.level, FG));
         let r = RECT { left: pad, top: row * i as i32, right: wd - pad, bottom: row * (i as i32 + 1) };
-        draw(dc, &l.text, r, DT_LEFT | DT_END_ELLIPSIS);
+        draw(dc, &l.text, r, if centre { DT_CENTER } else { DT_LEFT } | DT_END_ELLIPSIS);
     }
     SelectObject(dc, of);
     DeleteObject(f);

@@ -2,22 +2,29 @@
 //! screens on the left with icons and a blue marker on the chosen one, and
 //! the chosen screen on the right on a light panel with white cards.
 //!
-//! Screens with numbers and graphs are painted. Screens with settings use
-//! ordinary Windows controls laid out in cards from a table, and scroll
-//! when the window is short. Runs only on the UI thread.
+//! Screens with numbers and graphs are painted; their lists (processes,
+//! drives, folders, alerts) are owner-drawn list boxes with rows in
+//! alternating colours. Screens with settings use ordinary Windows controls
+//! laid out in cards from a table, and scroll when the window is short.
+//! Runs only on the UI thread.
 
 use std::cell::{Cell, RefCell};
 
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows_sys::Win32::Globalization::GetUserDefaultUILanguage;
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::Controls::{SetScrollInfo, DRAWITEMSTRUCT, MEASUREITEMSTRUCT};
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, GetFocus};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+    EnableWindow, GetFocus, GetKeyState, VK_BACK, VK_CONTROL, VK_DELETE, VK_LEFT, VK_MENU, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_SPACE,
+};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-use monitor_core::activity::Entry;
+use monitor_core::activity::{Action, Entry, Suggestion};
+use monitor_core::folders::{self, Totals};
 use monitor_core::settings::{DisplayMode, Edge, Metric, Settings, TrayShows, REFRESH_CHOICES, SPIKE_WINDOWS};
-use monitor_core::{format, picks, Snapshot, Volume};
+use monitor_core::tasks::{self, CpuRow, Group, KillAction};
+use monitor_core::{format, picks, sensors, Snapshot, Volume};
 
 use super::style::*;
 use super::util::{local_time_text, w};
@@ -25,55 +32,68 @@ use super::util::{local_time_text, w};
 const CLASS: &str = "MecresResourceMonitorMain2";
 const PANEL_CLASS: &str = "MecresResourceMonitorPanelHost";
 
-pub const PAGES: [&str; 10] = [
-    "Overview", "Activity", "Memory", "CPU", "Network", "Disks", "Display modes", "Help and support", "About", "Settings",
+pub const N_PAGES: usize = 11;
+pub const PAGES: [&str; N_PAGES] = [
+    "Overview", "Activity", "Memory", "CPU", "GPU", "Network", "Disks", "Display modes", "Help and support", "About", "Settings",
 ];
 /// Page names as sent in usage events (identifiers, same order as PAGES).
-pub const PAGE_IDS: [&str; 10] = ["overview", "activity", "memory", "cpu", "network", "disks", "display", "help", "about", "settings"];
+pub const PAGE_IDS: [&str; N_PAGES] =
+    ["overview", "activity", "memory", "cpu", "gpu", "network", "disks", "display", "help", "about", "settings"];
 pub const P_OVERVIEW: usize = 0;
 pub const P_ACTIVITY: usize = 1;
 pub const P_MEMORY: usize = 2;
 pub const P_CPU: usize = 3;
-pub const P_NETWORK: usize = 4;
-pub const P_DISKS: usize = 5;
-pub const P_DISPLAY: usize = 6;
-pub const P_HELP: usize = 7;
-pub const P_ABOUT: usize = 8;
-pub const P_SETTINGS: usize = 9;
+pub const P_GPU: usize = 4;
+pub const P_NETWORK: usize = 5;
+pub const P_DISKS: usize = 6;
+pub const P_DISPLAY: usize = 7;
+pub const P_HELP: usize = 8;
+pub const P_ABOUT: usize = 9;
+pub const P_SETTINGS: usize = 10;
 
-/// Help, About and Settings sit at the bottom of the list, as in the
-/// mockup. A blank item between the two groups pushes them down.
-const SPACER: usize = 7;
-fn item_of(page: usize) -> usize {
-    if page < SPACER { page } else { page + 1 }
-}
-fn page_of(item: usize) -> Option<usize> {
-    match item {
-        i if i < SPACER => Some(i),
-        SPACER => None,
-        i => Some(i - 1),
-    }
+/// The screens in the left list. Help, About and Settings sit at the
+/// bottom, as in the mockup: a blank item (None) pushes them down. GPU is
+/// listed only while "Show GPU" is on (Arif, 21 Dec).
+fn nav_items(gpu: bool) -> Vec<Option<usize>> {
+    let mut v: Vec<Option<usize>> = (0..P_HELP).filter(|p| gpu || *p != P_GPU).map(Some).collect();
+    v.push(None);
+    v.extend((P_HELP..N_PAGES).map(Some));
+    v
 }
 
 fn painted(p: usize) -> bool {
-    matches!(p, P_OVERVIEW | P_MEMORY | P_CPU | P_NETWORK | P_DISKS)
+    matches!(p, P_OVERVIEW | P_MEMORY | P_CPU | P_GPU | P_NETWORK | P_DISKS)
 }
 
 pub const ID_NAV: i32 = 200;
 pub const ID_FILTER: i32 = 201;
 pub const ID_LIST: i32 = 202;
 pub const ID_DETAILS: i32 = 203;
+pub const ID_DRIVE_FILTER: i32 = 204;
+pub const ID_SUGGEST1: i32 = 205;
+pub const ID_SUGGEST2: i32 = 206;
+pub const ID_MEM_LIST: i32 = 210;
+pub const ID_CPU_LIST: i32 = 211;
+pub const ID_END_TASK: i32 = 212;
+pub const ID_KILL: i32 = 213;
+pub const ID_KILL_TREE: i32 = 214;
+pub const ID_SHOW_ALL: i32 = 215;
+pub const ID_DRIVES: i32 = 220;
+pub const ID_FOLDERS: i32 = 221;
+pub const ID_FOLDER_UP: i32 = 222;
+const ID_FOLDER_PATH: i32 = 223;
+const ID_FOLDER_STATUS: i32 = 224;
 pub const ID_MODE_WIDGET: i32 = 300;
 pub const ID_MODE_TASKBAR: i32 = 301;
 pub const ID_MODE_STRIP: i32 = 302;
 pub const ID_ONTOP: i32 = 310;
 pub const ID_CLICK: i32 = 311;
 pub const ID_OPACITY: i32 = 312;
-pub const ID_TB_CPU: i32 = 320; // +0..3 in METRICS order
+pub const ID_TB_CPU: i32 = 320; // +0..5 in METRICS order
 pub const ID_EDGE: i32 = 330;
 pub const ID_WIDTH: i32 = 331;
 pub const ID_MONITOR: i32 = 332;
-pub const ID_SHOW_CPU: i32 = 340; // +0..3: what the widget and strip show
+pub const ID_SHOW_CPU: i32 = 340; // +0..5: what the widget and strip show
 pub const ID_WELCOME: i32 = 350;
 pub const ID_REFRESH: i32 = 400;
 pub const ID_STARTUP: i32 = 401;
@@ -92,6 +112,11 @@ pub const ID_MEMSPIKE: i32 = 419;
 pub const ID_CPUSPIKE: i32 = 420;
 pub const ID_SHARE: i32 = 430;
 pub const ID_EDIT_FILE: i32 = 440;
+pub const ID_OPEN_DISKS: i32 = 441;
+pub const ID_SHOW_GPU: i32 = 442;
+pub const ID_SHOW_TEMP: i32 = 443;
+const ID_GPU_NOTE: i32 = 444;
+const ID_TEMP_NOTE: i32 = 445;
 pub const ID_AUTO_UPDATE: i32 = 450;
 pub const ID_BETA: i32 = 451;
 pub const ID_CHECK_UPDATES: i32 = 452;
@@ -105,17 +130,16 @@ pub const ID_LIKE: i32 = 462;
 pub const ID_DISLIKE: i32 = 463;
 const ID_RATE_TEXT: i32 = 464;
 pub const ID_SHARE_DETAILS: i32 = 467;
-pub const ID_DRIVE: i32 = 480; // +0..MAX_DRIVES
-pub const MAX_DRIVES: usize = 12;
 
-pub const METRICS: [Metric; 4] = [Metric::Cpu, Metric::Ram, Metric::Net, Metric::Disk];
+pub const METRICS: [Metric; 6] = [Metric::Cpu, Metric::Ram, Metric::Net, Metric::Disk, Metric::Gpu, Metric::Temp];
 pub const OPACITIES: [u32; 4] = [100, 85, 70, 50];
 pub const WIDTHS: [u32; 4] = [180, 240, 300, 360];
-pub const TRAY_SHOWS: [TrayShows; 4] = [TrayShows::Cpu, TrayShows::Ram, TrayShows::Net, TrayShows::IconOnly];
+pub const TRAY_SHOWS: [TrayShows; 5] = [TrayShows::Cpu, TrayShows::Ram, TrayShows::Net, TrayShows::Temp, TrayShows::IconOnly];
 pub const FILTERS: [(&str, &str); 4] = [("all", "All"), ("storage", "Storage"), ("memory", "Memory"), ("cpu", "CPU")];
 
 const SS_NOPREFIX: u32 = 0x0080;
 const SS_LEFT: u32 = 0;
+const SS_ENDELLIPSIS: u32 = 0x4000;
 const EM_LIMITTEXT: u32 = 0x00C5;
 const CB_ADDSTRING: u32 = 0x0143;
 const CB_RESETCONTENT: u32 = 0x014B;
@@ -129,11 +153,24 @@ const LB_SETCURSEL: u32 = 0x0186;
 const LB_GETCURSEL: u32 = 0x0188;
 const LB_SETITEMHEIGHT: u32 = 0x01A0;
 pub const LBN_SELCHANGE: u32 = 1;
+pub const LBN_DBLCLK: u32 = 2;
 pub const BN_CLICKED: u32 = 0;
 pub const EN_KILLFOCUS: u32 = 0x0200;
 const BM_SETCHECK: u32 = 0x00F1;
 const ODS_SELECTED: u32 = 0x0001;
 const ODS_FOCUS: u32 = 0x0010;
+
+// Row flags kept in each list row's item data (bits 0..7), with a number
+// above them (bits 8 and up: a bar length in thousandths).
+const ROW_GROUP: isize = 1; // Memory: a row with processes under it.
+const ROW_OPEN: isize = 2; // Memory: its processes are shown.
+const ROW_CHILD: isize = 4; // Memory: a process under a group.
+const ROW_OS: isize = 8; // Memory: the Windows row.
+const ROW_NOTE: isize = 16; // Any list: a line of text, not an item.
+const ROW_ON: isize = 1; // Drives: monitored. Bits 5-6: near or over the limit.
+const ROW_DENIED: isize = 1; // Folders: couldn't be read.
+const ROW_COUNTING: isize = 2; // Folders: still counting.
+const ROW_LOOSE: isize = 4; // Folders: the files directly in it.
 
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
@@ -161,20 +198,18 @@ struct Spec {
     h: i32,
 }
 
-/// A white card behind some controls. `vis` names a control: the card is
-/// drawn only while that control is shown (used for the drive list).
+/// A white card behind some controls.
 #[derive(Clone, Copy)]
 struct CardSpec {
     page: usize,
     y: i32,
     h: i32,
-    vis: i32,
 }
 
 struct Layout {
     specs: Vec<Spec>,
     cards: Vec<CardSpec>,
-    bottoms: [i32; 10],
+    bottoms: [i32; N_PAGES],
 }
 
 /// Builds the settings-style pages row by row, as cards, like the mockup.
@@ -193,8 +228,8 @@ impl B {
     fn sp(&mut self, kind: Kind, id: i32, text: &'static str, x: i32, y: i32, w: i32, h: i32) {
         self.out.specs.push(Spec { page: self.page, kind, id, text, x, y, w, h });
     }
-    fn card(&mut self, h: i32, vis: i32) {
-        self.out.cards.push(CardSpec { page: self.page, y: self.y, h, vis });
+    fn card(&mut self, h: i32) {
+        self.out.cards.push(CardSpec { page: self.page, y: self.y, h });
         self.out.bottoms[self.page] = self.out.bottoms[self.page].max(self.y + h);
     }
     fn head(&mut self, t: &'static str) {
@@ -204,55 +239,64 @@ impl B {
         self.sp(Kind::Head, 0, t, 0, self.y, -1, 24);
         self.y += 30;
     }
-    fn check(&mut self, id: i32, t: &'static str, sub: &'static str) {
-        let h = if sub.is_empty() { 44 } else { 60 };
-        self.card(h, if id >= ID_DRIVE { id } else { 0 });
+    /// A check box with an optional grey line under it. `sub_id` names the
+    /// line when the app changes its text.
+    fn check_with(&mut self, id: i32, t: &'static str, sub_id: i32, sub: &'static str) {
+        let h = if sub.is_empty() && sub_id == 0 { 44 } else { 60 };
+        self.card(h);
         self.sp(Kind::Check, id, t, 16, self.y + 10, -1, 24);
-        if !sub.is_empty() {
-            self.sp(Kind::Sub, 0, sub, 37, self.y + 34, -1, 18);
+        if h == 60 {
+            self.sp(Kind::Sub, sub_id, sub, 37, self.y + 34, -1, 18);
         }
         self.y += h + 4;
     }
+    fn check(&mut self, id: i32, t: &'static str, sub: &'static str) {
+        self.check_with(id, t, 0, sub);
+    }
     fn radio(&mut self, id: i32, t: &'static str, sub: &'static str) {
-        self.card(60, 0);
+        self.card(60);
         self.sp(Kind::Radio, id, t, 16, self.y + 10, -1, 24);
         self.sp(Kind::Sub, 0, sub, 37, self.y + 34, -1, 18);
         self.y += 64;
     }
     fn combo(&mut self, id: i32, t: &'static str, sub: &'static str, items: &'static str, cw: i32) {
-        self.card(60, 0);
+        self.card(60);
         self.sp(Kind::Label, 0, t, 16, self.y + 10, 0, 22);
         self.sp(Kind::Sub, 0, sub, 16, self.y + 32, 0, 18);
         self.sp(Kind::Combo, id, items, -(cw + 16), self.y + 14, cw, 300);
         self.y += 64;
     }
     fn number(&mut self, check: i32, t: &'static str, edit: i32, unit: &'static str) {
-        self.card(48, 0);
+        self.card(48);
         self.sp(Kind::Check, check, t, 16, self.y + 12, 0, 24);
         self.sp(Kind::Edit, edit, "", -176, self.y + 11, 56, 26);
         self.sp(Kind::Label, 0, unit, -112, self.y + 15, 104, 20);
         self.y += 52;
     }
     fn button(&mut self, id: i32, label: &'static str, t: &'static str, sub: &'static str, bw: i32) {
-        self.card(60, 0);
+        self.card(60);
         self.sp(Kind::Label, 0, t, 16, self.y + 10, 0, 22);
         self.sp(Kind::Sub, 0, sub, 16, self.y + 32, 0, 18);
         self.sp(Kind::Button, id, label, -(bw + 16), self.y + 14, bw, 32);
         self.y += 64;
     }
-    fn four(&mut self, first: i32) {
-        self.card(44, 0);
-        for (i, t) in ["CPU", "Memory", "Network", "Disk"].iter().enumerate() {
-            self.sp(Kind::Check, first + i as i32, t, 16 + i as i32 * 130, self.y + 10, 120, 24);
+    /// The six numbers, three to a row.
+    fn metrics(&mut self, first: i32) {
+        self.card(76);
+        for (i, t) in ["CPU", "Memory", "Network", "Disk", "GPU", "Temperature"].iter().enumerate() {
+            let (col, row) = (i as i32 % 3, i as i32 / 3);
+            self.sp(Kind::Check, first + i as i32, t, 16 + col * 140, self.y + 10 + row * 30, 130, 24);
         }
-        self.y += 48;
+        self.y += 80;
     }
 }
 
 const NEVER_SENT: &str = "Never sent: file, folder or app names, anything you type, or any personal or financial information.";
+pub const GPU_OFF_NOTE: &str = "Adds a GPU screen, an Overview graph and a widget and taskbar choice.";
+pub const TEMP_OFF_NOTE: &str = "Adds an Overview graph and a widget, taskbar and tray icon choice.";
 
 fn layout_table() -> Layout {
-    let mut b = B { page: 0, y: 0, out: Layout { specs: Vec::new(), cards: Vec::new(), bottoms: [0; 10] } };
+    let mut b = B { page: 0, y: 0, out: Layout { specs: Vec::new(), cards: Vec::new(), bottoms: [0; N_PAGES] } };
 
     b.page(P_DISPLAY);
     b.head("How do you want to see your numbers?");
@@ -262,13 +306,17 @@ fn layout_table() -> Layout {
     b.radio(ID_MODE_STRIP, "3 \u{b7} Screen-edge strip", "Reserves a screen edge, so maximized windows don't cover it.");
     b.button(ID_WELCOME, "See previews", "Not sure which?", "Shows what each one looks like.", 130);
     b.head("Widget and strip show");
-    b.four(ID_SHOW_CPU);
+    b.metrics(ID_SHOW_CPU);
+    b.sp(Kind::Sub, 0, "GPU and temperature can be picked once they're turned on in Settings.", 0, b.y, -1, 18);
+    b.y += 22;
     b.head("Desktop widget");
     b.check(ID_ONTOP, "Always on top", "Stays above other windows");
     b.check(ID_CLICK, "Click-through", "Clicks go to the window below. Ctrl+Shift+M turns it off.");
     b.combo(ID_OPACITY, "Opacity", "How see-through the widget is", "100%|85%|70%|50%", 120);
     b.head("Taskbar readout shows (pick up to two)");
-    b.four(ID_TB_CPU);
+    b.metrics(ID_TB_CPU);
+    b.sp(Kind::Sub, 0, "Changes show at once. On a taskbar at the left or right of the screen, only the numbers show.", 0, b.y, -1, 18);
+    b.y += 22;
     b.head("Screen-edge strip");
     b.combo(ID_EDGE, "Edge", "Which side of the screen", "Left|Right", 120);
     b.combo(ID_WIDTH, "Width", "Wider fits longer drive names", "180 px|240 px|300 px|360 px", 120);
@@ -278,13 +326,16 @@ fn layout_table() -> Layout {
     b.head("General");
     b.combo(ID_REFRESH, "Update every", "How often the numbers refresh", "1 second|3 seconds|5 seconds|10 seconds", 140);
     b.check(ID_STARTUP, "Start with Windows", "Opens to the tray when you sign in");
-    b.combo(ID_TRAY, "Tray icon shows", "The live number next to the clock", "CPU %|Memory %|Network|Icon only", 140);
+    b.combo(ID_TRAY, "Tray icon shows", "The live number next to the clock", "CPU %|Memory %|Network|Temperature|Icon only", 140);
+    b.head("GPU and temperature");
+    b.check_with(ID_SHOW_GPU, "Show GPU use", ID_GPU_NOTE, GPU_OFF_NOTE);
+    b.check_with(ID_SHOW_TEMP, "Show temperature", ID_TEMP_NOTE, TEMP_OFF_NOTE);
     b.head("Alerts");
     b.check(ID_NOTIFY, "Show Windows notifications", "When a limit below is crossed");
     b.number(ID_MEM_ON, "Alert me when memory use goes above", ID_MEM_LIMIT, "%");
     b.number(ID_CPU_ON, "Alert me when CPU use stays above", ID_CPU_LIMIT, "% for 1 minute");
     b.number(ID_DISK_ON, "Alert me when a drive is fuller than", ID_DISK_LIMIT, "%");
-    b.card(84, 0);
+    b.card(84);
     let y = b.y;
     b.sp(Kind::Check, ID_SPIKE_ON, "Storage spike: a folder suddenly grows", 16, y + 10, -1, 24);
     b.sp(Kind::Sub, 0, "Alert when it grows by", 37, y + 50, 140, 18);
@@ -296,13 +347,10 @@ fn layout_table() -> Layout {
     b.check(ID_CPUSPIKE, "CPU spike", "CPU jumps by 50 points and stays up");
     b.sp(Kind::Sub, 0, "There are no network alerts.", 0, b.y + 2, -1, 18);
     b.y += 24;
+    // The drive switches moved to the Disks screen, where people look for
+    // them (Arif, 21 Dec). This points there.
     b.head("Drives to monitor");
-    b.sp(Kind::Sub, 0, "Turned-off drives leave the screens, the readouts and the alerts. New drives start on.", 0, b.y, -1, 18);
-    b.y += 24;
-    const DRIVE_LABELS: [&str; MAX_DRIVES] = ["", "", "", "", "", "", "", "", "", "", "", ""];
-    for (i, t) in DRIVE_LABELS.iter().enumerate() {
-        b.check(ID_DRIVE + i as i32, t, "");
-    }
+    b.button(ID_OPEN_DISKS, "Open Disks", "Turn drives on or off", "Each drive has its own check box on the Disks screen.", 120);
     b.head("Privacy");
     b.check(ID_SHARE, "Share usage and diagnostic data", NEVER_SENT);
     b.button(ID_EDIT_FILE, "Open", "Settings file", "Every setting, in a file you can edit in Notepad", 100);
@@ -312,16 +360,16 @@ fn layout_table() -> Layout {
     b.button(ID_SUPPORT, "Contact support", "Open a support ticket", "We reply by email.", 150);
     b.button(ID_FEEDBACK, "Submit feedback", "Tell us what you think", "Ideas, bugs, anything you'd change.", 150);
     b.head("Liking Mecres Resource Monitor so far?");
-    b.card(150, 0);
+    b.card(150);
     let y = b.y;
-    b.sp(Kind::Button, ID_LIKE, "\u{1F44D}  Yes", 16, y + 16, 110, 34);
-    b.sp(Kind::Button, ID_DISLIKE, "\u{1F44E}  Not really", 136, y + 16, 140, 34);
+    b.sp(Kind::Button, ID_LIKE, "Yes", 16, y + 16, 110, 34);
+    b.sp(Kind::Button, ID_DISLIKE, "Not really", 136, y + 16, 140, 34);
     b.sp(Kind::Label, ID_RATE_TEXT, "", 16, y + 62, -1, 40);
     b.sp(Kind::Button, ID_SHARE_DETAILS, "Share details", 16, y + 106, 140, 32);
     b.y += 154;
 
     b.page(P_ABOUT);
-    b.card(96, 0);
+    b.card(96);
     let y = b.y;
     b.sp(Kind::Head, 0, "Mecres Resource Monitor", 84, y + 22, -1, 26);
     b.sp(Kind::Sub, ID_ABOUT_VERSION, "", 84, y + 52, -1, 18);
@@ -329,20 +377,20 @@ fn layout_table() -> Layout {
     b.head("Updates");
     b.check(ID_AUTO_UPDATE, "Install updates automatically", "New versions come from GitHub Releases");
     b.check(ID_BETA, "Get beta versions", "Try new features before everyone else");
-    b.card(60, 0);
+    b.card(60);
     b.sp(Kind::Label, 0, "Check for updates", 16, b.y + 10, 0, 22);
     b.sp(Kind::Sub, ID_UPDATE_STATUS, "Checks GitHub for a new version", 16, b.y + 32, 0, 18);
     b.sp(Kind::Button, ID_CHECK_UPDATES, "Check now", -(120 + 16), b.y + 14, 120, 32);
     b.y += 64;
-    b.head("\u{1F512}  Security");
-    b.card(60, 0);
+    b.head("Security");
+    b.card(60);
     b.sp(Kind::Label, ID_ABOUT_SCAN, "", 16, b.y + 10, -1, 42);
     b.y += 64;
     b.head("Open source");
     b.button(ID_SOURCE, "View code", "The full code is public", "GNU AGPL 3.0, so anyone can check what the app does", 120);
     b.sp(Kind::Sub, 0, "\u{a9} 2026 Mecres LLC", 0, b.y + 8, -1, 18);
     b.y += 30;
-    for p in 0..10 {
+    for p in 0..N_PAGES {
         b.out.bottoms[p] = b.out.bottoms[p].max(if p == b.page { b.y } else { 0 });
     }
     b.out
@@ -356,13 +404,23 @@ struct Ctl {
     spec: (i32, i32, i32, i32),
 }
 
+/// One point of the graphs. GPU and temperature are NaN when not read.
+#[derive(Clone, Copy, Default)]
+pub struct Point {
+    pub cpu: f64,
+    pub mem: f64,
+    pub down: f64,
+    pub up: f64,
+    pub gpu: f64,
+    pub temp: f64,
+}
+
 /// What the painted screens draw. Kept apart from the app state so
 /// painting never waits on it.
 #[derive(Default, Clone)]
 pub struct View {
     pub snap: Option<Snapshot>,
-    /// (cpu %, memory %, down B/s, up B/s), oldest first.
-    pub hist: Vec<(f64, f64, f64, f64)>,
+    pub hist: Vec<Point>,
     pub refresh_secs: u32,
     pub mem_limit: u32,
     pub cpu_limit: u32,
@@ -373,15 +431,31 @@ pub struct View {
     pub spike_text: String,
     /// Newest alerts: (title, when).
     pub recent: Vec<(String, u64)>,
+    /// GPU and temperature are switched on (they may still be unreadable).
+    pub show_gpu: bool,
+    pub show_temp: bool,
+    /// Why GPU or temperature shows no number ("This PC doesn't report...").
+    pub gpu_note: String,
+    pub temp_note: String,
+    pub mem_graph: bool,
+    /// Above the Memory and CPU lists: how many processes, and how many
+    /// couldn't be read.
+    pub proc_note: String,
 }
 
 thread_local! {
     static VIEW: RefCell<View> = RefCell::new(View::default());
     static PAGE: Cell<usize> = const { Cell::new(0) };
     static SCROLL: Cell<i32> = const { Cell::new(0) };
-    static CARDS: RefCell<Vec<(usize, RECT)>> = const { RefCell::new(Vec::new()) };
+    static CARDS: RefCell<Vec<RECT>> = const { RefCell::new(Vec::new()) };
     /// The open main window, for Tab handling in the message loop.
     pub static OPEN: Cell<HWND> = const { Cell::new(std::ptr::null_mut()) };
+    /// The left list's items, for drawing them (None = the blank gap).
+    static NAV: RefCell<Vec<Option<usize>>> = RefCell::new(nav_items(true));
+    /// The lists that take shortcut keys: (memory, cpu, drives, folders).
+    static LISTS: Cell<[HWND; 4]> = const { Cell::new([std::ptr::null_mut(); 4]) };
+    /// Where the Disks screen's growth-alert line is drawn (set by layout).
+    static DISK_LINE: Cell<i32> = const { Cell::new(0) };
 }
 
 pub fn set_view(v: View) {
@@ -390,6 +464,20 @@ pub fn set_view(v: View) {
             *g = v;
         }
     });
+}
+
+/// The page showing in the main window (painting and key handling read it).
+pub fn current_page() -> usize {
+    PAGE.with(|p| p.get())
+}
+
+/// Right-to-left Windows display language: the graph's close button goes
+/// to the top left (Arif, 21 Dec).
+fn rtl() -> bool {
+    use std::sync::OnceLock;
+    static RTL: OnceLock<bool> = OnceLock::new();
+    // SAFETY: plain query.
+    *RTL.get_or_init(|| sensors::is_rtl_language(unsafe { GetUserDefaultUILanguage() }))
 }
 
 pub fn register_class(inst: HINSTANCE) {
@@ -424,22 +512,56 @@ pub fn register_class(inst: HINSTANCE) {
     }
 }
 
+/// One row of the Memory list: a group, or one process.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MemRow {
+    pub key: String,
+    pub pid: Option<u32>,
+    pub pids: Vec<u32>,
+    pub group: bool,
+}
+
 pub struct Ui {
     pub hwnd: HWND,
     nav: HWND,
     panel: HWND,
     filter: HWND,
+    drive_filter: HWND,
     list: HWND,
     details: HWND,
+    sug: [HWND; 2],
+    mem_list: HWND,
+    cpu_list: HWND,
+    kill_btns: [HWND; 3],
+    show_all: HWND,
+    drives_list: HWND,
+    folders_list: HWND,
+    folder_up: HWND,
+    folder_path: HWND,
+    folder_status: HWND,
     ctls: Vec<Ctl>,
     cards: Vec<CardSpec>,
-    bottoms: [i32; 10],
+    bottoms: [i32; N_PAGES],
     font: HFONT,
     small: HFONT,
     head: HFONT,
     pub page: usize,
     monitors_shown: usize,
+    /// Every drive found, in list order.
     drives: Vec<String>,
+    gpu_listed: bool,
+    mem_graph: bool,
+    drive_choices: Vec<String>,
+    drive_picker: bool,
+    sug_actions: Vec<Action>,
+    mem_rows: Vec<Option<MemRow>>,
+    cpu_rows: Vec<Option<(u32, Option<u64>)>>,
+    /// Folder rows: Some(name) for a folder that can be opened.
+    folder_rows: Vec<Option<String>>,
+    folder_up_shown: bool,
+    folders_shown: bool,
+    /// The folder the list shows, to keep its scroll while it refreshes.
+    shown_path: String,
 }
 
 pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui> {
@@ -472,22 +594,35 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         // The panel holds every page's controls, paints the light panel and
         // the cards, and scrolls.
         let panel = mk(hwnd, PANEL_CLASS, "", WS_VISIBLE | WS_VSCROLL | WS_CLIPCHILDREN, WS_EX_CONTROLPARENT, 0);
+        // Lists with coloured rows: owner-drawn, fixed height, keeping their strings.
+        let rows = (LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS) as u32 | WS_VSCROLL | WS_TABSTOP | WS_GROUP;
+        let btn = BS_PUSHBUTTON as u32 | WS_TABSTOP | WS_GROUP;
         let filter = mk(panel, "COMBOBOX", "", WS_TABSTOP | CBS_DROPDOWNLIST as u32 | WS_VSCROLL, 0, ID_FILTER);
-        let list = mk(panel, "LISTBOX", "", WS_TABSTOP | (LBS_NOTIFY | LBS_NOINTEGRALHEIGHT) as u32 | WS_VSCROLL, 0, ID_LIST);
+        let drive_filter = mk(panel, "COMBOBOX", "", WS_TABSTOP | CBS_DROPDOWNLIST as u32 | WS_VSCROLL, 0, ID_DRIVE_FILTER);
+        let list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_LIST);
         let details = mk(panel, "EDIT", "", WS_TABSTOP | (ES_MULTILINE | ES_READONLY) as u32 | WS_VSCROLL, 0, ID_DETAILS);
+        let sug = [mk(panel, "BUTTON", "", btn, 0, ID_SUGGEST1), mk(panel, "BUTTON", "", btn, 0, ID_SUGGEST2)];
+        let mem_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_MEM_LIST);
+        let cpu_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_CPU_LIST);
+        let kill_btns = [
+            mk(panel, "BUTTON", "End task", btn, 0, ID_END_TASK),
+            mk(panel, "BUTTON", "Kill process (Del)", btn, 0, ID_KILL),
+            mk(panel, "BUTTON", "Kill process tree (Shift+Del)", btn, 0, ID_KILL_TREE),
+        ];
+        let show_all = mk(panel, "BUTTON", "Show all processes", BS_AUTOCHECKBOX as u32 | WS_TABSTOP | WS_GROUP, 0, ID_SHOW_ALL);
+        let drives_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_DRIVES);
+        let folder_path = mk(panel, "STATIC", "", SS_LEFT | SS_NOPREFIX | SS_ENDELLIPSIS, 0, ID_FOLDER_PATH);
+        let folder_up = mk(panel, "BUTTON", "Up one folder", btn, 0, ID_FOLDER_UP);
+        let folder_status = mk(panel, "STATIC", "", SS_LEFT | SS_NOPREFIX | SS_ENDELLIPSIS, 0, ID_FOLDER_STATUS);
+        let folders_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_FOLDERS);
+        // Grey status line (user data bit 1).
+        SetWindowLongPtrW(folder_status, GWLP_USERDATA, 2);
+        LISTS.with(|l| l.set([mem_list, cpu_list, drives_list, folders_list]));
         for (_, label) in FILTERS {
             let l = w(label);
             SendMessageW(filter, CB_ADDSTRING, 0, l.as_ptr() as LPARAM);
         }
         SendMessageW(filter, CB_SETCURSEL, 0, 0);
-        for (i, p) in PAGES.iter().enumerate() {
-            if i == SPACER {
-                let l = w("");
-                SendMessageW(nav, LB_ADDSTRING, 0, l.as_ptr() as LPARAM);
-            }
-            let l = w(p);
-            SendMessageW(nav, LB_ADDSTRING, 0, l.as_ptr() as LPARAM);
-        }
         let table = layout_table();
         let mut ctls = Vec::new();
         let mut first_radio = true;
@@ -504,7 +639,7 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
                 }
                 Kind::Combo => ("COMBOBOX", CBS_DROPDOWNLIST as u32 | WS_VSCROLL | WS_TABSTOP | WS_GROUP, 0),
                 Kind::Edit => ("EDIT", (ES_NUMBER | ES_CENTER) as u32 | WS_TABSTOP | WS_GROUP | WS_BORDER, 0),
-                Kind::Button => ("BUTTON", BS_PUSHBUTTON as u32 | WS_TABSTOP | WS_GROUP, 0),
+                Kind::Button => ("BUTTON", btn, 0),
             };
             let shown = if sp.kind == Kind::Combo { "" } else { sp.text };
             let h = mk(panel, cls, shown, style, ex, sp.id);
@@ -527,8 +662,19 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             nav,
             panel,
             filter,
+            drive_filter,
             list,
             details,
+            sug,
+            mem_list,
+            cpu_list,
+            kill_btns,
+            show_all,
+            drives_list,
+            folders_list,
+            folder_up,
+            folder_path,
+            folder_status,
             ctls,
             cards: table.cards,
             bottoms: table.bottoms,
@@ -538,14 +684,39 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             page: P_OVERVIEW,
             monitors_shown: 1,
             drives: Vec::new(),
+            // Built for the "on" list first, then set to the setting.
+            gpu_listed: true,
+            mem_graph: true,
+            drive_choices: Vec::new(),
+            drive_picker: false,
+            sug_actions: Vec::new(),
+            mem_rows: Vec::new(),
+            cpu_rows: Vec::new(),
+            folder_rows: Vec::new(),
+            folder_up_shown: false,
+            folders_shown: false,
+            shown_path: String::new(),
         };
+        ui.fill_nav();
+        ui.rebuild_nav(false);
         ui.apply_fonts();
         ui.set_text(ID_ABOUT_VERSION, version_text);
         ui.set_text(ID_ABOUT_SCAN, scan_text);
         ui.show_share_details(false);
+        ui.show_folders(None, "Click a drive to see its folders, largest first.");
         ui.set_page(P_OVERVIEW);
         OPEN.with(|o| o.set(hwnd));
         Some(ui)
+    }
+}
+
+/// Row heights at 96 DPI, by list.
+fn row_height(id: i32) -> i32 {
+    match id {
+        ID_LIST => 34,
+        ID_DRIVES => 54,
+        ID_FOLDERS => 36,
+        _ => 30,
     }
 }
 
@@ -555,18 +726,33 @@ impl Ui {
         unsafe { GetDpiForWindow(self.hwnd) }.max(96) as i32
     }
 
+    fn row_lists(&self) -> [(HWND, i32); 5] {
+        [(self.list, ID_LIST), (self.mem_list, ID_MEM_LIST), (self.cpu_list, ID_CPU_LIST), (self.drives_list, ID_DRIVES), (self.folders_list, ID_FOLDERS)]
+    }
+
     fn apply_fonts(&self) {
         let d = self.dpi();
         // SAFETY: our controls and fonts.
         unsafe {
-            for i in 0..=PAGES.len() {
-                if i != SPACER {
+            // A copy, so no borrow is held while the list box works.
+            let items = NAV.with(|n| n.borrow().clone());
+            for (i, it) in items.iter().enumerate() {
+                if it.is_some() {
                     SendMessageW(self.nav, LB_SETITEMHEIGHT, i, (40 * d / 96) as LPARAM);
                 }
             }
-            for h in [self.nav, self.filter, self.list, self.details] {
+            for (h, id) in self.row_lists() {
+                SendMessageW(h, LB_SETITEMHEIGHT, 0, (row_height(id) * d / 96) as LPARAM);
+            }
+            let mut all = vec![self.nav, self.filter, self.drive_filter, self.details, self.show_all, self.folder_up];
+            all.extend(self.sug);
+            all.extend(self.kill_btns);
+            all.extend(self.row_lists().iter().map(|(h, _)| *h));
+            for h in all {
                 SendMessageW(h, WM_SETFONT, self.font as WPARAM, 1);
             }
+            SendMessageW(self.folder_path, WM_SETFONT, self.head as WPARAM, 1);
+            SendMessageW(self.folder_status, WM_SETFONT, self.small as WPARAM, 1);
             for c in &self.ctls {
                 let f = match c.kind {
                     Kind::Head => self.head,
@@ -601,28 +787,80 @@ impl Ui {
                 DeleteObject(f);
             }
         }
+        LISTS.with(|l| l.set([std::ptr::null_mut(); 4]));
+    }
+
+    /// Fills the left list from NAV.
+    fn fill_nav(&self) {
+        let items = NAV.with(|n| n.borrow().clone());
+        let d = self.dpi();
+        // SAFETY: our list box; strings live through each call.
+        unsafe {
+            SendMessageW(self.nav, WM_SETREDRAW, 0, 0);
+            SendMessageW(self.nav, LB_RESETCONTENT, 0, 0);
+            for (i, it) in items.iter().enumerate() {
+                let l = w(it.map(|p| PAGES[p]).unwrap_or(""));
+                SendMessageW(self.nav, LB_ADDSTRING, 0, l.as_ptr() as LPARAM);
+                if it.is_some() {
+                    SendMessageW(self.nav, LB_SETITEMHEIGHT, i, (40 * d / 96) as LPARAM);
+                }
+            }
+            SendMessageW(self.nav, WM_SETREDRAW, 1, 0);
+            InvalidateRect(self.nav, std::ptr::null(), 1);
+        }
+    }
+
+    /// Lists the GPU screen in the left list, or takes it out: it shows
+    /// only while "Show GPU" is on and the PC reports GPU use.
+    pub fn show_gpu_page(&mut self, on: bool) {
+        self.rebuild_nav(on);
+    }
+
+    fn rebuild_nav(&mut self, gpu: bool) {
+        if gpu == self.gpu_listed {
+            return;
+        }
+        self.gpu_listed = gpu;
+        NAV.with(|n| *n.borrow_mut() = nav_items(gpu));
+        self.fill_nav();
+        if !gpu && self.page == P_GPU {
+            self.set_page(P_OVERVIEW);
+        } else {
+            self.select_nav();
+            self.layout();
+        }
+    }
+
+    fn select_nav(&self) {
+        let i = NAV.with(|n| n.borrow().iter().position(|x| *x == Some(self.page)));
+        // SAFETY: our list box.
+        unsafe { SendMessageW(self.nav, LB_SETCURSEL, i.unwrap_or(0), 0) };
     }
 
     fn ctl(&self, id: i32) -> Option<HWND> {
         self.ctls.iter().find(|c| c.id == id).map(|c| c.hwnd)
     }
 
-    /// Settings > Updates: the status line and the button ("Check now" or "Install").
+    /// About > Updates: the status line and the button ("Check now" or "Install").
     pub fn set_update(&self, status: &str, button: &str, enabled: bool) {
         self.set_text(ID_UPDATE_STATUS, status);
         self.set_text(ID_CHECK_UPDATES, button);
         if let Some(h) = self.ctl(ID_CHECK_UPDATES) {
             // SAFETY: our control.
-            unsafe { windows_sys::Win32::UI::Input::KeyboardAndMouse::EnableWindow(h, enabled as i32) };
+            unsafe { EnableWindow(h, enabled as i32) };
         }
     }
 
     fn set_text(&self, id: i32, text: &str) {
         if let Some(h) = self.ctl(id) {
-            let t = w(text);
-            // SAFETY: our control.
-            unsafe { SetWindowTextW(h, t.as_ptr()) };
+            set_window_text(h, text);
         }
+    }
+
+    /// Settings > GPU and temperature: the grey line under each switch.
+    pub fn set_sensor_notes(&self, gpu: &str, temp: &str) {
+        self.set_text(ID_GPU_NOTE, gpu);
+        self.set_text(ID_TEMP_NOTE, temp);
     }
 
     fn visible_in_page(&self, c: &Ctl) -> bool {
@@ -633,28 +871,61 @@ impl Ui {
             // SAFETY: our control; user data bit 2 says "shown".
             return unsafe { GetWindowLongPtrW(c.hwnd, GWLP_USERDATA) } & 4 != 0;
         }
-        if c.id >= ID_DRIVE && c.id < ID_DRIVE + MAX_DRIVES as i32 {
-            return ((c.id - ID_DRIVE) as usize) < self.drives.len();
-        }
         true
     }
 
+    /// The controls of the list pages, with whether each shows now.
+    fn page_controls(&self) -> Vec<(HWND, bool)> {
+        let p = self.page;
+        let act = p == P_ACTIVITY;
+        let procs = p == P_MEMORY || p == P_CPU;
+        let disks = p == P_DISKS;
+        let mut v = vec![
+            (self.filter, act),
+            (self.drive_filter, act && self.drive_picker),
+            (self.list, act),
+            (self.details, act),
+            (self.sug[0], act && !self.sug_actions.is_empty()),
+            (self.sug[1], act && self.sug_actions.len() > 1),
+            (self.mem_list, p == P_MEMORY),
+            (self.cpu_list, p == P_CPU),
+            (self.show_all, p == P_CPU),
+            (self.drives_list, disks),
+            (self.folder_path, disks),
+            (self.folder_status, disks),
+            (self.folders_list, disks && self.folders_shown),
+            (self.folder_up, disks && self.folder_up_shown),
+        ];
+        v.extend(self.kill_btns.iter().map(|h| (*h, procs)));
+        v
+    }
+
+    fn show_controls(&self) {
+        // SAFETY: our controls.
+        unsafe {
+            for (h, on) in self.page_controls() {
+                ShowWindow(h, if on { SW_SHOWNA } else { SW_HIDE });
+            }
+        }
+    }
+
     pub fn set_page(&mut self, page: usize) {
-        let page = page.min(PAGES.len() - 1);
+        let mut page = page.min(N_PAGES - 1);
+        if page == P_GPU && !self.gpu_listed {
+            page = P_OVERVIEW;
+        }
         if page != self.page {
             super::report::track("screen_viewed", &[("screen", monitor_core::telemetry::Value::Text(PAGE_IDS[page].into()))]);
         }
         self.page = page;
         PAGE.with(|p| p.set(page));
         SCROLL.with(|s| s.set(0));
+        self.select_nav();
+        self.show_controls();
         // SAFETY: our controls.
         unsafe {
-            SendMessageW(self.nav, LB_SETCURSEL, item_of(page), 0);
-            for h in [self.filter, self.list, self.details] {
-                ShowWindow(h, if page == P_ACTIVITY { SW_SHOW } else { SW_HIDE });
-            }
             for c in &self.ctls {
-                ShowWindow(c.hwnd, if self.visible_in_page(c) { SW_SHOW } else { SW_HIDE });
+                ShowWindow(c.hwnd, if self.visible_in_page(c) { SW_SHOWNA } else { SW_HIDE });
             }
         }
         self.layout();
@@ -737,8 +1008,12 @@ impl Ui {
             let nav_w = s(240);
             let nav_h = rc.bottom - s(16);
             MoveWindow(self.nav, s(8), s(4), nav_w - s(16), nav_h, 1);
-            let spacer = (nav_h - s(40) * PAGES.len() as i32).max(1);
-            SendMessageW(self.nav, LB_SETITEMHEIGHT, SPACER, spacer as LPARAM);
+            let (count, spacer) = NAV.with(|n| {
+                let n = n.borrow();
+                (n.iter().filter(|x| x.is_some()).count() as i32, n.iter().position(|x| x.is_none()).unwrap_or(0))
+            });
+            let gap = (nav_h - s(40) * count).max(1);
+            SendMessageW(self.nav, LB_SETITEMHEIGHT, spacer, gap as LPARAM);
             MoveWindow(self.panel, nav_w, 0, (rc.right - nav_w).max(s(200)), rc.bottom, 1);
             let mut pr: RECT = std::mem::zeroed();
             GetClientRect(self.panel, &mut pr);
@@ -746,25 +1021,62 @@ impl Ui {
             let x0 = s(28);
             let y0 = s(8 + 24 + 52) - scroll;
             let card_w = (pr.right - s(56)).min(s(900)).max(s(300));
-            // Activity: filter top right of the title, list and details below.
+            let mv = |h: HWND, r: RECT| {
+                MoveWindow(h, r.left, r.top, (r.right - r.left).max(1), (r.bottom - r.top).max(1), 1);
+            };
+            // Activity: filters top right of the title, list and details below.
             let aw = pr.right - s(56);
             MoveWindow(self.filter, x0 + aw - s(160), s(8 + 26), s(160), s(240), 1);
+            MoveWindow(self.drive_filter, x0 + aw - s(160 + 12 + 150), s(8 + 26), s(150), s(240), 1);
             let lw = aw * 58 / 100;
             let ah = (pr.bottom - y0 - s(24)).max(s(80));
             MoveWindow(self.list, x0, y0, lw, ah, 1);
-            MoveWindow(self.details, x0 + lw + s(16), y0, aw - lw - s(16), ah, 1);
+            let dx = x0 + lw + s(16);
+            let dw = aw - lw - s(16);
+            let nsug = self.sug_actions.len().min(2) as i32;
+            let dh = (ah - nsug * s(40)).max(s(60));
+            MoveWindow(self.details, dx, y0, dw, dh, 1);
+            for (i, b) in self.sug.iter().enumerate() {
+                MoveWindow(*b, dx, y0 + dh + s(8) + i as i32 * s(40), dw, s(32), 1);
+            }
+            // Memory and CPU: the number card and graph on the left, the
+            // process list on the right using the whole height.
+            if self.page == P_MEMORY || self.page == P_CPU {
+                let g = proc_geo(pr.right, pr.bottom, d, self.page == P_CPU || self.mem_graph);
+                let list = if self.page == P_MEMORY { self.mem_list } else { self.cpu_list };
+                mv(list, g.list);
+                let b = g.buttons;
+                let widths = [s(96), s(148), s(214)];
+                let mut right = b.right;
+                for (i, h) in self.kill_btns.iter().enumerate().rev() {
+                    mv(*h, RECT { left: (right - widths[i]).max(b.left), top: b.top, right, bottom: b.bottom });
+                    right -= widths[i] + s(8);
+                }
+                // "Show all processes" sits at the bottom, under the CPU list.
+                mv(self.show_all, RECT { left: g.list.left, top: b.bottom + s(6), right: g.list.right, bottom: b.bottom + s(30) });
+            }
+            // Disks: the drives (each with its check box), then the folders
+            // of the one clicked.
+            if self.page == P_DISKS {
+                let n = self.drives.len().clamp(1, 4) as i32;
+                let lh = n * s(row_height(ID_DRIVES)) + s(4);
+                let top = s(8 + 24 + 52);
+                mv(self.drives_list, RECT { left: x0, top, right: x0 + aw, bottom: top + lh });
+                let line = top + lh + s(8);
+                DISK_LINE.with(|c| c.set(line));
+                let ft = line + s(30);
+                let up_w = if self.folder_up_shown { s(140) } else { 0 };
+                mv(self.folder_path, RECT { left: x0, top: ft, right: x0 + aw - up_w - s(8), bottom: ft + s(22) });
+                mv(self.folder_up, RECT { left: x0 + aw - up_w, top: ft - s(4), right: x0 + aw, bottom: ft + s(26) });
+                mv(self.folder_status, RECT { left: x0, top: ft + s(26), right: x0 + aw, bottom: ft + s(44) });
+                let lt = ft + s(50);
+                mv(self.folders_list, RECT { left: x0, top: lt, right: x0 + aw, bottom: (pr.bottom - s(24)).max(lt + s(60)) });
+            }
             let mut cards = Vec::new();
             for c in &self.cards {
-                if c.page != self.page {
-                    continue;
+                if c.page == self.page {
+                    cards.push(RECT { left: x0, top: y0 + s(c.y), right: x0 + card_w, bottom: y0 + s(c.y + c.h) });
                 }
-                if c.vis != 0 {
-                    let shown = self.ctls.iter().any(|x| x.id == c.vis && self.visible_in_page(x));
-                    if !shown {
-                        continue;
-                    }
-                }
-                cards.push((c.page, RECT { left: x0, top: y0 + s(c.y), right: x0 + card_w, bottom: y0 + s(c.y + c.h) }));
             }
             CARDS.with(|x| *x.borrow_mut() = cards);
             for c in &self.ctls {
@@ -793,6 +1105,11 @@ impl Ui {
     /// Puts every control in step with the settings. A number box being
     /// typed in is left alone.
     pub fn sync(&mut self, c: &Settings, monitor_count: usize, volumes: &[Volume]) {
+        if self.mem_graph != c.mem_graph {
+            self.mem_graph = c.mem_graph;
+            self.layout();
+            self.invalidate();
+        }
         // SAFETY: our controls.
         unsafe {
             let focus = GetFocus();
@@ -809,8 +1126,7 @@ impl Ui {
             let num = |s: &Self, id: i32, v: u32| {
                 if let Some(h) = s.ctl(id) {
                     if h != focus {
-                        let t = w(&v.to_string());
-                        SetWindowTextW(h, t.as_ptr());
+                        set_window_text(h, &v.to_string());
                     }
                 }
             };
@@ -826,9 +1142,16 @@ impl Ui {
             check(self, ID_CLICK, c.widget_click_through);
             combo(self, ID_OPACITY, OPACITIES.iter().position(|o| *o == c.widget_opacity).unwrap_or(1));
             for (i, m) in METRICS.iter().enumerate() {
+                // GPU and temperature can be picked only once they're switched on.
+                let allowed = match m {
+                    Metric::Gpu => c.show_gpu,
+                    Metric::Temp => c.show_temp,
+                    _ => true,
+                };
                 check(self, ID_TB_CPU + i as i32, c.taskbar_metrics.contains(m));
-                enable(self, ID_TB_CPU + i as i32, !picks::is_disabled(&c.taskbar_metrics, *m));
+                enable(self, ID_TB_CPU + i as i32, allowed && !picks::is_disabled(&c.taskbar_metrics, *m));
                 check(self, ID_SHOW_CPU + i as i32, c.widget_metrics.contains(m));
+                enable(self, ID_SHOW_CPU + i as i32, allowed);
             }
             combo(self, ID_EDGE, if c.sidebar_edge == Edge::Left { 0 } else { 1 });
             let wi = WIDTHS.iter().enumerate().min_by_key(|(_, x)| x.abs_diff(c.sidebar_width)).map(|(i, _)| i).unwrap_or(1);
@@ -848,7 +1171,7 @@ impl Ui {
             }
             combo(self, ID_REFRESH, REFRESH_CHOICES.iter().position(|r| *r == c.refresh_secs).unwrap_or(1));
             check(self, ID_STARTUP, c.start_with_os);
-            combo(self, ID_TRAY, TRAY_SHOWS.iter().position(|t| *t == c.tray_shows).unwrap_or(0));
+            combo(self, ID_TRAY, TRAY_SHOWS.iter().position(|t| *t == c.tray_shows).unwrap_or(TRAY_SHOWS.len() - 1));
             check(self, ID_NOTIFY, c.notifications);
             check(self, ID_MEM_ON, c.mem_alert);
             num(self, ID_MEM_LIMIT, c.mem_limit);
@@ -864,36 +1187,109 @@ impl Ui {
             check(self, ID_SHARE, c.share_data);
             check(self, ID_AUTO_UPDATE, c.auto_update);
             check(self, ID_BETA, c.beta);
+            check(self, ID_SHOW_GPU, c.show_gpu);
+            check(self, ID_SHOW_TEMP, c.show_temp);
+            SendMessageW(self.show_all, BM_SETCHECK, c.cpu_show_all as usize, 0);
             enable(self, ID_MEM_LIMIT, c.mem_alert);
             enable(self, ID_CPU_LIMIT, c.cpu_alert);
             enable(self, ID_DISK_LIMIT, c.disk_alert);
             enable(self, ID_SPIKE_GB, c.storage_spike);
             enable(self, ID_SPIKE_WIN, c.storage_spike);
-            // The drive list: every drive found, turned-off ones included.
-            let ids: Vec<String> = volumes.iter().take(MAX_DRIVES).map(|v| v.id.clone()).collect();
-            let relayout = ids != self.drives;
-            self.drives = ids;
-            for (i, v) in volumes.iter().take(MAX_DRIVES).enumerate() {
-                let id = ID_DRIVE + i as i32;
-                // The sizes come first, so a long name is the part that is cut.
-                self.set_text(id, &format!("{} free of {}   \u{b7}   {}", format::bytes(v.free), format::bytes(v.total), v.label));
-                check(self, id, c.monitors_volume(&v.id));
-            }
-            if relayout {
-                for ctl in &self.ctls {
-                    if ctl.id >= ID_DRIVE && ctl.id < ID_DRIVE + MAX_DRIVES as i32 {
-                        ShowWindow(ctl.hwnd, if self.visible_in_page(ctl) { SW_SHOW } else { SW_HIDE });
-                    }
-                }
-                self.layout();
-                self.invalidate();
-            }
+        }
+        self.fill_drives(c, volumes);
+    }
+
+    /// The Disks screen's drive list: every drive found, turned-off ones
+    /// included, each with its check box (moved here from Settings).
+    fn fill_drives(&mut self, c: &Settings, volumes: &[Volume]) {
+        let ids: Vec<String> = volumes.iter().map(|v| v.id.clone()).collect();
+        let relayout = ids.len() != self.drives.len();
+        let mut rows: Vec<(String, isize)> = volumes
+            .iter()
+            .map(|v| {
+                let on = c.monitors_volume(&v.id);
+                let pct = v.used_percent();
+                let level: isize = if pct >= c.disk_limit as f64 { 2 } else if pct >= c.disk_limit as f64 - 10.0 { 1 } else { 0 };
+                let text = format!("{}\t{} free of {}\t{}", v.label, format::bytes(v.free), format::bytes(v.total), format::percent(pct));
+                (text, (on as isize * ROW_ON) | (level << 5) | (((pct.clamp(0.0, 100.0) * 10.0) as isize) << 8))
+            })
+            .collect();
+        if rows.is_empty() {
+            rows.push(("No drives found".to_string(), ROW_NOTE));
+        }
+        let sel = list_sel(self.drives_list).filter(|i| *i < ids.len());
+        fill_list(self.drives_list, &rows, sel, true);
+        self.drives = ids;
+        if relayout {
+            self.layout();
         }
     }
 
-    /// The drive behind a drive check box.
-    pub fn drive_id(&self, ctl_id: i32) -> Option<String> {
-        self.drives.get((ctl_id - ID_DRIVE) as usize).cloned()
+    /// Fresh free-space numbers on the Disks screen.
+    pub fn refresh_drives(&mut self, c: &Settings, volumes: &[Volume]) {
+        self.fill_drives(c, volumes);
+    }
+
+    /// The drive behind a row of the drive list.
+    pub fn drive_at(&self, row: usize) -> Option<String> {
+        self.drives.get(row).cloned()
+    }
+
+    pub fn selected_drive(&self) -> Option<String> {
+        list_sel(self.drives_list).and_then(|i| self.drive_at(i))
+    }
+
+    /// The folder list: `t` is what's counted so far (None: nothing picked).
+    pub fn show_folders(&mut self, t: Option<&Totals>, empty_text: &str) {
+        let (path, status, up) = match t {
+            Some(t) => (t.path.clone(), folders::status(t), folders::parent(&t.path).is_some()),
+            None => (String::new(), empty_text.to_string(), false),
+        };
+        set_window_text(self.folder_path, &if path.is_empty() { "Folders".to_string() } else { format!("Folders in {path}") });
+        set_window_text(self.folder_status, &status);
+        let mut rows: Vec<(String, isize)> = Vec::new();
+        let mut names: Vec<Option<String>> = Vec::new();
+        if let Some(t) = t {
+            let sorted = folders::sorted(t);
+            let top = sorted.first().map(|f| f.bytes).unwrap_or(0).max(t.loose_bytes).max(1);
+            let bar = |b: u64| ((((b as f64 / top as f64) * 1000.0) as isize).clamp(0, 1000)) << 8;
+            for f in sorted {
+                let (note, flag) = if f.denied {
+                    ("Can't be read without administrator rights".to_string(), ROW_DENIED)
+                } else if !f.done {
+                    ("Counting...".to_string(), ROW_COUNTING)
+                } else if f.unreadable > 0 {
+                    (format!("{} folders inside can't be read", f.unreadable), 0)
+                } else {
+                    (format!("{} files", f.files), 0)
+                };
+                let size = if f.denied { "-".to_string() } else { format::bytes(f.bytes) };
+                rows.push((format!("{}\t{}\t{}", f.name, size, note), flag | bar(f.bytes)));
+                names.push((!f.denied).then(|| f.name.clone()));
+            }
+            if t.loose_files > 0 {
+                rows.push((format!("Files in this folder\t{}\t{} files", format::bytes(t.loose_bytes), t.loose_files), ROW_LOOSE | bar(t.loose_bytes)));
+                names.push(None);
+            }
+        }
+        let keep = list_sel(self.folders_list).and_then(|i| self.folder_rows.get(i).cloned().flatten());
+        let sel = keep.and_then(|k| names.iter().position(|n| n.as_deref() == Some(k.as_str())));
+        // The same folder refreshing keeps its scroll; a new one starts at the top.
+        fill_list(self.folders_list, &rows, sel, path == self.shown_path);
+        self.folder_rows = names;
+        self.shown_path = path;
+        let shown = t.is_some();
+        if shown != self.folders_shown || up != self.folder_up_shown {
+            self.folders_shown = shown;
+            self.folder_up_shown = up;
+            self.show_controls();
+            self.layout();
+        }
+    }
+
+    /// The folder picked in the folder list, if it can be opened.
+    pub fn selected_folder(&self) -> Option<String> {
+        list_sel(self.folders_list).and_then(|i| self.folder_rows.get(i).cloned().flatten())
     }
 
     pub fn combo_index(&self, id: i32) -> Option<usize> {
@@ -914,9 +1310,8 @@ impl Ui {
     /// The screen picked in the list. None for the blank gap; the caller
     /// then puts the selection back on the current screen.
     pub fn nav_index(&self) -> Option<usize> {
-        // SAFETY: our list box.
-        let i = unsafe { SendMessageW(self.nav, LB_GETCURSEL, 0, 0) };
-        if i < 0 { None } else { page_of(i as usize) }
+        let i = list_sel(self.nav)?;
+        NAV.with(|n| n.borrow().get(i).copied().flatten())
     }
 
     pub fn filter_key(&self) -> &'static str {
@@ -931,44 +1326,358 @@ impl Ui {
         unsafe { SendMessageW(self.filter, CB_SETCURSEL, i, 0) };
     }
 
-    pub fn selected_index(&self) -> Option<usize> {
-        // SAFETY: our list box. LB_ERR is -1.
-        let i = unsafe { SendMessageW(self.list, LB_GETCURSEL, 0, 0) };
-        (i >= 0).then_some(i as usize)
+    /// The drive picked in Activity's second drop-down; None = all drives.
+    pub fn drive_key(&self) -> Option<String> {
+        if !self.drive_picker {
+            return None;
+        }
+        // SAFETY: our combo box.
+        let i = unsafe { SendMessageW(self.drive_filter, CB_GETCURSEL, 0, 0) };
+        if i <= 0 { None } else { self.drive_choices.get(i as usize - 1).cloned() }
     }
 
-    pub fn fill(&self, entries: &[&Entry], select: Option<usize>) {
-        // SAFETY: our list box; strings live through each call.
-        unsafe {
-            SendMessageW(self.list, WM_SETREDRAW, 0, 0);
-            SendMessageW(self.list, LB_RESETCONTENT, 0, 0);
-            for e in entries {
-                let t = w(&format!("{}    {}", local_time_text(e.at), e.title));
-                SendMessageW(self.list, LB_ADDSTRING, 0, t.as_ptr() as LPARAM);
+    /// Fills Activity's drive drop-down ("All drives" + each) and shows it
+    /// only for Storage with two or more drives.
+    pub fn set_drive_choices(&mut self, choices: Vec<String>) {
+        let show = monitor_core::activity::shows_drive_picker(self.filter_key(), choices.len());
+        if choices != self.drive_choices {
+            let keep = if self.drive_picker { self.drive_key() } else { None };
+            // SAFETY: our combo box; strings live through each call.
+            unsafe {
+                SendMessageW(self.drive_filter, CB_RESETCONTENT, 0, 0);
+                let all = w("All drives");
+                SendMessageW(self.drive_filter, CB_ADDSTRING, 0, all.as_ptr() as LPARAM);
+                for c in &choices {
+                    let t = w(c);
+                    SendMessageW(self.drive_filter, CB_ADDSTRING, 0, t.as_ptr() as LPARAM);
+                }
+                let i = keep.and_then(|k| choices.iter().position(|c| *c == k)).map_or(0, |i| i + 1);
+                SendMessageW(self.drive_filter, CB_SETCURSEL, i, 0);
             }
-            if let Some(i) = select {
-                SendMessageW(self.list, LB_SETCURSEL, i, 0);
-            }
-            SendMessageW(self.list, WM_SETREDRAW, 1, 0);
-            InvalidateRect(self.list, std::ptr::null(), 1);
+            self.drive_choices = choices;
+        }
+        if show != self.drive_picker {
+            self.drive_picker = show;
+            self.show_controls();
         }
     }
 
-    pub fn show_details(&self, e: Option<&Entry>, empty: bool) {
+    pub fn selected_index(&self) -> Option<usize> {
+        list_sel(self.list)
+    }
+
+    /// The Activity list, in colour by kind (Arif, 21 Dec).
+    pub fn fill(&self, entries: &[&Entry], select: Option<usize>) {
+        let rows: Vec<(String, isize)> = entries
+            .iter()
+            .map(|e| {
+                let kind = match e.kind.filter() {
+                    "storage" => 0,
+                    "memory" => 1,
+                    "cpu" => 2,
+                    _ => 3,
+                };
+                (format!("{}\t{}", local_time_text(e.at), e.title), kind)
+            })
+            .collect();
+        fill_list(self.list, &rows, select, select.is_none());
+    }
+
+    pub fn show_details(&mut self, e: Option<&Entry>, empty: bool, sug: Option<&Suggestion>) {
         let text = match e {
             Some(e) => {
                 let mut s = format!("{}\r\n{}\r\n\r\n", e.title, local_time_text(e.at));
                 for (k, v) in &e.details {
                     s.push_str(&format!("{k}: {v}\r\n"));
                 }
+                if let Some(g) = sug {
+                    s.push_str("\r\nWhat you can do\r\n");
+                    s.push_str(&g.text.replace("\r\n", "\n").replace('\n', "\r\n"));
+                }
                 s
             }
             None if empty => "No alerts yet. Alerts you get show up here.".to_string(),
             None => "Pick an alert to see its details.".to_string(),
         };
-        let t = w(&text);
-        // SAFETY: our edit control.
-        unsafe { SetWindowTextW(self.details, t.as_ptr()) };
+        set_window_text(self.details, &text);
+        let actions: Vec<Action> = sug.map(|g| g.actions.iter().copied().take(2).collect()).unwrap_or_default();
+        for (i, b) in self.sug.iter().enumerate() {
+            if let Some(a) = actions.get(i) {
+                set_window_text(*b, a.label());
+            }
+        }
+        if actions != self.sug_actions {
+            self.sug_actions = actions;
+            self.show_controls();
+            self.layout();
+        }
+    }
+
+    /// What a suggestion button does.
+    pub fn suggestion_action(&self, id: i32) -> Option<Action> {
+        self.sug_actions.get((id - ID_SUGGEST1) as usize).copied()
+    }
+
+    /// The Memory list: apps by memory, biggest first; groups open and
+    /// close to show their processes.
+    pub fn fill_memory(&mut self, groups: &[Group], open: &std::collections::HashSet<String>, measuring: bool) {
+        let mut rows: Vec<(String, isize)> = Vec::new();
+        let mut map: Vec<Option<MemRow>> = Vec::new();
+        for g in groups {
+            let os = if g.os { ROW_OS } else { 0 };
+            let pids: Vec<u32> = g.members.iter().map(|m| m.pid).collect();
+            if g.members.len() > 1 {
+                let is_open = open.contains(&g.key);
+                rows.push((format!("{}\t{} processes\t{}", g.label, g.members.len(), format::bytes(g.mem)), ROW_GROUP | os | if is_open { ROW_OPEN } else { 0 }));
+                map.push(Some(MemRow { key: g.key.clone(), pid: None, pids: pids.clone(), group: true }));
+                if is_open {
+                    for m in &g.members {
+                        let mem = m.mem.map(format::bytes).unwrap_or_else(|| "-".into());
+                        rows.push((format!("{}\tPID {}\t{}", m.name, m.pid, mem), ROW_CHILD | os));
+                        map.push(Some(MemRow { key: g.key.clone(), pid: Some(m.pid), pids: vec![m.pid], group: false }));
+                    }
+                }
+            } else if let Some(m) = g.members.first() {
+                let mem = m.mem.map(format::bytes).unwrap_or_else(|| "-".into());
+                rows.push((format!("{}\tPID {}\t{}", g.label, m.pid, mem), os));
+                map.push(Some(MemRow { key: g.key.clone(), pid: Some(m.pid), pids, group: false }));
+            }
+        }
+        if rows.is_empty() {
+            rows.push((if measuring { "Reading processes..." } else { "No processes could be read" }.to_string(), ROW_NOTE));
+            map.push(None);
+        }
+        // Keep the picked row picked (by app and pid, not position).
+        let keep = list_sel(self.mem_list).and_then(|i| self.mem_rows.get(i).cloned().flatten());
+        let sel = keep.and_then(|k| map.iter().position(|r| r.as_ref().is_some_and(|r| r.key == k.key && r.pid == k.pid && r.group == k.group)));
+        fill_list(self.mem_list, &rows, sel, true);
+        self.mem_rows = map;
+    }
+
+    /// The CPU list: every process, busiest first, whole-number percent.
+    pub fn fill_cpu(&mut self, list: &[CpuRow], measuring: bool, show_all: bool) {
+        let mut rows: Vec<(String, isize)> =
+            list.iter().map(|r| (format!("{}\tPID {}\t{}", r.name, r.pid, tasks::cpu_text(r.pct)), 0)).collect();
+        let mut map: Vec<Option<(u32, Option<u64>)>> = list.iter().map(|r| Some((r.pid, r.created))).collect();
+        if rows.is_empty() {
+            let t = if measuring {
+                "Measuring..."
+            } else if show_all {
+                "No processes could be read"
+            } else {
+                "Nothing is using more than 1% right now. Tick \"Show all processes\" to see every one."
+            };
+            rows.push((t.to_string(), ROW_NOTE));
+            map.push(None);
+        }
+        let keep = list_sel(self.cpu_list).and_then(|i| self.cpu_rows.get(i).copied().flatten());
+        let sel = keep.and_then(|k| map.iter().position(|r| *r == Some(k)));
+        fill_list(self.cpu_list, &rows, sel, true);
+        self.cpu_rows = map;
+    }
+
+    /// Empties both process lists (when their screens close).
+    pub fn clear_processes(&mut self) {
+        fill_list(self.mem_list, &[], None, false);
+        fill_list(self.cpu_list, &[], None, false);
+        self.mem_rows.clear();
+        self.cpu_rows.clear();
+    }
+
+    /// The pids of the picked row on the Memory or CPU screen.
+    pub fn selected_pids(&self) -> Option<Vec<u32>> {
+        match self.page {
+            P_MEMORY => list_sel(self.mem_list).and_then(|i| self.mem_rows.get(i).cloned().flatten()).map(|r| r.pids),
+            P_CPU => list_sel(self.cpu_list).and_then(|i| self.cpu_rows.get(i).copied().flatten()).map(|(p, _)| vec![p]),
+            _ => None,
+        }
+    }
+
+    pub fn mem_selected(&self) -> Option<usize> {
+        list_sel(self.mem_list)
+    }
+
+    /// Whether the picked Memory row is the "Windows operating system" row.
+    pub fn os_row_selected(&self) -> bool {
+        self.page == P_MEMORY && list_sel(self.mem_list).and_then(|i| self.mem_rows.get(i).cloned().flatten()).is_some_and(|r| r.key == "os")
+    }
+
+    /// The Memory row at this position, to open or close a group.
+    pub fn mem_row(&self, i: usize) -> Option<MemRow> {
+        self.mem_rows.get(i).cloned().flatten()
+    }
+}
+
+fn set_window_text(h: HWND, text: &str) {
+    let t = w(text);
+    // SAFETY: our control; the string lives through the call.
+    unsafe { SetWindowTextW(h, t.as_ptr()) };
+}
+
+fn list_sel(h: HWND) -> Option<usize> {
+    // SAFETY: a list box of ours. LB_ERR is -1.
+    let i = unsafe { SendMessageW(h, LB_GETCURSEL, 0, 0) };
+    (i >= 0).then_some(i as usize)
+}
+
+/// Refills a list box without flicker. `keep_top`: keep the scroll position
+/// (a refresh), else start at the top.
+fn fill_list(h: HWND, rows: &[(String, isize)], select: Option<usize>, keep_top: bool) {
+    // SAFETY: our list box; each string lives through its call.
+    unsafe {
+        let top = SendMessageW(h, LB_GETTOPINDEX, 0, 0);
+        SendMessageW(h, WM_SETREDRAW, 0, 0);
+        SendMessageW(h, LB_RESETCONTENT, 0, 0);
+        for (text, data) in rows {
+            let t = w(text);
+            let i = SendMessageW(h, LB_ADDSTRING, 0, t.as_ptr() as LPARAM);
+            if i >= 0 {
+                SendMessageW(h, LB_SETITEMDATA, i as usize, *data);
+            }
+        }
+        if let Some(i) = select {
+            SendMessageW(h, LB_SETCURSEL, i, 0);
+        }
+        if keep_top && top > 0 && (top as usize) < rows.len() {
+            SendMessageW(h, LB_SETTOPINDEX, top as usize, 0);
+        }
+        SendMessageW(h, WM_SETREDRAW, 1, 0);
+        InvalidateRect(h, std::ptr::null(), 1);
+    }
+}
+
+/// Where the Memory and CPU screens put things.
+struct ProcGeo {
+    head: RECT,
+    graph: Option<RECT>,
+    /// The X on the memory graph, or the "Show graph" button when hidden.
+    toggle: RECT,
+    list: RECT,
+    buttons: RECT,
+}
+
+fn proc_geo(wd: i32, ht: i32, d: i32, graph: bool) -> ProcGeo {
+    let s = |v: i32| v * d / 96;
+    let x0 = s(28);
+    let cw = (wd - s(56)).max(s(300));
+    let top = s(8 + 24 + 52);
+    // Room at the bottom for the buttons and the CPU screen's check box.
+    let bottom = (ht - s(24)).max(top + s(260));
+    let btn_h = s(32);
+    let below = btn_h + s(8) + s(30);
+    if graph {
+        let lw = (cw * 40 / 100).max(s(240)).min(cw - s(280));
+        let rx = x0 + lw + s(16);
+        let head = RECT { left: x0, top, right: x0 + lw, bottom: top + s(120) };
+        let g = RECT { left: x0, top: head.bottom + s(16), right: x0 + lw, bottom };
+        let toggle = if rtl() {
+            RECT { left: g.left + s(8), top: g.top + s(8), right: g.left + s(36), bottom: g.top + s(36) }
+        } else {
+            RECT { left: g.right - s(36), top: g.top + s(8), right: g.right - s(8), bottom: g.top + s(36) }
+        };
+        let list = RECT { left: rx, top: top + s(22), right: x0 + cw, bottom: bottom - below };
+        let buttons = RECT { left: rx, top: list.bottom + s(8), right: x0 + cw, bottom: list.bottom + s(8) + btn_h };
+        ProcGeo { head, graph: Some(g), toggle, list, buttons }
+    } else {
+        // The graph is closed: the number on top, the list gets the room.
+        let head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(120) };
+        let toggle = if rtl() {
+            RECT { left: head.left + s(16), top: head.top + s(14), right: head.left + s(136), bottom: head.top + s(44) }
+        } else {
+            RECT { left: head.right - s(136), top: head.top + s(14), right: head.right - s(16), bottom: head.top + s(44) }
+        };
+        let list = RECT { left: x0, top: head.bottom + s(38), right: x0 + cw, bottom: bottom - below };
+        let buttons = RECT { left: x0, top: list.bottom + s(8), right: x0 + cw, bottom: list.bottom + s(8) + btn_h };
+        ProcGeo { head, graph: None, toggle, list, buttons }
+    }
+}
+
+// ---- Keys and clicks on the lists, seen before the dialog manager ----
+
+/// Something a key or click on a list asks for.
+pub enum ListEvent {
+    /// Del or Shift+Del on the Memory or CPU screen.
+    Kill(KillAction),
+    /// Turn a drive on or off (its check box was clicked, or Space).
+    ToggleDrive(usize),
+    /// Open (Some(true)), close (Some(false)) or flip (None) a Memory group.
+    Group(usize, Option<bool>),
+    /// Open the picked folder (Enter).
+    OpenFolder,
+    /// Up one folder (Backspace).
+    FolderUp,
+}
+
+/// Looks at a message before the dialog manager does. Returns what it asks
+/// for, and whether to stop the message there.
+///
+/// # Safety
+/// `m` is a message just taken from the queue.
+pub unsafe fn pretranslate(m: &MSG) -> Option<(ListEvent, bool)> {
+    let main = OPEN.with(|o| o.get());
+    if main.is_null() || (m.hwnd != main && IsChild(main, m.hwnd) == 0) {
+        return None;
+    }
+    let [mem, _cpu, drives, folders] = LISTS.with(|l| l.get());
+    let page = current_page();
+    let d = GetDpiForWindow(main).max(96) as i32;
+    match m.message {
+        WM_KEYDOWN => {
+            let vk = m.wParam as u16;
+            let down = |k: u16| GetKeyState(k as i32) < 0;
+            if vk == VK_DELETE && (page == P_MEMORY || page == P_CPU) {
+                // Not while typing in a box.
+                let mut cls = [0u16; 16];
+                let n = GetClassNameW(GetFocus(), cls.as_mut_ptr(), cls.len() as i32);
+                if String::from_utf16_lossy(&cls[..n.max(0) as usize]).eq_ignore_ascii_case("Edit") {
+                    return None;
+                }
+                let a = tasks::shortcut(true, down(VK_SHIFT), down(VK_CONTROL) || down(VK_MENU))?;
+                return Some((ListEvent::Kill(a), true));
+            }
+            let sel = || {
+                let i = SendMessageW(m.hwnd, LB_GETCURSEL, 0, 0);
+                (i >= 0).then_some(i as usize)
+            };
+            if m.hwnd == drives && vk == VK_SPACE {
+                return sel().map(|i| (ListEvent::ToggleDrive(i), true));
+            }
+            if m.hwnd == mem && matches!(vk, VK_RETURN | VK_LEFT | VK_RIGHT) {
+                let open = match vk {
+                    VK_LEFT => Some(false),
+                    VK_RIGHT => Some(true),
+                    _ => None,
+                };
+                return sel().map(|i| (ListEvent::Group(i, open), true));
+            }
+            if m.hwnd == folders && vk == VK_RETURN {
+                return Some((ListEvent::OpenFolder, true));
+            }
+            if m.hwnd == folders && vk == VK_BACK {
+                return Some((ListEvent::FolderUp, true));
+            }
+            None
+        }
+        WM_LBUTTONDOWN if m.hwnd == drives || m.hwnd == mem => {
+            let x = (m.lParam & 0xFFFF) as i16 as i32;
+            let r = SendMessageW(m.hwnd, LB_ITEMFROMPOINT, 0, m.lParam);
+            if (r >> 16) & 0xFFFF != 0 {
+                return None; // Below the last row.
+            }
+            let i = (r & 0xFFFF) as usize;
+            if m.hwnd == drives && x < 40 * d / 96 {
+                // The click still picks the row; the box flips too.
+                return Some((ListEvent::ToggleDrive(i), false));
+            }
+            if m.hwnd == mem && x < 32 * d / 96 {
+                let data = SendMessageW(m.hwnd, LB_GETITEMDATA, i, 0);
+                if data & ROW_GROUP != 0 {
+                    return Some((ListEvent::Group(i, None), false));
+                }
+            }
+            None
+        }
+        _ => None,
     }
 }
 
@@ -978,7 +1687,8 @@ unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
     if di.itemID == u32::MAX {
         return;
     }
-    let Some(page) = page_of(di.itemID as usize) else {
+    let item = NAV.with(|n| n.borrow().get(di.itemID as usize).copied());
+    let Some(Some(page)) = item else {
         let bg = CreateSolidBrush(WINDOW_BG);
         FillRect(di.hDC, &di.rcItem, bg);
         DeleteObject(bg);
@@ -1030,7 +1740,8 @@ unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
     }
 }
 
-/// The mockup's 16 px line icons, drawn with GDI.
+/// The mockup's 16 px line icons, drawn with GDI. No emoji or symbol
+/// characters are used as icons anywhere (Arif, 21 Dec).
 unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32) {
     let u = |v: f64| (v * size as f64 / 16.0).round() as i32;
     let pen = CreatePen(PS_SOLID, (size / 12).max(1), TEXT);
@@ -1049,6 +1760,13 @@ unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32) {
     };
     let circle = |cx: f64, cy: f64, r: f64| {
         Ellipse(dc, x + u(cx - r), y + u(cy - r), x + u(cx + r), y + u(cy + r));
+    };
+    let dot = |cx: f64, cy: f64, r: f64| {
+        let b = CreateSolidBrush(TEXT);
+        let old = SelectObject(dc, b);
+        Ellipse(dc, x + u(cx - r), y + u(cy - r), x + u(cx + r), y + u(cy + r));
+        SelectObject(dc, old);
+        DeleteObject(b);
     };
     match page {
         P_OVERVIEW => {
@@ -1079,6 +1797,14 @@ unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32) {
                 line(&[(12.5, v), (15.0, v)]);
             }
         }
+        P_GPU => {
+            // A graphics card: the board, its fan and the bracket.
+            rect(1.5, 4.0, 14.5, 12.0);
+            circle(10.0, 8.0, 2.4);
+            line(&[(4.0, 6.5), (4.0, 9.5)]);
+            line(&[(6.0, 6.5), (6.0, 9.5)]);
+            line(&[(3.0, 12.0), (3.0, 14.0)]);
+        }
         P_NETWORK => {
             line(&[(5.0, 13.0), (5.0, 3.0)]);
             line(&[(2.5, 5.5), (5.0, 3.0), (7.5, 5.5)]);
@@ -1096,26 +1822,238 @@ unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32) {
             line(&[(5.5, 14.0), (10.5, 14.0)]);
         }
         P_HELP => {
+            // A question mark in a circle: a hook over the top, a short
+            // stem and a dot.
             circle(8.0, 8.0, 6.5);
-            line(&[(6.2, 6.4), (7.0, 5.2), (9.0, 5.2), (9.8, 6.4), (8.0, 8.4), (8.0, 9.6)]);
-            circle(8.0, 11.8, 0.5);
+            let old = SetArcDirection(dc, AD_CLOCKWISE);
+            Arc(dc, x + u(5.6), y + u(3.4), x + u(10.4), y + u(8.2), x + u(5.7), y + u(5.4), x + u(8.0), y + u(8.2));
+            SetArcDirection(dc, old);
+            line(&[(8.0, 8.2), (8.0, 9.6)]);
+            dot(8.0, 11.7, 0.7);
         }
         P_ABOUT => {
             circle(8.0, 8.0, 6.5);
             line(&[(8.0, 7.2), (8.0, 11.2)]);
-            circle(8.0, 4.9, 0.5);
+            dot(8.0, 4.9, 0.6);
         }
         _ => {
-            circle(8.0, 8.0, 2.3);
-            for (a, b, c, d2) in [(8.0, 1.5, 8.0, 3.5), (8.0, 12.5, 8.0, 14.5), (1.5, 8.0, 3.5, 8.0), (12.5, 8.0, 14.5, 8.0),
-                (3.4, 3.4, 4.8, 4.8), (11.2, 11.2, 12.6, 12.6), (3.4, 12.6, 4.8, 11.2), (11.2, 4.8, 12.6, 3.4)] {
-                line(&[(a, b), (c, d2)]);
+            // Settings: a cogwheel with eight teeth around a hole.
+            let mut pts: Vec<POINT> = Vec::with_capacity(32);
+            for k in 0..8 {
+                let a = k as f64 * std::f64::consts::PI / 4.0;
+                for (da, r) in [(-0.36, 5.0), (-0.2, 7.0), (0.2, 7.0), (0.36, 5.0)] {
+                    let t = a + da;
+                    pts.push(POINT { x: x + u(8.0 + r * t.cos()), y: y + u(8.0 + r * t.sin()) });
+                }
             }
+            Polygon(dc, pts.as_ptr(), pts.len() as i32);
+            circle(8.0, 8.0, 2.2);
         }
     }
     SelectObject(dc, op);
     SelectObject(dc, ob);
     DeleteObject(pen);
+}
+
+// ---- The coloured list rows ----
+
+fn kind_color(k: isize) -> u32 {
+    match k {
+        0 => DISK_GREEN,
+        1 => RAM_PURPLE,
+        2 => CPU_BLUE,
+        _ => NET_ORANGE,
+    }
+}
+
+unsafe fn rounded(dc: HDC, r: RECT, color: u32, radius: i32) {
+    let b = CreateSolidBrush(color);
+    let p = CreatePen(PS_SOLID, 1, color);
+    let ob = SelectObject(dc, b);
+    let op = SelectObject(dc, p);
+    RoundRect(dc, r.left, r.top, r.right, r.bottom, radius, radius);
+    SelectObject(dc, ob);
+    SelectObject(dc, op);
+    DeleteObject(b);
+    DeleteObject(p);
+}
+
+unsafe fn filled<const N: usize>(dc: HDC, pts: [POINT; N], color: u32) {
+    let b = CreateSolidBrush(color);
+    let p = CreatePen(PS_SOLID, 1, color);
+    let ob = SelectObject(dc, b);
+    let op = SelectObject(dc, p);
+    Polygon(dc, pts.as_ptr(), N as i32);
+    SelectObject(dc, ob);
+    SelectObject(dc, op);
+    DeleteObject(b);
+    DeleteObject(p);
+}
+
+unsafe fn draw_text(dc: HDC, f: HFONT, color: u32, r: RECT, t: &str, flags: u32) {
+    SelectObject(dc, f);
+    SetTextColor(dc, color);
+    let mut v: Vec<u16> = t.encode_utf16().collect();
+    let mut rr = r;
+    DrawTextW(dc, v.as_mut_ptr(), v.len() as i32, &mut rr, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+}
+
+unsafe fn text_width(dc: HDC, f: HFONT, t: &str) -> i32 {
+    SelectObject(dc, f);
+    let mut v: Vec<u16> = t.encode_utf16().collect();
+    let mut rr = RECT { left: 0, top: 0, right: 10_000, bottom: 100 };
+    DrawTextW(dc, v.as_mut_ptr(), v.len() as i32, &mut rr, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+    rr.right
+}
+
+/// Draws one row of the Activity, Memory, CPU, drive or folder list: rows
+/// in alternating colours so each is easy to tell apart, the picked one
+/// highlighted.
+unsafe fn draw_row(di: &DRAWITEMSTRUCT) {
+    if di.itemID == u32::MAX {
+        return;
+    }
+    let dc = di.hDC;
+    let r = di.rcItem;
+    let d = GetDpiForWindow(di.hwndItem).max(96) as i32;
+    let s = |v: i32| v * d / 96;
+    let id = di.CtlID as i32;
+    let data = di.itemData as isize;
+    let flags = data & 0xFF;
+    let note = flags & ROW_NOTE != 0;
+    let selected = di.itemState & ODS_SELECTED != 0 && !note;
+    let bg = if selected { ROW_SELECTED } else if di.itemID % 2 == 1 { ZEBRA } else { CARD };
+    let b = CreateSolidBrush(bg);
+    FillRect(dc, &r, b);
+    DeleteObject(b);
+    // The row's text, columns split by tabs.
+    let len = SendMessageW(di.hwndItem, LB_GETTEXTLEN, di.itemID as usize, 0).max(0) as usize;
+    let mut buf = vec![0u16; len + 1];
+    if len > 0 {
+        SendMessageW(di.hwndItem, LB_GETTEXT, di.itemID as usize, buf.as_mut_ptr() as LPARAM);
+    }
+    let text = String::from_utf16_lossy(&buf[..len]);
+    let cols: Vec<&str> = text.split('\t').collect();
+    let col = |i: usize| cols.get(i).copied().unwrap_or("");
+    let font = ui_font(d, 14, 400);
+    let bold = ui_font(d, 14, 600);
+    let small = ui_font(d, 12, 400);
+    let of = SelectObject(dc, font);
+    SetBkMode(dc, TRANSPARENT as i32);
+    let pad = s(12);
+    let inner = RECT { left: r.left + pad, top: r.top, right: r.right - pad, bottom: r.bottom };
+    if note {
+        draw_text(dc, small, MUTED, inner, col(0), DT_LEFT);
+    } else {
+        match id {
+            ID_LIST => {
+                // A coloured dot for the kind, the time, the title.
+                let color = kind_color(data);
+                let cy = (r.top + r.bottom) / 2;
+                rounded(dc, RECT { left: inner.left, top: cy - s(5), right: inner.left + s(10), bottom: cy + s(5) }, color, s(10));
+                let tw = s(132);
+                draw_text(dc, small, MUTED, RECT { left: inner.left + s(20), right: inner.left + s(20) + tw, ..inner }, col(0), DT_LEFT);
+                draw_text(dc, font, TEXT, RECT { left: inner.left + s(20) + tw + s(8), ..inner }, col(1), DT_LEFT);
+            }
+            ID_MEM_LIST | ID_CPU_LIST => {
+                let child = flags & ROW_CHILD != 0;
+                let mut left = inner.left + if child { s(26) } else { 0 };
+                if flags & ROW_GROUP != 0 {
+                    // A small triangle: pointing right when closed, down when open.
+                    let cx = left + s(6);
+                    let cy = (r.top + r.bottom) / 2;
+                    if flags & ROW_OPEN != 0 {
+                        filled(dc, [POINT { x: cx - s(5), y: cy - s(3) }, POINT { x: cx + s(5), y: cy - s(3) }, POINT { x: cx, y: cy + s(3) }], MUTED);
+                    } else {
+                        filled(dc, [POINT { x: cx - s(3), y: cy - s(5) }, POINT { x: cx + s(3), y: cy }, POINT { x: cx - s(3), y: cy + s(5) }], MUTED);
+                    }
+                }
+                if id == ID_MEM_LIST && !child {
+                    left += s(20);
+                }
+                let value = col(2);
+                let vw = text_width(dc, bold, value);
+                let value_r = RECT { left: inner.right - vw, ..inner };
+                draw_text(dc, bold, if id == ID_CPU_LIST { CPU_BLUE } else { RAM_PURPLE }, value_r, value, DT_RIGHT);
+                let mid_r = RECT { left: value_r.left - s(12) - s(110), right: value_r.left - s(12), ..inner };
+                draw_text(dc, small, MUTED, mid_r, col(1), DT_RIGHT);
+                let name_font = if flags & (ROW_GROUP | ROW_OS) != 0 && !child { bold } else { font };
+                draw_text(dc, name_font, TEXT, RECT { left, right: mid_r.left - s(8), ..inner }, col(0), DT_LEFT);
+            }
+            ID_DRIVES => {
+                let on = flags & ROW_ON != 0;
+                let level = (flags >> 5) & 3;
+                let pct = (data >> 8) as f64 / 10.0;
+                let cb = s(18);
+                let top = r.top + s(8);
+                // A check box drawn like Windows 11's: blue with a white tick
+                // when on, an outline when off.
+                let box_ = RECT { left: inner.left, top, right: inner.left + cb, bottom: top + cb };
+                if on {
+                    rounded(dc, box_, ACCENT, s(6));
+                    let p = CreatePen(PS_SOLID, s(2).max(1), CARD);
+                    let op = SelectObject(dc, p);
+                    MoveToEx(dc, box_.left + s(4), box_.top + s(9), std::ptr::null_mut());
+                    LineTo(dc, box_.left + s(7), box_.top + s(12));
+                    LineTo(dc, box_.left + s(14), box_.top + s(5));
+                    SelectObject(dc, op);
+                    DeleteObject(p);
+                } else {
+                    rounded(dc, box_, MUTED, s(6));
+                    rounded(dc, RECT { left: box_.left + 1, top: box_.top + 1, right: box_.right - 1, bottom: box_.bottom - 1 }, CARD, s(5));
+                }
+                let tx = inner.left + cb + s(12);
+                let line1 = RECT { left: tx, top: r.top + s(6), right: inner.right, bottom: r.top + s(28) };
+                let sizes = if on { format!("{}   {} used", col(1), col(2)) } else { "Not monitored".to_string() };
+                let sw = text_width(dc, small, &sizes);
+                draw_text(dc, small, MUTED, RECT { left: line1.right - sw, ..line1 }, &sizes, DT_RIGHT);
+                draw_text(dc, bold, if on { TEXT } else { MUTED }, RECT { right: line1.right - sw - s(12), ..line1 }, col(0), DT_LEFT);
+                // A bar like the Overview's, coloured by how close it is to the limit.
+                let by = r.top + s(36);
+                let bw = inner.right - tx;
+                rounded(dc, RECT { left: tx, top: by, right: inner.right, bottom: by + s(6) }, ROW_LINE, s(4));
+                let c = if !on {
+                    BORDER
+                } else {
+                    match level {
+                        2 => RED,
+                        1 => WARN_FG,
+                        _ => DISK_GREEN,
+                    }
+                };
+                let fw = (bw as f64 * pct / 100.0) as i32;
+                if fw > 0 {
+                    rounded(dc, RECT { left: tx, top: by, right: tx + fw.max(s(6)), bottom: by + s(6) }, c, s(4));
+                }
+            }
+            ID_FOLDERS => {
+                let frac = (data >> 8) as f64 / 1000.0;
+                let sw = s(90);
+                let note_w = s(250);
+                let top = RECT { bottom: r.bottom - s(8), ..inner };
+                draw_text(dc, bold, TEXT, RECT { left: top.right - sw, ..top }, col(1), DT_RIGHT);
+                let note_color = if flags & ROW_DENIED != 0 { WARN_FG } else { MUTED };
+                draw_text(dc, small, note_color, RECT { left: top.right - sw - s(12) - note_w, right: top.right - sw - s(12), ..top }, col(2), DT_RIGHT);
+                let name_r = RECT { right: top.right - sw - note_w - s(24), ..top };
+                draw_text(dc, if flags & ROW_LOOSE != 0 { small } else { font }, TEXT, name_r, col(0), DT_LEFT);
+                // How big it is next to the largest, as a thin bar.
+                let by = r.bottom - s(9);
+                let bw = ((inner.right - inner.left) as f64 * frac) as i32;
+                if bw > 0 && flags & ROW_DENIED == 0 {
+                    let c = tint(DISK_GREEN, if flags & ROW_COUNTING != 0 { 0.35 } else { 0.8 });
+                    rounded(dc, RECT { left: inner.left, top: by, right: inner.left + bw.max(s(3)), bottom: by + s(4) }, c, s(4));
+                }
+            }
+            _ => draw_text(dc, font, TEXT, inner, col(0), DT_LEFT),
+        }
+    }
+    SelectObject(dc, of);
+    for f in [font, bold, small] {
+        DeleteObject(f);
+    }
+    if di.itemState & ODS_FOCUS != 0 && GetFocus() == di.hwndItem {
+        DrawFocusRect(dc, &r);
+    }
 }
 
 unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -1132,7 +2070,8 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         }
         WM_MEASUREITEM => {
             let mi = &mut *(lp as *mut MEASUREITEMSTRUCT);
-            mi.itemHeight = if mi.itemID as usize == SPACER { 1 } else { (40 * GetDpiForWindow(hwnd).max(96) / 96) as u32 };
+            let gap = NAV.with(|n| n.borrow().get(mi.itemID as usize).is_some_and(|x| x.is_none()));
+            mi.itemHeight = if gap { 1 } else { (40 * GetDpiForWindow(hwnd).max(96) / 96) as u32 };
             1
         }
         WM_DRAWITEM => {
@@ -1163,6 +2102,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         }
         WM_DESTROY => {
             OPEN.with(|o| o.set(std::ptr::null_mut()));
+            LISTS.with(|l| l.set([std::ptr::null_mut(); 4]));
             super::ui_event(super::UiEvent::Closed);
             0
         }
@@ -1201,6 +2141,45 @@ unsafe extern "system" fn panel_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARA
             super::ui_event(super::UiEvent::Command(id, code));
             0
         }
+        WM_MEASUREITEM => {
+            let mi = &mut *(lp as *mut MEASUREITEMSTRUCT);
+            mi.itemHeight = (row_height(mi.CtlID as i32) * GetDpiForWindow(hwnd).max(96) as i32 / 96) as u32;
+            1
+        }
+        WM_DRAWITEM => {
+            draw_row(&*(lp as *const DRAWITEMSTRUCT));
+            1
+        }
+        WM_CONTEXTMENU => {
+            // Right-click on the Memory or CPU list: pick the row under the
+            // pointer, then show End task / Kill process / Kill process tree.
+            let list = wp as HWND;
+            let [mem, cpu, _, _] = LISTS.with(|l| l.get());
+            if list.is_null() || (list != mem && list != cpu) {
+                return DefWindowProcW(hwnd, msg, wp, lp);
+            }
+            let mut p = POINT { x: (lp & 0xFFFF) as i16 as i32, y: ((lp >> 16) & 0xFFFF) as i16 as i32 };
+            if lp == -1 {
+                // From the keyboard: under the picked row.
+                let i = SendMessageW(list, LB_GETCURSEL, 0, 0);
+                let mut r: RECT = std::mem::zeroed();
+                if i < 0 || SendMessageW(list, LB_GETITEMRECT, i as usize, &mut r as *mut RECT as LPARAM) < 0 {
+                    return 0;
+                }
+                p = POINT { x: r.left + 24, y: r.bottom };
+                ClientToScreen(list, &mut p);
+            } else {
+                let mut c = p;
+                ScreenToClient(list, &mut c);
+                let hit = SendMessageW(list, LB_ITEMFROMPOINT, 0, (((c.y as u16) as isize) << 16) | (c.x as u16) as isize);
+                if (hit >> 16) & 0xFFFF != 0 {
+                    return 0;
+                }
+                SendMessageW(list, LB_SETCURSEL, (hit & 0xFFFF) as usize, 0);
+            }
+            super::ui_event(super::UiEvent::ProcMenu(p.x, p.y));
+            0
+        }
         WM_CTLCOLORSTATIC | WM_CTLCOLORBTN => {
             let dc = wp as HDC;
             let flags = GetWindowLongPtrW(lp as HWND, GWLP_USERDATA);
@@ -1237,8 +2216,10 @@ unsafe extern "system" fn panel_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARA
         }
         WM_LBUTTONDOWN => {
             let p = POINT { x: (lp & 0xFFFF) as i16 as i32, y: ((lp >> 16) & 0xFFFF) as i16 as i32 };
-            if let Some(page) = hit(hwnd, p) {
-                super::ui_event(super::UiEvent::Nav(page));
+            match hit(hwnd, p) {
+                Some(Hit::Page(page)) => super::ui_event(super::UiEvent::Nav(page)),
+                Some(Hit::Graph) => super::ui_event(super::UiEvent::ToggleGraph),
+                None => {}
             }
             0
         }
@@ -1256,32 +2237,45 @@ unsafe extern "system" fn panel_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARA
     }
 }
 
+/// The Overview's number cards, in order: (label, page they open).
+fn overview_cards(v: &View) -> Vec<(&'static str, usize)> {
+    let mut c = vec![("CPU", P_CPU), ("Free RAM", P_MEMORY), ("Network", P_NETWORK), ("Disk", P_DISKS)];
+    if v.show_gpu {
+        c.push(("GPU", P_GPU));
+    }
+    if v.show_temp {
+        c.push(("Temperature", P_SETTINGS));
+    }
+    c
+}
+
 struct OverviewGeo {
-    cards: [RECT; 4],
+    cards: Vec<RECT>,
     disks: RECT,
     alerts: RECT,
     display_button: RECT,
 }
 
-fn overview_geo(wd: i32, ht: i32, d: i32) -> OverviewGeo {
+fn overview_geo(wd: i32, ht: i32, d: i32, n: usize) -> OverviewGeo {
     let s = |v: i32| v * d / 96;
     let x0 = s(28);
     let cw = wd - s(56);
     let gap = s(16);
     let top = s(8 + 24 + 52);
-    // Four cards across, as in the mockup; two by two on narrow windows.
-    let cols = if cw >= s(760) { 4 } else { 2 };
+    // Four cards across, as in the mockup; three with GPU or temperature;
+    // two on narrow windows.
+    let cols = sensors::overview_columns(n, cw >= s(760), cw >= s(560)).max(1) as i32;
     let card_w = (cw - gap * (cols - 1)) / cols;
-    let card_h = s(176);
-    let mut cards = [RECT { left: 0, top: 0, right: 0, bottom: 0 }; 4];
-    for (i, c) in cards.iter_mut().enumerate() {
-        let col = i as i32 % cols;
-        let row = i as i32 / cols;
+    let card_h = if n > 4 { s(150) } else { s(176) };
+    let mut cards = Vec::with_capacity(n);
+    for i in 0..n as i32 {
+        let col = i % cols;
+        let row = i / cols;
         let l = x0 + col * (card_w + gap);
         let t = top + row * (card_h + gap);
-        *c = RECT { left: l, top: t, right: l + card_w, bottom: t + card_h };
+        cards.push(RECT { left: l, top: t, right: l + card_w, bottom: t + card_h });
     }
-    let below = cards[3].bottom + gap;
+    let below = cards.iter().map(|r| r.bottom).max().unwrap_or(top) + gap;
     let bottom = (ht - s(24)).max(below + s(140));
     let split = x0 + (cw - gap) * 2 / 3;
     OverviewGeo {
@@ -1292,24 +2286,31 @@ fn overview_geo(wd: i32, ht: i32, d: i32) -> OverviewGeo {
     }
 }
 
-/// Which screen a click on a painted card opens.
-unsafe fn hit(hwnd: HWND, p: POINT) -> Option<usize> {
-    if PAGE.with(|x| x.get()) != P_OVERVIEW {
-        return None;
-    }
+enum Hit {
+    Page(usize),
+    /// The memory graph's X, or "Show graph".
+    Graph,
+}
+
+/// What a click on a painted screen does.
+unsafe fn hit(hwnd: HWND, p: POINT) -> Option<Hit> {
+    let page = current_page();
     let mut rc: RECT = std::mem::zeroed();
     GetClientRect(hwnd, &mut rc);
-    let g = overview_geo(rc.right, rc.bottom, GetDpiForWindow(hwnd).max(96) as i32);
-    let targets = [
-        (g.cards[0], P_CPU),
-        (g.cards[1], P_MEMORY),
-        (g.cards[2], P_NETWORK),
-        (g.cards[3], P_DISKS),
-        (g.disks, P_DISKS),
-        (g.alerts, P_ACTIVITY),
-        (g.display_button, P_DISPLAY),
-    ];
-    targets.iter().find(|(r, _)| PtInRect(r, p) != 0).map(|(_, pg)| *pg)
+    let d = GetDpiForWindow(hwnd).max(96) as i32;
+    if page == P_MEMORY {
+        let graph = VIEW.with(|v| v.try_borrow().map(|g| g.mem_graph).unwrap_or(true));
+        let g = proc_geo(rc.right, rc.bottom, d, graph);
+        return (PtInRect(&g.toggle, p) != 0).then_some(Hit::Graph);
+    }
+    if page != P_OVERVIEW {
+        return None;
+    }
+    let cards = VIEW.with(|v| v.try_borrow().map(|g| overview_cards(&g)).unwrap_or_default());
+    let g = overview_geo(rc.right, rc.bottom, d, cards.len());
+    let mut targets: Vec<(RECT, usize)> = cards.iter().zip(&g.cards).map(|((_, pg), r)| (*r, *pg)).collect();
+    targets.extend([(g.disks, P_DISKS), (g.alerts, P_ACTIVITY), (g.display_button, P_DISPLAY)]);
+    targets.iter().find(|(r, _)| PtInRect(r, p) != 0).map(|(_, pg)| Hit::Page(*pg))
 }
 
 unsafe fn paint(hwnd: HWND) {
@@ -1324,21 +2325,30 @@ unsafe fn paint(hwnd: HWND) {
         // The panel: lighter than the window, with a rounded top-left corner.
         c.fill(rc, WINDOW_BG);
         c.card(RECT { left: 0, top: s(8), right: rc.right + s(16), bottom: rc.bottom + s(16) }, PANEL, BORDER, 1);
-        let page = PAGE.with(|x| x.get());
+        let page = current_page();
         let scroll = if painted(page) || page == P_ACTIVITY { 0 } else { SCROLL.with(|x| x.get()) };
         c.text(c.title, TEXT, RECT { left: s(28), top: s(8 + 24) - scroll, right: rc.right - s(28), bottom: s(8 + 24 + 40) - scroll }, PAGES[page], 0);
         CARDS.with(|cards| {
-            for (_, r) in cards.borrow().iter() {
+            for r in cards.borrow().iter() {
                 c.card(*r, CARD, BORDER, 1);
             }
         });
         let view = VIEW.with(|v| v.try_borrow().map(|g| g.clone()).unwrap_or_default());
+        let subtitle_r = RECT { left: s(28), top: s(8 + 24 + 40) - s(10), right: rc.right - s(28), bottom: s(8 + 24 + 52) };
         match page {
             P_OVERVIEW => overview(&c, &view, rc),
-            P_MEMORY | P_CPU | P_NETWORK => metric_page(&c, &view, rc, page),
-            P_DISKS => disks_page(&c, &view, rc),
+            P_MEMORY | P_CPU => proc_page(&c, &view, rc, page),
+            P_GPU | P_NETWORK => metric_page(&c, &view, rc, page),
+            P_DISKS => {
+                c.text(c.body, MUTED, subtitle_r, "Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it.", 0);
+                let y = DISK_LINE.with(|l| l.get());
+                if y > 0 {
+                    c.text(c.small, MUTED, RECT { left: s(28), top: y, right: rc.right - s(28), bottom: y + s(18) },
+                        &format!("Sudden growth alerts: {}  A drive fuller than {}% also alerts.", view.spike_text, view.disk_limit), 0);
+                }
+            }
             P_ACTIVITY => {
-                c.text(c.body, MUTED, RECT { left: s(28), top: s(8 + 24 + 40) - s(10), right: rc.right - s(220), bottom: s(8 + 24 + 52) },
+                c.text(c.body, MUTED, RECT { right: rc.right - s(360), ..subtitle_r },
                     "Every storage, memory and CPU alert, newest first. Pick one to see what happened.", 0);
             }
             P_ABOUT => {
@@ -1355,16 +2365,23 @@ unsafe fn paint(hwnd: HWND) {
     EndPaint(hwnd, &ps);
 }
 
-fn hist(v: &View, f: fn(&(f64, f64, f64, f64)) -> f64) -> Vec<f64> {
-    v.hist.iter().map(f).collect()
+fn hist(v: &View, f: fn(&Point) -> f64) -> Vec<f64> {
+    v.hist
+        .iter()
+        .map(|p| {
+            let x = f(p);
+            if x.is_finite() { x } else { 0.0 }
+        })
+        .collect()
 }
 
 /// label, big number, small line, graph values, graph top, colour.
-type OverviewCard<'a> = (&'a str, String, String, Vec<f64>, Option<f64>, u32);
+type OverviewCard = (&'static str, String, String, Vec<f64>, Option<f64>, u32);
 
 unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
     let s = |x: i32| c.s(x);
-    let g = overview_geo(rc.right, rc.bottom, c.d);
+    let names = overview_cards(v);
+    let g = overview_geo(rc.right, rc.bottom, c.d, names.len());
     c.button(g.display_button, "Display modes");
     let upd = format!("Updates every {} s", v.refresh_secs.max(1));
     let uw = c.measure(c.small, &upd);
@@ -1375,10 +2392,10 @@ unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
         return;
     };
     let main_disk = snap.volumes.iter().find(|x| x.id.eq_ignore_ascii_case("C:")).or(snap.volumes.first());
-    let cards: [OverviewCard; 4] = [
-        ("CPU", format::percent(snap.cpu_percent), "All processor cores together".into(), hist(v, |h| h.0), Some(100.0), CPU_BLUE),
-        ("Free RAM", format::bytes(snap.mem_free()), format!("{} of {} in use ({})", format::bytes(snap.mem_used), format::bytes(snap.mem_total), format::percent(snap.mem_percent())), hist(v, |h| h.1), Some(100.0), RAM_PURPLE),
-        ("Network", format!("\u{2193} {}", format::mbps(snap.net_down_bps)), format!("down  \u{b7}  \u{2191} {} up", format::mbps(snap.net_up_bps)), hist(v, |h| h.2), None, NET_ORANGE),
+    let mut cards: Vec<OverviewCard> = vec![
+        ("CPU", format::percent(snap.cpu_percent), "All processor cores together".into(), hist(v, |h| h.cpu), Some(100.0), CPU_BLUE),
+        ("Free RAM", format::bytes(snap.mem_free()), format!("{} of {} in use ({})", format::bytes(snap.mem_used), format::bytes(snap.mem_total), format::percent(snap.mem_percent())), hist(v, |h| h.mem), Some(100.0), RAM_PURPLE),
+        ("Network", format!("\u{2193} {}", format::mbps(snap.net_down_bps)), format!("down  \u{b7}  \u{2191} {} up", format::mbps(snap.net_up_bps)), hist(v, |h| h.down), None, NET_ORANGE),
         (
             "Disk",
             main_disk.map(|x| format::bytes(x.free)).unwrap_or_else(|| "-".into()),
@@ -1388,19 +2405,35 @@ unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
             DISK_GREEN,
         ),
     ];
+    if v.show_gpu {
+        let (big, sub) = match snap.gpu_percent {
+            Some(p) => (format::percent(p), "The busiest part of the GPU".to_string()),
+            None => ("-".to_string(), v.gpu_note.clone()),
+        };
+        cards.push(("GPU", big, sub, hist(v, |h| h.gpu), Some(100.0), GPU_TEAL));
+    }
+    if v.show_temp {
+        let (big, sub) = match snap.temp_c {
+            Some(t) => (format::celsius(t), "The hottest sensor".to_string()),
+            None => ("-".to_string(), v.temp_note.clone()),
+        };
+        cards.push(("Temperature", big, sub, hist(v, |h| h.temp), Some(100.0), TEMP_RED));
+    }
+    let tall = names.len() <= 4;
     for (i, (label, big, sub, values, max, color)) in cards.iter().enumerate() {
-        let r = g.cards[i];
+        let Some(&r) = g.cards.get(i) else { break };
         c.card(r, CARD, BORDER, 1);
         let ix = r.left + s(16);
         let iw = r.right - r.left - s(32);
         c.text(c.small, MUTED, RECT { left: ix, top: r.top + s(14), right: ix + iw, bottom: r.top + s(32) }, label, 0);
         c.text(c.big, *color, RECT { left: ix, top: r.top + s(32), right: ix + iw, bottom: r.top + s(74) }, big, 0);
         c.text(c.small, MUTED, RECT { left: ix, top: r.top + s(76), right: ix + iw, bottom: r.top + s(94) }, sub, 0);
-        let gr = RECT { left: ix, top: r.top + s(104), right: ix + iw, bottom: r.bottom - s(14) };
+        let gr = RECT { left: ix, top: r.top + s(if tall { 104 } else { 100 }), right: ix + iw, bottom: r.bottom - s(12) };
         if i == 3 {
             if let Some(dk) = main_disk {
-                c.bar(ix, gr.top + s(20), iw, dk.used_percent(), v.disk_limit, *color);
-                c.text(c.small, MUTED, RECT { left: ix, top: gr.top + s(34), right: ix + iw, bottom: gr.top + s(52) }, &format!("{} used", format::percent(dk.used_percent())), 0);
+                let (bar_y, text_y) = if tall { (20, 34) } else { (8, 20) };
+                c.bar(ix, gr.top + s(bar_y), iw, dk.used_percent(), v.disk_limit, *color);
+                c.text(c.small, MUTED, RECT { left: ix, top: gr.top + s(text_y), right: ix + iw, bottom: gr.top + s(text_y + 18) }, &format!("{} used", format::percent(dk.used_percent())), 0);
             }
         } else {
             c.area(gr, values, *max, *color);
@@ -1425,7 +2458,7 @@ unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
         y += s(42);
     }
     if snap.volumes.is_empty() {
-        c.text(c.body, MUTED, RECT { left: r.left + s(16), top: y, right: r.right, bottom: y + s(20) }, "No drives monitored. Turn them on in Settings.", 0);
+        c.text(c.body, MUTED, RECT { left: r.left + s(16), top: y, right: r.right, bottom: y + s(20) }, "No drives monitored. Turn them on on the Disks screen.", 0);
     }
     // Alerts: what is over a limit right now, and the newest alert.
     let r = g.alerts;
@@ -1472,6 +2505,74 @@ unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
     }
 }
 
+/// The big number card: number, a line under it, and a bar.
+unsafe fn number_card(c: &Canvas, r: RECT, big: &str, sub: &str, color: u32, pct: Option<f64>, limit: u32) {
+    let s = |x: i32| c.s(x);
+    c.card(r, CARD, BORDER, 1);
+    c.text(c.big, color, RECT { left: r.left + s(20), top: r.top + s(18), right: r.right - s(20), bottom: r.top + s(60) }, big, 0);
+    c.text(c.body, MUTED, RECT { left: r.left + s(20), top: r.top + s(62), right: r.right - s(20), bottom: r.top + s(82) }, sub, 0);
+    if let Some(p) = pct {
+        c.bar(r.left + s(20), r.top + s(92), r.right - r.left - s(40), p, limit, color);
+    }
+}
+
+/// The graph card: a title, "The last N readings", and the graph.
+/// `right_pad` keeps the title clear of a button in the corner.
+#[allow(clippy::too_many_arguments)]
+unsafe fn graph_card(c: &Canvas, r: RECT, label: &str, readings: usize, values: &[f64], max: Option<f64>, color: u32, right_pad: i32) -> RECT {
+    let s = |x: i32| c.s(x);
+    c.card(r, CARD, BORDER, 1);
+    let left = if rtl() { r.left + s(20) + right_pad } else { r.left + s(20) };
+    let right = if rtl() { r.right - s(20) } else { r.right - s(20) - right_pad };
+    c.text(c.strong, TEXT, RECT { left, top: r.top + s(14), right, bottom: r.top + s(34) }, label, 0);
+    c.text(c.small, MUTED, RECT { left, top: r.top + s(34), right, bottom: r.top + s(52) }, &format!("The last {readings} readings"), 0);
+    let inner = RECT { left: r.left + s(20), top: r.top + s(60), right: r.right - s(20), bottom: r.bottom - s(20) };
+    if !values.is_empty() {
+        c.area(inner, values, max, color);
+    }
+    inner
+}
+
+/// The Memory and CPU screens: number and graph on the left, the process
+/// list (a real control) on the right.
+unsafe fn proc_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
+    let s = |x: i32| c.s(x);
+    let graph = page == P_CPU || v.mem_graph;
+    let g = proc_geo(rc.right, rc.bottom, c.d, graph);
+    let Some(snap) = &v.snap else { return };
+    if page == P_MEMORY {
+        number_card(c, g.head, &format::bytes(snap.mem_free()),
+            &format!("free  \u{b7}  {} of {} in use", format::bytes(snap.mem_used), format::bytes(snap.mem_total)), RAM_PURPLE, Some(snap.mem_percent()), v.mem_limit);
+        if let Some(gr) = g.graph {
+            graph_card(c, gr, &format!("Memory use: alert above {}%", v.mem_limit), v.hist.len(), &hist(v, |h| h.mem), Some(100.0), RAM_PURPLE, s(32));
+            // The X that closes the graph (top right; top left in
+            // right-to-left languages), drawn as two lines, not a character.
+            let x = g.toggle;
+            c.round(x, ZEBRA, s(6));
+            let m = s(9);
+            let p = CreatePen(PS_SOLID, s(2).max(1), MUTED);
+            let op = SelectObject(c.dc, p);
+            MoveToEx(c.dc, x.left + m, x.top + m, std::ptr::null_mut());
+            LineTo(c.dc, x.right - m, x.bottom - m);
+            MoveToEx(c.dc, x.right - m, x.top + m, std::ptr::null_mut());
+            LineTo(c.dc, x.left + m, x.bottom - m);
+            SelectObject(c.dc, op);
+            DeleteObject(p);
+        } else {
+            c.button(g.toggle, "Show graph");
+        }
+    } else {
+        number_card(c, g.head, &format::percent(snap.cpu_percent), "all processor cores together", CPU_BLUE, Some(snap.cpu_percent), v.cpu_limit);
+        if let Some(gr) = g.graph {
+            graph_card(c, gr, &format!("CPU use: alert when above {}% for 1 minute", v.cpu_limit), v.hist.len(), &hist(v, |h| h.cpu), Some(100.0), CPU_BLUE, 0);
+        }
+    }
+    // The count, above the list.
+    if !v.proc_note.is_empty() {
+        c.text(c.small, MUTED, RECT { left: g.list.left, top: g.list.top - s(22), right: g.list.right, bottom: g.list.top - s(4) }, &v.proc_note, 0);
+    }
+}
+
 unsafe fn metric_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
     let s = |x: i32| c.s(x);
     let Some(snap) = &v.snap else { return };
@@ -1479,63 +2580,20 @@ unsafe fn metric_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
     let cw = rc.right - s(56);
     let top = s(8 + 24 + 52);
     let head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(120) };
-    c.card(head, CARD, BORDER, 1);
-    let (big, sub, color, pct, limit, values, max, label) = match page {
-        P_MEMORY => (format::bytes(snap.mem_free()), format!("free  \u{b7}  {} of {} in use", format::bytes(snap.mem_used), format::bytes(snap.mem_total)),
-            RAM_PURPLE, Some(snap.mem_percent()), v.mem_limit, hist(v, |h| h.1), Some(100.0), format!("Memory use: alert above {}%", v.mem_limit)),
-        P_CPU => (format::percent(snap.cpu_percent), "all processor cores together".to_string(), CPU_BLUE, Some(snap.cpu_percent), v.cpu_limit,
-            hist(v, |h| h.0), Some(100.0), format!("CPU use: alert when above {}% for 1 minute", v.cpu_limit)),
-        _ => (format!("\u{2193} {}", format::mbps(snap.net_down_bps)), format!("down  \u{b7}  \u{2191} {} up", format::mbps(snap.net_up_bps)),
-            NET_ORANGE, None, 0, hist(v, |h| h.2), None, "Download speed. There are no network alerts.".to_string()),
-    };
-    c.text(c.big, color, RECT { left: x0 + s(20), top: top + s(18), right: x0 + cw, bottom: top + s(60) }, &big, 0);
-    c.text(c.body, MUTED, RECT { left: x0 + s(20), top: top + s(62), right: x0 + cw - s(20), bottom: top + s(82) }, &sub, 0);
-    if let Some(p) = pct {
-        c.bar(x0 + s(20), top + s(92), cw - s(40), p, limit, color);
-    }
     let graph = RECT { left: x0, top: head.bottom + s(16), right: x0 + cw, bottom: (rc.bottom - s(24)).max(head.bottom + s(120)) };
-    c.card(graph, CARD, BORDER, 1);
-    c.text(c.strong, TEXT, RECT { left: graph.left + s(20), top: graph.top + s(14), right: graph.right - s(20), bottom: graph.top + s(34) }, &label, 0);
-    c.text(c.small, MUTED, RECT { left: graph.left + s(20), top: graph.top + s(34), right: graph.right - s(20), bottom: graph.top + s(52) },
-        &format!("The last {} readings", v.hist.len()), 0);
-    let inner = RECT { left: graph.left + s(20), top: graph.top + s(60), right: graph.right - s(20), bottom: graph.bottom - s(20) };
-    if page == P_NETWORK {
-        let half = (inner.bottom - inner.top) / 2;
-        c.area(RECT { bottom: inner.top + half - s(8), ..inner }, &values, max, color);
-        c.text(c.small, MUTED, RECT { left: inner.left, top: inner.top + half, right: inner.right, bottom: inner.top + half + s(18) }, "Upload speed", 0);
-        c.area(RECT { top: inner.top + half + s(22), ..inner }, &hist(v, |h| h.3), None, CPU_BLUE);
-    } else {
-        c.area(inner, &values, max, color);
+    if page == P_GPU {
+        let (big, sub) = match snap.gpu_percent {
+            Some(p) => (format::percent(p), "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it".to_string()),
+            None => ("-".to_string(), if v.gpu_note.is_empty() { "Reading...".to_string() } else { v.gpu_note.clone() }),
+        };
+        number_card(c, head, &big, &sub, GPU_TEAL, snap.gpu_percent, 100);
+        graph_card(c, graph, "GPU use", v.hist.len(), &hist(v, |h| h.gpu), Some(100.0), GPU_TEAL, 0);
+        return;
     }
-}
-
-unsafe fn disks_page(c: &Canvas, v: &View, rc: RECT) {
-    let s = |x: i32| c.s(x);
-    let x0 = s(28);
-    let cw = rc.right - s(56);
-    let mut y = s(8 + 24 + 52);
-    let Some(snap) = &v.snap else { return };
-    for vol in &snap.volumes {
-        if y + s(80) > rc.bottom - s(150) {
-            break;
-        }
-        let r = RECT { left: x0, top: y, right: x0 + cw, bottom: y + s(72) };
-        c.card(r, CARD, BORDER, 1);
-        let right = format!("{} free of {}", format::bytes(vol.free), format::bytes(vol.total));
-        let rw = c.measure(c.body, &right);
-        c.text(c.body, MUTED, RECT { left: r.right - s(20) - rw, top: r.top + s(14), right: r.right - s(20), bottom: r.top + s(34) }, &right, DT_RIGHT | DT_SINGLELINE);
-        c.text(c.strong, TEXT, RECT { left: r.left + s(20), top: r.top + s(14), right: r.right - s(32) - rw, bottom: r.top + s(34) }, &vol.label, 0);
-        c.bar(r.left + s(20), r.top + s(44), cw - s(40), vol.used_percent(), v.disk_limit, DISK_GREEN);
-        y += s(84);
-    }
-    if snap.volumes.is_empty() {
-        c.text(c.body, MUTED, RECT { left: x0, top: y, right: x0 + cw, bottom: y + s(20) }, "No drives monitored. Turn them on in Settings.", 0);
-        y += s(32);
-    }
-    let r = RECT { left: x0, top: y + s(8), right: x0 + cw, bottom: y + s(8) + s(110) };
-    c.card(r, CARD, BORDER, 1);
-    c.text(c.h2, TEXT, RECT { left: r.left + s(20), top: r.top + s(16), right: r.right - s(20), bottom: r.top + s(40) }, "Sudden growth alerts", 0);
-    c.text(c.body, TEXT, RECT { left: r.left + s(20), top: r.top + s(46), right: r.right - s(20), bottom: r.top + s(66) }, &v.spike_text, 0);
-    c.text(c.small, MUTED, RECT { left: r.left + s(20), top: r.top + s(72), right: r.right - s(20), bottom: r.top + s(92) },
-        &format!("A drive fuller than {}% also alerts. Change these, or which drives are watched, in Settings.", v.disk_limit), 0);
+    number_card(c, head, &format!("\u{2193} {}", format::mbps(snap.net_down_bps)), &format!("down  \u{b7}  \u{2191} {} up", format::mbps(snap.net_up_bps)), NET_ORANGE, None, 0);
+    let inner = graph_card(c, graph, "Download speed. There are no network alerts.", v.hist.len(), &[], None, NET_ORANGE, 0);
+    let half = (inner.bottom - inner.top) / 2;
+    c.area(RECT { bottom: inner.top + half - s(8), ..inner }, &hist(v, |h| h.down), None, NET_ORANGE);
+    c.text(c.small, MUTED, RECT { left: inner.left, top: inner.top + half, right: inner.right, bottom: inner.top + half + s(18) }, "Upload speed", 0);
+    c.area(RECT { top: inner.top + half + s(22), ..inner }, &hist(v, |h| h.up), None, CPU_BLUE);
 }

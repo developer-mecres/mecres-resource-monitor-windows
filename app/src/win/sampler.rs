@@ -52,6 +52,8 @@ impl Sampler {
             net_down_bps,
             net_up_bps,
             volumes: volumes(),
+            gpu_percent: None,
+            temp_c: None,
         }
     }
 

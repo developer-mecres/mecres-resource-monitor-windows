@@ -56,6 +56,8 @@ pub struct Alert {
     pub title: String,
     /// Label and value pairs for the details panel.
     pub details: Vec<(String, String)>,
+    /// The drive's id ("C:") for storage alerts, for the Activity drive filter.
+    pub drive: Option<String>,
 }
 
 #[derive(Debug, Default, Clone)]
@@ -111,6 +113,7 @@ impl AlertEngine {
                         ("Free RAM".into(), format::bytes(s.mem_free())),
                         ("In use".into(), format::bytes(s.mem_used)),
                     ],
+                    drive: None,
                 });
             }
         }
@@ -123,6 +126,7 @@ impl AlertEngine {
                     at: now,
                     title: format!("CPU above {}% for 1 minute", cfg.cpu_limit),
                     details: vec![("Now".into(), format::percent(s.cpu_percent))],
+                    drive: None,
                 });
             }
         }
@@ -141,6 +145,7 @@ impl AlertEngine {
                             ("Free".into(), format::bytes(v.free)),
                             ("Total".into(), format::bytes(v.total)),
                         ],
+                        drive: Some(v.id.clone()),
                     });
                 }
             }
@@ -154,6 +159,7 @@ impl AlertEngine {
                     at: now,
                     title: format!("Free RAM fell by {} in 1 minute", format::bytes(drop)),
                     details: vec![("Free RAM now".into(), format::bytes(s.mem_free()))],
+                    drive: None,
                 });
             }
         }
@@ -166,6 +172,7 @@ impl AlertEngine {
                     at: now,
                     title: "CPU jumped by 50 points and stayed up".into(),
                     details: vec![("Now".into(), format::percent(s.cpu_percent))],
+                    drive: None,
                 });
             }
         }

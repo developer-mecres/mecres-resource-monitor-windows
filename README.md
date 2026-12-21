@@ -9,7 +9,12 @@ and warns you when a folder suddenly grows (for example 1 GB in 30 seconds).
 - Alerts for memory above 80%, CPU above 90% and storage above 90% (all on by
   default and adjustable), plus storage spike alerts (on), memory and CPU
   spike alerts (off by default). There are no network alerts.
-- An Activity window lists every alert; clicking a notification opens it.
+- An Activity window lists every alert, coloured by kind, with a suggestion
+  for each; clicking a notification opens it.
+- Memory and CPU screens list every process (Memory groups them into apps),
+  with End task, Kill process (Del) and Kill process tree (Shift+Del).
+- The Disks screen shows each drive's folders, largest first.
+- GPU use and temperature, both off until you turn them on in Settings.
 
 License: GNU Affero General Public License v3.0 (AGPL-3.0). See LICENSE.
 
@@ -37,18 +42,65 @@ On first run a welcome window asks how you want to see your numbers:
 its space so maximized windows don't cover it). Picking one shows a preview
 of it and what it means; **Next** confirms. Display > See previews shows it
 again. Then the main window opens, laid out like the mockup: the screens on
-the left (Overview, Activity, Memory, CPU, Network, Disks, Display modes, and
-Help and support, About and Settings at the bottom), and white cards on a
-light panel on the right.
+the left (Overview, Activity, Memory, CPU, GPU when it's turned on, Network,
+Disks, Display modes, and Help and support, About and Settings at the
+bottom), and white cards on a light panel on the right.
 
 - The widget and strip show a heading with the Mecres icon and a line
   between CPU, memory, network and disk. The taskbar readout shows only the
-  numbers (for example "CPU 23%").
+  numbers (for example "CPU 23%"); on a taskbar docked to the left or right
+  of the screen, just the numbers ("23%"), one above the other. Changing
+  what it shows (Display > Taskbar readout shows) takes effect at once.
+- The widget and the hover card have rounded corners like the main window
+  (Windows 11 rounds the hover card itself; the widget, a see-through
+  window, gets a rounded window region on Windows 10 and 11). The taskbar
+  readout and the screen-edge strip stay square, flush with the taskbar
+  and the screen edge.
 - Network is off by default in the widget and strip; turn it on under
   Display > Widget and strip show.
-- Settings > Drives to monitor lists every drive. All are on, and new ones
-  start on. A drive turned off leaves the screens, the readouts, the alerts
-  and the growth tracking.
+- The Disks screen lists every drive, each with its own check box (Settings
+  points there). All are on, and new ones start on. A drive turned off
+  leaves the screens, the readouts, the alerts and the growth tracking.
+- Click a drive on Disks to see its folders, largest first, in rows of
+  alternating colours. Sizes are counted on a background thread at low
+  priority (the list fills in as it counts, and leaving the screen or
+  clicking another drive stops it). Double-click a folder (or press Enter)
+  to open it; Up one folder (or Backspace) goes back. Links (junctions,
+  symbolic links) aren't followed, OneDrive files that are only in the
+  cloud count as 0 bytes, and folders that can't be read without
+  administrator rights are marked. Only one total per folder is kept.
+- Activity: rows are coloured by kind (storage green, memory purple, CPU
+  blue). With Storage picked and two or more drives, a second drop-down
+  picks the drive. Picking a row shows its details and what you can do,
+  with buttons: open the Memory, CPU or Disks screen, and, for storage
+  alerts that couldn't name the folder or app while the app isn't running
+  as administrator, a note and "Restart as administrator" (Windows asks
+  first; saying no there leaves the app as it is).
+- Memory: every app by memory, biggest first, in a list on the right using
+  the whole height. A browser's many processes are one row; an app's
+  service and its user part (TeamViewer, LogMeIn, GoToMyPC) are one row,
+  grouped by install folder; everything Windows runs for itself (anything
+  in the Windows folder, Explorer included, and Windows Defender) is one
+  "Windows operating system" row. Click a row's arrow (or press Enter,
+  Right, Left) to see its processes. The X on the graph hides it so the
+  list gets the room; "Show graph" brings it back.
+- CPU: every process on its own, busiest first, in whole percent of the
+  whole PC. "Show all processes" (off by default) also lists those at 1%
+  or less.
+- Memory and CPU: End task asks the app's windows to close (as Task
+  Manager does), Kill process (Del) ends it at once, Kill process tree
+  (Shift+Del) ends it and every process it started. The keys work only
+  while that screen shows and a row is picked; the right-click menu has
+  the same three. A warning first lists each window that may lose unsaved
+  work ("Window title - process name"), with "Don't show this again".
+  Windows' own processes and this app are never ended. Processes are read
+  only while one of these screens shows.
+- Settings > GPU and temperature: both off by default. Show GPU use adds a
+  GPU screen, a GPU graph on the Overview and GPU as a choice for the
+  widget, strip and taskbar readout. Show temperature adds a temperature
+  graph on the Overview and a choice for the widget, strip, taskbar and
+  tray icon. They are read from Windows' performance counters only while
+  shown; a PC that doesn't report one says so and hides it.
 - Rest the pointer on the widget, the strip, the taskbar readout or the
   tray icon to see the top 3 processes by CPU and the top 5 by memory.
   Processes are read only while that card shows. A few protected system
@@ -135,7 +187,12 @@ exe and the data folder.
   version choice, Activity log, telemetry filter). Pure Rust with no Windows
   calls, so it is unit tested on any OS: `cargo test -p monitor-core`.
 - `app/src/win`: the Windows layer (sampler, folder watcher, tray icon,
-  widget/taskbar/sidebar windows, Activity window).
+  widget/taskbar/sidebar windows, main window, process lists and ending
+  (`tasks.rs`), folder sizes (`folderscan.rs`), GPU and temperature
+  (`sensors.rs`)). The logic behind them is in `crates/core`: `tasks.rs`
+  (grouping, CPU list, what to end and in which order), `folders.rs`,
+  `sensors.rs`, `activity.rs` (drive filter, suggestions), `picks.rs`
+  (taskbar text).
 - `.github/workflows`: CI build and tests, the Semgrep and cargo-audit
   security scan, and the release build.
 
