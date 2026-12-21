@@ -1725,7 +1725,7 @@ unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
         DeleteObject(bar);
         DeleteObject(p);
     }
-    draw_icon(dc, page, inner.left + s(12), (inner.top + inner.bottom) / 2 - s(8), s(16), TEXT);
+    draw_icon(dc, page, inner.left + s(12), (inner.top + inner.bottom) / 2 - s(8), s(16));
     let font = ui_font(d, 14, if selected { 600 } else { 400 });
     let of = SelectObject(dc, font);
     SetBkMode(dc, TRANSPARENT as i32);
@@ -1740,15 +1740,32 @@ unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
     }
 }
 
-/// The mockup's 16 px line icons, drawn with GDI. No emoji or symbol
-/// characters are used as icons anywhere (Arif, 21 Dec).
-pub unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32, color: u32) {
+/// Icon outline: the Mecres purple (#7c3aed).
+const ICON_STROKE: u32 = 0x00ED_3A7C;
+/// Icon fill: the lilac of the logo's inner ring (#c4b5fd).
+const ICON_FILL: u32 = 0x00FD_B5C4;
+
+/// The 16 px duotone icons (Mecres purple outline, lilac fill), drawn with
+/// GDI. No emoji or symbol characters are used as icons anywhere (Arif,
+/// 21 Dec). Help is the headset used by Battery Doctor and Family Den.
+pub unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32) {
     let u = |v: f64| (v * size as f64 / 16.0).round() as i32;
-    let pen = CreatePen(PS_SOLID, (size / 12).max(1), color);
+    let pen = CreatePen(PS_SOLID, (size / 10).max(1), ICON_STROKE);
+    let fill = CreateSolidBrush(ICON_FILL);
+    let solid = CreateSolidBrush(ICON_STROKE);
     let op = SelectObject(dc, pen);
     let ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
-    let rect = |l: f64, t: f64, r: f64, b: f64| {
-        RoundRect(dc, x + u(l), y + u(t), x + u(r), y + u(b), u(2.0), u(2.0));
+    let with = |brush: HGDIOBJ, f: &dyn Fn()| {
+        let old = SelectObject(dc, brush);
+        f();
+        SelectObject(dc, old);
+    };
+    // A rounded rectangle, filled lilac when `f` is set.
+    let rect = |l: f64, t: f64, r: f64, b: f64, f: bool| {
+        let brush = if f { fill } else { GetStockObject(NULL_BRUSH) };
+        with(brush, &|| {
+            RoundRect(dc, x + u(l), y + u(t), x + u(r), y + u(b), u(2.0), u(2.0));
+        });
     };
     let line = |pts: &[(f64, f64)]| {
         if let Some((fx, fy)) = pts.first() {
@@ -1758,38 +1775,47 @@ pub unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32, color: 
             }
         }
     };
-    let circle = |cx: f64, cy: f64, r: f64| {
-        Ellipse(dc, x + u(cx - r), y + u(cy - r), x + u(cx + r), y + u(cy + r));
+    let circle = |cx: f64, cy: f64, r: f64, f: bool| {
+        let brush = if f { fill } else { GetStockObject(NULL_BRUSH) };
+        with(brush, &|| {
+            Ellipse(dc, x + u(cx - r), y + u(cy - r), x + u(cx + r), y + u(cy + r));
+        });
     };
     let dot = |cx: f64, cy: f64, r: f64| {
-        let b = CreateSolidBrush(TEXT);
-        let old = SelectObject(dc, b);
-        Ellipse(dc, x + u(cx - r), y + u(cy - r), x + u(cx + r), y + u(cy + r));
-        SelectObject(dc, old);
-        DeleteObject(b);
+        with(solid, &|| {
+            Ellipse(dc, x + u(cx - r), y + u(cy - r), x + u(cx + r), y + u(cy + r));
+        });
     };
     match page {
         P_OVERVIEW => {
-            rect(1.5, 1.5, 7.0, 7.0);
-            rect(9.0, 1.5, 14.5, 7.0);
-            rect(1.5, 9.0, 7.0, 14.5);
-            rect(9.0, 9.0, 14.5, 14.5);
+            rect(1.5, 1.5, 7.0, 7.0, true);
+            rect(9.0, 1.5, 14.5, 7.0, false);
+            rect(1.5, 9.0, 7.0, 14.5, false);
+            rect(9.0, 9.0, 14.5, 14.5, true);
         }
         P_ACTIVITY => {
-            line(&[(4.0, 11.5), (4.0, 6.0), (6.0, 2.5), (10.0, 2.5), (12.0, 6.0), (12.0, 11.5)]);
-            line(&[(2.5, 11.5), (13.5, 11.5)]);
+            // A bell: filled body, rim and clapper.
+            let body = [(4.0, 11.0), (4.0, 6.5), (5.2, 3.8), (8.0, 2.5), (10.8, 3.8), (12.0, 6.5), (12.0, 11.0)];
+            let pts: Vec<POINT> = body.iter().map(|(px, py)| POINT { x: x + u(*px), y: y + u(*py) }).collect();
+            with(fill, &|| {
+                Polygon(dc, pts.as_ptr(), pts.len() as i32);
+            });
+            line(&[(2.5, 11.0), (13.5, 11.0)]);
             line(&[(6.5, 13.5), (9.5, 13.5)]);
+            line(&[(8.0, 1.0), (8.0, 2.5)]);
         }
         P_MEMORY => {
-            rect(1.5, 4.0, 14.5, 11.0);
+            rect(1.0, 4.0, 15.0, 10.5, true);
             for i in 0..4 {
-                let xx = 4.0 + i as f64 * 3.0;
-                line(&[(xx, 11.0), (xx, 13.5)]);
+                let xx = 3.5 + i as f64 * 3.0;
+                line(&[(xx, 10.5), (xx, 13.0)]);
             }
+            line(&[(4.0, 7.2), (6.0, 7.2)]);
+            line(&[(10.0, 7.2), (12.0, 7.2)]);
         }
         P_CPU => {
-            rect(3.5, 3.5, 12.5, 12.5);
-            rect(6.0, 6.0, 10.0, 10.0);
+            rect(3.5, 3.5, 12.5, 12.5, true);
+            rect(6.2, 6.2, 9.8, 9.8, false);
             for v in [6.0, 10.0] {
                 line(&[(v, 1.0), (v, 3.5)]);
                 line(&[(v, 12.5), (v, 15.0)]);
@@ -1799,11 +1825,11 @@ pub unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32, color: 
         }
         P_GPU => {
             // A graphics card: the board, its fan and the bracket.
-            rect(1.5, 4.0, 14.5, 12.0);
-            circle(10.0, 8.0, 2.4);
-            line(&[(4.0, 6.5), (4.0, 9.5)]);
-            line(&[(6.0, 6.5), (6.0, 9.5)]);
-            line(&[(3.0, 12.0), (3.0, 14.0)]);
+            rect(1.0, 4.0, 15.0, 11.5, true);
+            circle(10.0, 7.8, 2.4, false);
+            line(&[(4.0, 6.5), (4.0, 9.0)]);
+            line(&[(6.0, 6.5), (6.0, 9.0)]);
+            line(&[(3.5, 11.5), (3.5, 14.0)]);
         }
         P_NETWORK => {
             line(&[(5.0, 13.0), (5.0, 3.0)]);
@@ -1812,47 +1838,45 @@ pub unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32, color: 
             line(&[(8.5, 10.5), (11.0, 13.0), (13.5, 10.5)]);
         }
         P_DISKS => {
-            rect(1.5, 4.5, 14.5, 11.5);
-            line(&[(4.0, 8.0), (8.0, 8.0)]);
-            circle(11.5, 8.0, 0.8);
+            rect(1.0, 4.5, 15.0, 11.5, true);
+            line(&[(3.5, 8.0), (7.5, 8.0)]);
+            dot(11.8, 8.0, 0.9);
         }
         P_DISPLAY => {
-            rect(1.5, 2.5, 14.5, 11.5);
-            rect(10.0, 4.0, 13.0, 10.0);
+            rect(1.0, 2.0, 15.0, 11.5, true);
+            rect(10.0, 4.0, 13.0, 9.5, false);
             line(&[(5.5, 14.0), (10.5, 14.0)]);
+            line(&[(8.0, 11.5), (8.0, 14.0)]);
         }
         P_HELP => {
-            // A question mark in a circle: a hook over the top, a short
-            // stem and a dot.
-            circle(8.0, 8.0, 6.5);
+            // The support-agent headset: band over the head, two filled
+            // ear cups and the microphone arm.
             let old = SetArcDirection(dc, AD_CLOCKWISE);
-            Arc(dc, x + u(5.6), y + u(3.4), x + u(10.4), y + u(8.2), x + u(5.7), y + u(5.4), x + u(8.0), y + u(8.2));
+            Arc(dc, x + u(3.0), y + u(2.0), x + u(13.0), y + u(12.0), x + u(3.0), y + u(7.5), x + u(13.0), y + u(7.5));
             SetArcDirection(dc, old);
-            line(&[(8.0, 8.2), (8.0, 9.6)]);
-            dot(8.0, 11.7, 0.7);
+            rect(1.5, 7.0, 4.5, 11.5, true);
+            rect(11.5, 7.0, 14.5, 11.5, true);
+            line(&[(13.0, 11.5), (13.0, 13.5), (9.5, 14.5)]);
+            dot(8.5, 14.5, 1.0);
         }
         P_ABOUT => {
-            circle(8.0, 8.0, 6.5);
+            circle(8.0, 8.0, 6.5, true);
             line(&[(8.0, 7.2), (8.0, 11.2)]);
-            dot(8.0, 4.9, 0.6);
+            dot(8.0, 4.9, 0.7);
         }
         _ => {
-            // Settings: a cogwheel with eight teeth around a hole.
-            let mut pts: Vec<POINT> = Vec::with_capacity(32);
-            for k in 0..8 {
-                let a = k as f64 * std::f64::consts::PI / 4.0;
-                for (da, r) in [(-0.36, 5.0), (-0.2, 7.0), (0.2, 7.0), (0.36, 5.0)] {
-                    let t = a + da;
-                    pts.push(POINT { x: x + u(8.0 + r * t.cos()), y: y + u(8.0 + r * t.sin()) });
-                }
-            }
-            Polygon(dc, pts.as_ptr(), pts.len() as i32);
-            circle(8.0, 8.0, 2.2);
+            // Settings: two sliders with lilac knobs.
+            line(&[(2.0, 5.0), (14.0, 5.0)]);
+            line(&[(2.0, 11.0), (14.0, 11.0)]);
+            circle(6.0, 5.0, 2.2, true);
+            circle(10.5, 11.0, 2.2, true);
         }
     }
     SelectObject(dc, op);
     SelectObject(dc, ob);
     DeleteObject(pen);
+    DeleteObject(fill);
+    DeleteObject(solid);
 }
 
 // ---- The coloured list rows ----

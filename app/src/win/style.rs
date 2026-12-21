@@ -14,8 +14,8 @@ pub const BORDER: u32 = 0x00E5_E5E5; // #e5e5e5
 pub const ROW_LINE: u32 = 0x00EF_EFEF;
 pub const TEXT: u32 = 0x001B_1B1B; // #1b1b1b
 pub const MUTED: u32 = 0x005D_5D5D; // #5d5d5d
-pub const ACCENT: u32 = 0x00B8_5F00; // #005fb8
-pub const NAV_SELECTED: u32 = 0x00E6_E6E6; // #e6e6e6
+pub const ACCENT: u32 = 0x00ED_3A7C; // #7c3aed (Mecres purple)
+pub const NAV_SELECTED: u32 = 0x00FB_E6EC; // #ece6fb
 pub const CPU_BLUE: u32 = 0x00C0_6700; // #0067c0
 pub const RAM_PURPLE: u32 = 0x00A8_3E7A; // #7a3ea8
 pub const NET_ORANGE: u32 = 0x0000_4DB5; // #b54d00
@@ -27,7 +27,7 @@ pub const RED: u32 = 0x001C_2BC4; // #c42b1c
 /// Every other row of a list, so rows are easy to tell apart.
 pub const ZEBRA: u32 = 0x00F6_F6F6; // #f6f6f6
 /// A picked row.
-pub const ROW_SELECTED: u32 = 0x00F7_E6CC; // #cce6f7
+pub const ROW_SELECTED: u32 = 0x00FE_E9ED; // #ede9fe
 pub const GPU_TEAL: u32 = 0x0080_7A00; // #007a80
 pub const TEMP_RED: u32 = 0x0029_3AB0; // #b03a29
 
