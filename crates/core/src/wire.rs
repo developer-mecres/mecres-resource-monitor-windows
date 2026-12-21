@@ -18,6 +18,16 @@ pub const CRASH_KEEP: usize = 5;
 pub const CRASH_MAX_AGE_SECS: u64 = 30 * 24 * 3600;
 pub const CRASH_TEXT_MAX: usize = 300;
 pub const FRAMES_MAX: usize = 32;
+/// A crash file bigger than this wasn't written by the app: deleted unread.
+pub const CRASH_FILE_MAX_BYTES: u64 = 16 * 1024;
+/// After a failed send of usage events: wait 1 min, 2, 4 ... up to an hour.
+pub const SEND_RETRY_FIRST_SECS: u64 = 60;
+pub const SEND_RETRY_MAX_SECS: u64 = 60 * 60;
+/// After a failed send of crash reports: 5 min, 10, 20 ... up to 6 hours.
+pub const CRASH_RETRY_FIRST_SECS: u64 = 5 * 60;
+pub const CRASH_RETRY_MAX_SECS: u64 = 6 * 60 * 60;
+/// When the network comes back, a waiting retry runs within this long.
+pub const RETRY_SOON_SECS: u64 = 30;
 pub const DEFAULT_POSTHOG_HOST: &str = "https://us.i.posthog.com";
 
 /// A Sentry client key, `https://KEY@HOST/PROJECT`.
@@ -324,16 +334,93 @@ pub fn posthog_batch(api_key: &str, common: &Common, events: &[Queued]) -> Strin
     json!({ "api_key": api_key, "batch": batch }).to_string()
 }
 
+/// Retry times after failures: `first`, then doubling, never above `max`.
+/// Pure: the caller passes the time.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Backoff {
+    first: u64,
+    max: u64,
+    failures: u32,
+    next: u64,
+}
+
+impl Backoff {
+    pub fn new(first: u64, max: u64) -> Backoff {
+        Backoff { first, max: max.max(first), failures: 0, next: 0 }
+    }
+    pub fn failures(&self) -> u32 {
+        self.failures
+    }
+    /// True when no failure is waiting out its time.
+    pub fn ready(&self, now: u64) -> bool {
+        now >= self.next
+    }
+    pub fn next_at(&self) -> u64 {
+        self.next
+    }
+    pub fn failed(&mut self, now: u64) {
+        let wait = self.first.saturating_mul(1u64 << self.failures.min(20)).min(self.max);
+        self.failures = self.failures.saturating_add(1);
+        self.next = now.saturating_add(wait);
+    }
+    pub fn succeeded(&mut self) {
+        self.failures = 0;
+        self.next = 0;
+    }
+    /// The network came back: a waiting retry runs within half a minute.
+    /// Failures are kept, so if it fails again the wait keeps growing.
+    pub fn soon(&mut self, now: u64) {
+        if self.failures > 0 {
+            self.next = self.next.min(now.saturating_add(RETRY_SOON_SECS));
+        }
+    }
+}
+
 /// Events waiting to be sent: in memory only, oldest dropped when full.
-#[derive(Debug, Default)]
+/// While offline the queue keeps the newest 200 events (a few KB) and
+/// retries with backoff instead of every minute.
+#[derive(Debug)]
 pub struct Queue {
     items: VecDeque<Queued>,
     last_send: u64,
+    retry: Backoff,
+}
+
+impl Default for Queue {
+    fn default() -> Queue {
+        Queue::new(0)
+    }
 }
 
 impl Queue {
     pub fn new(now: u64) -> Queue {
-        Queue { items: VecDeque::new(), last_send: now }
+        Queue { items: VecDeque::new(), last_send: now, retry: Backoff::new(SEND_RETRY_FIRST_SECS, SEND_RETRY_MAX_SECS) }
+    }
+
+    /// The send that took the last batch failed: the batch is put back and
+    /// the next try waits (1 min, 2, 4 ... up to an hour).
+    pub fn failed(&mut self, now: u64) {
+        self.retry.failed(now);
+    }
+
+    /// The last batch was sent (or dropped on a 4xx): back to every minute.
+    pub fn sent(&mut self) {
+        self.retry.succeeded();
+    }
+
+    /// The network came back: retry within half a minute.
+    pub fn retry_soon(&mut self, now: u64) {
+        self.retry.soon(now);
+    }
+
+    pub fn failures(&self) -> u32 {
+        self.retry.failures()
+    }
+
+    /// Worth one last try when the app quits: only if sends were working,
+    /// so quitting while offline doesn't wait for a send that will fail.
+    pub fn send_at_quit(&self) -> bool {
+        !self.items.is_empty() && self.retry.failures() == 0
     }
 
     pub fn len(&self) -> usize {
@@ -354,7 +441,9 @@ impl Queue {
     }
 
     pub fn due(&self, now: u64) -> bool {
-        !self.items.is_empty() && (now.saturating_sub(self.last_send) >= SEND_EVERY_SECS || self.items.len() >= BATCH_MAX)
+        !self.items.is_empty()
+            && self.retry.ready(now)
+            && (now.saturating_sub(self.last_send) >= SEND_EVERY_SECS || self.items.len() >= BATCH_MAX)
     }
 
     /// Takes up to 50 of the oldest events.
@@ -707,6 +796,99 @@ mod tests {
         let all = q.take_batch(0);
         let names: Vec<_> = all.iter().map(|x| x.event.props["screen"].clone()).collect();
         assert_eq!(names, ["s0", "s1", "s2", "new"].map(|s| Value::Text(s.into())));
+    }
+
+    #[test]
+    fn offline_queue_backs_off_instead_of_hammering() {
+        let mut q = Queue::new(0);
+        for i in 0..BATCH_MAX + 10 {
+            q.push(&ev("screen_viewed", &[("screen", Value::Text("cpu".into()))]), i as u64);
+        }
+        assert!(q.due(100));
+        // Offline: each failed send puts the batch back and waits longer,
+        // even though a full batch would otherwise be "due" at once.
+        let mut tries = Vec::new();
+        let mut now = 100;
+        for _ in 0..10 {
+            assert!(q.due(now));
+            let b = q.take_batch(now);
+            q.put_back(b);
+            q.failed(now);
+            assert!(!q.due(now), "never straight away");
+            assert!(!q.due(now + 1));
+            tries.push(now);
+            while !q.due(now) {
+                now += 1;
+            }
+        }
+        let gaps: Vec<u64> = tries.windows(2).map(|w| w[1] - w[0]).collect();
+        assert_eq!(gaps, vec![60, 120, 240, 480, 960, 1920, 3600, 3600, 3600]);
+        assert_eq!(q.len(), BATCH_MAX + 10, "nothing dropped while under the cap");
+        assert!(!q.send_at_quit(), "quitting offline doesn't wait on the network");
+        // The network comes back: retried within 30 s, then normal again.
+        q.retry_soon(now + 5);
+        assert!(q.due(now + 5 + RETRY_SOON_SECS));
+        let _ = q.take_batch(now + 40);
+        q.sent();
+        assert_eq!(q.failures(), 0);
+        assert!(q.send_at_quit());
+        assert!(!q.due(now + 41), "the other 10 wait for the minute");
+        assert!(q.due(now + 40 + SEND_EVERY_SECS));
+    }
+
+    #[test]
+    fn offline_for_days_stays_bounded() {
+        let mut q = Queue::new(0);
+        let mut now = 0u64;
+        // A week offline at one event a minute.
+        for _ in 0..7 * 24 * 60 {
+            q.push(&ev("app_opened", &[]), now);
+            if q.due(now) {
+                let b = q.take_batch(now);
+                q.put_back(b);
+                q.failed(now);
+            }
+            now += 60;
+            assert!(q.len() <= QUEUE_CAP);
+        }
+        assert_eq!(q.len(), QUEUE_CAP);
+        assert!(q.failures() > 10);
+    }
+
+    #[test]
+    fn retry_soon_without_failures_changes_nothing() {
+        let mut q = Queue::new(0);
+        q.push(&ev("app_opened", &[]), 0);
+        q.retry_soon(10);
+        assert!(!q.due(30), "still waits for the minute");
+        assert!(q.due(60));
+    }
+
+    #[test]
+    fn backoff_numbers() {
+        let mut b = Backoff::new(CRASH_RETRY_FIRST_SECS, CRASH_RETRY_MAX_SECS);
+        assert!(b.ready(0));
+        let mut waits = Vec::new();
+        for _ in 0..9 {
+            b.failed(1000);
+            waits.push((b.next_at() - 1000) / 60);
+        }
+        assert_eq!(waits, vec![5, 10, 20, 40, 80, 160, 320, 360, 360]);
+        assert!(!b.ready(1000));
+        b.soon(2000);
+        assert_eq!(b.next_at(), 2000 + RETRY_SOON_SECS);
+        b.soon(1500); // Never pushed later.
+        assert_eq!(b.next_at(), 1500 + RETRY_SOON_SECS);
+        b.succeeded();
+        assert!(b.ready(0));
+        for _ in 0..1000 {
+            b.failed(u64::MAX - 1);
+        }
+        assert_eq!(b.next_at(), u64::MAX);
+        // A max below first is lifted to first.
+        let mut c = Backoff::new(100, 10);
+        c.failed(0);
+        assert_eq!(c.next_at(), 100);
     }
 
     #[test]

@@ -2,9 +2,9 @@
 //! Runs on the UI thread on each timer tick; every call here is cheap
 //! (well under a millisecond on a normal machine) and none needs admin.
 
-use std::collections::HashMap;
 use std::time::Instant;
 
+use monitor_core::net::{self, NetIf, NetMeter};
 use monitor_core::{rates, Snapshot, Volume};
 use windows_sys::Win32::Foundation::FILETIME;
 use windows_sys::Win32::NetworkManagement::IpHelper::{FreeMibTable, GetIfTable2, MIB_IF_TABLE2};
@@ -26,10 +26,11 @@ const IF_OPER_STATUS_UP: i32 = 1;
 
 pub struct Sampler {
     cpu_prev: Option<(u64, u64)>,
-    /// Per-adapter (in, out) counters, keyed by the adapter's LUID, so an
-    /// adapter that appears or disappears between ticks never shows as a spike.
-    net_prev: HashMap<u64, (u64, u64)>,
-    net_at: Option<Instant>,
+    /// Per-adapter counters, matched by the adapter's LUID (never by list
+    /// position), so an adapter that appears, disappears or resets between
+    /// ticks never shows as a spike. See monitor_core::net.
+    net: NetMeter,
+    started: Instant,
 }
 
 fn ft(f: FILETIME) -> u64 {
@@ -38,19 +39,26 @@ fn ft(f: FILETIME) -> u64 {
 
 impl Sampler {
     pub fn new() -> Self {
-        Sampler { cpu_prev: None, net_prev: HashMap::new(), net_at: None }
+        Sampler { cpu_prev: None, net: NetMeter::new(), started: Instant::now() }
+    }
+
+    /// After sleep: start network rates fresh, so counting done while the
+    /// adapter was resuming can't show as one big spike.
+    pub fn reset_network(&mut self) {
+        self.net.reset();
     }
 
     pub fn sample(&mut self) -> Snapshot {
         let (mem_used, mem_total) = memory();
-        let (net_down_bps, net_up_bps) = self.network();
+        let n = self.network();
         Snapshot {
             at: now_secs(),
             cpu_percent: self.cpu(),
             mem_used,
             mem_total,
-            net_down_bps,
-            net_up_bps,
+            net_down_bps: n.down_bps,
+            net_up_bps: n.up_bps,
+            net_connected: n.connected,
             volumes: volumes(),
             gpu_percent: None,
             temp_c: None,
@@ -75,13 +83,14 @@ impl Sampler {
         pct
     }
 
-    fn network(&mut self) -> (f64, f64) {
+    fn network(&mut self) -> net::NetReading {
         let mut table: *mut MIB_IF_TABLE2 = std::ptr::null_mut();
         // SAFETY: GetIfTable2 allocates the table; we free it with FreeMibTable.
         if unsafe { GetIfTable2(&mut table) } != 0 || table.is_null() {
-            return (0.0, 0.0);
+            // Can't read adapters this tick: no number, baseline kept.
+            return net::NetReading::default();
         }
-        let mut current = HashMap::new();
+        let mut all = Vec::new();
         // SAFETY: the table holds NumEntries rows laid out after the header.
         unsafe {
             let n = (*table).NumEntries as usize;
@@ -90,26 +99,19 @@ impl Sampler {
                 // Bit 0 of the flags is HardwareInterface. Counting only
                 // hardware adapters avoids double counting the same traffic
                 // through filter and virtual layers.
-                let hardware = r.InterfaceAndOperStatusFlags._bitfield & 1 == 1;
-                if !hardware || r.Type == IF_TYPE_SOFTWARE_LOOPBACK || r.OperStatus != IF_OPER_STATUS_UP {
-                    continue;
-                }
-                current.insert(r.InterfaceLuid.Value, (r.InOctets, r.OutOctets));
+                all.push(NetIf {
+                    id: r.InterfaceLuid.Value,
+                    hardware: r.InterfaceAndOperStatusFlags._bitfield & 1 == 1,
+                    loopback: r.Type == IF_TYPE_SOFTWARE_LOOPBACK,
+                    up: r.OperStatus == IF_OPER_STATUS_UP,
+                    rx: r.InOctets,
+                    tx: r.OutOctets,
+                });
             }
             FreeMibTable(table as *const _);
         }
-        let now = Instant::now();
-        let secs = self.net_at.map(|t| now.duration_since(t).as_secs_f64()).unwrap_or(0.0);
-        let (mut down, mut up) = (0.0, 0.0);
-        for (luid, (i, o)) in &current {
-            if let Some((pi, po)) = self.net_prev.get(luid) {
-                down += rates::per_second(*pi, *i, secs);
-                up += rates::per_second(*po, *o, secs);
-            }
-        }
-        self.net_prev = current;
-        self.net_at = Some(now);
-        (down, up)
+        let now = self.started.elapsed().as_secs_f64();
+        self.net.update(&net::counted(&all), now)
     }
 }
 

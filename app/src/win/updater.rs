@@ -18,13 +18,13 @@ use std::sync::Arc;
 
 use monitor_core::update::{self, Plan, AFTER_UPDATE_FLAG, EXE_ASSET, MAX_EXE_BYTES, MAX_LIST_BYTES, MAX_SUMS_BYTES};
 use monitor_core::version::Version;
-use windows_sys::Win32::Foundation::{CloseHandle, HWND};
+use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, HWND};
 use windows_sys::Win32::Networking::WinHttp::*;
 use windows_sys::Win32::Security::Cryptography::{BCryptHash, BCRYPT_SHA256_ALG_HANDLE};
 use windows_sys::Win32::System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};
 use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
 
-use super::util::w;
+use super::util::{from_wide, w};
 
 /// Posted to the hidden main window when the worker has a result.
 pub const WM_UPDATE: u32 = WM_APP + 7;
@@ -110,8 +110,9 @@ fn stage_msg(manual: bool, plan: &Plan) -> Msg {
 
 fn find(current: Version, beta: bool) -> Result<Option<Plan>, String> {
     let body = get(&update::releases_api_url(), MAX_LIST_BYTES, true)?;
-    let text = String::from_utf8(body).map_err(|_| "Couldn't read the list of releases.".to_string())?;
-    let releases = update::parse_releases(&text).map_err(|e| update::plan_error_text(&e))?;
+    // A Wi-Fi sign-in page or a filter's block page is a failed check.
+    let text = std::str::from_utf8(&body).map_err(|_| update::list_body_error(&body))?;
+    let releases = update::parse_releases(text).map_err(|_| update::list_body_error(&body))?;
     update::plan(current, &releases, beta).map_err(|e| update::plan_error_text(&e))
 }
 
@@ -136,11 +137,14 @@ fn stage(plan: &Plan) -> Result<PathBuf, String> {
         }
         None => None,
     };
-    let expected = update::expected_hash(plan.digest, sums).ok_or("The release's checksums don't agree, so it isn't installed.")?;
+    if update::expected_hash(plan.digest, sums).is_none() {
+        return Err(update::Refusal::NoAgreedChecksum.text().into());
+    }
     let bytes = get(&plan.exe_url, MAX_EXE_BYTES, false)?;
     let actual = sha256(&bytes).ok_or("Couldn't check the download.")?;
-    update::verify_download(bytes.len() as u64, plan.exe_size, &actual, &expected, bytes.starts_with(b"MZ"))
-        .map_err(str::to_string)?;
+    // Size first (a cut-off download), then checksum, then "is a program".
+    // Nothing is written to disk until this passes.
+    let expected = update::install_check(&bytes, plan.exe_size, plan.digest, sums, &actual).map_err(|r| r.text().to_string())?;
     let exe = exe_path()?;
     let new = sibling(&exe, ".new");
     let written = (|| -> std::io::Result<()> {
@@ -154,8 +158,8 @@ fn stage(plan: &Plan) -> Result<PathBuf, String> {
         return Err("The app's folder can't be written, so it can't update itself. Download the new version from GitHub.".into());
     }
     // Read it back: what is on disk is what gets run.
-    let back = std::fs::read(&new).map_err(|_| "Couldn't read the download back.".to_string())?;
-    if sha256(&back) != Some(expected) {
+    let back = std::fs::read(&new).ok();
+    if back.as_deref().and_then(sha256) != Some(expected) {
         let _ = std::fs::remove_file(&new);
         return Err("The saved download doesn't match its checksum.".into());
     }
@@ -171,7 +175,7 @@ pub fn swap_and_restart(staged: &Path, quiet: bool) -> Result<(), String> {
     // Windows lets a running exe be renamed, not overwritten.
     std::fs::rename(&exe, &old).map_err(|_| "Couldn't replace the app file.".to_string())?;
     if std::fs::rename(staged, &exe).is_err() {
-        let _ = std::fs::rename(&old, &exe);
+        restore(&old, &exe);
         return Err("Couldn't put the new version in place.".into());
     }
     let mut cmd = std::process::Command::new(&exe);
@@ -181,15 +185,25 @@ pub fn swap_and_restart(staged: &Path, quiet: bool) -> Result<(), String> {
     }
     if cmd.spawn().is_err() {
         let _ = std::fs::rename(&exe, staged);
-        let _ = std::fs::rename(&old, &exe);
+        restore(&old, &exe);
         return Err("Couldn't start the new version.".into());
     }
     Ok(())
 }
 
+/// Puts the old exe back under its own name. If the rename fails, a copy
+/// does, so the app is never left with only "<exe>.old" on disk (which the
+/// Run entry and shortcuts wouldn't find).
+fn restore(old: &Path, exe: &Path) {
+    if std::fs::rename(old, exe).is_err() && !exe.exists() {
+        let _ = std::fs::copy(old, exe);
+    }
+}
+
 /// Run first thing at start-up. When started by an update, waits (up to 20 s)
-/// for the old copy to quit, so the single-instance check passes. Then
-/// removes leftovers of an earlier update. Returns true after an update.
+/// for the old copy to quit, so the single-instance check passes. Returns
+/// true after an update. Leftovers are removed by `remove_leftovers`, only
+/// once this copy is the one that runs.
 pub fn after_start() -> bool {
     let args: Vec<String> = std::env::args().collect();
     let pid = update::after_update_pid(&args);
@@ -203,11 +217,18 @@ pub fn after_start() -> bool {
             }
         }
     }
+    pid.is_some()
+}
+
+/// Removes "<exe>.old" and "<exe>.new" left by an earlier update or an
+/// interrupted download. Call only after the single-instance check: a second
+/// copy started while the first is about to swap must not delete the
+/// download the first one just checked.
+pub fn remove_leftovers() {
     if let Ok(exe) = exe_path() {
         let _ = std::fs::remove_file(sibling(&exe, ".old"));
         let _ = std::fs::remove_file(sibling(&exe, ".new"));
     }
-    pid.is_some()
 }
 
 pub fn sha256(data: &[u8]) -> Option<[u8; 32]> {
@@ -231,14 +252,21 @@ impl Drop for H {
 }
 
 /// HTTPS GET of a github.com address, at most `max` bytes. Redirects are
-/// followed only to HTTPS addresses (WinHTTP's default).
+/// followed only to HTTPS addresses (WinHTTP's default) and the answer is
+/// used only if it ends on one of GitHub's own hosts. Every step has a
+/// timeout and the whole request a deadline, so this never hangs; any
+/// failure is returned as words, never a panic. Runs on the worker thread.
 fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
-    let offline = || "Couldn't reach GitHub. Check the internet connection.".to_string();
     let rest = url.strip_prefix("https://").ok_or("Not an https address.")?;
     let (host, path) = rest.split_once('/').ok_or("Bad address.")?;
     if host != "api.github.com" && host != "github.com" {
         return Err("Updates come only from GitHub.".into());
     }
+    let deadline = std::time::Duration::from_secs(if api { update::LIST_DEADLINE_SECS } else { update::DOWNLOAD_DEADLINE_SECS });
+    let started = std::time::Instant::now();
+    // SAFETY: reads the calling thread's last error.
+    let failed = || update::net_error_text(unsafe { GetLastError() });
+    let stopped = || "The download stopped. The app will try again later.".to_string();
     let ua = w(&format!("MecresResourceMonitor/{}", current_version()));
     let host_w = w(host);
     let path_w = w(&format!("/{path}"));
@@ -257,8 +285,9 @@ fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
             session = H(WinHttpOpen(ua.as_ptr(), WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, std::ptr::null(), std::ptr::null(), 0));
         }
         if session.0.is_null() {
-            return Err(offline());
+            return Err(failed());
         }
+        // Name lookup, connect, send, and each wait for data.
         WinHttpSetTimeouts(session.0, 15_000, 15_000, 30_000, 60_000);
         for protocols in [WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2 | WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_3, WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2] {
             let p: u32 = protocols;
@@ -268,17 +297,17 @@ fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
         }
         let conn = H(WinHttpConnect(session.0, host_w.as_ptr(), INTERNET_DEFAULT_HTTPS_PORT, 0));
         if conn.0.is_null() {
-            return Err(offline());
+            return Err(failed());
         }
         let req = H(WinHttpOpenRequest(conn.0, verb.as_ptr(), path_w.as_ptr(), std::ptr::null(), std::ptr::null(), std::ptr::null(), WINHTTP_FLAG_SECURE));
         if req.0.is_null() {
-            return Err(offline());
+            return Err(failed());
         }
         let hlen = (headers.len() - 1) as u32;
         if WinHttpSendRequest(req.0, headers.as_ptr(), hlen, std::ptr::null(), 0, 0, 0) == 0
             || WinHttpReceiveResponse(req.0, std::ptr::null_mut()) == 0
         {
-            return Err(offline());
+            return Err(failed());
         }
         let mut code: u32 = 0;
         let mut size: u32 = 4;
@@ -294,13 +323,38 @@ fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
             200 => {}
             404 => return Err("GitHub says the releases can't be found. The repository may still be private.".into()),
             403 | 429 => return Err("GitHub is limiting requests right now. The app will try again later.".into()),
+            407 => return Err("The proxy asks for a sign-in, so GitHub can't be reached. The app will try again later.".into()),
             _ => return Err(format!("GitHub answered with error {code}.")),
+        }
+        // After redirects, the answer must come from GitHub itself. A Wi-Fi
+        // sign-in page or a company filter that redirected us is a failed
+        // check, not an update.
+        match final_host(req.0) {
+            Some(h) if update::allowed_final_host(api, &h) => {}
+            _ => return Err("The network sent the app to another site instead of GitHub (a Wi-Fi sign-in page or a filter). Nothing was installed.".into()),
+        }
+        let mut announced: u32 = 0;
+        let mut size: u32 = 4;
+        let length = (WinHttpQueryHeaders(
+            req.0,
+            WINHTTP_QUERY_CONTENT_LENGTH | WINHTTP_QUERY_FLAG_NUMBER,
+            std::ptr::null(),
+            &mut announced as *mut u32 as *mut _,
+            &mut size,
+            std::ptr::null_mut(),
+        ) != 0)
+            .then_some(announced as u64);
+        if length.is_some_and(|n| n > max) {
+            return Err("The download is bigger than expected, so it was stopped.".into());
         }
         let mut out: Vec<u8> = Vec::new();
         loop {
+            if started.elapsed() > deadline {
+                return Err("The connection is too slow to finish. The app will try again later.".into());
+            }
             let mut avail: u32 = 0;
             if WinHttpQueryDataAvailable(req.0, &mut avail) == 0 {
-                return Err("The download stopped. The app will try again later.".into());
+                return Err(stopped());
             }
             if avail == 0 {
                 break;
@@ -312,12 +366,36 @@ fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
             out.resize(start + avail as usize, 0);
             let mut read: u32 = 0;
             if WinHttpReadData(req.0, out[start..].as_mut_ptr() as *mut _, avail, &mut read) == 0 {
-                return Err("The download stopped. The app will try again later.".into());
+                return Err(stopped());
             }
-            out.truncate(start + read as usize);
+            out.truncate(start + (read.min(avail)) as usize);
+        }
+        // The connection closed early: some bytes are missing.
+        if !update::body_complete(length, out.len() as u64) {
+            return Err(stopped());
         }
         Ok(out)
     }
+}
+
+/// The host the request ended on, after any redirects.
+///
+/// # Safety
+/// `req` is an open WinHTTP request handle.
+unsafe fn final_host(req: *mut core::ffi::c_void) -> Option<String> {
+    let mut len: u32 = 0;
+    // First call gives the size in bytes.
+    WinHttpQueryOption(req, WINHTTP_OPTION_URL, std::ptr::null_mut(), &mut len);
+    if len == 0 || len > 64 * 1024 {
+        return None;
+    }
+    let mut buf = vec![0u16; (len as usize).div_ceil(2) + 1];
+    let mut got = (buf.len() * 2) as u32;
+    if WinHttpQueryOption(req, WINHTTP_OPTION_URL, buf.as_mut_ptr() as *mut _, &mut got) == 0 {
+        return None;
+    }
+    let url = from_wide(&buf);
+    update::https_host(&url).map(str::to_string)
 }
 
 #[cfg(test)]
@@ -344,6 +422,20 @@ mod tests {
         assert!(get("http://github.com/x", 10, false).is_err());
         assert!(get("https://example.com/x", 10, false).unwrap_err().contains("only from GitHub"));
         assert!(get("https://github.com.evil.com/x", 10, false).is_err());
+    }
+
+    #[test]
+    fn restore_puts_the_old_exe_back() {
+        let dir = std::env::temp_dir().join(format!("mrm-restore-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let exe = dir.join("App.exe");
+        let old = sibling(&exe, ".old");
+        let _ = std::fs::remove_file(&exe);
+        std::fs::write(&old, b"MZ old").unwrap();
+        restore(&old, &exe);
+        assert_eq!(std::fs::read(&exe).unwrap(), b"MZ old");
+        assert!(!old.exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
