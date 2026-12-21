@@ -66,16 +66,16 @@ impl Sensors {
             return;
         }
         self.want = want;
-        if !gpu {
-            self.gpu = Sensor::Off;
-        } else if self.gpu == Sensor::Off {
-            self.gpu = Sensor::Waiting;
-        }
-        if !temp {
-            self.temp = Sensor::Off;
-        } else if self.temp == Sensor::Off {
-            self.temp = Sensor::Waiting;
-        }
+        // "Missing" is remembered while not read, so a PC without a GPU
+        // counter doesn't flash a GPU screen each time the window opens.
+        let next = |s: Sensor, on: bool| match (s, on) {
+            (Sensor::Missing, _) => Sensor::Missing,
+            (_, false) => Sensor::Off,
+            (Sensor::Off, true) => Sensor::Waiting,
+            (s, true) => s,
+        };
+        self.gpu = next(self.gpu, gpu);
+        self.temp = next(self.temp, temp);
         if !gpu && !temp {
             // Dropping the sender ends the thread at its next wake-up.
             self.tx = None;
@@ -102,14 +102,28 @@ impl Sensors {
         }
     }
 
+    /// Forgets that a sensor was missing, so turning its switch on looks again.
+    pub fn look_again(&mut self, gpu: bool, temp: bool) {
+        if gpu && self.gpu == Sensor::Missing {
+            self.gpu = Sensor::Off;
+        }
+        if temp && self.temp == Sensor::Missing {
+            self.temp = Sensor::Off;
+        }
+        // A new query is opened when the thread is next told what to read.
+        self.want = Want { gpu: false, temp: false, every_ms: 0 };
+        self.tx = None;
+        self.rx = None;
+    }
+
     /// Takes the newest reading, if one came in.
     pub fn poll(&mut self) {
         let Some(rx) = &self.rx else { return };
         while let Ok((g, t)) = rx.try_recv() {
-            if self.want.gpu {
+            if self.want.gpu && g != Sensor::Off {
                 self.gpu = g;
             }
-            if self.want.temp {
+            if self.want.temp && t != Sensor::Off {
                 self.temp = t;
             }
         }

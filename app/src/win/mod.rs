@@ -442,7 +442,13 @@ fn task_dialog_ex(main: &str, body: &str, buttons: &[(i32, &str)], default: i32,
         let td = std::mem::transmute::<unsafe extern "system" fn() -> isize, TaskDialogFn>(f);
         let mut picked = 0i32;
         let mut checked = 0i32;
-        (td(&c, &mut picked, std::ptr::null_mut(), &mut checked) >= 0).then_some((picked, checked != 0))
+        // None only when task dialogs aren't there at all (callers then use
+        // a message box). A dialog that failed or was closed by its owner
+        // going away counts as Cancel, never as a yes.
+        if td(&c, &mut picked, std::ptr::null_mut(), &mut checked) < 0 {
+            return Some((2, false));
+        }
+        Some((picked, checked != 0))
     }
 }
 
@@ -593,12 +599,9 @@ impl App {
             self.hist.pop_front();
         }
         self.last = Some(snap);
-        if self.act.as_ref().is_some_and(|u| u.page == mainwin::P_DISKS) {
+        if let Some(ui) = self.act.as_mut().filter(|u| u.page == mainwin::P_DISKS) {
             // Free space changes: keep the drive list's numbers fresh.
-            let n = panel::monitors().len();
-            if let Some(ui) = self.act.as_mut() {
-                ui.sync(&self.cfg, n, &self.all_volumes);
-            }
+            ui.refresh_drives(&self.cfg, &self.all_volumes);
         }
         self.refresh_procs();
         self.update_sensor_wants();
@@ -682,6 +685,10 @@ impl App {
         }
         if self.cfg.cpu_show_all != old.cpu_show_all {
             self.show_cpu_rows();
+        }
+        let (g, t) = (self.cfg.show_gpu && !old.show_gpu, self.cfg.show_temp && !old.show_temp);
+        if g || t {
+            self.sensors.look_again(g, t);
         }
         self.update_sensor_wants();
         self.update_tray();
@@ -819,6 +826,8 @@ impl App {
         if !alive {
             self.act = mainwin::create(self.inst, &version_text(self.cfg.beta), &scan_text());
             self.act_ids.clear();
+            // A new window shows its own first texts: fill them in again.
+            self.sensor_notes = (String::new(), String::new());
             self.sync_update_ui();
         }
         let n = panel::monitors().len();
@@ -869,8 +878,8 @@ impl App {
             disk_on: c.disk_alert,
             spike_text: spike,
             recent: self.entries.iter().take(3).map(|e| (e.title.clone(), e.at)).collect(),
-            show_gpu: c.show_gpu,
-            show_temp: c.show_temp,
+            show_gpu: self.gpu_shown(),
+            show_temp: self.temp_shown(),
             gpu_note: view_note(self.sensors.gpu, "This PC doesn't report GPU use the app can read."),
             temp_note: view_note(self.sensors.temp, "This PC doesn't report a temperature the app can read."),
             mem_graph: c.mem_graph,
@@ -904,8 +913,22 @@ impl App {
         self.sensors.set_wanted(gpu, temp, c.refresh_secs);
     }
 
-    /// The grey lines under Settings' GPU and temperature switches.
+    /// GPU shows when switched on, unless this PC doesn't report it.
+    fn gpu_shown(&self) -> bool {
+        self.cfg.show_gpu && self.sensors.gpu != sensors::Sensor::Missing
+    }
+
+    fn temp_shown(&self) -> bool {
+        self.cfg.show_temp && self.sensors.temp != sensors::Sensor::Missing
+    }
+
+    /// The grey lines under Settings' GPU and temperature switches, and the
+    /// GPU screen in the left list.
     fn sync_sensor_notes(&mut self) {
+        let gpu_page = self.gpu_shown();
+        if let Some(ui) = self.act.as_mut() {
+            ui.show_gpu_page(gpu_page);
+        }
         let gpu = match (self.cfg.show_gpu, self.sensors.gpu) {
             (false, _) => mainwin::GPU_OFF_NOTE.to_string(),
             (true, sensors::Sensor::Value(v)) => format!("On. GPU use now: {}.", format::percent(v)),
@@ -1047,6 +1070,12 @@ impl App {
         }
         let pids = ui.selected_pids()?;
         let owner = ui.hwnd;
+        if ui.os_row_selected() {
+            return Some(Deferred::Message(
+                format!("Can't {}", action.label().to_lowercase()),
+                "These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them.".into(),
+            ));
+        }
         match monitor_core::tasks::plan(action, &pids, &self.procs_now, &self.os_paths, std::process::id()) {
             Err(r) => Some(Deferred::Message(format!("Can't {}", action.label().to_lowercase()), monitor_core::tasks::refusal_text(&r))),
             Ok(targets) => {

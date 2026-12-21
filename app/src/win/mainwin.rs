@@ -292,8 +292,8 @@ impl B {
 }
 
 const NEVER_SENT: &str = "Never sent: file, folder or app names, anything you type, or any personal or financial information.";
-pub const GPU_OFF_NOTE: &str = "Off. Turn on to add a GPU screen, a GPU graph on the Overview and GPU in the widget and taskbar.";
-pub const TEMP_OFF_NOTE: &str = "Off. Turn on to add a temperature graph on the Overview and in the widget, taskbar and tray icon.";
+pub const GPU_OFF_NOTE: &str = "Adds a GPU screen, an Overview graph and a widget and taskbar choice.";
+pub const TEMP_OFF_NOTE: &str = "Adds an Overview graph and a widget, taskbar and tray icon choice.";
 
 fn layout_table() -> Layout {
     let mut b = B { page: 0, y: 0, out: Layout { specs: Vec::new(), cards: Vec::new(), bottoms: [0; N_PAGES] } };
@@ -734,13 +734,13 @@ impl Ui {
         let d = self.dpi();
         // SAFETY: our controls and fonts.
         unsafe {
-            NAV.with(|n| {
-                for (i, it) in n.borrow().iter().enumerate() {
-                    if it.is_some() {
-                        SendMessageW(self.nav, LB_SETITEMHEIGHT, i, (40 * d / 96) as LPARAM);
-                    }
+            // A copy, so no borrow is held while the list box works.
+            let items = NAV.with(|n| n.borrow().clone());
+            for (i, it) in items.iter().enumerate() {
+                if it.is_some() {
+                    SendMessageW(self.nav, LB_SETITEMHEIGHT, i, (40 * d / 96) as LPARAM);
                 }
-            });
+            }
             for (h, id) in self.row_lists() {
                 SendMessageW(h, LB_SETITEMHEIGHT, 0, (row_height(id) * d / 96) as LPARAM);
             }
@@ -810,7 +810,12 @@ impl Ui {
         }
     }
 
-    /// Lists GPU in the left list or takes it out.
+    /// Lists the GPU screen in the left list, or takes it out: it shows
+    /// only while "Show GPU" is on and the PC reports GPU use.
+    pub fn show_gpu_page(&mut self, on: bool) {
+        self.rebuild_nav(on);
+    }
+
     fn rebuild_nav(&mut self, gpu: bool) {
         if gpu == self.gpu_listed {
             return;
@@ -1100,7 +1105,6 @@ impl Ui {
     /// Puts every control in step with the settings. A number box being
     /// typed in is left alone.
     pub fn sync(&mut self, c: &Settings, monitor_count: usize, volumes: &[Volume]) {
-        self.rebuild_nav(c.show_gpu);
         if self.mem_graph != c.mem_graph {
             self.mem_graph = c.mem_graph;
             self.layout();
@@ -1219,6 +1223,11 @@ impl Ui {
         if relayout {
             self.layout();
         }
+    }
+
+    /// Fresh free-space numbers on the Disks screen.
+    pub fn refresh_drives(&mut self, c: &Settings, volumes: &[Volume]) {
+        self.fill_drives(c, volumes);
     }
 
     /// The drive behind a row of the drive list.
@@ -1486,6 +1495,11 @@ impl Ui {
 
     pub fn mem_selected(&self) -> Option<usize> {
         list_sel(self.mem_list)
+    }
+
+    /// Whether the picked Memory row is the "Windows operating system" row.
+    pub fn os_row_selected(&self) -> bool {
+        self.page == P_MEMORY && list_sel(self.mem_list).and_then(|i| self.mem_rows.get(i).cloned().flatten()).is_some_and(|r| r.key == "os")
     }
 
     /// The Memory row at this position, to open or close a group.
@@ -1972,8 +1986,22 @@ unsafe fn draw_row(di: &DRAWITEMSTRUCT) {
                 let pct = (data >> 8) as f64 / 10.0;
                 let cb = s(18);
                 let top = r.top + s(8);
-                let mut box_ = RECT { left: inner.left, top, right: inner.left + cb, bottom: top + cb };
-                DrawFrameControl(dc, &mut box_, DFC_BUTTON, DFCS_BUTTONCHECK | if on { DFCS_CHECKED } else { 0 });
+                // A check box drawn like Windows 11's: blue with a white tick
+                // when on, an outline when off.
+                let box_ = RECT { left: inner.left, top, right: inner.left + cb, bottom: top + cb };
+                if on {
+                    rounded(dc, box_, ACCENT, s(6));
+                    let p = CreatePen(PS_SOLID, s(2).max(1), CARD);
+                    let op = SelectObject(dc, p);
+                    MoveToEx(dc, box_.left + s(4), box_.top + s(9), std::ptr::null_mut());
+                    LineTo(dc, box_.left + s(7), box_.top + s(12));
+                    LineTo(dc, box_.left + s(14), box_.top + s(5));
+                    SelectObject(dc, op);
+                    DeleteObject(p);
+                } else {
+                    rounded(dc, box_, MUTED, s(6));
+                    rounded(dc, RECT { left: box_.left + 1, top: box_.top + 1, right: box_.right - 1, bottom: box_.bottom - 1 }, CARD, s(5));
+                }
                 let tx = inner.left + cb + s(12);
                 let line1 = RECT { left: tx, top: r.top + s(6), right: inner.right, bottom: r.top + s(28) };
                 let sizes = if on { format!("{}   {} used", col(1), col(2)) } else { "Not monitored".to_string() };

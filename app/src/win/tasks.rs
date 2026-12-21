@@ -24,7 +24,7 @@ use windows_sys::Win32::System::Threading::{
 };
 use windows_sys::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetWindow, GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId, IsWindow, IsWindowVisible,
+    EnumWindows, GetWindow, GetWindowTextW, GetWindowThreadProcessId, IsWindow, IsWindowVisible,
     PostMessageW, GW_OWNER, SW_SHOWNORMAL, WM_CLOSE,
 };
 
@@ -171,6 +171,7 @@ pub struct Win {
 /// The windows of these processes that may hold unsaved work: visible,
 /// top-level (no owner), with a title. Reading another process's title this
 /// way never waits on that process, so a hung app can't hang this one.
+/// The processes are never this app, so no title read here sends a message.
 pub fn windows_of(pids: &HashSet<u32>) -> Vec<Win> {
     struct Data<'a> {
         pids: &'a HashSet<u32>,
@@ -183,11 +184,10 @@ pub fn windows_of(pids: &HashSet<u32>) -> Vec<Win> {
         if !d.pids.contains(&pid) || IsWindowVisible(hwnd) == 0 || !GetWindow(hwnd, GW_OWNER).is_null() {
             return 1;
         }
-        let n = GetWindowTextLengthW(hwnd);
-        if n <= 0 {
-            return 1;
-        }
-        let mut buf = vec![0u16; (n as usize).min(1024) + 1];
+        // GetWindowTextW reads another process's title without sending it a
+        // message (GetWindowTextLength may send one, and a hung app would
+        // hang us), so read into a fixed buffer.
+        let mut buf = [0u16; 512];
         let got = GetWindowTextW(hwnd, buf.as_mut_ptr(), buf.len() as i32);
         if got > 0 {
             d.out.push(Win { hwnd: hwnd as isize, pid, title: String::from_utf16_lossy(&buf[..got as usize]) });
