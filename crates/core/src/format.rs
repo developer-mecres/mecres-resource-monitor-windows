@@ -28,6 +28,16 @@ pub fn mbps(bytes_per_sec: f64) -> String {
     }
 }
 
+/// The line under the download speed: the upload speed, or, with no
+/// adapter connected (cable out, Wi-Fi off), that there is no network.
+pub fn net_detail(connected: bool, up_bps: f64) -> String {
+    if connected {
+        format!("down  \u{b7}  \u{2191} {} up", mbps(up_bps))
+    } else {
+        "No network connection".into()
+    }
+}
+
 pub fn percent(v: f64) -> String {
     format!("{:.0}%", v.clamp(0.0, 100.0))
 }
@@ -49,6 +59,12 @@ pub fn window(secs: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn network_detail_line() {
+        assert_eq!(net_detail(true, 125_000.0), "down  \u{b7}  \u{2191} 1.0 Mbps up");
+        assert_eq!(net_detail(false, 0.0), "No network connection");
+    }
 
     #[test]
     fn byte_units() {

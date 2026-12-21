@@ -213,6 +213,8 @@ pub fn run() {
         }
         return;
     };
+    // Only the copy that runs may clean up an earlier update's files.
+    updater::remove_leftovers();
     // SAFETY: process-wide setting made before any window exists. Fails
     // harmlessly on Windows versions without per-monitor v2.
     unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
@@ -525,9 +527,21 @@ impl App {
                 WatchMsg::Stopped(v) => self.drop_watch(&v),
             }
         }
+        // A gap far longer than the refresh rate means the PC slept (or the
+        // clock moved): restart network rates and delay an overdue update
+        // check until Wi-Fi is back.
+        let woke = now_secs();
+        if self.last.as_ref().is_some_and(|p| woke < p.at || woke - p.at > alerts::MAX_GAP_SECS) {
+            self.resumed(woke);
+        }
         self.maybe_check_updates();
         self.sensors.poll();
         let mut snap = self.sampler.sample();
+        if self.last.as_ref().is_some_and(|p| !p.net_connected) && snap.net_connected {
+            // The network is back: don't sit out a long backoff.
+            self.upd_sched.network_back(snap.at);
+            report::network_back();
+        }
         snap.gpu_percent = self.sensors.gpu.value();
         snap.temp_c = self.sensors.temp.value();
         // Drives the user turned off leave everything: screens, readouts,
@@ -770,13 +784,12 @@ impl App {
             TrayShows::Temp => s.temp_c.map(|t| format!("{:.0}", t.clamp(0.0, 999.0))).unwrap_or_default(),
             TrayShows::IconOnly => String::new(),
         };
-        let mut tip = format!(
-            "Mecres Resource Monitor\nCPU {}  Memory {}\nDown {}  Up {}",
-            format::percent(s.cpu_percent),
-            format::percent(s.mem_percent()),
-            format::mbps(s.net_down_bps),
-            format::mbps(s.net_up_bps)
-        );
+        let net = if s.net_connected {
+            format!("Down {}  Up {}", format::mbps(s.net_down_bps), format::mbps(s.net_up_bps))
+        } else {
+            "No network connection".to_string()
+        };
+        let mut tip = format!("Mecres Resource Monitor\nCPU {}  Memory {}\n{net}", format::percent(s.cpu_percent), format::percent(s.mem_percent()));
         if let Some(g) = s.gpu_percent {
             tip.push_str(&format!("\nGPU {}", format::percent(g)));
         }
@@ -1549,6 +1562,13 @@ impl App {
         }
     }
 
+    /// After sleep or hibernate (seen as a long gap between ticks).
+    fn resumed(&mut self, now: u64) {
+        self.sampler.reset_network();
+        self.upd_sched.resumed(now);
+        report::network_back();
+    }
+
     /// Starts the daily check when it's due. Runs whether or not "Install
     /// updates automatically" is on: when off, a new version is only offered.
     fn maybe_check_updates(&mut self) {
@@ -1616,7 +1636,12 @@ impl App {
                     self.upd_offer = Some(plan);
                 }
                 updater::Msg::Checked { manual, result: Err(text) } => {
-                    self.upd_sched.failed(now);
+                    // "Check now" offline doesn't grow the automatic backoff.
+                    if manual {
+                        self.upd_sched.manual_failed(now);
+                    } else {
+                        self.upd_sched.failed(now);
+                    }
                     self.update_failed(manual, &text);
                 }
                 updater::Msg::Staged { version, path } => {
@@ -1627,7 +1652,11 @@ impl App {
                 }
                 updater::Msg::Failed { manual, text } => {
                     // A download that failed is tried again later, not at once.
-                    self.upd_sched.failed(now);
+                    if manual {
+                        self.upd_sched.manual_failed(now);
+                    } else {
+                        self.upd_sched.failed(now);
+                    }
                     self.update_failed(manual, &text);
                 }
             }
@@ -1934,8 +1963,12 @@ fn metric_lines(m: Metric, s: &Snapshot, c: &Settings, compact: bool, vertical: 
         }
         Metric::Net => {
             out.push(Line::pair(Kind::Label, "Network", "", 0).with_icon(mainwin::P_NETWORK));
-            out.push(Line::pair(Kind::Text, "\u{2193} Down", format::mbps(s.net_down_bps), 0));
-            out.push(Line::pair(Kind::Text, "\u{2191} Up", format::mbps(s.net_up_bps), 0));
+            if s.net_connected {
+                out.push(Line::pair(Kind::Text, "\u{2193} Down", format::mbps(s.net_down_bps), 0));
+                out.push(Line::pair(Kind::Text, "\u{2191} Up", format::mbps(s.net_up_bps), 0));
+            } else {
+                out.push(Line::pair(Kind::Sub, "No network", "", 0));
+            }
         }
         Metric::Disk => {
             out.push(Line::pair(Kind::Label, "Disks", "", 0).with_icon(mainwin::P_DISKS));

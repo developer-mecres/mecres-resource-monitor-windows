@@ -2419,7 +2419,7 @@ unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
     let mut cards: Vec<OverviewCard> = vec![
         ("CPU", format::percent(snap.cpu_percent), "All processor cores together".into(), hist(v, |h| h.cpu), Some(100.0), CPU_BLUE),
         ("Free RAM", format::bytes(snap.mem_free()), format!("{} of {} in use ({})", format::bytes(snap.mem_used), format::bytes(snap.mem_total), format::percent(snap.mem_percent())), hist(v, |h| h.mem), Some(100.0), RAM_PURPLE),
-        ("Network", format!("\u{2193} {}", format::mbps(snap.net_down_bps)), format!("down  \u{b7}  \u{2191} {} up", format::mbps(snap.net_up_bps)), hist(v, |h| h.down), None, NET_ORANGE),
+        ("Network", format!("\u{2193} {}", format::mbps(snap.net_down_bps)), format::net_detail(snap.net_connected, snap.net_up_bps), hist(v, |h| h.down), None, NET_ORANGE),
         (
             "Disk",
             main_disk.map(|x| format::bytes(x.free)).unwrap_or_else(|| "-".into()),
@@ -2614,7 +2614,7 @@ unsafe fn metric_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
         graph_card(c, graph, "GPU use", v.hist.len(), &hist(v, |h| h.gpu), Some(100.0), GPU_TEAL, 0);
         return;
     }
-    number_card(c, head, &format!("\u{2193} {}", format::mbps(snap.net_down_bps)), &format!("down  \u{b7}  \u{2191} {} up", format::mbps(snap.net_up_bps)), NET_ORANGE, None, 0);
+    number_card(c, head, &format!("\u{2193} {}", format::mbps(snap.net_down_bps)), &format::net_detail(snap.net_connected, snap.net_up_bps), NET_ORANGE, None, 0);
     let inner = graph_card(c, graph, "Download speed. There are no network alerts.", v.hist.len(), &[], None, NET_ORANGE, 0);
     let half = (inner.bottom - inner.top) / 2;
     c.area(RECT { bottom: inner.top + half - s(8), ..inner }, &hist(v, |h| h.down), None, NET_ORANGE);

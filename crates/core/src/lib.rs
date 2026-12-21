@@ -12,6 +12,7 @@ pub mod consent;
 pub mod folders;
 pub mod feedback;
 pub mod format;
+pub mod net;
 pub mod picks;
 pub mod procs;
 pub mod rates;
@@ -38,6 +39,9 @@ pub struct Snapshot {
     /// Network rates in bytes per second, summed over active adapters.
     pub net_down_bps: f64,
     pub net_up_bps: f64,
+    /// At least one counted network adapter is connected. False means
+    /// "No network" (cable out, Wi-Fi off, airplane mode).
+    pub net_connected: bool,
     /// Fixed and removable volumes.
     pub volumes: Vec<Volume>,
     /// GPU busy %, when "Show GPU" is on and the PC reports it.

@@ -25,6 +25,17 @@ pub const FIRST_CHECK_SECS: u64 = 2 * 60;
 pub const CHECK_EVERY_SECS: u64 = 24 * 60 * 60;
 /// After a failed check: 1 h, 2 h, 4 h ... up to a day.
 pub const RETRY_FIRST_SECS: u64 = 60 * 60;
+/// After waking from sleep, or when the network comes back, an overdue
+/// check waits this long, so Wi-Fi has time to reconnect first.
+pub const RESUME_DELAY_SECS: u64 = 60;
+/// A "Check now" that fails keeps the next automatic check at least this far
+/// away, so the two don't run back to back.
+pub const MANUAL_FAIL_GAP_SECS: u64 = 10 * 60;
+/// Longest a whole request may take, on top of WinHTTP's per-step
+/// timeouts, so a connection that trickles a byte a minute can't keep the
+/// worker (and the "Checking..." state) busy for hours.
+pub const LIST_DEADLINE_SECS: u64 = 90;
+pub const DOWNLOAD_DEADLINE_SECS: u64 = 15 * 60;
 
 /// The GitHub API address for the release list.
 pub fn releases_api_url() -> String {
@@ -162,7 +173,8 @@ pub fn parse_digest(s: &str) -> Option<[u8; 32]> {
 
 pub fn parse_hex32(s: &str) -> Option<[u8; 32]> {
     let s = s.trim();
-    if s.len() != 64 {
+    // from_str_radix alone would also take a "+" sign.
+    if s.len() != 64 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
     let mut out = [0u8; 32];
@@ -220,16 +232,146 @@ pub fn verify_download(bytes_len: u64, expected_len: u64, actual: &[u8; 32], exp
     Ok(())
 }
 
+/// Why a downloaded file is not installed.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Refusal {
+    /// Nothing arrived.
+    Empty,
+    /// More than MAX_EXE_BYTES.
+    TooBig,
+    /// Fewer (cut off) or more bytes than the release says.
+    WrongSize,
+    /// The release has no checksum, or its two checksums disagree.
+    NoAgreedChecksum,
+    /// The bytes don't have the checksum.
+    HashMismatch,
+    /// A web page (a captive portal or a block page), or anything else that
+    /// isn't a Windows program.
+    NotAProgram,
+}
+
+impl Refusal {
+    pub fn text(self) -> &'static str {
+        match self {
+            Refusal::Empty => "The download was empty. The app will try again later.",
+            Refusal::TooBig => "The download is bigger than expected, so it was stopped.",
+            Refusal::WrongSize => "The download is the wrong size (it may have been cut off). The app will try again later.",
+            Refusal::NoAgreedChecksum => "The release's checksums don't agree, so it isn't installed.",
+            Refusal::HashMismatch => "The download doesn't match its checksum.",
+            Refusal::NotAProgram => "The download isn't a Windows program.",
+        }
+    }
+}
+
+/// The one decision on whether downloaded bytes may replace the running
+/// app. `actual` is the SHA-256 of `body`. Returns the hash it must have on
+/// disk too. Checked in this order, so a cut-off download is always refused
+/// before anything else looks at it.
+pub fn install_check(body: &[u8], expected_size: u64, digest: Option<[u8; 32]>, sums: Option<[u8; 32]>, actual: &[u8; 32]) -> Result<[u8; 32], Refusal> {
+    let len = body.len() as u64;
+    if len == 0 {
+        return Err(Refusal::Empty);
+    }
+    if len > MAX_EXE_BYTES {
+        return Err(Refusal::TooBig);
+    }
+    if expected_size == 0 || len != expected_size {
+        return Err(Refusal::WrongSize);
+    }
+    let expected = expected_hash(digest, sums).ok_or(Refusal::NoAgreedChecksum)?;
+    if *actual != expected {
+        return Err(Refusal::HashMismatch);
+    }
+    if !body.starts_with(b"MZ") {
+        return Err(Refusal::NotAProgram);
+    }
+    Ok(expected)
+}
+
+/// True when every byte the server announced arrived. With no
+/// Content-Length (chunked) only the caller's own checks can tell.
+pub fn body_complete(content_length: Option<u64>, received: u64) -> bool {
+    content_length.is_none_or(|n| n == received)
+}
+
+/// A body that is a web page rather than JSON or a program: what a captive
+/// portal (hotel or airport Wi-Fi sign-in) or a company filter sends.
+pub fn looks_like_html(body: &[u8]) -> bool {
+    let start: Vec<u8> = body.iter().copied().skip_while(|b| b.is_ascii_whitespace() || *b == 0xEF || *b == 0xBB || *b == 0xBF).take(15).collect();
+    let lower = start.to_ascii_lowercase();
+    lower.starts_with(b"<!doctype") || lower.starts_with(b"<html") || lower.starts_with(b"<head") || lower.starts_with(b"<body") || lower.starts_with(b"<?xml")
+}
+
+/// What to say about a release list that couldn't be used.
+pub fn list_body_error(body: &[u8]) -> String {
+    if looks_like_html(body) {
+        "The network answered with a web page instead of GitHub. If this Wi-Fi needs you to sign in, open a browser first.".into()
+    } else {
+        plan_error_text(&PlanError::BadList)
+    }
+}
+
+/// Where a request may end up after redirects. The release list comes only
+/// from api.github.com; an asset starts at github.com and GitHub sends it
+/// from its own download hosts. Anything else (a captive portal, a filter's
+/// block page) is a failed check, even over HTTPS.
+pub fn allowed_final_host(api: bool, host: &str) -> bool {
+    let host = host.to_ascii_lowercase();
+    if api {
+        return host == "api.github.com";
+    }
+    // GitHub has moved release downloads between its githubusercontent.com
+    // hosts before (objects., release-assets.); any of them is accepted so
+    // updates don't stop when it moves again. The SHA-256 check is what
+    // guards the file itself.
+    host == "github.com" || (host.ends_with(".githubusercontent.com") && host.len() > ".githubusercontent.com".len())
+}
+
+/// The host of an "https://host[:port]/..." address, or None.
+pub fn https_host(url: &str) -> Option<&str> {
+    let rest = url.get(..8).filter(|p| p.eq_ignore_ascii_case("https://")).map(|_| &url[8..])?;
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let hostport = &rest[..end];
+    if hostport.contains('@') {
+        return None;
+    }
+    let host = hostport.split(':').next()?;
+    (!host.is_empty()).then_some(host)
+}
+
+/// The words for a WinHTTP error code (GetLastError after a failed call),
+/// for Settings > Updates. Every failure is just a failed check: the app
+/// carries on and tries again later.
+pub fn net_error_text(code: u32) -> String {
+    let s = match code {
+        12007 => "Couldn't find GitHub. The computer may be offline.",
+        12002 => "GitHub didn't answer in time. The app will try again later.",
+        12029 => "Couldn't connect to GitHub. Check the internet connection.",
+        12030 | 12031 | 12152 => "The connection to GitHub was lost. The app will try again later.",
+        12175 | 12045 | 12037 | 12038 | 12044 | 12057 | 12169 | 12179 => {
+            "A secure connection to GitHub couldn't be made. A network filter or proxy may be in the way."
+        }
+        12166 | 12167 | 12178 | 12180 => "The proxy settings couldn't be used to reach GitHub.",
+        _ => "Couldn't reach GitHub. Check the internet connection.",
+    };
+    s.into()
+}
+
 /// When to check for updates next, as seconds since the epoch.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Schedule {
     next: u64,
     failures: u32,
+    /// The network came back once in this run of failures (see network_back).
+    nudged: bool,
 }
 
 impl Schedule {
     pub fn new(started: u64) -> Schedule {
-        Schedule { next: started.saturating_add(FIRST_CHECK_SECS), failures: 0 }
+        Schedule { next: started.saturating_add(FIRST_CHECK_SECS), failures: 0, nudged: false }
+    }
+    pub fn failures(&self) -> u32 {
+        self.failures
     }
     pub fn due(&self, now: u64) -> bool {
         now >= self.next
@@ -240,13 +382,40 @@ impl Schedule {
     /// A check finished (whether or not there was an update).
     pub fn succeeded(&mut self, now: u64) {
         self.failures = 0;
+        self.nudged = false;
         self.next = now.saturating_add(CHECK_EVERY_SECS);
     }
-    /// A check failed (no network, GitHub down, repo private).
+    /// An automatic check failed (no network, GitHub down, repo private).
     pub fn failed(&mut self, now: u64) {
         let wait = RETRY_FIRST_SECS.saturating_mul(1u64 << self.failures.min(5)).min(CHECK_EVERY_SECS);
         self.failures = self.failures.saturating_add(1);
         self.next = now.saturating_add(wait);
+    }
+    /// A check the user started failed. It doesn't count towards the
+    /// backoff (pressing "Check now" five times offline mustn't push the
+    /// next automatic check out to a day), but the automatic check doesn't
+    /// follow straight after it either.
+    pub fn manual_failed(&mut self, now: u64) {
+        self.next = self.next.max(now.saturating_add(MANUAL_FAIL_GAP_SECS));
+    }
+    /// The computer woke from sleep. An overdue check runs a minute later,
+    /// once, instead of at once while Wi-Fi is still reconnecting (which
+    /// would fail and wait an hour or more).
+    pub fn resumed(&mut self, now: u64) {
+        let soon = now.saturating_add(RESUME_DELAY_SECS);
+        if self.next < soon {
+            self.next = soon;
+        }
+    }
+    /// The network came back after being down. If checks have been failing,
+    /// try again in a minute instead of waiting out the backoff. Only once
+    /// per run of failures, so a network that keeps dropping can't make the
+    /// app ask GitHub every few minutes.
+    pub fn network_back(&mut self, now: u64) {
+        if self.failures > 0 && !self.nudged {
+            self.nudged = true;
+            self.next = self.next.min(now.saturating_add(RESUME_DELAY_SECS));
+        }
     }
     /// The user just changed the beta switch: check within half a minute.
     pub fn check_soon(&mut self, now: u64) {
@@ -499,6 +668,215 @@ mod tests {
         assert_eq!(b.next_at(), 230);
         b.check_soon(500); // Never later than already planned.
         assert_eq!(b.next_at(), 230);
+    }
+
+    #[test]
+    fn backoff_schedule_is_1_2_4_8_16_then_a_day() {
+        let mut s = Schedule::new(0);
+        let mut waits = Vec::new();
+        for _ in 0..8 {
+            s.failed(10_000);
+            waits.push((s.next_at() - 10_000) / 3600);
+        }
+        assert_eq!(waits, vec![1, 2, 4, 8, 16, 24, 24, 24]);
+        assert_eq!(s.failures(), 8);
+        // Thousands of failures never overflow.
+        for _ in 0..10_000 {
+            s.failed(u64::MAX - 5);
+        }
+        assert_eq!(s.next_at(), u64::MAX);
+    }
+
+    #[test]
+    fn manual_check_offline_does_not_grow_backoff() {
+        let mut s = Schedule::new(0);
+        s.failed(10_000); // Automatic: 1 h.
+        assert_eq!(s.next_at(), 10_000 + 3600);
+        for i in 0..5 {
+            s.manual_failed(10_100 + i);
+        }
+        assert_eq!(s.failures(), 1);
+        assert_eq!(s.next_at(), 10_000 + 3600); // Unchanged: already later than 10 min.
+        // When the automatic check was due anyway, it waits 10 minutes.
+        let mut d = Schedule::new(0);
+        d.manual_failed(500);
+        assert_eq!(d.next_at(), 500 + MANUAL_FAIL_GAP_SECS);
+        assert_eq!(d.failures(), 0);
+        // The next automatic failure still starts at 1 h.
+        d.failed(2000);
+        assert_eq!(d.next_at(), 2000 + RETRY_FIRST_SECS);
+    }
+
+    #[test]
+    fn resume_from_sleep_checks_once_a_minute_later() {
+        let mut s = Schedule::new(0);
+        s.succeeded(0); // Next check in a day.
+        // Slept three days: overdue, runs a minute after waking, not at once.
+        let wake = 3 * CHECK_EVERY_SECS;
+        assert!(s.due(wake));
+        s.resumed(wake);
+        assert!(!s.due(wake));
+        assert!(s.due(wake + RESUME_DELAY_SECS));
+        // Woken twice quickly: still one check, never pulled earlier.
+        s.resumed(wake + 30);
+        assert_eq!(s.next_at(), wake + 30 + RESUME_DELAY_SECS);
+        // Not overdue: a short sleep leaves the plan alone.
+        let mut t = Schedule::new(0);
+        t.succeeded(0);
+        t.resumed(3600);
+        assert_eq!(t.next_at(), CHECK_EVERY_SECS);
+    }
+
+    #[test]
+    fn network_back_shortens_backoff_once() {
+        let mut s = Schedule::new(0);
+        // Up to date and no failures: the network coming back changes nothing.
+        s.succeeded(0);
+        s.network_back(100);
+        assert_eq!(s.next_at(), CHECK_EVERY_SECS);
+        // Offline for a while: 1 h, 2 h, 4 h waits.
+        s.failed(1000);
+        s.failed(5000);
+        s.failed(20_000);
+        assert_eq!(s.next_at(), 20_000 + 4 * 3600);
+        s.network_back(21_000);
+        assert_eq!(s.next_at(), 21_000 + RESUME_DELAY_SECS);
+        // Still failing and the network flaps: no more nudges this run.
+        s.failed(21_060);
+        assert_eq!(s.next_at(), 21_060 + 8 * 3600);
+        s.network_back(21_200);
+        s.network_back(21_400);
+        assert_eq!(s.next_at(), 21_060 + 8 * 3600);
+        // A success re-arms it.
+        s.succeeded(30_000);
+        s.failed(30_100);
+        s.network_back(30_200);
+        assert_eq!(s.next_at(), 30_200 + RESUME_DELAY_SECS);
+    }
+
+    fn sha_of_test(b: &[u8]) -> [u8; 32] {
+        // A stand-in "hash" for these tests: the first bytes, padded.
+        let mut h = [0u8; 32];
+        for (o, i) in h.iter_mut().zip(b.iter()) {
+            *o = *i;
+        }
+        h[31] = b.len() as u8;
+        h
+    }
+
+    #[test]
+    fn install_check_refuses_every_bad_download() {
+        let good: Vec<u8> = [b"MZ".as_slice(), &[0x90; 98]].concat();
+        let h = sha_of_test(&good);
+        let size = good.len() as u64;
+        assert_eq!(install_check(&good, size, Some(h), None, &h), Ok(h));
+        assert_eq!(install_check(&good, size, None, Some(h), &h), Ok(h));
+        assert_eq!(install_check(&good, size, Some(h), Some(h), &h), Ok(h));
+        // Cut off (truncated) halfway.
+        let cut = &good[..50];
+        assert_eq!(install_check(cut, size, Some(h), None, &sha_of_test(cut)), Err(Refusal::WrongSize));
+        // Wrong size the other way (extra bytes).
+        let long: Vec<u8> = [good.as_slice(), b"xx"].concat();
+        assert_eq!(install_check(&long, size, Some(h), None, &sha_of_test(&long)), Err(Refusal::WrongSize));
+        // Zero bytes.
+        assert_eq!(install_check(&[], size, Some(h), None, &h), Err(Refusal::Empty));
+        // Bigger than the cap, even if the release claims that size.
+        let huge = vec![0u8; MAX_EXE_BYTES as usize + 1];
+        assert_eq!(install_check(&huge, huge.len() as u64, Some(h), None, &h), Err(Refusal::TooBig));
+        // Release with size 0.
+        assert_eq!(install_check(&good, 0, Some(h), None, &h), Err(Refusal::WrongSize));
+        // Hash mismatch.
+        let mut other = h;
+        other[0] ^= 1;
+        assert_eq!(install_check(&good, size, Some(other), None, &h), Err(Refusal::HashMismatch));
+        // GitHub's digest and SHA256SUMS.txt disagree: nothing installed,
+        // even when the bytes match one of them.
+        assert_eq!(install_check(&good, size, Some(h), Some(other), &h), Err(Refusal::NoAgreedChecksum));
+        assert_eq!(install_check(&good, size, Some(other), Some(h), &h), Err(Refusal::NoAgreedChecksum));
+        assert_eq!(install_check(&good, size, None, None, &h), Err(Refusal::NoAgreedChecksum));
+        // A captive portal's page of exactly the right size with a matching
+        // "hash" is still not a program.
+        let mut page = b"<!DOCTYPE html><html><body>Sign in to Wi-Fi</body></html>".to_vec();
+        page.resize(good.len(), b' ');
+        let ph = sha_of_test(&page);
+        assert_eq!(install_check(&page, size, Some(ph), None, &ph), Err(Refusal::NotAProgram));
+        for r in [Refusal::Empty, Refusal::TooBig, Refusal::WrongSize, Refusal::NoAgreedChecksum, Refusal::HashMismatch, Refusal::NotAProgram] {
+            assert!(!r.text().is_empty());
+        }
+    }
+
+    #[test]
+    fn body_completeness() {
+        assert!(body_complete(Some(100), 100));
+        assert!(!body_complete(Some(100), 99));
+        assert!(!body_complete(Some(100), 101));
+        assert!(!body_complete(Some(561_152), 0));
+        assert!(body_complete(None, 7));
+    }
+
+    #[test]
+    fn captive_portal_pages() {
+        assert!(looks_like_html(b"<!DOCTYPE html><html>"));
+        assert!(looks_like_html(b"\r\n  <HTML><head>"));
+        assert!(looks_like_html(b"\xEF\xBB\xBF<html>"));
+        assert!(looks_like_html(b"<?xml version=\"1.0\"?><html"));
+        assert!(!looks_like_html(b"[{\"tag_name\":\"2026.12.21\"}]"));
+        assert!(!looks_like_html(b"MZ\x90\x00"));
+        assert!(!looks_like_html(b""));
+        assert!(list_body_error(b"<html><body>Log in</body></html>").contains("web page"));
+        assert_eq!(list_body_error(b"[{"), plan_error_text(&PlanError::BadList));
+        // And the list itself refuses it without a panic.
+        assert_eq!(parse_releases("<html><body>Log in</body></html>"), Err(PlanError::BadList));
+        // A truncated list is an error too.
+        let full = format!("[{}]", release_json("2026.12.21", false, false, true, false));
+        assert_eq!(parse_releases(&full[..full.len() / 2]), Err(PlanError::BadList));
+        assert_eq!(parse_releases(""), Err(PlanError::BadList));
+        assert_eq!(parse_releases("{\"message\":\"Not Found\"}"), Err(PlanError::BadList));
+    }
+
+    #[test]
+    fn final_hosts() {
+        assert!(allowed_final_host(true, "api.github.com"));
+        assert!(allowed_final_host(true, "API.GitHub.com"));
+        assert!(!allowed_final_host(true, "github.com"));
+        assert!(!allowed_final_host(true, "login.hotel-wifi.example"));
+        assert!(allowed_final_host(false, "github.com"));
+        assert!(allowed_final_host(false, "objects.githubusercontent.com"));
+        assert!(allowed_final_host(false, "release-assets.githubusercontent.com"));
+        assert!(!allowed_final_host(false, "githubusercontent.com.evil.example"));
+        assert!(!allowed_final_host(false, "evil-githubusercontent.com"));
+        assert!(!allowed_final_host(false, "api.github.com.portal"));
+        assert!(!allowed_final_host(false, ".githubusercontent.com"));
+        assert!(!allowed_final_host(false, "githubusercontent.com"));
+        assert!(allowed_final_host(false, "github-releases.githubusercontent.com"));
+        assert_eq!(https_host("https://api.github.com/repos/x"), Some("api.github.com"));
+        assert_eq!(https_host("HTTPS://github.com"), Some("github.com"));
+        assert_eq!(https_host("https://objects.githubusercontent.com:443/a?b"), Some("objects.githubusercontent.com"));
+        assert_eq!(https_host("https://github.com?x=1"), Some("github.com"));
+        assert_eq!(https_host("http://github.com/x"), None);
+        assert_eq!(https_host("https://user@evil.example/x"), None);
+        assert_eq!(https_host("https:///x"), None);
+        assert_eq!(https_host("https:"), None);
+        assert_eq!(https_host("https://\u{e9}t\u{e9}.example/"), Some("\u{e9}t\u{e9}.example"));
+    }
+
+    #[test]
+    fn error_codes_have_words() {
+        assert!(net_error_text(12007).contains("offline"));
+        assert!(net_error_text(12002).contains("in time"));
+        assert!(net_error_text(12175).contains("secure"));
+        assert!(net_error_text(12180).contains("proxy"));
+        assert!(net_error_text(0).contains("internet"));
+        assert!(net_error_text(u32::MAX).contains("internet"));
+    }
+
+    #[test]
+    fn hex_refuses_signs() {
+        let plus = format!("+{}", &HEX[1..]);
+        assert_eq!(parse_hex32(&plus), None);
+        assert_eq!(parse_hex32(&"+f".repeat(32)), None);
+        assert!(parse_hex32(HEX).is_some());
+        assert_eq!(parse_hex32(&"\u{e9}".repeat(32)), None);
     }
 
     #[test]

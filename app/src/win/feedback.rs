@@ -168,7 +168,15 @@ unsafe fn send(hwnd: HWND) {
     for h in [msg, mail] {
         SendMessageW(h, EM_SETREADONLY, 1, 0);
     }
-    std::thread::spawn(move || ANSWER.store(if post(&body) { SENT } else { FAILED }, Ordering::SeqCst));
+    // std::thread::spawn would panic (and, with panic = abort, end the app)
+    // if Windows can't make a thread; then the send just fails.
+    let started = std::thread::Builder::new()
+        .name("feedback".into())
+        .stack_size(128 * 1024)
+        .spawn(move || ANSWER.store(if post(&body) { SENT } else { FAILED }, Ordering::SeqCst));
+    if started.is_err() {
+        ANSWER.store(FAILED, Ordering::SeqCst);
+    }
     SetTimer(hwnd, TIMER, 150, None);
     InvalidateRect(hwnd, std::ptr::null(), 0);
 }
@@ -254,12 +262,8 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                     Stage::Sent => DONE.with(|d| d.set(true)),
                     Stage::Sending => {}
                 },
-                IDCANCEL => {
-                    // Closing while a send is in flight would hide the answer.
-                    if STAGE.with(|s| s.get()) != Stage::Sending {
-                        DONE.with(|d| d.set(true));
-                    }
-                }
+                // Closing while a send is in flight would hide the answer.
+                IDCANCEL if STAGE.with(|s| s.get()) != Stage::Sending => DONE.with(|d| d.set(true)),
                 _ => {}
             }
             0

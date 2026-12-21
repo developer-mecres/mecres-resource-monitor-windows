@@ -20,7 +20,7 @@ use std::time::Duration;
 
 use monitor_core::settings::{DisplayMode, Settings};
 use monitor_core::telemetry::{Event, Value};
-use monitor_core::wire::{self, CrashReport, Keys, Outcome, Queue};
+use monitor_core::wire::{self, Backoff, CrashReport, Keys, Outcome, Queue};
 use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, GENERIC_WRITE, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Networking::WinHttp::*;
 use windows_sys::Win32::Storage::FileSystem::{CreateFileW, WriteFile, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL};
@@ -53,6 +53,8 @@ fn keys() -> &'static Keys {
 enum Msg {
     Event(Event, u64),
     Enabled(bool),
+    /// The network came back or the PC woke: retry what is waiting soon.
+    NetworkBack,
     Quit(Sender<()>),
 }
 
@@ -181,6 +183,15 @@ pub fn settings_changed(cfg: &Settings, needs_consent: bool) {
     }
 }
 
+/// The network came back (or the PC woke from sleep): waiting events and
+/// crash reports are retried within half a minute instead of at the end of
+/// their backoff.
+pub fn network_back() {
+    if ENABLED.load(Ordering::Relaxed) {
+        send(Msg::NetworkBack);
+    }
+}
+
 /// Sends what is queued, waiting at most 2 seconds. Safe to call twice.
 pub fn shutdown() {
     track("session_ended", &[]);
@@ -198,8 +209,19 @@ pub fn shutdown() {
 fn run(rx: Receiver<Msg>, mut on: bool) {
     let mut q = Queue::new(now_secs());
     let mut usage = SelfUsage::new();
+    // Crash files waiting because the last try had no network.
+    let mut crashes = Backoff::new(wire::CRASH_RETRY_FIRST_SECS, wire::CRASH_RETRY_MAX_SECS);
+    let mut crashes_waiting = false;
+    let try_crashes = |b: &mut Backoff, waiting: &mut bool| {
+        *waiting = !send_crashes();
+        if *waiting {
+            b.failed(now_secs());
+        } else {
+            b.succeeded();
+        }
+    };
     if on {
-        send_crashes();
+        try_crashes(&mut crashes, &mut crashes_waiting);
     }
     loop {
         match rx.recv_timeout(Duration::from_secs(15)) {
@@ -210,15 +232,24 @@ fn run(rx: Receiver<Msg>, mut on: bool) {
             }
             Ok(Msg::Enabled(now_on)) => {
                 if now_on && !on {
-                    send_crashes();
+                    try_crashes(&mut crashes, &mut crashes_waiting);
                 }
                 if !now_on {
                     forget(&mut q);
+                    crashes_waiting = false;
+                    crashes.succeeded();
                 }
                 on = now_on;
             }
+            Ok(Msg::NetworkBack) => {
+                let now = now_secs();
+                q.retry_soon(now);
+                crashes.soon(now);
+            }
             Ok(Msg::Quit(ack)) => {
-                if on {
+                // One last send, only if sending was working: quitting while
+                // offline doesn't wait on a send that will fail.
+                if on && q.send_at_quit() {
                     send_batch(&mut q, QUIT_WAIT);
                 }
                 let _ = ack.send(());
@@ -235,6 +266,9 @@ fn run(rx: Receiver<Msg>, mut on: bool) {
         }
         if on && q.due(now) {
             send_batch(&mut q, Duration::from_secs(15));
+        }
+        if on && crashes_waiting && crashes.ready(now) {
+            try_crashes(&mut crashes, &mut crashes_waiting);
         }
     }
 }
@@ -272,7 +306,12 @@ fn send_batch(q: &mut Queue, timeout: Duration) {
         q.clear();
         return;
     };
-    let Some(id) = install_id() else { return };
+    let Some(id) = install_id() else {
+        // The data folder can't be written: wait like a failed send rather
+        // than trying to write the id file again on every message.
+        q.failed(now_secs());
+        return;
+    };
     let batch = q.take_batch(now_secs());
     if batch.is_empty() {
         return;
@@ -281,19 +320,31 @@ fn send_batch(q: &mut Queue, timeout: Duration) {
     let body = wire::posthog_batch(key, &common, &batch);
     let status = post(&keys().posthog_host, "/batch/", &["Content-Type: application/json"], body.as_bytes(), timeout);
     if wire::outcome(status) == Outcome::Retry {
+        // Offline, timed out, 429 or 5xx: keep it and wait 1 min, 2, 4...
         q.put_back(batch);
+        q.failed(now_secs());
+    } else {
+        q.sent();
     }
 }
 
-fn send_crashes() {
-    let Some(d) = crash_dir() else { return };
-    let Ok(rd) = fs::read_dir(&d) else { return };
+/// Sends waiting crash files. False when some are left for a later try
+/// because there was no answer (offline) or the server asked to wait.
+fn send_crashes() -> bool {
+    let Some(d) = crash_dir() else { return true };
+    let Ok(rd) = fs::read_dir(&d) else { return true };
     let now = now_secs();
     let files: Vec<(String, u64)> = rd
         .flatten()
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
-            let at = e.metadata().ok()?.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+            let meta = e.metadata().ok()?;
+            if !meta.is_file() || meta.len() > wire::CRASH_FILE_MAX_BYTES {
+                // Not one the app wrote: never read into memory or retried.
+                let _ = fs::remove_file(e.path());
+                return None;
+            }
+            let at = meta.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
             Some((name, at))
         })
         .collect();
@@ -301,7 +352,7 @@ fn send_crashes() {
     for name in &gone {
         let _ = fs::remove_file(d.join(name));
     }
-    let Some(dsn) = keys().sentry.as_ref() else { return };
+    let Some(dsn) = keys().sentry.as_ref() else { return true };
     for (name, _) in files.iter().filter(|(n, _)| !gone.contains(n)) {
         let path = d.join(name);
         let Some(report) = fs::read_to_string(&path).ok().and_then(|t| CrashReport::from_json(&t)) else {
@@ -315,9 +366,10 @@ fn send_crashes() {
             Outcome::Sent | Outcome::Drop => {
                 let _ = fs::remove_file(&path);
             }
-            Outcome::Retry => return, // Offline: try them all next launch.
+            Outcome::Retry => return false, // Offline: kept, tried again with backoff.
         }
     }
+    true
 }
 
 /// HTTPS POST to `host` (no scheme). Returns the HTTP status, or None when
