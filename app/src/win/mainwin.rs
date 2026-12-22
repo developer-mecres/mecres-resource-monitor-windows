@@ -112,6 +112,7 @@ pub const ID_MEMSPIKE: i32 = 419;
 pub const ID_CPUSPIKE: i32 = 420;
 pub const ID_SHARE: i32 = 430;
 pub const ID_EDIT_FILE: i32 = 440;
+pub const ID_PAUSE_ALERTS: i32 = 445;
 pub const ID_OPEN_DISKS: i32 = 441;
 pub const ID_SHOW_GPU: i32 = 442;
 pub const ID_SHOW_TEMP: i32 = 443;
@@ -125,11 +126,10 @@ pub const ID_SOURCE: i32 = 453;
 const ID_ABOUT_VERSION: i32 = 454;
 const ID_ABOUT_SCAN: i32 = 455;
 pub const ID_SUPPORT: i32 = 460;
+pub const ID_TICKETS_BTN: i32 = 465;
 pub const ID_FEEDBACK: i32 = 461;
 pub const ID_LIKE: i32 = 462;
 pub const ID_DISLIKE: i32 = 463;
-const ID_RATE_TEXT: i32 = 464;
-pub const ID_SHARE_DETAILS: i32 = 467;
 
 pub const METRICS: [Metric; 6] = [Metric::Cpu, Metric::Ram, Metric::Net, Metric::Disk, Metric::Gpu, Metric::Temp];
 pub const OPACITIES: [u32; 4] = [100, 85, 70, 50];
@@ -332,6 +332,7 @@ fn layout_table() -> Layout {
     b.check_with(ID_SHOW_TEMP, "Show temperature", ID_TEMP_NOTE, TEMP_OFF_NOTE);
     b.head("Alerts");
     b.check(ID_NOTIFY, "Show Windows notifications", "When a limit below is crossed");
+    b.button(ID_PAUSE_ALERTS, "Pause", "Pause alerts", "No notifications for 1 hour", 100);
     b.number(ID_MEM_ON, "Alert me when memory use goes above", ID_MEM_LIMIT, "%");
     b.number(ID_CPU_ON, "Alert me when CPU use stays above", ID_CPU_LIMIT, "% for 1 minute");
     b.number(ID_DISK_ON, "Alert me when a drive is fuller than", ID_DISK_LIMIT, "%");
@@ -358,15 +359,14 @@ fn layout_table() -> Layout {
     b.page(P_HELP);
     b.head("Get help");
     b.button(ID_SUPPORT, "Contact support", "Send a support request", "We reply by email.", 150);
+    b.button(ID_TICKETS_BTN, "My tickets", "Your support requests", "Replies from Mecres Support show here.", 170);
     b.button(ID_FEEDBACK, "Submit feedback", "Tell us what you think", "Ideas, bugs, anything you'd change.", 150);
     b.head("How is Mecres Resource Monitor working for you?");
-    b.card(150);
+    b.card(52);
     let y = b.y;
-    b.sp(Kind::Button, ID_LIKE, "😊 Happy", 16, y + 16, 110, 34);
-    b.sp(Kind::Button, ID_DISLIKE, "😠 Angry", 136, y + 16, 140, 34);
-    b.sp(Kind::Label, ID_RATE_TEXT, "", 16, y + 62, -1, 40);
-    b.sp(Kind::Button, ID_SHARE_DETAILS, "Share details", 16, y + 106, 140, 32);
-    b.y += 154;
+    b.sp(Kind::Button, ID_LIKE, "Happy", 12, y + 10, 96, 32);
+    b.sp(Kind::Button, ID_DISLIKE, "Angry", 116, y + 10, 96, 32);
+    b.y += 56;
 
     b.page(P_ABOUT);
     b.card(96);
@@ -559,6 +559,8 @@ pub struct Ui {
     /// Folder rows: Some(name) for a folder that can be opened.
     folder_rows: Vec<Option<String>>,
     folder_up_shown: bool,
+    /// The Pause alerts button reads "Resume".
+    paused_shown: bool,
     folders_shown: bool,
     /// The folder the list shows, to keep its scroll while it refreshes.
     shown_path: String,
@@ -694,6 +696,7 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             cpu_rows: Vec::new(),
             folder_rows: Vec::new(),
             folder_up_shown: false,
+            paused_shown: false,
             folders_shown: false,
             shown_path: String::new(),
         };
@@ -702,7 +705,6 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         ui.apply_fonts();
         ui.set_text(ID_ABOUT_VERSION, version_text);
         ui.set_text(ID_ABOUT_SCAN, scan_text);
-        ui.show_share_details(false);
         ui.show_folders(None, "Click a drive to see its folders, largest first.");
         ui.set_page(P_OVERVIEW);
         OPEN.with(|o| o.set(hwnd));
@@ -857,6 +859,20 @@ impl Ui {
         }
     }
 
+    /// Help: the My tickets button, with how many replies are waiting.
+    /// Settings > Alerts: the button says what pressing it does.
+    pub fn set_paused(&mut self, paused: bool) {
+        if paused != self.paused_shown {
+            self.paused_shown = paused;
+            self.set_text(ID_PAUSE_ALERTS, if paused { "Resume" } else { "Pause" });
+        }
+    }
+
+    pub fn set_tickets_label(&self, unread: usize) {
+        let text = if unread > 0 { format!("My tickets ({unread} new)") } else { "My tickets".to_string() };
+        self.set_text(ID_TICKETS_BTN, &text);
+    }
+
     /// Settings > GPU and temperature: the grey line under each switch.
     pub fn set_sensor_notes(&self, gpu: &str, temp: &str) {
         self.set_text(ID_GPU_NOTE, gpu);
@@ -864,14 +880,7 @@ impl Ui {
     }
 
     fn visible_in_page(&self, c: &Ctl) -> bool {
-        if c.page != self.page {
-            return false;
-        }
-        if c.id == ID_SHARE_DETAILS {
-            // SAFETY: our control; user data bit 2 says "shown".
-            return unsafe { GetWindowLongPtrW(c.hwnd, GWLP_USERDATA) } & 4 != 0;
-        }
-        true
+        c.page == self.page
     }
 
     /// The controls of the list pages, with whether each shows now.
@@ -930,28 +939,6 @@ impl Ui {
         }
         self.layout();
         self.invalidate();
-    }
-
-    fn show_share_details(&self, on: bool) {
-        if let Some(h) = self.ctl(ID_SHARE_DETAILS) {
-            // SAFETY: our control; bit 0 (on a card) is kept.
-            unsafe {
-                let v = GetWindowLongPtrW(h, GWLP_USERDATA) & !4;
-                SetWindowLongPtrW(h, GWLP_USERDATA, v | if on { 4 } else { 0 });
-                ShowWindow(h, if on && self.page == P_HELP { SW_SHOW } else { SW_HIDE });
-            }
-        }
-    }
-
-    pub fn rated(&self, liked: bool) {
-        let text = if liked {
-            "Thank you for the feedback, and for your continued trust and support! If you're feeling generous, \
-             a review on TrustRadius or Capterra helps other people find us."
-        } else {
-            "We're sorry it isn't working well for you. Do you want to share more details? It helps us fix it."
-        };
-        self.set_text(ID_RATE_TEXT, text);
-        self.show_share_details(!liked);
     }
 
     pub fn invalidate(&self) {
@@ -2204,6 +2191,8 @@ unsafe extern "system" fn panel_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARA
             super::ui_event(super::UiEvent::ProcMenu(p.x, p.y));
             0
         }
+        // The two rating buttons get a coloured face.
+        WM_NOTIFY => rating_draw(lp, ID_LIKE, ID_DISLIKE).unwrap_or_else(|| DefWindowProcW(hwnd, msg, wp, lp)),
         WM_CTLCOLORSTATIC | WM_CTLCOLORBTN => {
             let dc = wp as HDC;
             let flags = GetWindowLongPtrW(lp as HWND, GWLP_USERDATA);

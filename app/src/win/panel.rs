@@ -31,8 +31,9 @@ const RULE: u32 = 0x00_4A_3E_38;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Kind {
-    /// The Mecres icon and the app's name (widget and strip only).
-    Heading,
+    /// The icon and the full name on two lines, at the bottom of the widget
+    /// and of the strip.
+    Brand,
     /// A thin line between CPU, memory, network and disk.
     Separator,
     /// A section's name, small and grey, with the value on the right.
@@ -62,6 +63,10 @@ impl Line {
     pub fn pair(kind: Kind, text: impl Into<String>, right: impl Into<String>, level: u8) -> Line {
         Line { text: text.into(), right: right.into(), level, kind, icon: None }
     }
+    /// The bottom bar of the widget and strip: "Mecres" over "Resource Monitor".
+    pub fn brand() -> Line {
+        Line::pair(Kind::Brand, "Mecres", "Resource Monitor", 0)
+    }
     /// The same icon as that screen in the main window's list.
     pub fn with_icon(mut self, page: usize) -> Line {
         self.icon = Some(page);
@@ -69,7 +74,7 @@ impl Line {
     }
     fn height(&self, d: i32) -> i32 {
         scale(match self.kind {
-            Kind::Heading => 34,
+            Kind::Brand => 40,
             Kind::Separator => 13,
             Kind::Label => 24,
             Kind::Text => 21,
@@ -471,7 +476,7 @@ unsafe fn paint(hwnd: HWND) {
         if super::panel_mode() == Some(DisplayMode::Taskbar) {
             paint_taskbar(mem, &lines, wd, ht, d);
         } else {
-            paint_rows(mem, &lines, wd, d);
+            paint_rows(mem, &lines, wd, ht, d);
         }
         BitBlt(hdc, 0, 0, wd, ht, mem, 0, 0, SRCCOPY);
         SelectObject(mem, old);
@@ -529,11 +534,11 @@ unsafe fn paint_taskbar(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
     DeleteObject(f);
 }
 
-/// The widget and the strip: a heading with the Mecres icon, then each
-/// part with a line between them. A value on the right is drawn first, so
+/// The widget and the strip: each part with a line between them, then the
+/// Mecres icon and name at the bottom (of the screen edge, on the strip). A value on the right is drawn first, so
 /// on a narrow strip it's a long name that gets cut, never a number.
-unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, d: i32) {
-    let fonts = [font(scale(15, d), 600), font(scale(12, d), 400), font(scale(14, d), 500), font(scale(12, d), 400)];
+unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
+    let fonts = [font(scale(15, d), 600), font(scale(12, d), 400), font(scale(14, d), 500), font(scale(12, d), 400), font(scale(13, d), 400)];
     let of = SelectObject(dc, fonts[2]);
     SetBkMode(dc, TRANSPARENT as i32);
     let pad = scale(12, d);
@@ -550,8 +555,10 @@ unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, d: i32) {
                 SelectObject(dc, op);
                 DeleteObject(p);
             }
-            Kind::Heading => {
-                let icon_px = scale(20, d);
+            Kind::Brand => {
+                // Pinned to the bottom edge when the window is taller (strip).
+                let y = y.max(ht - h - scale(8, d));
+                let icon_px = scale(26, d);
                 let icon = super::util::app_icon(icon_px, icon_px, false);
                 let mut left = pad;
                 if !icon.is_null() {
@@ -559,9 +566,12 @@ unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, d: i32) {
                     DestroyIcon(icon);
                     left += icon_px + scale(8, d);
                 }
-                SelectObject(dc, fonts[0]);
+                let mid = y + h / 2;
                 SetTextColor(dc, FG);
-                draw(dc, &l.text, RECT { left, ..r }, DT_LEFT | DT_END_ELLIPSIS);
+                SelectObject(dc, fonts[0]);
+                draw(dc, &l.text, RECT { left, top: mid - scale(18, d), right: r.right, bottom: mid }, DT_LEFT | DT_END_ELLIPSIS);
+                SelectObject(dc, fonts[4]);
+                draw(dc, &l.right, RECT { left, top: mid, right: r.right, bottom: mid + scale(18, d) }, DT_LEFT | DT_END_ELLIPSIS);
             }
             _ => {
                 let (f, normal) = match l.kind {

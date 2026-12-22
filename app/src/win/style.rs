@@ -1,8 +1,11 @@
 //! The mockup's look, in one place: colours, fonts and the drawing helpers
 //! that every painted screen uses (cards, graphs, bars, text).
 
-use windows_sys::Win32::Foundation::{POINT, RECT};
+use windows_sys::Win32::Foundation::{LPARAM, LRESULT, POINT, RECT};
 use windows_sys::Win32::Graphics::Gdi::*;
+use windows_sys::Win32::UI::Controls::{CDDS_PREPAINT, CDIS_DISABLED, CDIS_FOCUS, CDIS_HOT, CDIS_SELECTED, CDRF_SKIPDEFAULT, NMCUSTOMDRAW, NMHDR, NM_CUSTOMDRAW};
+use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowTextW, SendMessageW, UISF_HIDEFOCUS, WM_GETFONT, WM_QUERYUISTATE};
 
 use super::util::w;
 
@@ -269,6 +272,181 @@ impl Canvas {
         self.card(r, CARD, 0x00D1_D1D1, 1);
         self.text(self.body, TEXT, r, label, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     }
+}
+
+/// Themes a form's buttons from `WM_NOTIFY`: `primary` is filled with the
+/// accent, any other is white with an accent outline. They stay ordinary push
+/// buttons (custom draw), so Enter, Esc and Tab work as Windows does them.
+/// None when the notification isn't a button being drawn.
+///
+/// # Safety
+/// `lp` must be the lParam of a `WM_NOTIFY`, and the sender's controls that
+/// ask for custom draw must be buttons.
+pub unsafe fn button_draw(lp: LPARAM, primary: i32) -> Option<LRESULT> {
+    let n = &*(lp as *const NMHDR);
+    if n.code != NM_CUSTOMDRAW {
+        return None;
+    }
+    let cd = &*(lp as *const NMCUSTOMDRAW);
+    if cd.dwDrawStage != CDDS_PREPAINT {
+        return None;
+    }
+    let (h, dc, r) = (n.hwndFrom, cd.hdc, cd.rc);
+    let d = GetDpiForWindow(h).max(96) as i32;
+    let s = |v: i32| (v * d / 96).max(1);
+    let main = n.idFrom as i32 == primary;
+    let off = cd.uItemState & CDIS_DISABLED != 0;
+    let down = cd.uItemState & CDIS_SELECTED != 0;
+    let hot = cd.uItemState & CDIS_HOT != 0;
+    // Darker than the accent: the same hue at 85% and 72%.
+    let shade = |pct: u32| [0, 8, 16].iter().fold(0, |c, &b| c | ((((ACCENT >> b) & 0xFF) * pct / 100) << b));
+    let (fill, edge, ink) = match (main, off) {
+        (true, true) => (tint(ACCENT, 0.4), tint(ACCENT, 0.4), CARD),
+        (true, false) => {
+            let c = if down { shade(72) } else if hot { shade(85) } else { ACCENT };
+            (c, c, CARD)
+        }
+        (false, true) => (CARD, BORDER, tint(MUTED, 0.5)),
+        (false, false) => {
+            let c = if down { tint(ACCENT, 0.2) } else if hot { tint(ACCENT, 0.08) } else { CARD };
+            (c, ACCENT, ACCENT)
+        }
+    };
+    // The corners outside the rounded shape show the window behind.
+    let back = CreateSolidBrush(PANEL);
+    FillRect(dc, &r, back);
+    DeleteObject(back);
+    let outline = |r: RECT, fill: HGDIOBJ, edge: u32, radius: i32| {
+        let p = CreatePen(PS_SOLID, s(1), edge);
+        let ob = SelectObject(dc, fill);
+        let op = SelectObject(dc, p);
+        RoundRect(dc, r.left, r.top, r.right, r.bottom, radius, radius);
+        SelectObject(dc, ob);
+        SelectObject(dc, op);
+        DeleteObject(p);
+    };
+    let b = CreateSolidBrush(fill);
+    outline(r, b, edge, s(8));
+    DeleteObject(b);
+    // The focus ring, hidden until the keyboard is used, like Windows' own.
+    if cd.uItemState & CDIS_FOCUS != 0 && SendMessageW(h, WM_QUERYUISTATE, 0, 0) as u32 & UISF_HIDEFOCUS == 0 {
+        let inner = RECT { left: r.left + s(3), top: r.top + s(3), right: r.right - s(3), bottom: r.bottom - s(3) };
+        outline(inner, GetStockObject(NULL_BRUSH), ink, s(5));
+    }
+    let mut text = [0u16; 64];
+    let len = GetWindowTextW(h, text.as_mut_ptr(), text.len() as i32);
+    if len > 0 {
+        let of = SelectObject(dc, SendMessageW(h, WM_GETFONT, 0, 0) as HGDIOBJ);
+        SetBkMode(dc, TRANSPARENT as i32);
+        SetTextColor(dc, ink);
+        let mut tr = r;
+        DrawTextW(dc, text.as_mut_ptr(), len, &mut tr, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+        SelectObject(dc, of);
+    }
+    Some(CDRF_SKIPDEFAULT as LRESULT)
+}
+
+/// A round coloured face: a yellow smile or a red scowl. Drawn four times too
+/// big and scaled down, so the edges are smooth.
+///
+/// # Safety
+/// `dc` must be a valid device context.
+pub unsafe fn mood_icon(dc: HDC, x: i32, y: i32, size: i32, happy: bool, back: u32) {
+    let big = size * 4;
+    let mem = CreateCompatibleDC(dc);
+    let bmp = CreateCompatibleBitmap(dc, big, big);
+    let old = SelectObject(mem, bmp);
+    let at = |v: i32| v * big / 32;
+    let fill = |color: u32, r: [i32; 4], round: bool| {
+        let b = CreateSolidBrush(color);
+        let ob = SelectObject(mem, b);
+        let op = SelectObject(mem, GetStockObject(NULL_PEN));
+        if round {
+            Ellipse(mem, at(r[0]), at(r[1]), at(r[2]), at(r[3]));
+        } else {
+            Rectangle(mem, at(r[0]), at(r[1]), at(r[2]), at(r[3]));
+        }
+        SelectObject(mem, ob);
+        SelectObject(mem, op);
+        DeleteObject(b);
+    };
+    fill(back, [0, 0, 33, 33], false);
+    // BGR: #ffc83d for happy, #f0553a for angry, #3a2a12 for the features.
+    fill(if happy { 0x003D_C8FF } else { 0x003A_55F0 }, [1, 1, 31, 31], true);
+    const INK: u32 = 0x0012_2A3A;
+    fill(INK, [9, 11, 13, 17], true);
+    fill(INK, [19, 11, 23, 17], true);
+    let pen = CreatePen(PS_SOLID, at(2), INK);
+    let op = SelectObject(mem, pen);
+    let line = |a: [i32; 4]| {
+        MoveToEx(mem, at(a[0]), at(a[1]), std::ptr::null_mut());
+        LineTo(mem, at(a[2]), at(a[3]));
+    };
+    if happy {
+        // The lower part of a circle, drawn anticlockwise from left to right.
+        Arc(mem, at(7), at(8), at(25), at(26), at(8), at(20), at(24), at(20));
+    } else {
+        Arc(mem, at(9), at(21), at(23), at(33), at(22), at(23), at(10), at(23));
+        line([7, 7, 13, 11]);
+        line([25, 7, 19, 11]);
+    }
+    SelectObject(mem, op);
+    DeleteObject(pen);
+    SetStretchBltMode(dc, HALFTONE);
+    SetBrushOrgEx(dc, 0, 0, std::ptr::null_mut());
+    StretchBlt(dc, x, y, size, size, mem, 0, 0, big, big, SRCCOPY);
+    SelectObject(mem, old);
+    DeleteObject(bmp);
+    DeleteDC(mem);
+}
+
+/// Draws the two rating buttons: a face and its word in a small outlined
+/// button. None for any other notification.
+///
+/// # Safety
+/// `lp` must be the lParam of a `WM_NOTIFY`.
+pub unsafe fn rating_draw(lp: LPARAM, happy: i32, angry: i32) -> Option<LRESULT> {
+    let n = &*(lp as *const NMHDR);
+    let id = n.idFrom as i32;
+    if n.code != NM_CUSTOMDRAW || (id != happy && id != angry) {
+        return None;
+    }
+    let cd = &*(lp as *const NMCUSTOMDRAW);
+    if cd.dwDrawStage != CDDS_PREPAINT {
+        return None;
+    }
+    let (h, dc, r) = (n.hwndFrom, cd.hdc, cd.rc);
+    let d = GetDpiForWindow(h).max(96) as i32;
+    let s = |v: i32| (v * d / 96).max(1);
+    let hot = cd.uItemState & (CDIS_HOT | CDIS_SELECTED) != 0;
+    let fill = if hot { tint(ACCENT, 0.10) } else { CARD };
+    let back = CreateSolidBrush(CARD);
+    FillRect(dc, &r, back);
+    DeleteObject(back);
+    let b = CreateSolidBrush(fill);
+    let p = CreatePen(PS_SOLID, s(1), if hot { ACCENT } else { BORDER });
+    let ob = SelectObject(dc, b);
+    let op = SelectObject(dc, p);
+    RoundRect(dc, r.left, r.top, r.right, r.bottom, s(8), s(8));
+    SelectObject(dc, ob);
+    SelectObject(dc, op);
+    DeleteObject(b);
+    DeleteObject(p);
+    let size = s(20);
+    mood_icon(dc, r.left + s(10), (r.top + r.bottom - size) / 2, size, id == happy, fill);
+    let mut text = [0u16; 16];
+    let len = GetWindowTextW(h, text.as_mut_ptr(), text.len() as i32);
+    let of = SelectObject(dc, SendMessageW(h, WM_GETFONT, 0, 0) as HGDIOBJ);
+    SetBkMode(dc, TRANSPARENT as i32);
+    SetTextColor(dc, TEXT);
+    let mut tr = RECT { left: r.left + s(36), ..r };
+    DrawTextW(dc, text.as_mut_ptr(), len, &mut tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    SelectObject(dc, of);
+    if cd.uItemState & CDIS_FOCUS != 0 && SendMessageW(h, WM_QUERYUISTATE, 0, 0) as u32 & UISF_HIDEFOCUS == 0 {
+        let inner = RECT { left: r.left + s(3), top: r.top + s(3), right: r.right - s(3), bottom: r.bottom - s(3) };
+        DrawFocusRect(dc, &inner);
+    }
+    Some(CDRF_SKIPDEFAULT as LRESULT)
 }
 
 /// Loads a DLL from System32 only, never from the exe's folder, so a DLL

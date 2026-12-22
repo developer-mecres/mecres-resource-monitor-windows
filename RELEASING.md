@@ -20,7 +20,9 @@
 
 ## What you do to release
 
-1. Make sure `main` is green.
+1. Make sure `main` is green. On an up-to-date Windows 11 PC, run
+   `scripts/update-windows-process-list.ps1` (it adds new Windows program
+   names to the offline list), and commit the change if there is one.
 2. Tag the commit and push the tag:
    `git tag v2026.12.21` then `git push origin v2026.12.21`
    (a second build the same day: `v2026.12.21.2`). The version comes from

@@ -5,12 +5,17 @@
 //! helpers become one row, an app's service (running as SYSTEM) and its
 //! user part become one row, and everything Windows runs for itself becomes
 //! one "Windows operating system" row. CPU lists every process on its own.
+//! What counts as Windows is decided by signature and folder (see `origin`),
+//! so other companies' services and drivers get rows of their own.
 //!
 //! Everything here is pure; the Windows layer reads the processes and does
 //! the ending. Process names and paths are shown on screen only: they are
 //! never logged or sent.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+use crate::origin::{self, Facts, Signer};
 
 /// One process at one moment, as the Windows layer read it.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -21,8 +26,13 @@ pub struct Proc {
     pub ppid: u32,
     /// "chrome.exe".
     pub name: String,
-    /// The exe's full path. None for protected processes we can't open.
+    /// The exe's full path. None for the few that have no file (System,
+    /// Registry) or whose file Windows won't name.
     pub path: Option<String>,
+    /// Who signed the exe and whose it says it is. None until it's checked.
+    pub facts: Option<Arc<Facts>>,
+    /// For svchost.exe: the services' own files, when known.
+    pub hosted: Vec<Hosted>,
     /// When it started (any clock that only goes forward; Windows FILETIME).
     /// With the pid it tells one process from a later one that got its pid.
     pub created: Option<u64>,
@@ -32,9 +42,17 @@ pub struct Proc {
     pub mem: Option<u64>,
 }
 
+/// A service's file (its DLL) that a svchost.exe runs.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Hosted {
+    pub path: String,
+    /// None until it's checked.
+    pub facts: Option<Arc<Facts>>,
+}
+
 /// Folders that tell apps apart. `windows`: "C:\Windows". `programs`: the
 /// places apps install to (Program Files, Program Files (x86),
-/// %LOCALAPPDATA%\Programs, %LOCALAPPDATA%).
+/// %LOCALAPPDATA%\Programs, %LOCALAPPDATA%, %APPDATA%, %ProgramData%).
 #[derive(Debug, Clone, Default)]
 pub struct OsPaths {
     pub windows: String,
@@ -45,8 +63,38 @@ pub struct OsPaths {
 }
 
 impl OsPaths {
-    fn is_os_path(&self, path: &str) -> bool {
-        (!self.windows.is_empty() && is_under(path, &self.windows)) || self.os_dirs.iter().any(|d| is_under(path, d))
+    /// Whether a file here would be part of Windows if its signature says so:
+    /// only these files are worth checking.
+    pub fn claims_os(&self, path: &str) -> bool {
+        (!self.windows.is_empty() && is_under(path, &self.windows))
+            || self.os_dirs.iter().any(|d| is_under(path, d))
+            || self.package_of(path).is_some_and(|folder| folder.to_lowercase().ends_with(origin::WINDOWS_PACKAGES))
+    }
+
+    /// The Store package folder an exe under Program Files\WindowsApps is in.
+    /// Users can't write there.
+    fn package_of<'a>(&self, path: &'a str) -> Option<&'a str> {
+        self.programs.iter().filter(|b| is_under(path, b)).find_map(|b| {
+            let (parts, base) = (segs(path), segs(b));
+            let n = base.len();
+            let installed = base.last()?.to_lowercase().starts_with("program files");
+            (installed && parts.len() > n + 2 && parts[n].eq_ignore_ascii_case("windowsapps")).then(|| parts[n + 1])
+        })
+    }
+
+    /// Whether the file is somewhere only Windows and administrators can put
+    /// files, and not among other companies' drivers.
+    fn is_protected(&self, path: &str) -> bool {
+        if !self.claims_os(path) {
+            return false;
+        }
+        let rel = self.in_windows(path);
+        !rel.is_some_and(|r| origin::is_loose(&r) || r.to_lowercase().starts_with("system32\\driverstore\\"))
+    }
+
+    /// The path below the Windows folder.
+    fn in_windows(&self, path: &str) -> Option<String> {
+        (!self.windows.is_empty() && is_under(path, &self.windows)).then(|| segs(path)[segs(&self.windows).len()..].join("\\"))
     }
 }
 
@@ -92,48 +140,74 @@ const UMBRELLAS: [&str; 14] = [
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Owner {
     Os,
-    /// The app's key: its install folder, lower case.
+    /// The app's key: its install folder, Store package or maker, lower case.
     App(String),
 }
 
+fn parts(p: &str) -> impl Iterator<Item = &str> {
+    p.split(['\\', '/']).filter(|s| !s.is_empty())
+}
+
 fn segs(p: &str) -> Vec<&str> {
-    p.split(['\\', '/']).filter(|s| !s.is_empty()).collect()
+    parts(p).collect()
 }
 
 /// Whether `path` is inside `dir` (whole folder names, case ignored).
 pub fn is_under(path: &str, dir: &str) -> bool {
-    let a = segs(path);
-    let b = segs(dir);
-    !b.is_empty() && a.len() > b.len() && a.iter().zip(&b).all(|(x, y)| x.eq_ignore_ascii_case(y))
+    // Called many times for every process, so it makes no lists.
+    let mut a = parts(path);
+    let mut b = parts(dir).peekable();
+    b.peek().is_some() && b.all(|y| a.next().is_some_and(|x| x.eq_ignore_ascii_case(y))) && a.next().is_some()
 }
 
-/// The app folder of an exe outside Windows, as (key, display name).
+/// The app folder of an exe outside Windows, as (key, display name). The key
+/// leaves out which install place it's in, so the 32-bit and 64-bit parts of
+/// one app ("Program Files\Dell", "Program Files (x86)\Dell") share a row.
 fn app_folder(path: &str, paths: &OsPaths) -> (String, String) {
     let parts = segs(path);
-    let mut bases: Vec<&String> = paths.programs.iter().filter(|b| !segs(b).is_empty()).collect();
-    // The longest place first, so %LOCALAPPDATA%\Programs wins over %LOCALAPPDATA%.
-    bases.sort_by_key(|b| std::cmp::Reverse(segs(b).len()));
-    for b in bases {
-        if !is_under(path, b) {
-            continue;
-        }
-        let n = segs(b).len();
-        // parts[n] is the first folder under the base; the exe is the last part.
-        if parts.len() < n + 2 {
-            break; // The exe sits right in the base: use its folder below.
-        }
+    // The longest place wins: %LOCALAPPDATA%\Programs over %LOCALAPPDATA%.
+    let base = paths.programs.iter().filter(|b| is_under(path, b)).map(|b| segs(b).len()).max();
+    // parts[n] is the first folder under the base; the exe is the last part.
+    // An exe right in the base is named by its folder below.
+    if let Some(n) = base.filter(|n| parts.len() >= n + 2) {
         let mut take = n + 1;
         if UMBRELLAS.contains(&parts[n].to_lowercase().as_str()) && parts.len() >= n + 3 {
             take = n + 2;
+            // A Store app, or its data folder: the version is no part of it.
+            if let Some((key, name)) = origin::package(parts[n + 1]) {
+                return (format!("package:{key}"), name);
+            }
         }
-        let key = parts[..take].join("\\").to_lowercase();
-        return (key, parts[take - 1].to_string());
+        return (parts[n..take].join("\\").to_lowercase(), parts[take - 1].to_string());
     }
     // Anywhere else: the exe's own folder.
     let dir = &parts[..parts.len().saturating_sub(1)];
     let name = dir.last().copied().unwrap_or("");
     (dir.join("\\").to_lowercase(), name.to_string())
 }
+
+/// The row of a file in Windows' folders that isn't Windows' own (a driver's
+/// program, a vendor's service): its maker's, or else its own.
+fn maker(path: &str, facts: &Facts) -> (String, String) {
+    let name = match &facts.signer {
+        Some(Signer::Other(n)) if !n.is_empty() => n.as_str(),
+        _ => facts.company.as_str(),
+    };
+    let key = origin::company_key(name);
+    // Only Microsoft's signature makes a file Microsoft's, and this has none.
+    if key.is_empty() || origin::is_microsoft(name) {
+        return by_name(path);
+    }
+    (format!("{MAKER}{key}"), origin::company_label(name))
+}
+
+/// A row for one exe alone.
+fn by_name(path: &str) -> (String, String) {
+    let file = segs(path).last().copied().unwrap_or("");
+    (format!("exe:{}", path.to_lowercase()), exe_stem(file).to_string())
+}
+
+const MAKER: &str = "maker:";
 
 fn exe_stem(name: &str) -> &str {
     let n = name.len();
@@ -144,8 +218,24 @@ fn exe_stem(name: &str) -> &str {
     }
 }
 
-fn is_critical(p: &Proc) -> bool {
-    p.pid == 0 || p.pid == 4 || CRITICAL.contains(&p.name.to_lowercase().as_str())
+/// Windows' critical processes. A program elsewhere that merely calls itself
+/// lsass.exe is not one of them.
+fn is_critical(p: &Proc, paths: &OsPaths) -> bool {
+    p.pid == 0
+        || p.pid == 4
+        || (CRITICAL.contains(&p.name.to_lowercase().as_str()) && real_path(p).is_none_or(|x| paths.is_protected(x)))
+}
+
+fn real_path(p: &Proc) -> Option<&str> {
+    p.path.as_deref().filter(|x| parts(x).next().is_some())
+}
+
+/// A file with a Windows name in a Windows folder that couldn't be proven to
+/// be Windows' (say, a damaged signature catalogue). It isn't shown as
+/// Windows, but this app won't end it either.
+fn is_doubtful(p: &Proc, paths: &OsPaths) -> bool {
+    let unproven = !matches!(p.facts.as_deref().and_then(|f| f.signer.as_ref()), None | Some(Signer::Windows | Signer::Microsoft));
+    unproven && origin::is_known_name(&p.name) && real_path(p).is_some_and(|x| paths.is_protected(x))
 }
 
 /// Index of each process's parent, when the parent is still the process
@@ -168,68 +258,161 @@ fn parents(procs: &[Proc]) -> Vec<Option<usize>> {
         .collect()
 }
 
+/// Whose a process is by its own file, before looking at what started it.
+enum Own {
+    Os,
+    App(String, String),
+    /// Joins the app that started it; with no such app it's Windows (None)
+    /// or a row of its own.
+    Follow(Option<(String, String)>),
+}
+
+fn own(p: &Proc, paths: &OsPaths) -> Own {
+    let Some(path) = real_path(p) else {
+        // No file name at all, which only Windows' own kernel processes and
+        // now and then a protected one have. The name has to be known.
+        return if is_critical(p, paths) {
+            Own::Os
+        } else if origin::is_known_name(&p.name) {
+            Own::Follow(None)
+        } else {
+            Own::Follow(Some(by_name(&p.name)))
+        };
+    };
+    if !paths.claims_os(path) {
+        let (key, name) = app_folder(path, paths);
+        return Own::App(key, name);
+    }
+    let windows = |p: &Proc| {
+        if let Some((k, n)) = hosted_app(p, paths) {
+            Own::App(k, n)
+        } else if origin::never_an_apps(&p.name) || is_critical(p, paths) {
+            Own::Os
+        } else {
+            Own::Follow(None)
+        }
+    };
+    // Not checked yet: Windows until shown otherwise, for the moment it takes.
+    let Some(facts) = p.facts.as_deref() else { return windows(p) };
+    match &facts.signer {
+        None => windows(p),
+        Some(Signer::Windows | Signer::Microsoft) => {
+            if paths.in_windows(path).is_some_and(|r| origin::is_loose(&r)) {
+                // A copy of a Windows program somewhere anyone can write.
+                Own::Follow(Some(by_name(path)))
+            } else {
+                windows(p)
+            }
+        }
+        Some(Signer::Unknown) if paths.is_protected(path) && origin::is_known_name(&p.name) => windows(p),
+        Some(_) => {
+            let (key, name) = maker(path, facts);
+            Own::App(key, name)
+        }
+    }
+}
+
+/// The app whose service this svchost.exe runs: only when every service in
+/// it is that app's.
+fn hosted_app(p: &Proc, paths: &OsPaths) -> Option<(String, String)> {
+    if !p.name.eq_ignore_ascii_case("svchost.exe") {
+        return None;
+    }
+    let mut found: Option<(String, String)> = None;
+    for h in &p.hosted {
+        let app = if !paths.claims_os(&h.path) {
+            app_folder(&h.path, paths)
+        } else {
+            match h.facts.as_deref() {
+                Some(f) if !matches!(f.signer, None | Some(Signer::Windows | Signer::Microsoft | Signer::Unknown)) => maker(&h.path, f),
+                _ => return None,
+            }
+        };
+        if found.as_ref().is_some_and(|f| f.0 != app.0) {
+            return None;
+        }
+        found = Some(app);
+    }
+    found
+}
+
 /// Where each process belongs, in the same order as `procs`.
 ///
-/// - Windows' critical processes, and any exe under the Windows folder
-///   (svchost, dwm, explorer, RuntimeBroker...), are the OS. Explorer is
-///   part of Windows here, as it is in Task Manager's "Windows processes".
+/// - A file is Windows' when it's in Windows' folders and signed as part of
+///   Windows (or by Microsoft). Explorer is part of Windows here, as it is in
+///   Task Manager's "Windows processes".
+/// - Another company's file in those folders (a driver's service) belongs to
+///   that company: to its app when exactly one is running, else a row of its
+///   own.
+/// - A svchost.exe that runs only one app's services belongs to that app.
 /// - An exe elsewhere belongs to its install folder (see `app_folder`), so
 ///   an app's SYSTEM service and its user part share a row.
-/// - A Windows-folder helper started by an app (conhost, cmd) and a process
-///   whose path can't be read both join their parent's app; with no app
-///   parent they are the OS.
+/// - A Windows helper started by an app (conhost, cmd) and a process with no
+///   readable path join the app that started them.
 pub fn classify(procs: &[Proc], paths: &OsPaths) -> Vec<Owner> {
-    #[derive(Clone)]
-    enum Own {
-        Final(Owner),
-        /// Under the Windows folder, or no path: follow the parent.
-        Follow,
-    }
-    let base: Vec<Own> = procs
-        .iter()
-        .map(|p| {
-            if is_critical(p) {
-                return Own::Final(Owner::Os);
+    resolve(procs, paths).0
+}
+
+/// `classify`, and each app's name by its key.
+fn resolve(procs: &[Proc], paths: &OsPaths) -> (Vec<Owner>, HashMap<String, String>) {
+    let mut base: Vec<Own> = procs.iter().map(|p| own(p, paths)).collect();
+
+    // A maker's lone services join its app, when only one app is its.
+    let mut by_maker: HashMap<String, HashSet<String>> = HashMap::new();
+    let mut names: HashMap<String, String> = HashMap::new();
+    for (p, o) in procs.iter().zip(&base) {
+        if let (Own::App(key, name), Some(f)) = (o, p.facts.as_deref()) {
+            let company = origin::company_key(&f.company);
+            if !key.starts_with(MAKER) && !key.starts_with("exe:") && !company.is_empty() {
+                by_maker.entry(company).or_default().insert(key.clone());
+                names.insert(key.clone(), name.clone());
             }
-            match &p.path {
-                Some(path) if paths.is_os_path(path) => Own::Follow,
-                Some(path) if !segs(path).is_empty() => Own::Final(Owner::App(app_folder(path, paths).0)),
-                _ => Own::Follow,
+        }
+    }
+    for o in &mut base {
+        let Own::App(key, _) = o else { continue };
+        let Some(apps) = key.strip_prefix(MAKER).and_then(|c| by_maker.get(c)) else { continue };
+        if let (1, Some(app)) = (apps.len(), apps.iter().next()) {
+            *o = Own::App(app.clone(), names[app].clone());
+        }
+    }
+
+    let mut names: HashMap<String, String> = HashMap::new();
+    let parent = parents(procs);
+    let owners = (0..procs.len())
+        .map(|start| {
+            // Walk up to the first app; Windows, a missing parent or a loop
+            // (pid reuse can make one) ends the walk.
+            let mut seen = HashSet::new();
+            let mut i = start;
+            let app = loop {
+                match &base[i] {
+                    Own::App(k, n) => break Some((k, n)),
+                    Own::Os => break None,
+                    Own::Follow(_) => {}
+                }
+                if !seen.insert(i) {
+                    break None;
+                }
+                match parent[i] {
+                    Some(j) => i = j,
+                    None => break None,
+                }
+            };
+            let app = app.or(match &base[start] {
+                Own::Follow(Some((k, n))) => Some((k, n)),
+                _ => None,
+            });
+            match app {
+                Some((k, n)) => {
+                    names.entry(k.clone()).or_insert_with(|| n.clone());
+                    Owner::App(k.clone())
+                }
+                None => Owner::Os,
             }
         })
         .collect();
-    let parent = parents(procs);
-    let mut done: Vec<Option<Owner>> = vec![None; procs.len()];
-    for start in 0..procs.len() {
-        if done[start].is_some() {
-            continue;
-        }
-        // Walk up until an owner is known; a loop (pid reuse can make one)
-        // or a missing parent ends the walk as the OS.
-        let mut chain = Vec::new();
-        let mut seen = HashSet::new();
-        let mut i = start;
-        let owner = loop {
-            if let Some(o) = &done[i] {
-                break o.clone();
-            }
-            if !seen.insert(i) {
-                break Owner::Os;
-            }
-            chain.push(i);
-            if let Own::Final(o) = &base[i] {
-                break o.clone();
-            }
-            match parent[i] {
-                Some(j) => i = j,
-                None => break Owner::Os,
-            }
-        };
-        for c in chain {
-            done[c] = Some(owner.clone());
-        }
-    }
-    done.into_iter().map(|o| o.unwrap_or(Owner::Os)).collect()
+    (owners, names)
 }
 
 /// One process in a group.
@@ -256,10 +439,9 @@ pub struct Group {
 
 /// The Memory list: apps by memory, biggest first.
 pub fn group_memory(procs: &[Proc], paths: &OsPaths) -> Vec<Group> {
-    let owners = classify(procs, paths);
+    let (owners, names) = resolve(procs, paths);
     let mut groups: Vec<Group> = Vec::new();
     let mut at: HashMap<String, usize> = HashMap::new();
-    let mut folder_name: HashMap<String, String> = HashMap::new();
     for (p, o) in procs.iter().zip(&owners) {
         if p.pid == 0 {
             continue; // Idle time, not a program.
@@ -268,14 +450,6 @@ pub fn group_memory(procs: &[Proc], paths: &OsPaths) -> Vec<Group> {
             Owner::Os => ("os".to_string(), true),
             Owner::App(k) => (format!("app:{k}"), false),
         };
-        if !os && !folder_name.contains_key(&key) {
-            if let Some(path) = &p.path {
-                let (k, name) = app_folder(path, paths);
-                if format!("app:{k}") == key {
-                    folder_name.insert(key.clone(), name);
-                }
-            }
-        }
         let i = *at.entry(key.clone()).or_insert_with(|| {
             groups.push(Group { key: key.clone(), label: String::new(), os, members: Vec::new(), mem: 0 });
             groups.len() - 1
@@ -291,8 +465,10 @@ pub fn group_memory(procs: &[Proc], paths: &OsPaths) -> Vec<Group> {
         } else {
             let first = g.members.first().map(|m| m.name.as_str()).unwrap_or("");
             let same = g.members.iter().all(|m| m.name.eq_ignore_ascii_case(first));
-            match (same, folder_name.get(&g.key)) {
-                (false, Some(f)) if !f.is_empty() => f.clone(),
+            let key = g.key.strip_prefix("app:").unwrap_or(&g.key);
+            match names.get(key) {
+                // A maker's row is always named after the maker: "RtkAudUService64" says little.
+                Some(f) if !f.is_empty() && (!same || key.starts_with(MAKER)) => f.clone(),
                 _ => exe_stem(first).to_string(),
             }
         };
@@ -483,7 +659,7 @@ pub fn plan(action: KillAction, roots: &[u32], procs: &[Proc], paths: &OsPaths, 
         if p.pid == self_pid {
             return Err(Refusal::Itself);
         }
-        if is_critical(p) || owners[i] == Owner::Os {
+        if is_critical(p, paths) || owners[i] == Owner::Os || is_doubtful(p, paths) {
             return Err(Refusal::Windows(p.name.clone()));
         }
     }
@@ -576,8 +752,14 @@ mod tests {
         }
     }
 
+    /// The process with its file checked.
+    fn signed(mut p: Proc, signer: Option<Signer>, company: &str) -> Proc {
+        p.facts = Some(Arc::new(Facts { signer, company: company.into() }));
+        p
+    }
+
     fn p(pid: u32, ppid: u32, name: &str, path: Option<&str>, mem: u64) -> Proc {
-        Proc { pid, ppid, name: name.into(), path: path.map(String::from), created: Some(pid as u64), cpu_secs: Some(0.0), mem: Some(mem) }
+        Proc { pid, ppid, name: name.into(), path: path.map(String::from), created: Some(pid as u64), cpu_secs: Some(0.0), mem: Some(mem), ..Default::default() }
     }
 
     fn os_base() -> Vec<Proc> {
@@ -692,7 +874,8 @@ mod tests {
         v.push(p(6002, 6001, "helper.exe", None, 0));
         // conhost under the Windows folder, started by the game: the game's.
         v.push(p(6003, 6000, "conhost.exe", Some("C:\\Windows\\System32\\conhost.exe"), 3));
-        // An unreadable process whose parent ended: Windows' row.
+        // An unreadable process whose parent ended and whose name isn't one of
+        // Windows': a row of its own.
         v.push(p(6100, 31337, "mystery.exe", None, 0));
         // cmd started from Explorer: Windows' row (Explorer is Windows).
         v.push(p(6200, 1000, "cmd.exe", Some("C:\\Windows\\System32\\cmd.exe"), 2));
@@ -702,8 +885,138 @@ mod tests {
         for want in [6000, 6001, 6002, 6003] {
             assert!(pids.contains(&want), "{want} in the game's row");
         }
-        assert_eq!(label_of(&g, 6100), OS_LABEL);
+        assert_eq!(label_of(&g, 6100), "mystery");
         assert_eq!(label_of(&g, 6200), OS_LABEL);
+    }
+
+    #[test]
+    fn vendors_in_windows_folders_are_not_windows() {
+        let store = "C:\\Windows\\System32\\DriverStore\\FileRepository";
+        let mut v = os_base();
+        let amd = |n: &str| format!("{store}\\u0203756.inf_amd64_da08\\B026419\\{n}");
+        v.push(signed(p(3000, 800, "atiesrxx.exe", Some(&amd("atiesrxx.exe")), 10), Some(Signer::Hardware), "AMD, Inc."));
+        v.push(signed(p(3001, 3000, "atieclxx.exe", Some(&amd("atieclxx.exe")), 10), Some(Signer::Hardware), "AMD"));
+        let rtk = format!("{store}\\realtekservice.inf\\RtkAudUService64.exe");
+        v.push(signed(p(3100, 800, "RtkAudUService64.exe", Some(&rtk), 5), Some(Signer::Hardware), "Realtek Semiconductor Corp."));
+        // Its own certificate says more than the version details.
+        v.push(signed(p(3200, 800, "agent.exe", Some("C:\\Windows\\LTSvc\\agent.exe"), 5), Some(Signer::Other("ConnectWise, LLC".into())), "Microsoft"));
+        // Unsigned, and claims to be Microsoft: named by its exe only.
+        v.push(signed(p(3300, 800, "odd.exe", Some("C:\\Windows\\System32\\odd.exe"), 5), Some(Signer::Unsigned), "Microsoft Corporation"));
+        // Windows' own driver program stays Windows'.
+        v.push(signed(p(3400, 800, "inbox.exe", Some(&format!("{store}\\inbox.inf\\inbox.exe")), 5), Some(Signer::Windows), "Microsoft Corporation"));
+        let g = group_memory(&v, &paths());
+        assert_eq!(label_of(&g, 3000), "AMD");
+        assert_eq!(label_of(&g, 3001), "AMD");
+        assert_eq!(label_of(&g, 3100), "Realtek Semiconductor");
+        assert_eq!(label_of(&g, 3200), "ConnectWise");
+        assert_eq!(label_of(&g, 3300), "odd");
+        assert_eq!(label_of(&g, 3400), OS_LABEL);
+        // They can be ended like any app; Windows itself still can't.
+        assert!(plan(KillAction::Kill, &[3100], &v, &paths(), 1).is_ok());
+        // With the maker's one app running, its driver services join it.
+        v.push(signed(p(3500, 1000, "Radeon.exe", Some("C:\\Program Files\\WindowsApps\\AMDInc.Radeon_10.2_x64__0a9344xs7nr4m\\Radeon.exe"), 50), None, "AMD, Inc."));
+        let g = group_memory(&v, &paths());
+        assert_eq!(label_of(&g, 3000), "Radeon");
+        assert_eq!(label_of(&g, 3500), "Radeon");
+        // Two apps of that maker: no telling which, so it keeps its own row.
+        v.push(signed(p(3501, 1000, "Ryzen.exe", Some("C:\\Program Files\\Ryzen Master\\Ryzen.exe"), 50), None, "AMD"));
+        assert_eq!(label_of(&group_memory(&v, &paths()), 3000), "AMD");
+    }
+
+    #[test]
+    fn a_windows_name_is_not_enough() {
+        let mut v = os_base();
+        // The right name in the wrong place.
+        v.push(p(3000, 1000, "svchost.exe", Some("C:\\Users\\arif\\AppData\\Roaming\\x\\svchost.exe"), 5));
+        v.push(p(3001, 1000, "lsass.exe", Some("D:\\x\\lsass.exe"), 5));
+        // The right name and folder, without Windows' signature.
+        v.push(signed(p(3002, 800, "svchost.exe", Some("C:\\Windows\\System32\\svchost.exe"), 5), Some(Signer::Unsigned), "Microsoft Corporation"));
+        // A signed copy in a folder anyone can write to.
+        v.push(signed(p(3003, 800, "cmd.exe", Some("C:\\Windows\\Temp\\cmd.exe"), 5), Some(Signer::Windows), "Microsoft Corporation"));
+        let o = classify(&v, &paths());
+        for (x, who) in v.iter().zip(&o).filter(|(x, _)| x.pid >= 3000) {
+            assert_ne!(*who, Owner::Os, "{} {:?}", x.name, x.path);
+        }
+        // The impostors can be ended; the doubtful file in System32 is left alone.
+        assert!(plan(KillAction::Kill, &[3001], &v, &paths(), 1).is_ok());
+        assert!(matches!(plan(KillAction::Kill, &[3002], &v, &paths(), 1), Err(Refusal::Windows(_))));
+    }
+
+    #[test]
+    fn files_windows_wont_let_us_check() {
+        let w = |n: &str| format!("C:\\Windows\\System32\\{n}");
+        let v = vec![
+            signed(p(10, 4, "svchost.exe", Some(&w("svchost.exe")), 1), Some(Signer::Unknown), ""),
+            signed(p(11, 4, "other.exe", Some(&w("other.exe")), 1), Some(Signer::Unknown), ""),
+            signed(p(12, 4, "svchost.exe", Some("C:\\Windows\\Temp\\svchost.exe"), 1), Some(Signer::Unknown), ""),
+        ];
+        let o = classify(&v, &paths());
+        assert_eq!(o[0], Owner::Os, "known name in a protected folder");
+        assert_ne!(o[1], Owner::Os);
+        assert_ne!(o[2], Owner::Os);
+    }
+
+    #[test]
+    fn service_hosts_belong_to_their_service() {
+        let host = |pid: u32, dlls: &[(&str, Option<Signer>)]| {
+            let mut x = signed(p(pid, 800, "svchost.exe", Some("C:\\Windows\\System32\\svchost.exe"), 5), Some(Signer::Windows), "Microsoft Corporation");
+            x.hosted = dlls
+                .iter()
+                .map(|(d, s)| Hosted { path: d.to_string(), facts: s.clone().map(|s| Arc::new(Facts { signer: Some(s), company: "Contoso".into() })) })
+                .collect();
+            x
+        };
+        let win = ("C:\\Windows\\System32\\dhcpcore.dll", Some(Signer::Windows));
+        let app = ("C:\\Program Files\\Contoso\\svc.dll", None);
+        let v = vec![
+            host(20, std::slice::from_ref(&win)),
+            host(21, std::slice::from_ref(&app)),
+            host(22, &[app.clone(), win.clone()]),
+            host(23, &[("C:\\Windows\\System32\\contoso.dll", Some(Signer::Hardware))]),
+            host(24, &[("C:\\Windows\\System32\\new.dll", None)]),
+            host(25, &[]),
+        ];
+        let o = classify(&v, &paths());
+        assert_eq!(o[1], Owner::App("contoso".into()));
+        assert_eq!(o[3], Owner::App("maker:contoso".into()));
+        for i in [0, 2, 4, 5] {
+            assert_eq!(o[i], Owner::Os, "{i}");
+        }
+    }
+
+    #[test]
+    fn one_app_in_two_install_places_and_store_apps() {
+        let mut v = os_base();
+        v.push(p(3000, 800, "Dell.TechHub.exe", Some("C:\\Program Files\\Dell\\TechHub\\Dell.TechHub.exe"), 5));
+        v.push(p(3001, 800, "ServiceShell.exe", Some("C:\\Program Files (x86)\\Dell\\UpdateService\\ServiceShell.exe"), 5));
+        let store = "C:\\Program Files\\WindowsApps\\Claude_19.3_x64__pzs8sxrjxfjjc\\app";
+        v.push(p(3100, 1000, "claude.exe", Some(&format!("{store}\\claude.exe")), 50));
+        v.push(p(3101, 800, "cowork-svc.exe", Some(&format!("{store}\\resources\\cowork-svc.exe")), 5));
+        v.push(p(3102, 1000, "host.exe", Some("C:\\Users\\arif\\AppData\\Local\\Packages\\Claude_pzs8sxrjxfjjc\\LocalCache\\host.exe"), 5));
+        // A Windows package counts as Windows only with Windows' signature.
+        let widgets = "C:\\Program Files\\WindowsApps\\MicrosoftWindows.Client.WebExperience_5_x64__cw5n1h2txyewy\\WidgetBoard.exe";
+        v.push(signed(p(3200, 800, "WidgetBoard.exe", Some(widgets), 5), Some(Signer::Windows), "Microsoft Corporation"));
+        v.push(signed(p(3201, 800, "WidgetBoard.exe", Some(widgets), 5), Some(Signer::Unsigned), ""));
+        let g = group_memory(&v, &paths());
+        assert_eq!(label_of(&g, 3000), "Dell");
+        assert_eq!(label_of(&g, 3001), "Dell");
+        for pid in [3100, 3101, 3102] {
+            assert_eq!(label_of(&g, pid), "Claude");
+        }
+        assert_eq!(label_of(&g, 3200), OS_LABEL);
+        assert_eq!(label_of(&g, 3201), "WidgetBoard");
+    }
+
+    #[test]
+    fn explorer_restarted_by_an_app_stays_windows() {
+        let mut v = os_base();
+        v.push(p(3000, 1000, "setup.exe", Some("C:\\Program Files\\Tool\\setup.exe"), 5));
+        v.push(p(3001, 3000, "explorer.exe", Some("C:\\Windows\\explorer.exe"), 5));
+        v.push(p(3002, 3001, "notepad.exe", Some("C:\\Windows\\System32\\notepad.exe"), 5));
+        let g = group_memory(&v, &paths());
+        assert_eq!(label_of(&g, 3001), OS_LABEL);
+        assert_eq!(label_of(&g, 3002), OS_LABEL);
+        assert!(matches!(plan(KillAction::Kill, &[3001], &v, &paths(), 1), Err(Refusal::Windows(_))));
     }
 
     #[test]
@@ -718,7 +1031,7 @@ mod tests {
         v.push(later);
         v.push(child);
         let g = group_memory(&v, &paths());
-        assert_eq!(label_of(&g, 7001), OS_LABEL);
+        assert_eq!(label_of(&g, 7001), "helper", "not the game's");
         let plan = plan(KillAction::KillTree, &[7000], &v, &paths(), 1);
         assert_eq!(plan.unwrap().iter().map(|t| t.pid).collect::<Vec<_>>(), vec![7000], "the helper isn't its child");
     }
@@ -733,10 +1046,8 @@ mod tests {
         let mut self_loop = p(8002, 8002, "c.exe", None, 1);
         self_loop.created = None;
         let v = vec![a, b, self_loop];
-        let o = classify(&v, &paths());
-        assert_eq!(o, vec![Owner::Os, Owner::Os, Owner::Os]);
         let g = group_memory(&v, &paths());
-        assert_eq!(g.len(), 1);
+        assert_eq!(g.len(), 3, "three unknown programs, each its own row");
         // A tree kill of a loop visits each once and stops.
         let mut app_a = v.clone();
         app_a[0].path = Some("D:\\x\\a.exe".into());

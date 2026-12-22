@@ -1,6 +1,7 @@
-//! The feedback form: a message, an optional email, Send. Sending is one
-//! HTTPS post to PostHog (EU) on a worker thread, so the window never
-//! freezes. Like the display choice it runs its own modal loop with no app
+//! The feedback form: a category, a message, an optional email, Send (support
+//! has its own form, `support`). Opened from "Send feedback" or by tapping
+//! Happy or Angry. Posts go to PostHog (EU) on a worker thread, so the window
+//! never freezes. Like the display choice it runs its own modal loop with no app
 //! state borrowed.
 
 use std::cell::{Cell, RefCell};
@@ -8,12 +9,12 @@ use std::sync::atomic::{AtomicU8, Ordering};
 
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::*;
-use windows_sys::Win32::Networking::WinHttp::*;
+use windows_sys::Win32::UI::Controls::NMHDR;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-use monitor_core::feedback::{self, Kind};
+use monitor_core::feedback::{self, Kind, Rating, Tap, Versions, CATEGORIES, DEFAULT_CATEGORY};
 
 use super::style::*;
 use super::util::w;
@@ -22,6 +23,13 @@ const CLASS: &str = "MecresResourceMonitorFeedback";
 const ID_MESSAGE: i32 = 100;
 const ID_EMAIL: i32 = 101;
 const ID_SEND: i32 = 102;
+/// The category buttons: this id and the five after it.
+const ID_CATEGORY: i32 = 110;
+const BM_GETCHECK: u32 = 0x00F0;
+const BM_SETCHECK: u32 = 0x00F1;
+/// The client size at 100%.
+const WIDTH: i32 = 520;
+const HEIGHT: i32 = 500;
 const TIMER: usize = 1;
 const EM_SETLIMITTEXT: u32 = 0x00C5;
 const EM_SETREADONLY: u32 = 0x00CF;
@@ -41,7 +49,10 @@ enum Stage {
 
 thread_local! {
     static STAGE: Cell<Stage> = const { Cell::new(Stage::Editing) };
-    static KIND: Cell<Kind> = const { Cell::new(Kind::Feedback) };
+    /// The Happy or Angry tap that opened the form, until it has been sent.
+    static TAP: RefCell<Tap> = RefCell::new(Tap::default());
+    static CHIPS: Cell<[HWND; 6]> = const { Cell::new([std::ptr::null_mut(); 6]) };
+    static PICKED_MOOD: Cell<Option<Rating>> = const { Cell::new(None) };
     static DONE: Cell<bool> = const { Cell::new(false) };
     static STATUS: RefCell<(String, u32)> = const { RefCell::new((String::new(), 0)) };
     static CTLS: Cell<[HWND; 4]> = const { Cell::new([std::ptr::null_mut(); 4]) }; // message, email, send, cancel
@@ -66,25 +77,26 @@ pub fn register_class(inst: HINSTANCE) {
 }
 
 /// Shows the form and waits until it is closed.
-pub fn ask(inst: HINSTANCE, owner: HWND, kind: Kind) {
-    KIND.with(|k| k.set(kind));
+pub fn ask(inst: HINSTANCE, owner: HWND, rating: Option<Rating>) {
+    TAP.with(|t| *t.borrow_mut() = Tap::new(rating));
+    PICKED_MOOD.with(|m| m.set(rating));
     STAGE.with(|s| s.set(Stage::Editing));
     DONE.with(|d| d.set(false));
     ANSWER.store(PENDING, Ordering::SeqCst);
     set_status("", MUTED);
     let class = w(CLASS);
-    let caption = w(if kind == Kind::Support { "Contact support" } else { "Send feedback" });
+    let caption = w("Send feedback");
     // SAFETY: standard window creation and a local modal loop.
     unsafe {
         let hwnd = CreateWindowExW(WS_EX_CONTROLPARENT | WS_EX_DLGMODALFRAME, class.as_ptr(), caption.as_ptr(),
             WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 0, 0, owner, std::ptr::null_mut(), inst, std::ptr::null());
         if hwnd.is_null() {
+            send_rating_alone();
             return;
         }
         let d = GetDpiForWindow(hwnd).max(96) as i32;
         let s = |v: i32| v * d / 96;
-        // The client area is 520 x 460 at 100%.
-        let mut frame = RECT { left: 0, top: 0, right: s(520), bottom: s(460) };
+        let mut frame = RECT { left: 0, top: 0, right: s(WIDTH), bottom: s(HEIGHT) };
         AdjustWindowRectEx(&mut frame, WS_CAPTION | WS_SYSMENU, 0, WS_EX_DLGMODALFRAME);
         let (ww, wh) = (frame.right - frame.left, frame.bottom - frame.top);
         let mut wa: RECT = std::mem::zeroed();
@@ -92,21 +104,7 @@ pub fn ask(inst: HINSTANCE, owner: HWND, kind: Kind) {
         SetWindowPos(hwnd, std::ptr::null_mut(), wa.left + (wa.right - wa.left - ww) / 2, wa.top + (wa.bottom - wa.top - wh) / 2, ww, wh, SWP_NOZORDER);
 
         let font = ui_font(d, 14, 400);
-        let make = |class: &str, text: &str, style: u32, ex: u32, id: i32, x: i32, y: i32, cx: i32, cy: i32| {
-            let c = w(class);
-            let t = w(text);
-            let h = CreateWindowExW(ex, c.as_ptr(), t.as_ptr(), WS_CHILD | WS_VISIBLE | style, s(x), s(y), s(cx), s(cy), hwnd, id as isize as _, inst, std::ptr::null());
-            SendMessageW(h, WM_SETFONT, font as WPARAM, 1);
-            h
-        };
-        let msg = make("EDIT", "", WS_TABSTOP | WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32, WS_EX_CLIENTEDGE, ID_MESSAGE, 24, 92, 472, 160);
-        let mail = make("EDIT", "", WS_TABSTOP | ES_AUTOHSCROLL as u32, WS_EX_CLIENTEDGE, ID_EMAIL, 24, 290, 472, 28);
-        let send = make("BUTTON", "Send", WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_SEND, 296, 408, 96, 32);
-        let cancel = make("BUTTON", "Cancel", WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 400, 408, 96, 32);
-        SendMessageW(msg, EM_SETLIMITTEXT, feedback::MAX_MESSAGE, 0);
-        SendMessageW(mail, EM_SETLIMITTEXT, feedback::MAX_EMAIL, 0);
-        CTLS.with(|c| c.set([msg, mail, send, cancel]));
-
+        let msg = controls(hwnd, inst, font, d);
         if !owner.is_null() {
             EnableWindow(owner, 0);
         }
@@ -134,13 +132,42 @@ pub fn ask(inst: HINSTANCE, owner: HWND, kind: Kind) {
         }
         DeleteObject(font);
     }
+    send_rating_alone();
+}
+
+/// Makes the form's controls; returns the message box, which gets the focus.
+unsafe fn controls(hwnd: HWND, inst: HINSTANCE, font: HFONT, d: i32) -> HWND {
+    let s = |v: i32| v * d / 96;
+    let make = |class: &str, text: &str, style: u32, ex: u32, id: i32, x: i32, y: i32, cx: i32, cy: i32| {
+        let c = w(class);
+        let t = w(text);
+        let h = CreateWindowExW(ex, c.as_ptr(), t.as_ptr(), WS_CHILD | WS_VISIBLE | style, s(x), s(y), s(cx), s(cy), hwnd, id as isize as _, inst, std::ptr::null());
+        SendMessageW(h, WM_SETFONT, font as WPARAM, 1);
+        h
+    };
+    let mut chips = [std::ptr::null_mut(); 6];
+    for (i, name) in CATEGORIES.iter().enumerate() {
+        let (col, row) = (i as i32 % 2, i as i32 / 2);
+        let style = (BS_AUTORADIOBUTTON | BS_PUSHLIKE) as u32 | WS_TABSTOP | if i == 0 { WS_GROUP } else { 0 };
+        chips[i] = make("BUTTON", name, style, 0, ID_CATEGORY + i as i32, 24 + col * 240, 104 + row * 32, 232, 28);
+    }
+    SendMessageW(chips[DEFAULT_CATEGORY], BM_SETCHECK, 1, 0);
+    CHIPS.with(|c| c.set(chips));
+    let msg = make("EDIT", "", WS_GROUP | WS_TABSTOP | WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32, WS_EX_CLIENTEDGE, ID_MESSAGE, 24, 228, 472, 96);
+    let mail = make("EDIT", "", WS_TABSTOP | ES_AUTOHSCROLL as u32, WS_EX_CLIENTEDGE, ID_EMAIL, 24, 356, 472, 28);
+    let send = make("BUTTON", "Send", WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_SEND, 296, 456, 96, 32);
+    let cancel = make("BUTTON", "Cancel", WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 400, 456, 96, 32);
+    SendMessageW(msg, EM_SETLIMITTEXT, feedback::MAX_MESSAGE, 0);
+    SendMessageW(mail, EM_SETLIMITTEXT, feedback::MAX_EMAIL, 0);
+    CTLS.with(|c| c.set([msg, mail, send, cancel]));
+    msg
 }
 
 fn set_status(text: &str, color: u32) {
     STATUS.with(|s| *s.borrow_mut() = (text.to_string(), color));
 }
 
-unsafe fn text_of(h: HWND) -> String {
+pub(super) unsafe fn text_of(h: HWND) -> String {
     let n = GetWindowTextLengthW(h).max(0) as usize;
     let mut buf = vec![0u16; n + 1];
     let got = GetWindowTextW(h, buf.as_mut_ptr(), buf.len() as i32).max(0) as usize;
@@ -150,8 +177,9 @@ unsafe fn text_of(h: HWND) -> String {
 /// Send was pressed: check the text, then post it on a worker thread.
 unsafe fn send(hwnd: HWND) {
     let [msg, mail, send_btn, _] = CTLS.with(|c| c.get());
-    let kind = KIND.with(|k| k.get());
-    let fb = match feedback::check(kind, &text_of(msg), &text_of(mail)) {
+    let chips = CHIPS.with(|c| c.get());
+    let category = chips.iter().position(|h| SendMessageW(*h, BM_GETCHECK, 0, 0) == 1).unwrap_or(DEFAULT_CATEGORY);
+    let fb = match feedback::check(Kind::Feedback, category, &text_of(msg), &text_of(mail)) {
         Ok(fb) => fb,
         Err(p) => {
             set_status(p.text(), RED);
@@ -159,8 +187,9 @@ unsafe fn send(hwnd: HWND) {
             return;
         }
     };
-    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    let body = feedback::body(kind, &fb, &format!("fb-{:x}-{:x}", nanos, std::process::id()), env!("CARGO_PKG_VERSION"));
+    let os = super::system::os_name();
+    let versions = Versions { app: env!("CARGO_PKG_VERSION"), os: &os };
+    let (body, rating) = TAP.with(|t| t.borrow().submit(&fb, (&new_id("fb"), &new_id("rt")), versions));
     STAGE.with(|s| s.set(Stage::Sending));
     ANSWER.store(PENDING, Ordering::SeqCst);
     set_status("Sending...", MUTED);
@@ -168,12 +197,23 @@ unsafe fn send(hwnd: HWND) {
     for h in [msg, mail] {
         SendMessageW(h, EM_SETREADONLY, 1, 0);
     }
+    for h in chips {
+        EnableWindow(h, 0);
+    }
     // std::thread::spawn would panic (and, with panic = abort, end the app)
     // if Windows can't make a thread; then the send just fails.
     let started = std::thread::Builder::new()
         .name("feedback".into())
         .stack_size(128 * 1024)
-        .spawn(move || ANSWER.store(if post(&body) { SENT } else { FAILED }, Ordering::SeqCst));
+        .spawn(move || {
+            let sent = post(&body);
+            // The rating goes only after the feedback was accepted; until
+            // then closing the form still sends it on its own.
+            if let (true, Some(r)) = (sent, &rating) {
+                post(r);
+            }
+            ANSWER.store(if sent { SENT } else { FAILED }, Ordering::SeqCst);
+        });
     if started.is_err() {
         ANSWER.store(FAILED, Ordering::SeqCst);
     }
@@ -187,8 +227,8 @@ unsafe fn finished(hwnd: HWND, answer: u8) {
     let [msg, mail, send_btn, cancel] = CTLS.with(|c| c.get());
     if answer == SENT {
         STAGE.with(|s| s.set(Stage::Sent));
-        let thanks = if KIND.with(|k| k.get()) == Kind::Support { "Sent. We'll reply to your email." } else { "Sent. Thank you, it helps us a lot." };
-        set_status(thanks, DISK_GREEN);
+        TAP.with(|t| t.borrow_mut().submitted());
+        set_status("Sent. Thank you, it helps us a lot.", DISK_GREEN);
         let t = w("Close");
         SetWindowTextW(send_btn, t.as_ptr());
         ShowWindow(cancel, SW_HIDE);
@@ -198,59 +238,33 @@ unsafe fn finished(hwnd: HWND, answer: u8) {
         for h in [msg, mail] {
             SendMessageW(h, EM_SETREADONLY, 0, 0);
         }
+        for h in CHIPS.with(|c| c.get()) {
+            EnableWindow(h, 1);
+        }
     }
     EnableWindow(send_btn, 1);
     InvalidateRect(hwnd, std::ptr::null(), 0);
 }
 
-/// A smiley click: sends the rating to the rating survey on a worker thread.
-/// Pressing a smiley is the person's own choice, so like the forms it does not
+fn new_id(prefix: &str) -> String {
+    format!("{prefix}-{}", monitor_core::wire::uuid_v4(super::report::random16()))
+}
+
+/// The form closed after a Happy or Angry tap without sending: the rating goes
+/// alone. Tapping is the person's own choice, so like the form it does not
 /// depend on the "Share usage data" setting. Nothing is retried.
-pub fn send_rating(liked: bool) {
-    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    let rating = if liked { feedback::Rating::Up } else { feedback::Rating::Down };
-    let body = feedback::rating_body(rating, &format!("rt-{:x}-{:x}", nanos, std::process::id()), env!("CARGO_PKG_VERSION"));
-    std::thread::spawn(move || {
+fn send_rating_alone() {
+    let os = super::system::os_name();
+    let versions = Versions { app: env!("CARGO_PKG_VERSION"), os: &os };
+    let Some(body) = TAP.with(|t| t.borrow_mut().close(&new_id("rt"), versions)) else { return };
+    let _ = std::thread::Builder::new().name("rating".into()).stack_size(128 * 1024).spawn(move || {
         post(&body);
     });
 }
 
 /// One HTTPS POST of the JSON body. True when PostHog answers 200.
 fn post(body: &str) -> bool {
-    // SAFETY: plain WinHTTP calls; every handle is closed before returning.
-    unsafe {
-        let agent = w("MecresResourceMonitor");
-        let session = WinHttpOpen(agent.as_ptr(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, std::ptr::null(), std::ptr::null(), 0);
-        if session.is_null() {
-            return false;
-        }
-        WinHttpSetTimeouts(session, 8000, 8000, 8000, 12000);
-        let host = w(feedback::HOST);
-        let conn = WinHttpConnect(session, host.as_ptr(), 443, 0);
-        let mut ok = false;
-        if !conn.is_null() {
-            let verb = w("POST");
-            let path = w(feedback::PATH);
-            let req = WinHttpOpenRequest(conn, verb.as_ptr(), path.as_ptr(), std::ptr::null(), std::ptr::null(), std::ptr::null(), WINHTTP_FLAG_SECURE);
-            if !req.is_null() {
-                let headers: Vec<u16> = "Content-Type: application/json".encode_utf16().collect();
-                let len = body.len() as u32;
-                if WinHttpSendRequest(req, headers.as_ptr(), headers.len() as u32, body.as_ptr() as *const _, len, len, 0) != 0
-                    && WinHttpReceiveResponse(req, std::ptr::null_mut()) != 0
-                {
-                    let mut status: u32 = 0;
-                    let mut size = std::mem::size_of::<u32>() as u32;
-                    ok = WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, std::ptr::null(),
-                        &mut status as *mut u32 as *mut _, &mut size, std::ptr::null_mut()) != 0
-                        && status == 200;
-                }
-                WinHttpCloseHandle(req);
-            }
-            WinHttpCloseHandle(conn);
-        }
-        WinHttpCloseHandle(session);
-        ok
-    }
+    super::http::post_json(feedback::HOST, feedback::PATH, body, std::time::Duration::from_secs(12)).is_some_and(|(code, _)| code == 200)
 }
 
 unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -286,7 +300,17 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             }
             0
         }
-        WM_CTLCOLORBTN => GetStockObject(WHITE_BRUSH) as LRESULT,
+        WM_NOTIFY => {
+            // The picked category is filled like the primary button.
+            let n = &*(lp as *const NMHDR);
+            let chip = (ID_CATEGORY..ID_CATEGORY + CATEGORIES.len() as i32).contains(&(n.idFrom as i32));
+            let filled = match chip {
+                false => ID_SEND,
+                true if SendMessageW(n.hwndFrom, BM_GETCHECK, 0, 0) == 1 => n.idFrom as i32,
+                true => 0,
+            };
+            button_draw(lp, filled).unwrap_or_else(|| DefWindowProcW(hwnd, msg, wp, lp))
+        }
         _ => DefWindowProcW(hwnd, msg, wp, lp),
     }
 }
@@ -298,20 +322,37 @@ unsafe fn paint(hwnd: HWND) {
     GetClientRect(hwnd, &mut rc);
     let d = GetDpiForWindow(hwnd).max(96) as i32;
     let c = Canvas::begin(hdc, rc, d);
-    let s = |v: i32| v * d / 96;
-    let line = |y: i32, h: i32| RECT { left: s(24), top: s(y), right: rc.right - s(24), bottom: s(y + h) };
-    c.fill(rc, PANEL);
-    let support = KIND.with(|k| k.get()) == Kind::Support;
-    c.text(c.title, TEXT, line(20, 36), if support { "Contact support" } else { "Send feedback" }, 0);
-    c.text(c.body, MUTED, line(58, 24),
-        if support { "Tell us what's wrong. We reply by email." } else { "Ideas, bugs, anything you'd change. We read every message." }, 0);
-    c.text(c.strong, TEXT, line(262, 24),
-        if support { "Your email (required, we reply here)" } else { "Your email (optional, only if you'd like a reply)" }, 0);
-    c.text(c.small, MUTED, line(332, 40),
-        "Pressing Send sends this text, the email, and the app version, over HTTPS to Mecres. \
-         Nothing else about you or your computer is sent.", DT_WORDBREAK);
-    let (text, color) = STATUS.with(|st| st.borrow().clone());
-    c.text(c.body, color, line(376, 24), &text, 0);
+    paint_text(&c, rc);
     c.end(hdc);
     EndPaint(hwnd, &ps);
+}
+
+/// Everything on the form that isn't a control: the product's logo and name at
+/// the top, then the headings.
+unsafe fn paint_text(c: &Canvas, rc: RECT) {
+    let s = |v: i32| c.s(v);
+    let line = |y: i32, h: i32| RECT { left: s(24), top: s(y), right: rc.right - s(24), bottom: s(y + h) };
+    c.fill(rc, PANEL);
+    let size = s(36);
+    let icon = super::util::app_icon(size, size, false);
+    let mut left = s(24);
+    if !icon.is_null() {
+        DrawIconEx(c.dc, left, s(14), icon, size, size, 0, std::ptr::null_mut(), DI_NORMAL);
+        DestroyIcon(icon);
+        left += size + s(10);
+    }
+    c.text(c.h2, TEXT, RECT { left, ..line(14, 36) }, "Mecres Resource Monitor", DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    let intro = match PICKED_MOOD.with(|m| m.get()) {
+        Some(r) => format!("You picked {}. Closing without Send shares only that.", r.answer()),
+        None => "Ideas, bugs, anything you'd change. We read every message.".to_string(),
+    };
+    c.text(c.body, MUTED, line(56, 20), &intro, 0);
+    c.text(c.strong, TEXT, line(82, 20), "What is your feedback about?", 0);
+    c.text(c.strong, TEXT, line(206, 20), "What would you like to tell us?", 0);
+    c.text(c.strong, TEXT, line(334, 20), "Your email (optional, only if you'd like a reply)", 0);
+    c.text(c.small, MUTED, line(392, 34),
+        "Pressing Send sends this text, its category, the email, the app version and your Windows version \
+         over HTTPS to Mecres. Nothing else about you or your computer is sent.", DT_WORDBREAK);
+    let (text, color) = STATUS.with(|st| st.borrow().clone());
+    c.text(c.body, color, line(430, 22), &text, 0);
 }

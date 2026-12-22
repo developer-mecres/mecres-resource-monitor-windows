@@ -9,10 +9,12 @@
 use std::collections::{HashMap, HashSet};
 
 use monitor_core::tasks::{OsPaths, Proc, Step, Target};
+use windows_sys::Wdk::System::SystemInformation::NtQuerySystemInformation;
 use windows_sys::Win32::Foundation::{
-    CloseHandle, GetLastError, BOOL, ERROR_ACCESS_DENIED, ERROR_CANCELLED, FILETIME, HANDLE, HWND, LPARAM,
+    CloseHandle, GetLastError, BOOL, ERROR_ACCESS_DENIED, ERROR_CANCELLED, FILETIME, HANDLE, HWND, LPARAM, UNICODE_STRING,
 };
 use windows_sys::Win32::Security::{GetTokenInformation, TokenElevation, TOKEN_ELEVATION, TOKEN_QUERY};
+use windows_sys::Win32::Storage::FileSystem::QueryDosDeviceW;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
 };
@@ -28,6 +30,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     PostMessageW, GW_OWNER, SW_SHOWNORMAL, WM_CLOSE,
 };
 
+use super::iowrites::IoReader;
+use super::signing::Signatures;
 use super::util::{from_wide, w};
 
 fn ticks(f: FILETIME) -> u64 {
@@ -53,6 +57,9 @@ pub fn os_paths() -> OsPaths {
         programs.push(format!("{l}\\Programs"));
         programs.push(l);
     }
+    for k in ["APPDATA", "ProgramData"] {
+        programs.extend(env(k));
+    }
     let mut os_dirs = Vec::new();
     if let Some(pd) = env("ProgramData") {
         os_dirs.push(format!("{pd}\\Microsoft\\Windows Defender"));
@@ -61,6 +68,8 @@ pub fn os_paths() -> OsPaths {
     if let Some(pf) = env("ProgramFiles") {
         os_dirs.push(format!("{pf}\\Windows Defender"));
         os_dirs.push(format!("{pf}\\Windows Defender Advanced Threat Protection"));
+        // The touch keyboard.
+        os_dirs.push(format!("{pf}\\Common Files\\microsoft shared\\ink"));
     }
     OsPaths { windows, programs, os_dirs }
 }
@@ -73,19 +82,34 @@ pub fn cores() -> usize {
 }
 
 /// Reads processes, keeping each exe path it already read (a process's path
-/// never changes), so a refresh opens no file names twice.
+/// never changes), so a refresh opens no file names twice. Services and
+/// other users' processes can't be opened without admin rights; Windows
+/// still gives their numbers and paths another way.
 pub struct ProcReader {
     paths: HashMap<(u32, u64), Option<String>>,
+    os: OsPaths,
+    /// Each drive's kernel name and letter, read once one is needed.
+    drives: Vec<(String, String)>,
+    numbers: IoReader,
+    signatures: Signatures,
 }
 
 impl ProcReader {
     pub fn new() -> ProcReader {
-        ProcReader { paths: HashMap::new() }
+        ProcReader { paths: HashMap::new(), os: os_paths(), drives: Vec::new(), numbers: IoReader::new(), signatures: Signatures::default() }
     }
 
-    /// Forgets everything (when the screens close), so nothing is kept.
+    /// Forgets the processes (when the screens close). Only who made each
+    /// file stays, in memory, so opening the screen again costs nothing.
     pub fn clear(&mut self) {
         self.paths = HashMap::new();
+        self.drives = Vec::new();
+        self.numbers = IoReader::new();
+    }
+
+    /// Whether signatures are still being checked: read again shortly.
+    pub fn checking(&self) -> bool {
+        self.signatures.run()
     }
 
     /// Every process now. `want_paths`: also the exe path (the Memory
@@ -136,12 +160,100 @@ impl ProcReader {
             }
             CloseHandle(snap);
         }
+        self.fill_gaps(&mut out, want_paths, &mut keep);
         if want_paths {
+            self.add_facts(&mut out);
             // Ended processes leave the cache.
             self.paths.retain(|k, _| keep.contains(k));
         }
         out
     }
+}
+
+impl ProcReader {
+    /// Numbers and paths of the processes we may not open.
+    fn fill_gaps(&mut self, procs: &mut [Proc], want_paths: bool, keep: &mut HashSet<(u32, u64)>) {
+        if !procs.iter().any(|p| p.pid != 0 && (p.created.is_none() || p.mem.is_none() || p.cpu_secs.is_none())) {
+            return;
+        }
+        let all = self.numbers.numbers();
+        for p in procs.iter_mut().filter(|p| p.pid != 0) {
+            let Some(n) = all.get(&p.pid) else { continue };
+            if p.created.is_some_and(|c| c != n.created) {
+                continue; // The pid changed hands between the two readings.
+            }
+            let opened = p.created.is_some();
+            p.created = Some(n.created);
+            p.cpu_secs = p.cpu_secs.or(Some(n.cpu_secs));
+            p.mem = p.mem.or(Some(n.mem));
+            if want_paths && !opened {
+                let key = (p.pid, n.created);
+                keep.insert(key);
+                if !self.paths.contains_key(&key) {
+                    let path = kernel_path(p.pid).and_then(|k| {
+                        if self.drives.is_empty() {
+                            self.drives = drives();
+                        }
+                        monitor_core::origin::dos_path(&k, &self.drives)
+                    });
+                    self.paths.insert(key, path);
+                }
+                p.path = self.paths[&key].clone();
+            }
+        }
+    }
+
+    /// Who made each exe, as far as it's known by now.
+    fn add_facts(&self, procs: &mut [Proc]) {
+        for p in procs {
+            let Some(path) = &p.path else { continue };
+            let created = p.created.unwrap_or(0);
+            let claims = self.os.claims_os(path);
+            p.facts = self.signatures.facts(path, created, claims);
+            if claims && p.name.eq_ignore_ascii_case("svchost.exe") {
+                p.hosted = self.signatures.hosted(p.pid, created, |d| self.os.claims_os(d));
+            }
+        }
+    }
+}
+
+/// The kernel's name for a process's exe. Works for every process without
+/// opening it, so without admin rights too.
+fn kernel_path(pid: u32) -> Option<String> {
+    /// SystemProcessIdInformation.
+    const PROCESS_ID_INFORMATION: i32 = 88;
+    #[repr(C)]
+    struct Query {
+        pid: usize,
+        name: UNICODE_STRING,
+    }
+    for chars in [1024usize, 32_767] {
+        let mut buf = vec![0u16; chars];
+        let mut q = Query { pid: pid as usize, name: UNICODE_STRING { Length: 0, MaximumLength: (chars * 2) as u16, Buffer: buf.as_mut_ptr() } };
+        // SAFETY: the buffer and its size in bytes match, and it outlives the call.
+        let status = unsafe {
+            NtQuerySystemInformation(PROCESS_ID_INFORMATION, &mut q as *mut Query as *mut _, std::mem::size_of::<Query>() as u32, std::ptr::null_mut())
+        };
+        if status >= 0 {
+            let n = (q.name.Length as usize / 2).min(chars);
+            return (n > 0).then(|| String::from_utf16_lossy(&buf[..n]));
+        }
+    }
+    None
+}
+
+/// Each drive letter with its kernel name: ("\Device\HarddiskVolume3", "C:").
+fn drives() -> Vec<(String, String)> {
+    ('A'..='Z')
+        .filter_map(|c| {
+            let drive = format!("{c}:");
+            let name = w(&drive);
+            let mut buf = [0u16; 512];
+            // SAFETY: buffer length passed matches.
+            let n = unsafe { QueryDosDeviceW(name.as_ptr(), buf.as_mut_ptr(), buf.len() as u32) };
+            (n > 0).then(|| (from_wide(&buf), drive))
+        })
+        .collect()
 }
 
 /// The full path of a process's exe.
@@ -351,6 +463,100 @@ pub fn restart_as_admin(owner: HWND) -> Elevate {
             Elevate::Cancelled
         } else {
             Elevate::Failed
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use monitor_core::tasks::group_memory;
+
+    fn settled() -> (ProcReader, Vec<Proc>) {
+        let mut r = ProcReader::new();
+        let mut v = r.read(true);
+        for _ in 0..600 {
+            if !r.checking() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        for _ in 0..600 {
+            v = r.read(true);
+            if !r.checking() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        (r, v)
+    }
+
+    /// On a real Windows, without admin rights: every process has numbers,
+    /// Windows' core is one row, and this test program isn't in it.
+    #[test]
+    fn real_processes_are_told_apart() {
+        let (_, v) = settled();
+        // A few may end while we read; without this there'd be a hundred.
+        let missing = v.iter().filter(|p| p.pid != 0 && p.created.is_none()).count();
+        assert!(missing * 20 < v.len(), "{missing} of {}", v.len());
+        let services = v.iter().find(|p| p.name.eq_ignore_ascii_case("services.exe")).expect("services.exe runs");
+        assert!(services.path.as_ref().is_some_and(|p| p.to_lowercase().ends_with("\\system32\\services.exe")), "{:?}", services.path);
+        assert!(services.mem.is_some_and(|m| m > 0));
+        let g = group_memory(&v, &os_paths());
+        let os = g.iter().find(|x| x.os).expect("a Windows row");
+        for n in ["services.exe", "svchost.exe", "csrss.exe", "lsass.exe"] {
+            assert!(os.members.iter().any(|m| m.name.eq_ignore_ascii_case(n)), "{n}");
+        }
+        assert!(!os.members.iter().any(|m| m.pid == std::process::id()));
+    }
+
+    /// Prints the rows for this PC: cargo test real_rows -- --ignored --nocapture
+    #[test]
+    #[ignore = "prints this PC's processes, for checking by eye"]
+    fn real_rows() {
+        let t = std::time::Instant::now();
+        let mut r = ProcReader::new();
+        let first = r.read(true);
+        println!("first read {:?}, {} processes", t.elapsed(), first.len());
+        let before: Vec<Proc> = first.iter().cloned().map(|p| Proc { facts: None, hosted: Vec::new(), ..p }).collect();
+        println!("rows before checks: {}", group_memory(&before, &os_paths()).len());
+        while r.checking() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        r.read(true);
+        while r.checking() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        println!("all checked after {:?}", t.elapsed());
+        let t = std::time::Instant::now();
+        let v = r.read(true);
+        println!("later read {:?}", t.elapsed());
+        let t = std::time::Instant::now();
+        r.numbers.numbers();
+        println!("numbers read {:?}", t.elapsed());
+        let t = std::time::Instant::now();
+        let mut again = v.clone();
+        r.add_facts(&mut again);
+        println!("facts read {:?}", t.elapsed());
+        let t = std::time::Instant::now();
+        let g = group_memory(&v, &os_paths());
+        println!("grouping {:?}", t.elapsed());
+        for x in &g {
+            let mut names: Vec<&str> = x.members.iter().map(|m| m.name.as_str()).collect();
+            names.sort();
+            names.dedup();
+            println!("[{}] {} ({}, {} MB): {}", x.key, x.label, x.members.len(), x.mem >> 20, names.join(", "));
+        }
+        for p in v.iter().filter(|p| p.path.as_ref().is_some_and(|x| os_paths().claims_os(x))) {
+            let s = p.facts.as_ref().and_then(|f| f.signer.clone());
+            if s != Some(monitor_core::origin::Signer::Windows) {
+                println!("not Windows: {} {:?} {:?}", p.name, p.path, p.facts);
+            }
+            for h in &p.hosted {
+                if h.facts.as_ref().and_then(|f| f.signer.clone()) != Some(monitor_core::origin::Signer::Windows) {
+                    println!("hosted, not Windows: {} {:?}", p.pid, h);
+                }
+            }
         }
     }
 }

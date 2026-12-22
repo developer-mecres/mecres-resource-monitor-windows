@@ -10,16 +10,23 @@
 mod folderscan;
 mod feedback;
 mod hovertip;
+mod http;
 mod iowrites;
 mod mainwin;
+mod menu;
 mod panel;
+mod preload;
 mod report;
 mod sampler;
+mod secret_store;
 mod sensors;
+mod signing;
 mod store;
 mod style;
+mod support;
 mod system;
 mod tasks;
+mod tickets;
 mod tray;
 mod updater;
 mod util;
@@ -32,6 +39,7 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::SystemTime;
 
 use monitor_core::activity::{self, Entry};
+use monitor_core::feedback::Rating;
 use monitor_core::folders::Totals;
 use monitor_core::tasks::{KillAction, OsPaths, Proc, Target};
 use monitor_core::alerts::{self, AlertEngine, AlertKind};
@@ -54,68 +62,32 @@ use watcher::{Watch, WatchMsg};
 
 const MAIN_CLASS: &str = "MecresResourceMonitorMain";
 const WM_SHOW_ACTIVITY: u32 = WM_APP + 3;
+/// The ticket status worker finished.
+const WM_TICKETS: u32 = WM_APP + 8;
 const TIMER_ID: usize = 1;
 /// One quick second reading of the processes when the CPU screen opens
 /// (CPU % needs two readings).
 const TIMER_PROCS: usize = 2;
+/// Asks the support relay about open tickets every 15 minutes.
+const TIMER_TICKETS: usize = 3;
+const TICKETS_EVERY_MS: u32 = 15 * 60 * 1000;
+/// One quick check soon after the app starts.
+const TIMER_TICKETS_FIRST: usize = 4;
+/// Opening Help asks again only when the last check is older than this.
+const TICKETS_MIN_GAP_SECS: u64 = 30;
 const HOTKEY_ID: i32 = 1;
 const WATCH_RETRY_SECS: u64 = 60;
 /// Readings kept for the graphs (2 minutes at the default 3 seconds... and
 /// 10 minutes at 5 seconds); small enough to never matter for memory.
 const HISTORY: usize = 120;
 const ID_OPEN_MAIN: u16 = 2;
-const ID_SETTINGS_PAGE: u16 = 3;
 const REPO: &str = "https://github.com/developer-mecres/mecres-resource-monitor-windows";
 
 // Menu command ids.
-const ID_ACTIVITY: u16 = 1;
+const ID_HELP: u16 = 4;
 const ID_MODE: u16 = 10; // +0 widget, +1 taskbar, +2 sidebar
-const ID_ONTOP: u16 = 20;
-const ID_CLICK: u16 = 21;
-const ID_OPACITY: u16 = 30; // +index into OPACITIES
-const ID_TASKBAR_METRIC: u16 = 40; // +index into METRICS (40..45)
-const ID_EDGE_LEFT: u16 = 50;
-const ID_EDGE_RIGHT: u16 = 51;
-const ID_REFRESH: u16 = 60; // +index into REFRESH_CHOICES
-const ID_A_MEM: u16 = 70;
-const ID_A_CPU: u16 = 71;
-const ID_A_DISK: u16 = 72;
-const ID_A_STORAGE_SPIKE: u16 = 73;
-const ID_A_MEM_SPIKE: u16 = 74;
-const ID_A_CPU_SPIKE: u16 = 75;
-const ID_NOTIFY: u16 = 76;
-const ID_PAUSE: u16 = 77;
-const ID_RESUME: u16 = 78;
-const ID_STARTUP: u16 = 80;
-const ID_SHARE: u16 = 81;
-const ID_AUTO_UPDATE: u16 = 82;
-const ID_BETA: u16 = 83;
-const ID_EDIT_SETTINGS: u16 = 84;
-const ID_TRAY_SHOWS: u16 = 85; // +index into TRAY_SHOWS
-const ID_SUPPORT: u16 = 90;
-const ID_FEEDBACK: u16 = 91;
-const ID_CHECK_UPDATES: u16 = 92;
 const ID_ABOUT: u16 = 93;
-const ID_SOURCE: u16 = 94;
-const ID_CHOOSE_DISPLAY: u16 = 13;
 const ID_EXIT: u16 = 99;
-
-const OPACITIES: [u32; 4] = [100, 85, 70, 50];
-const METRICS: [(Metric, &str); 6] = [
-    (Metric::Cpu, "CPU"),
-    (Metric::Ram, "Memory"),
-    (Metric::Net, "Network"),
-    (Metric::Disk, "Disk"),
-    (Metric::Gpu, "GPU"),
-    (Metric::Temp, "Temperature"),
-];
-const TRAY_SHOWS: [(TrayShows, &str); 5] = [
-    (TrayShows::Cpu, "CPU"),
-    (TrayShows::Ram, "Memory"),
-    (TrayShows::Net, "Network"),
-    (TrayShows::Temp, "Temperature"),
-    (TrayShows::IconOnly, "Mecres icon"),
-];
 
 struct App {
     inst: HINSTANCE,
@@ -155,6 +127,8 @@ struct App {
     /// Folder sizes on the Disks screen: the scan, what it found, and the
     /// folders above it (finished ones are shown again without a rescan).
     scanner: folderscan::Scanner,
+    /// Drive sizes counted quietly before the Disks screen asks.
+    pre: preload::Preload,
     folder_now: Option<Totals>,
     folder_up: Vec<(String, Option<Totals>)>,
     /// The CPU list with every process, filtered for "Show all processes".
@@ -176,6 +150,9 @@ struct App {
     upd_offer: Option<update::Plan>,
     /// One line for Settings > Updates.
     upd_status: String,
+    /// Support tickets with a reply not yet opened, and when the relay was last asked.
+    tickets_unread: usize,
+    tickets_last: u64,
 }
 
 thread_local! {
@@ -188,6 +165,10 @@ thread_local! {
     static WATCHES: RefCell<Vec<(Watch, isize)>> = const { RefCell::new(Vec::new()) };
     static TASKBAR_CREATED: Cell<u32> = const { Cell::new(0) };
 }
+
+/// A ticket status check is running (only one at a time), and its answer.
+static TICKETS_BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static TICKETS_RESULT: std::sync::Mutex<Option<Vec<monitor_core::support::ListItem>>> = std::sync::Mutex::new(None);
 
 fn with<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
     APP.with(|c| match c.try_borrow_mut() {
@@ -235,7 +216,7 @@ pub fn run() {
         if let Some(m) = welcome::ask(inst, cfg.display_mode, std::ptr::null_mut()) {
             cfg.display_mode = m;
         }
-        // Asked once. Closing it keeps the widget; the menu can change it.
+        // Asked once. Closing it keeps the widget; Display modes can change it.
         cfg.display_chosen = true;
     }
     let saved = store::save_settings(&cfg);
@@ -261,6 +242,8 @@ pub fn run() {
         mainwin::register_class(inst);
         welcome::register_class(inst);
         feedback::register_class(inst);
+        support::register_class(inst);
+        tickets::register_class(inst);
         hovertip::register_class(inst);
         // A hidden top-level window (not message-only) so it also receives
         // broadcasts such as TaskbarCreated and WM_DEVICECHANGE.
@@ -304,6 +287,7 @@ pub fn run() {
         os_paths: tasks::os_paths(),
         open_groups: HashSet::new(),
         scanner: folderscan::Scanner::new(),
+        pre: preload::Preload::new(),
         folder_now: None,
         folder_up: Vec::new(),
         cpu_all: Vec::new(),
@@ -319,6 +303,8 @@ pub fn run() {
         upd_sched: update::Schedule::new(now),
         upd_offer: None,
         upd_status: "Checks GitHub for a new version".to_string(),
+        tickets_unread: 0,
+        tickets_last: 0,
         cfg,
     };
     // SAFETY: valid string.
@@ -342,7 +328,11 @@ pub fn run() {
         // (CPU and network need two readings), then tick in half a second.
         a.sampler.sample();
         // SAFETY: our window.
-        unsafe { SetTimer(a.hwnd, TIMER_ID, 500, None) };
+        unsafe {
+            SetTimer(a.hwnd, TIMER_ID, 500, None);
+            SetTimer(a.hwnd, TIMER_TICKETS, TICKETS_EVERY_MS, None);
+            SetTimer(a.hwnd, TIMER_TICKETS_FIRST, 8000, None);
+        }
         if !saved {
             a.tray.balloon("Settings can't be saved", "The app's data folder can't be written. Changes last until you quit.");
         } else if updated {
@@ -363,7 +353,7 @@ pub fn run() {
         }
     });
     // Ctrl+Shift+M always gets you out of click-through. If another app
-    // already owns the shortcut, the tray menu still works.
+    // already owns the shortcut, Display modes in the app still works.
     // SAFETY: our window; 'M' is the virtual key for M.
     unsafe { RegisterHotKey(hwnd, HOTKEY_ID, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, b'M' as u32) };
 
@@ -392,7 +382,7 @@ pub fn run() {
 const CONSENT_BODY: &str = "This helps us fix crashes and see which features people use. It never sends \
     file, folder or app names, anything you type, or any personal or financial information.\n\n\
     The app is open source, so anyone can check the code:\n{REPO}\n\n\
-    You can change this later in the tray menu.";
+    You can change this later in the app under Settings.";
 
 /// Shows a task dialog and returns the id of the button picked, or None if
 /// task dialogs aren't available. Closing it with Esc or X returns Some(2)
@@ -621,6 +611,8 @@ impl App {
             ui.refresh_drives(&self.cfg, &self.all_volumes);
         }
         self.refresh_procs();
+        self.preload_step();
+        self.sync_pause();
         self.update_sensor_wants();
         self.sync_sensor_notes();
         self.push_view();
@@ -641,8 +633,8 @@ impl App {
         }
     }
 
-    /// Picks up changes made by hand in settings.json (tray menu "Edit all
-    /// settings"). A file that doesn't parse only resets the bad fields.
+    /// Picks up changes made by hand in settings.json (Settings > Settings
+    /// file). A file that doesn't parse only resets the bad fields.
     fn reload_if_edited(&mut self) {
         let m = settings_mtime();
         if m.is_none() || m == self.settings_mtime {
@@ -804,7 +796,13 @@ impl App {
 
     fn refresh_lines(&self) {
         let lines = match &self.last {
-            None => vec![Line::text("Reading...", 0)],
+            None => {
+                let mut out = vec![Line::text("Reading...", 0)];
+                if self.cfg.display_mode != DisplayMode::Taskbar {
+                    out.push(Line::brand());
+                }
+                out
+            }
             Some(s) => {
                 let (metrics, compact) = match self.cfg.display_mode {
                     DisplayMode::Widget => (&self.cfg.widget_metrics, false),
@@ -814,9 +812,6 @@ impl App {
                 // A taskbar at the left or right: numbers only (Arif, 21 Dec).
                 let vertical = compact && panel::taskbar_vertical();
                 let mut out = Vec::new();
-                if !compact {
-                    out.push(Line::pair(panel::Kind::Heading, "Resource Monitor", "", 0));
-                }
                 for m in metrics.iter() {
                     // A number this PC doesn't report isn't shown at all.
                     let missing = match m {
@@ -827,13 +822,18 @@ impl App {
                     if missing {
                         continue;
                     }
-                    if !compact {
+                    if !compact && !out.is_empty() {
                         out.push(Line::pair(panel::Kind::Separator, "", "", 0));
                     }
                     metric_lines(*m, s, &self.cfg, compact, vertical, &mut out);
                 }
                 if metrics.is_empty() {
                     out.push(Line::text("Nothing picked. Pick under Display.", 0));
+                }
+                // The widget and strip carry the app's name at the bottom.
+                if !compact {
+                    out.push(Line::pair(panel::Kind::Separator, "", "", 0));
+                    out.push(Line::brand());
                 }
                 out
             }
@@ -851,10 +851,12 @@ impl App {
             // A new window shows its own first texts: fill them in again.
             self.sensor_notes = (String::new(), String::new());
             self.sync_update_ui();
+            self.sync_tickets_badge();
         }
         let n = panel::monitors().len();
         let Some(ui) = self.act.as_mut() else { return };
         ui.sync(&self.cfg, n, &self.all_volumes);
+        ui.set_paused(self.paused_until.is_some_and(|p| p > now_secs()));
         if let Some(id) = select {
             // An alert hidden by the current filters: switch to All.
             let drive = ui.drive_key();
@@ -975,6 +977,9 @@ impl App {
     /// what that screen needs.
     fn page_changed(&mut self) {
         let page = self.act.as_ref().map(|u| u.page);
+        if page == Some(mainwin::P_HELP) && now_secs().saturating_sub(self.tickets_last) >= TICKETS_MIN_GAP_SECS {
+            self.refresh_tickets();
+        }
         if page != Some(mainwin::P_DISKS) {
             // Folder sizes are counted only while the Disks screen shows.
             self.scanner.stop();
@@ -984,9 +989,26 @@ impl App {
                 self.start_folder(p);
             }
         }
+        self.preload_step();
         self.refresh_procs();
         self.update_sensor_wants();
         self.push_view();
+    }
+
+    /// Starts, paces or speeds up the background count of the drives.
+    fn preload_step(&mut self) {
+        // SAFETY: our window.
+        let visible = self.act.as_ref().is_some_and(|u| unsafe { IsWindowVisible(u.hwnd) != 0 && IsIconic(u.hwnd) == 0 });
+        let on_disks = visible && self.act.as_ref().is_some_and(|u| u.page == mainwin::P_DISKS);
+        if on_disks && self.scanner.running() {
+            // The user's own count comes first; don't run a second one beside it.
+            self.pre.stop();
+            return;
+        }
+        let Some(s) = &self.last else { return };
+        // Fixed drives only: a count would hold a USB stick open.
+        let roots: Vec<String> = s.volumes.iter().filter(|v| sampler::is_fixed(&v.id)).map(|v| format!("{}\\", v.id)).collect();
+        self.pre.step(self.hwnd, &roots, s.cpu_percent, on_disks, visible);
     }
 
     /// Reads processes for the Memory or CPU screen, only while one shows.
@@ -1037,8 +1059,9 @@ impl App {
         }
         self.procs_prev = Some((at, now.clone()));
         self.procs_now = now;
-        if measuring {
+        if self.procs.checking() || measuring {
             // CPU % needs a second reading: take it soon, not a full refresh later.
+            // The same while signatures are being checked, to show whose each process is.
             // SAFETY: our window; a one-shot timer, killed when it fires.
             unsafe { SetTimer(self.hwnd, TIMER_PROCS, 700, None) };
         }
@@ -1111,8 +1134,20 @@ impl App {
     // ---- Folder sizes on the Disks screen ----
 
     fn start_folder(&mut self, path: String) {
-        self.folder_now = Some(Totals { path: path.clone(), ..Default::default() });
-        self.scanner.start(self.hwnd, &path);
+        let empty = Totals { path: path.clone(), ..Default::default() };
+        if let Some(t) = self.pre.ready(&path) {
+            // Counted already: show it at once.
+            self.scanner.stop();
+            self.folder_now = Some(t);
+        } else if let Some((s, so_far)) = self.pre.take(&path) {
+            // Being counted: the same scan carries on at full speed.
+            self.scanner = s;
+            self.folder_now = Some(so_far.unwrap_or(empty));
+        } else {
+            self.pre.stop();
+            self.folder_now = Some(empty);
+            self.scanner.start(self.hwnd, &path);
+        }
         if let Some(ui) = self.act.as_mut() {
             ui.show_folders(self.folder_now.as_ref(), "");
         }
@@ -1159,7 +1194,9 @@ impl App {
 
     /// Newer folder totals from the scan thread.
     fn folder_msg(&mut self, gen: usize) {
+        self.pre.poll(gen);
         if let Some(t) = self.scanner.poll(gen) {
+            self.pre.keep(&t);
             self.folder_now = Some(t);
             if let Some(ui) = self.act.as_mut() {
                 ui.show_folders(self.folder_now.as_ref(), "");
@@ -1247,23 +1284,20 @@ impl App {
             (ID_KILL, BN_CLICKED) => return self.kill_request(KillAction::Kill),
             (ID_KILL_TREE, BN_CLICKED) => return self.kill_request(KillAction::KillTree),
             (ID_SUPPORT, BN_CLICKED) => return Some(Deferred::Support),
-            (ID_FEEDBACK, BN_CLICKED) | (ID_SHARE_DETAILS, BN_CLICKED) => return Some(Deferred::Feedback),
-            (ID_LIKE, BN_CLICKED) => {
-                ui.rated(true);
-                feedback::send_rating(true);
-                return None;
-            }
-            (ID_DISLIKE, BN_CLICKED) => {
-                ui.rated(false);
-                feedback::send_rating(false);
-                return Some(Deferred::Feedback);
-            }
+            (ID_TICKETS_BTN, BN_CLICKED) => return Some(Deferred::Tickets),
+            (ID_FEEDBACK, BN_CLICKED) => return Some(Deferred::Feedback(None)),
+            (ID_LIKE, BN_CLICKED) => return Some(Deferred::Feedback(Some(Rating::Up))),
+            (ID_DISLIKE, BN_CLICKED) => return Some(Deferred::Feedback(Some(Rating::Down))),
             (ID_CHECK_UPDATES, BN_CLICKED) => {
                 self.check_or_install();
                 return None;
             }
             (ID_SOURCE, BN_CLICKED) => return Some(Deferred::Url(REPO.to_string())),
             (ID_EDIT_FILE, BN_CLICKED) => return Some(Deferred::EditSettings),
+            (ID_PAUSE_ALERTS, BN_CLICKED) => {
+                self.toggle_pause();
+                return None;
+            }
             _ => {}
         }
         let old = self.cfg.clone();
@@ -1378,189 +1412,40 @@ impl App {
         self.page_changed();
     }
 
+    /// A pick from the right-click menu (or the mode chooser).
     fn command(&mut self, id: u16) -> Option<Deferred> {
-        let old = self.cfg.clone();
-        let c = &mut self.cfg;
         match id {
-            ID_ACTIVITY => {
-                self.open_main(mainwin::P_ACTIVITY, None);
-                return None;
-            }
-            ID_OPEN_MAIN => {
-                self.open_main(mainwin::P_OVERVIEW, None);
-                return None;
-            }
+            ID_OPEN_MAIN => self.open_main(mainwin::P_OVERVIEW, None),
+            ID_HELP => self.open_main(mainwin::P_HELP, None),
+            ID_ABOUT => self.open_main(mainwin::P_ABOUT, None),
+            ID_EXIT => return Some(Deferred::Exit),
             x if (ID_MODE..ID_MODE + 3).contains(&x) => {
-                c.display_mode = MODES[(x - ID_MODE) as usize];
-                c.display_chosen = true;
-            }
-            ID_CHOOSE_DISPLAY => return Some(Deferred::ChooseDisplay(c.display_mode)),
-            ID_ONTOP => c.widget_on_top = !c.widget_on_top,
-            ID_CLICK => c.widget_click_through = !c.widget_click_through,
-            x if (ID_OPACITY..ID_OPACITY + OPACITIES.len() as u16).contains(&x) => {
-                c.widget_opacity = OPACITIES[(x - ID_OPACITY) as usize];
-            }
-            x if (ID_TASKBAR_METRIC..ID_TASKBAR_METRIC + METRICS.len() as u16).contains(&x) => {
-                // GPU and temperature are offered only while switched on;
-                // sanitize() takes them out again otherwise.
-                picks::toggle_taskbar_metric(&mut c.taskbar_metrics, METRICS[(x - ID_TASKBAR_METRIC) as usize].0);
-            }
-            ID_EDGE_LEFT => c.sidebar_edge = Edge::Left,
-            ID_EDGE_RIGHT => c.sidebar_edge = Edge::Right,
-            x if (ID_REFRESH..ID_REFRESH + REFRESH_CHOICES.len() as u16).contains(&x) => {
-                c.refresh_secs = REFRESH_CHOICES[(x - ID_REFRESH) as usize];
-            }
-            x if (ID_TRAY_SHOWS..ID_TRAY_SHOWS + TRAY_SHOWS.len() as u16).contains(&x) => {
-                c.tray_shows = TRAY_SHOWS[(x - ID_TRAY_SHOWS) as usize].0;
-            }
-            ID_A_MEM => c.mem_alert = !c.mem_alert,
-            ID_A_CPU => c.cpu_alert = !c.cpu_alert,
-            ID_A_DISK => c.disk_alert = !c.disk_alert,
-            ID_A_STORAGE_SPIKE => c.storage_spike = !c.storage_spike,
-            ID_A_MEM_SPIKE => c.mem_spike = !c.mem_spike,
-            ID_A_CPU_SPIKE => c.cpu_spike = !c.cpu_spike,
-            ID_NOTIFY => c.notifications = !c.notifications,
-            ID_PAUSE => {
-                self.paused_until = Some(now_secs() + 3600);
-                self.update_tray();
-                return None;
-            }
-            ID_RESUME => {
-                self.paused_until = None;
-                self.update_tray();
-                return None;
-            }
-            ID_STARTUP => c.start_with_os = !c.start_with_os,
-            ID_SHARE => {
-                c.share_data = !c.share_data;
-                if self.needs_consent {
-                    // Turning it on in the menu is a clear yes; off is a no.
-                    c.consent = if c.share_data { Consent::Granted } else { Consent::Denied };
+                let old = self.cfg.clone();
+                self.cfg.display_mode = MODES[(x - ID_MODE) as usize];
+                self.cfg.display_chosen = true;
+                self.cfg.sanitize();
+                if self.cfg != old {
+                    self.save();
+                    self.apply(&old);
                 }
             }
-            ID_AUTO_UPDATE => c.auto_update = !c.auto_update,
-            ID_BETA => c.beta = !c.beta,
-            ID_EDIT_SETTINGS => return Some(Deferred::EditSettings),
-            ID_SUPPORT => return Some(Deferred::Support),
-            ID_FEEDBACK => return Some(Deferred::Feedback),
-            ID_CHECK_UPDATES => {
-                self.check_or_install();
-                return None;
-            }
-            ID_SOURCE => return Some(Deferred::Url(REPO.to_string())),
-            ID_ABOUT => {
-                self.open_main(mainwin::P_ABOUT, None);
-                return None;
-            }
-            ID_SETTINGS_PAGE => {
-                self.open_main(mainwin::P_SETTINGS, None);
-                return None;
-            }
-            ID_EXIT => return Some(Deferred::Exit),
-            _ => return None,
-        }
-        self.cfg.sanitize();
-        if self.cfg != old {
-            self.save();
-            self.apply(&old);
+            _ => {}
         }
         None
     }
 
-    fn build_menu(&self) -> HMENU {
-        let c = &self.cfg;
+    /// "Pause alerts" in Settings, or resume them.
+    fn toggle_pause(&mut self) {
         let paused = self.paused_until.is_some_and(|p| p > now_secs());
-        // SAFETY: menus are created here and destroyed by the caller.
-        unsafe {
-            let m = CreatePopupMenu();
-            add(m, ID_OPEN_MAIN, "Open Mecres Resource Monitor", false, false);
-            add(m, ID_ACTIVITY, "Activity", false, false);
-            sep(m);
-            // The display choice sits at the top level, not in a submenu,
-            // so it's the first thing seen on right-click.
-            add_disabled_label(m, "Display");
-            for (i, name) in ["Desktop widget", "Taskbar readout", "Screen-edge strip (reserves space)"].iter().enumerate() {
-                radio(m, ID_MODE + i as u16, name, c.display_mode == MODES[i]);
-            }
-            add(m, ID_CHOOSE_DISPLAY, "Help me choose...", false, false);
-            sep(m);
-            let widget = CreatePopupMenu();
-            add(widget, ID_ONTOP, "Always on top", c.widget_on_top, false);
-            add(widget, ID_CLICK, "Click-through (Ctrl+Shift+M)", c.widget_click_through, false);
-            for (i, o) in OPACITIES.iter().enumerate() {
-                add(widget, ID_OPACITY + i as u16, &format!("Opacity {o}%"), c.widget_opacity == *o, false);
-            }
-            sub(m, widget, "Widget");
-            let tb = CreatePopupMenu();
-            for (i, (metric, name)) in METRICS.iter().enumerate() {
-                let allowed = match metric {
-                    Metric::Gpu => c.show_gpu,
-                    Metric::Temp => c.show_temp,
-                    _ => true,
-                };
-                if !allowed {
-                    continue;
-                }
-                let on = c.taskbar_metrics.contains(metric);
-                add(tb, ID_TASKBAR_METRIC + i as u16, name, on, picks::is_disabled(&c.taskbar_metrics, *metric));
-            }
-            sub(m, tb, "Taskbar readout shows (pick two)");
-            let side = CreatePopupMenu();
-            add(side, ID_EDGE_LEFT, "Left edge", c.sidebar_edge == Edge::Left, false);
-            add(side, ID_EDGE_RIGHT, "Right edge", c.sidebar_edge == Edge::Right, false);
-            sub(m, side, "Screen-edge strip");
-            let tray = CreatePopupMenu();
-            for (i, (t, name)) in TRAY_SHOWS.iter().enumerate() {
-                if *t == TrayShows::Temp && !c.show_temp {
-                    continue;
-                }
-                add(tray, ID_TRAY_SHOWS + i as u16, name, c.tray_shows == *t, false);
-            }
-            sub(m, tray, "Tray icon shows");
-            let refresh = CreatePopupMenu();
-            for (i, r) in REFRESH_CHOICES.iter().enumerate() {
-                let label = if *r == 1 { "Every second".to_string() } else { format!("Every {r} seconds") };
-                add(refresh, ID_REFRESH + i as u16, &label, c.refresh_secs == *r, false);
-            }
-            sub(m, refresh, "Refresh");
-            let al = CreatePopupMenu();
-            add(al, ID_A_MEM, &format!("Memory above {}%", c.mem_limit), c.mem_alert, false);
-            add(al, ID_A_CPU, &format!("CPU above {}%", c.cpu_limit), c.cpu_alert, false);
-            add(al, ID_A_DISK, &format!("Storage above {}%", c.disk_limit), c.disk_alert, false);
-            sep(al);
-            add(al, ID_A_STORAGE_SPIKE, &format!("Storage spike ({} GB in {})", c.spike_gb, format::window(c.spike_window_secs)), c.storage_spike, false);
-            add(al, ID_A_MEM_SPIKE, "Memory spike", c.mem_spike, false);
-            add(al, ID_A_CPU_SPIKE, "CPU spike", c.cpu_spike, false);
-            sep(al);
-            add(al, ID_NOTIFY, "Show alert notifications", c.notifications, false);
-            if paused {
-                add(al, ID_RESUME, "Resume alerts", false, false);
-            } else {
-                add(al, ID_PAUSE, "Pause alerts for 1 hour", false, false);
-            }
-            sub(m, al, "Alerts");
-            sep(m);
-            add(m, ID_STARTUP, "Start with Windows", c.start_with_os, false);
-            add(m, ID_SHARE, "Share usage and diagnostic data", c.share_data, false);
-            add(m, ID_AUTO_UPDATE, "Install updates automatically", c.auto_update, false);
-            add(m, ID_BETA, "Get beta versions", c.beta, false);
-            add(m, ID_SETTINGS_PAGE, "Settings...", false, false);
-            add(m, ID_EDIT_SETTINGS, "Open the settings file", false, false);
-            sep(m);
-            let help = CreatePopupMenu();
-            add(help, ID_SUPPORT, "Contact support", false, false);
-            add(help, ID_FEEDBACK, "Submit feedback", false, false);
-            sub(m, help, "Help and support");
-            let upd = match &self.upd_offer {
-                Some(p) => format!("Install update {}", p.version.display()),
-                None => "Check for updates".to_string(),
-            };
-            add(m, ID_CHECK_UPDATES, &upd, false, self.upd.busy());
-            add(m, ID_SOURCE, "View source code", false, false);
-            add(m, ID_ABOUT, "About", false, false);
-            sep(m);
-            add(m, ID_EXIT, "Exit", false, false);
-            m
+        self.paused_until = (!paused).then(|| now_secs() + 3600);
+        self.update_tray();
+        self.sync_pause();
+    }
+
+    fn sync_pause(&mut self) {
+        let paused = self.paused_until.is_some_and(|p| p > now_secs());
+        if let Some(ui) = self.act.as_mut() {
+            ui.set_paused(paused);
         }
     }
 
@@ -1582,7 +1467,7 @@ impl App {
         }
     }
 
-    /// "Check now" in Settings and "Check for updates" in the tray menu.
+    /// "Check now" (or "Install") under Updates on the About screen.
     fn check_or_install(&mut self) {
         if self.upd.busy() {
             self.upd_status = "Already checking...".into();
@@ -1632,7 +1517,7 @@ impl App {
                         self.balloon_entry = None;
                         self.tray.balloon(
                             &format!("Version {v} is available"),
-                            "To install it, right-click the tray icon and pick Install update, or use Settings > Updates.",
+                            "To install it, open the app, go to About and click Install.",
                         );
                     }
                     self.upd_offer = Some(plan);
@@ -1674,6 +1559,51 @@ impl App {
         }
     }
 
+    /// Asks the support relay about open tickets, on a worker thread. Does
+    /// nothing (and makes no network call) when no ticket needs a check.
+    fn refresh_tickets(&mut self) {
+        use std::sync::atomic::Ordering;
+        if TICKETS_BUSY.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        self.tickets_last = now_secs();
+        let Some(body) = tickets::refresh_request() else {
+            TICKETS_BUSY.store(false, Ordering::SeqCst);
+            self.sync_tickets_badge();
+            return;
+        };
+        let hwnd = self.hwnd as usize;
+        let started = std::thread::Builder::new().name("tickets".into()).stack_size(256 * 1024).spawn(move || {
+            let items = tickets::fetch_status(&body);
+            if let Ok(mut r) = TICKETS_RESULT.lock() {
+                *r = items;
+            }
+            // SAFETY: posts to our own window; harmless if it is gone.
+            unsafe { PostMessageW(hwnd as HWND, WM_TICKETS, 0, 0) };
+        });
+        if started.is_err() {
+            TICKETS_BUSY.store(false, Ordering::SeqCst);
+        }
+    }
+
+    /// The worker finished: keep what it found. A failure changes nothing.
+    fn tickets_arrived(&mut self) {
+        TICKETS_BUSY.store(false, std::sync::atomic::Ordering::SeqCst);
+        let items = TICKETS_RESULT.lock().ok().and_then(|mut r| r.take());
+        if let Some(items) = items {
+            tickets::apply_status(&items);
+        }
+        self.sync_tickets_badge();
+    }
+
+    /// Counts the unread replies again and shows the number on Help's button.
+    fn sync_tickets_badge(&mut self) {
+        self.tickets_unread = tickets::unread_count();
+        if let Some(ui) = &self.act {
+            ui.set_tickets_label(self.tickets_unread);
+        }
+    }
+
     fn cleanup(&mut self) {
         report::shutdown();
         let p = self.panel;
@@ -1690,6 +1620,8 @@ impl App {
         unsafe {
             UnregisterHotKey(self.hwnd, HOTKEY_ID);
             KillTimer(self.hwnd, TIMER_ID);
+            KillTimer(self.hwnd, TIMER_TICKETS);
+            KillTimer(self.hwnd, TIMER_TICKETS_FIRST);
         }
     }
 }
@@ -1701,8 +1633,10 @@ enum Deferred {
     /// Swap in the staged exe and restart.
     Restart(std::path::PathBuf),
     ChooseDisplay(DisplayMode),
-    Feedback,
+    /// The feedback form, after a Happy or Angry tap or without one.
+    Feedback(Option<Rating>),
     Support,
+    Tickets,
     EditSettings,
     Exit,
     /// A short message box: (heading, text).
@@ -1826,10 +1760,21 @@ fn run_deferred(d: Deferred) {
                 }
             }
         }
-        Deferred::Feedback | Deferred::Support => {
-            let kind = if matches!(d, Deferred::Support) { monitor_core::feedback::Kind::Support } else { monitor_core::feedback::Kind::Feedback };
+        Deferred::Feedback(rating) => {
             let (inst, owner) = with(|a| (a.inst, a.act.as_ref().map(|u| u.hwnd).unwrap_or(std::ptr::null_mut()))).unwrap_or((std::ptr::null_mut(), std::ptr::null_mut()));
-            feedback::ask(inst, owner, kind);
+            feedback::ask(inst, owner, rating);
+        }
+        Deferred::Support => {
+            let (inst, owner) = with(|a| (a.inst, a.act.as_ref().map(|u| u.hwnd).unwrap_or(std::ptr::null_mut()))).unwrap_or((std::ptr::null_mut(), std::ptr::null_mut()));
+            support::ask(inst, owner);
+            // A new ticket was saved: refresh the label (no borrow is held here).
+            with(|a| a.sync_tickets_badge());
+        }
+        Deferred::Tickets => {
+            let (inst, owner) = with(|a| (a.inst, a.act.as_ref().map(|u| u.hwnd).unwrap_or(std::ptr::null_mut()))).unwrap_or((std::ptr::null_mut(), std::ptr::null_mut()));
+            tickets::show(inst, owner);
+            // Opening a ticket marks its reply as seen: update the badge.
+            with(|a| a.sync_tickets_badge());
         }
         Deferred::EditSettings => {
             if let Some(dir) = store::data_dir() {
@@ -1889,28 +1834,6 @@ unsafe fn add(m: HMENU, id: u16, text: &str, checked: bool, disabled: bool) {
         f |= MF_GRAYED;
     }
     AppendMenuW(m, f, id as usize, t.as_ptr());
-}
-
-unsafe fn radio(m: HMENU, id: u16, text: &str, on: bool) {
-    let t = w(text);
-    AppendMenuW(m, MF_STRING, id as usize, t.as_ptr());
-    if on {
-        CheckMenuRadioItem(m, id as u32, id as u32, id as u32, MF_BYCOMMAND);
-    }
-}
-
-unsafe fn add_disabled_label(m: HMENU, text: &str) {
-    let t = w(text);
-    AppendMenuW(m, MF_STRING | MF_DISABLED | MF_GRAYED, 0, t.as_ptr());
-}
-
-unsafe fn sep(m: HMENU) {
-    AppendMenuW(m, MF_SEPARATOR, 0, std::ptr::null());
-}
-
-unsafe fn sub(m: HMENU, child: HMENU, text: &str) {
-    let t = w(text);
-    AppendMenuW(m, MF_POPUP, child as usize, t.as_ptr());
 }
 
 fn level(value: f64, limit: u32, on: bool) -> u8 {
@@ -2073,20 +1996,21 @@ fn panel_hover(on: bool) {
     }
 }
 
+/// The right-click menu of the widget, strip, taskbar readout and tray icon.
+const MENU: [Option<(u16, &str)>; 5] = [
+    Some((ID_OPEN_MAIN, "Open Mecres Resource Monitor")),
+    Some((ID_HELP, "Help and support")),
+    Some((ID_ABOUT, "About")),
+    None,
+    Some((ID_EXIT, "Exit")),
+];
+
 fn show_menu_at(p: POINT) {
     hovertip::hide();
-    let Some((hwnd, menu)) = with(|a| (a.hwnd, a.build_menu())) else { return };
-    // SAFETY: documented tray-menu sequence: foreground first so the menu
-    // closes on an outside click, WM_NULL after so it closes reliably.
-    let cmd = unsafe {
-        SetForegroundWindow(hwnd);
-        let cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY, p.x, p.y, 0, hwnd, std::ptr::null());
-        PostMessageW(hwnd, WM_NULL, 0, 0);
-        DestroyMenu(menu);
-        cmd
-    };
+    let Some(hwnd) = with(|a| a.hwnd) else { return };
+    let cmd = menu::show(hwnd, p, &MENU);
     if cmd > 0 {
-        if let Some(Some(d)) = with(|a| a.command(cmd as u16)) {
+        if let Some(Some(d)) = with(|a| a.command(cmd)) {
             run_deferred(d);
         }
     }
@@ -2206,6 +2130,8 @@ fn scan_text() -> String {
 
 unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     match msg {
+        WM_MEASUREITEM if menu::measure(lp) => 1,
+        WM_DRAWITEM if menu::draw(lp) => 1,
         WM_TIMER if wp == TIMER_ID => {
             // If the state is busy (re-entered), skip this tick; the next comes soon.
             with(|a| a.tick());
@@ -2217,6 +2143,21 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 a.refresh_procs();
                 a.push_view();
             });
+            0
+        }
+        WM_TIMER if wp == TIMER_TICKETS => {
+            with(|a| a.refresh_tickets());
+            0
+        }
+        WM_TIMER if wp == TIMER_TICKETS_FIRST => {
+            KillTimer(hwnd, TIMER_TICKETS_FIRST);
+            with(|a| a.refresh_tickets());
+            0
+        }
+        WM_TICKETS => {
+            if with(|a| a.tickets_arrived()).is_none() {
+                PostMessageW(hwnd, msg, wp, lp); // Busy: try again shortly.
+            }
             0
         }
         folderscan::WM_FOLDERS => {
