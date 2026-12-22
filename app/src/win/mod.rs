@@ -1250,10 +1250,12 @@ impl App {
             (ID_FEEDBACK, BN_CLICKED) | (ID_SHARE_DETAILS, BN_CLICKED) => return Some(Deferred::Feedback),
             (ID_LIKE, BN_CLICKED) => {
                 ui.rated(true);
+                feedback::send_rating(true);
                 return None;
             }
             (ID_DISLIKE, BN_CLICKED) => {
                 ui.rated(false);
+                feedback::send_rating(false);
                 return Some(Deferred::Feedback);
             }
             (ID_CHECK_UPDATES, BN_CLICKED) => {

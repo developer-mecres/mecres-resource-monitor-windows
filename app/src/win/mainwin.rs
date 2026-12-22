@@ -359,11 +359,11 @@ fn layout_table() -> Layout {
     b.head("Get help");
     b.button(ID_SUPPORT, "Contact support", "Send a support request", "We reply by email.", 150);
     b.button(ID_FEEDBACK, "Submit feedback", "Tell us what you think", "Ideas, bugs, anything you'd change.", 150);
-    b.head("Liking Mecres Resource Monitor so far?");
+    b.head("How is Mecres Resource Monitor working for you?");
     b.card(150);
     let y = b.y;
-    b.sp(Kind::Button, ID_LIKE, "Yes", 16, y + 16, 110, 34);
-    b.sp(Kind::Button, ID_DISLIKE, "Not really", 136, y + 16, 140, 34);
+    b.sp(Kind::Button, ID_LIKE, "😊 Happy", 16, y + 16, 110, 34);
+    b.sp(Kind::Button, ID_DISLIKE, "😠 Angry", 136, y + 16, 140, 34);
     b.sp(Kind::Label, ID_RATE_TEXT, "", 16, y + 62, -1, 40);
     b.sp(Kind::Button, ID_SHARE_DETAILS, "Share details", 16, y + 106, 140, 32);
     b.y += 154;
