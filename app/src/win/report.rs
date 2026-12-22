@@ -52,6 +52,7 @@ fn keys() -> &'static Keys {
 
 enum Msg {
     Event(Event, u64),
+    Log(wire::LogLine),
     Enabled(bool),
     /// The network came back or the PC woke: retry what is waiting soon.
     NetworkBack,
@@ -117,6 +118,17 @@ pub fn track(name: &str, props: &[(&str, Value)]) {
     send(Msg::Event(ev, now_secs()));
 }
 
+/// Queues a Sentry log line. Dropped when the user has not allowed sharing;
+/// the text is scrubbed here and again in the envelope builder's input.
+pub fn log(level: &str, message: &str) {
+    if !ENABLED.load(Ordering::Relaxed) {
+        return;
+    }
+    if let Some(l) = wire::clean_log(level, message, now_secs()) {
+        send(Msg::Log(l));
+    }
+}
+
 fn text(s: &str) -> Value {
     Value::Text(s.to_string())
 }
@@ -143,6 +155,7 @@ pub fn mode_name(m: DisplayMode) -> &'static str {
 
 pub fn app_opened(cfg: &Settings, first_run: bool) {
     track("app_opened", &[("mode", text(mode_name(cfg.display_mode))), ("channel", text(if cfg.beta { "beta" } else { "stable" }))]);
+    log("info", if first_run { "app opened for the first time" } else { "app opened" });
     if first_run {
         track("display_mode_chosen", &[("mode", text(mode_name(cfg.display_mode)))]);
     }
@@ -220,6 +233,7 @@ fn run(rx: Receiver<Msg>, mut on: bool) {
             b.succeeded();
         }
     };
+    let mut logs: Vec<wire::LogLine> = Vec::new();
     if on {
         try_crashes(&mut crashes, &mut crashes_waiting);
     }
@@ -230,6 +244,14 @@ fn run(rx: Receiver<Msg>, mut on: bool) {
                     q.push(&e, at);
                 }
             }
+            Ok(Msg::Log(l)) => {
+                if on {
+                    if logs.len() >= wire::LOG_QUEUE_CAP {
+                        logs.remove(0);
+                    }
+                    logs.push(l);
+                }
+            }
             Ok(Msg::Enabled(now_on)) => {
                 if now_on && !on {
                     try_crashes(&mut crashes, &mut crashes_waiting);
@@ -238,6 +260,7 @@ fn run(rx: Receiver<Msg>, mut on: bool) {
                     forget(&mut q);
                     crashes_waiting = false;
                     crashes.succeeded();
+                    logs.clear();
                 }
                 on = now_on;
             }
@@ -251,6 +274,7 @@ fn run(rx: Receiver<Msg>, mut on: bool) {
                 // offline doesn't wait on a send that will fail.
                 if on && q.send_at_quit() {
                     send_batch(&mut q, QUIT_WAIT);
+                    send_logs(&mut logs, QUIT_WAIT);
                 }
                 let _ = ack.send(());
                 return;
@@ -270,6 +294,27 @@ fn run(rx: Receiver<Msg>, mut on: bool) {
         if on && crashes_waiting && crashes.ready(now) {
             try_crashes(&mut crashes, &mut crashes_waiting);
         }
+        if on && !logs.is_empty() && (logs.len() >= 20 || now.saturating_sub(logs[0].at) >= wire::SEND_EVERY_SECS) {
+            send_logs(&mut logs, Duration::from_secs(15));
+        }
+    }
+}
+
+/// Sends queued log lines to Sentry; keeps them for a retry when offline.
+fn send_logs(logs: &mut Vec<wire::LogLine>, timeout: Duration) {
+    let Some(dsn) = keys().sentry.as_ref() else {
+        logs.clear();
+        return;
+    };
+    if logs.is_empty() {
+        return;
+    }
+    let now = now_secs();
+    let env = wire::sentry_log_envelope(logs, &wire::event_id(random16()), now, PRODUCT, VERSION);
+    let auth = format!("X-Sentry-Auth: {}", dsn.auth_header(VERSION));
+    let status = post(&dsn.host, &dsn.envelope_path(), &["Content-Type: application/x-sentry-envelope", &auth], env.as_bytes(), timeout);
+    if wire::outcome(status) != Outcome::Retry {
+        logs.clear();
     }
 }
 

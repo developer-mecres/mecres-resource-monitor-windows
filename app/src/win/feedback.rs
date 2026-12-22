@@ -203,6 +203,18 @@ unsafe fn finished(hwnd: HWND, answer: u8) {
     InvalidateRect(hwnd, std::ptr::null(), 0);
 }
 
+/// A smiley click: sends the rating to the rating survey on a worker thread.
+/// Pressing a smiley is the person's own choice, so like the forms it does not
+/// depend on the "Share usage data" setting. Nothing is retried.
+pub fn send_rating(liked: bool) {
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let rating = if liked { feedback::Rating::Up } else { feedback::Rating::Down };
+    let body = feedback::rating_body(rating, &format!("rt-{:x}-{:x}", nanos, std::process::id()), env!("CARGO_PKG_VERSION"));
+    std::thread::spawn(move || {
+        post(&body);
+    });
+}
+
 /// One HTTPS POST of the JSON body. True when PostHog answers 200.
 fn post(body: &str) -> bool {
     // SAFETY: plain WinHTTP calls; every handle is closed before returning.

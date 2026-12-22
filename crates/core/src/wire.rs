@@ -288,6 +288,53 @@ pub fn sentry_envelope(r: &CrashReport, event_id: &str, now: u64, product: &str)
     format!("{header}\n{{\"type\":\"event\"}}\n{event}")
 }
 
+pub const LOG_QUEUE_CAP: usize = 100;
+pub const LOG_TEXT_MAX: usize = 200;
+
+/// One log line for Sentry Logs. Always built through `clean_log`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LogLine {
+    pub level: &'static str,
+    pub message: String,
+    pub at: u64,
+}
+
+/// Accepts a level name and free text; returns None for an unknown level or
+/// empty text. The text is scrubbed (paths, emails, links, long numbers,
+/// file names) and cut short, the same rule as crash text.
+pub fn clean_log(level: &str, message: &str, at: u64) -> Option<LogLine> {
+    let level = ["trace", "debug", "info", "warn", "error", "fatal"].into_iter().find(|l| l.eq_ignore_ascii_case(level.trim()))?;
+    let message = cut(&scrub(message), LOG_TEXT_MAX);
+    if message.is_empty() {
+        return None;
+    }
+    Some(LogLine { level, message, at })
+}
+
+/// The Sentry envelope for a batch of logs. No user, host name, IP or
+/// custom attributes: only the release, environment and OS name.
+pub fn sentry_log_envelope(lines: &[LogLine], trace_id: &str, now: u64, product: &str, release: &str) -> String {
+    let items: Vec<J> = lines
+        .iter()
+        .map(|l| {
+            json!({
+                "timestamp": l.at,
+                "trace_id": trace_id,
+                "level": l.level,
+                "body": l.message,
+                "attributes": {
+                    "sentry.release": { "value": format!("{product}@{release}"), "type": "string" },
+                    "sentry.environment": { "value": "production", "type": "string" },
+                    "os.name": { "value": "Windows", "type": "string" },
+                }
+            })
+        })
+        .collect();
+    let header = json!({ "sent_at": iso8601(now) });
+    let item = json!({ "type": "log", "item_count": items.len(), "content_type": "application/vnd.sentry.items.log+json" });
+    format!("{header}\n{item}\n{}", json!({ "items": items }))
+}
+
 /// Details sent with every usage event.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Common {
@@ -649,6 +696,36 @@ mod tests {
         let dep = clean_location(r"C:\Users\runneradmin\.cargo\registry\src\x\serde-1.0\src\de.rs", 9);
         assert_eq!(dep, "dep/src/de.rs:9");
         assert!(!dep.contains("Users"));
+    }
+
+    #[test]
+    fn log_text_is_scrubbed_and_cut() {
+        let l = clean_log("WARN", r"cannot open C:\Users\arif\x.txt for arif@example.com", 5).unwrap();
+        assert_eq!(l.level, "warn");
+        for bad in ["arif", "Users", "example", "x.txt"] {
+            assert!(!l.message.contains(bad), "{}", l.message);
+        }
+        assert!(clean_log("info", &"a ".repeat(400), 0).unwrap().message.len() <= LOG_TEXT_MAX);
+        assert!(clean_log("loud", "hi", 0).is_none());
+        assert!(clean_log("info", "   ", 0).is_none());
+    }
+
+    #[test]
+    fn log_envelope_has_no_personal_fields() {
+        let lines = vec![clean_log("error", "disk query failed", 1797757200).unwrap()];
+        let env = sentry_log_envelope(&lines, "0123456789abcdef0123456789abcdef", 1797757260, "p", "2026.12.19");
+        let parts: Vec<&str> = env.split('\n').collect();
+        assert_eq!(parts.len(), 3);
+        let item: J = serde_json::from_str(parts[1]).unwrap();
+        assert_eq!(item["type"], "log");
+        assert_eq!(item["item_count"], 1);
+        let body: J = serde_json::from_str(parts[2]).unwrap();
+        assert_eq!(body["items"][0]["body"], "disk query failed");
+        let attrs = body["items"][0]["attributes"].as_object().unwrap();
+        assert!(attrs.keys().all(|k| matches!(k.as_str(), "sentry.release" | "sentry.environment" | "os.name")));
+        for never in ["user", "server_name", "ip_address", "sentry.server_name", "user.email"] {
+            assert!(!env.contains(never), "{never}");
+        }
     }
 
     #[test]
