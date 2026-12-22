@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Mac repo has its own copy.
 
-Summary: 54 done, 7 partly, 0 not started, 1 not applicable.
+Summary: 56 done, 7 partly, 1 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -70,3 +70,5 @@ Summary: 54 done, 7 partly, 0 not started, 1 not applicable.
 | 60 | Offline review: network numbers when adapters are down or removed | 21 Dec | Done | Rates now in core (tested): adapters matched by LUID, new adapter starts fresh, removed one drops out, reset or wrap counts 0, readings under 0.2 s apart keep the last rate, a gap over 2 min (sleep) starts fresh, absurd values count 0; loopback and filter layers excluded (a VM with no hardware adapter counts what's up). "No network" in the widget and strip, tray tip, Overview and Network screens (REVIEW 65). Not yet tried with a real VPN or USB tether |
 | 61 | Offline review: no hangs or crashes in the UI while offline | 21 Dec | Done | No unwrap or expect outside tests; worker threads parse network data without panics; the feedback thread can't abort the app if Windows can't start it; no join on a network thread; quitting waits at most 2.5 s (REVIEW 66) |
 | 62 | Offline review: everything resumes correctly when the network comes back | 21 Dec | Done | A long gap between ticks counts as wake from sleep: network rates restart, an overdue update check waits a minute for Wi-Fi (no burst), waiting telemetry and crash reports retry within 30 s; when an adapter comes back after failed checks the next one runs within a minute, once per run of failures (REVIEW 67). Uses the adapter list already read each tick, no extra listener. Sleep not yet tried on a real PC |
+| 63 | Feedback and mood (Happy or Angry) sent to PostHog surveys; Sentry log lines without personal info, cleared when diagnostics are turned off | 22 Dec | Done | Built on your laptop, commit 291394d; GitHub's checks pass on main. Not reviewed in the cloud; never run against real PostHog or Sentry (keys not set) |
+| 64 | Support ticket and feedback forms in the app (with a ticket list), OS processes grouped by signature, disk preload, themed menus, widget branding | 22 Dec | Done | Built on your laptop, commit 0418021; GitHub's checks pass on main. Not reviewed in the cloud; not yet tried on a real PC here |
