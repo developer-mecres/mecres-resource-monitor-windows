@@ -75,6 +75,22 @@ pub fn signer(c: &Cert) -> Signer {
     }
 }
 
+/// The publisher to show for a program the pointer rests on. `None`: its
+/// signature is still being checked. A signature names the publisher; the
+/// company in a file's own details is only a claim, so it is never enough.
+pub fn publisher_text(facts: Option<&Facts>) -> String {
+    let Some(f) = facts else { return "Checking...".into() };
+    match &f.signer {
+        Some(Signer::Windows) => "Microsoft Windows".into(),
+        Some(Signer::Microsoft) => "Microsoft Corporation".into(),
+        Some(Signer::Other(n)) if !n.trim().is_empty() => n.trim().into(),
+        Some(Signer::Hardware) if !f.company.trim().is_empty() => format!("{} (driver tested by Microsoft)", f.company.trim()),
+        Some(Signer::Unsigned) => "Unknown publisher (not signed)".into(),
+        Some(Signer::Unknown) | None => "Unknown publisher (couldn't be checked)".into(),
+        _ => "Unknown publisher".into(),
+    }
+}
+
 /// The offline list of exe names that are part of Windows, updated with each
 /// release by scripts/update-windows-process-list.ps1.
 const KNOWN: &str = include_str!("../data/windows-processes.txt");
@@ -251,6 +267,19 @@ pub fn version_company(raw: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn publisher_names_only_what_is_signed() {
+        let f = |signer, company: &str| Facts { signer, company: company.into() };
+        assert_eq!(publisher_text(None), "Checking...");
+        assert_eq!(publisher_text(Some(&f(Some(Signer::Windows), ""))), "Microsoft Windows");
+        assert_eq!(publisher_text(Some(&f(Some(Signer::Other("Contoso Ltd".into())), "x"))), "Contoso Ltd");
+        // An unsigned file's own claim is not repeated.
+        let t = publisher_text(Some(&f(Some(Signer::Unsigned), "Microsoft Corporation")));
+        assert_eq!(t, "Unknown publisher (not signed)");
+        assert!(publisher_text(Some(&f(Some(Signer::Other("  ".into())), ""))).starts_with("Unknown publisher"));
+        assert!(publisher_text(Some(&f(Some(Signer::Unknown), ""))).starts_with("Unknown publisher"));
+    }
 
     fn cert(ms_root: bool, name: &str, usages: &[&str]) -> Cert {
         Cert { ms_root, name: name.into(), usages: usages.iter().map(|s| s.to_string()).collect() }

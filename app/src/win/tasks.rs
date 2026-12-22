@@ -256,6 +256,28 @@ fn drives() -> Vec<(String, String)> {
         .collect()
 }
 
+/// When a process started (0 if Windows won't say) and its exe's path, if
+/// it can be read at all. Works for processes we may not open.
+pub fn exe_of(pid: u32) -> (u64, Option<String>) {
+    let mut created = 0;
+    let mut path = None;
+    // SAFETY: documented calls; the handle is closed.
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if !h.is_null() {
+            let z = FILETIME { dwLowDateTime: 0, dwHighDateTime: 0 };
+            let (mut c, mut x, mut k, mut u) = (z, z, z, z);
+            if GetProcessTimes(h, &mut c, &mut x, &mut k, &mut u) != 0 {
+                created = ticks(c);
+            }
+            path = image_path(h);
+            CloseHandle(h);
+        }
+    }
+    let path = path.or_else(|| kernel_path(pid).and_then(|k| monitor_core::origin::dos_path(&k, &drives())));
+    (created, path)
+}
+
 /// The full path of a process's exe.
 unsafe fn image_path(h: HANDLE) -> Option<String> {
     let mut buf = vec![0u16; 1024];

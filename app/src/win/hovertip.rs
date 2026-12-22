@@ -2,6 +2,9 @@
 //! the taskbar readout or the tray icon: the top 3 processes by CPU and the
 //! top 5 by memory.
 //!
+//! Under each process: its publisher and path, checked lazily by `proctip`
+//! off the UI thread.
+//!
 //! Processes are read only while the card is showing (once when it opens,
 //! then once a second), so it costs nothing the rest of the time. CPU needs
 //! two readings, so for the first second the CPU list says "Measuring...".
@@ -100,7 +103,10 @@ fn refresh() {
     let cpu = PREV.with(|p| {
         p.borrow().as_ref().map(|(t, before)| procs::top_cpu(before, &now, at.duration_since(*t).as_secs_f64(), cores(), 3))
     });
-    let text = procs::tooltip(cpu.as_deref(), &mem, hidden);
+    let text = procs::tooltip(cpu.as_deref(), &mem, hidden, |pid| {
+        let a = super::proctip::about(pid);
+        vec![a.publisher, a.path.unwrap_or_else(|| super::proctip::NO_PATH.to_string())]
+    });
     TIP_TEXT.with(|t| *t.borrow_mut() = text);
     PREV.with(|p| *p.borrow_mut() = Some((at, now)));
 }
@@ -172,7 +178,7 @@ unsafe fn place(hwnd: HWND) {
     let s = |v: i32| v * d / 96;
     let text = TIP_TEXT.with(|t| t.borrow().clone());
     let rows: i32 = text.lines().map(|l| row_height(l, s(17))).sum();
-    let wd = s(280);
+    let wd = s(360);
     let ht = rows + s(20);
     let (x, y, above) = ANCHOR.with(|a| a.get());
     let mon = MonitorFromPoint(POINT { x, y }, MONITOR_DEFAULTTONEAREST);
@@ -195,7 +201,7 @@ unsafe fn place(hwnd: HWND) {
 }
 
 fn is_note(line: &str) -> bool {
-    !line.starts_with("Top ") && !line.starts_with("  ") && !line.is_empty()
+    !line.starts_with("Top ") && !line.starts_with("  ") && !line.starts_with('\t') && !line.is_empty()
 }
 
 fn row_height(line: &str, line_h: i32) -> i32 {
@@ -203,6 +209,8 @@ fn row_height(line: &str, line_h: i32) -> i32 {
         line_h / 2
     } else if is_note(line) {
         line_h * 2
+    } else if line.starts_with('\t') {
+        line_h * 5 / 6
     } else {
         line_h
     }
@@ -239,7 +247,11 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
                 let note = is_note(line);
                 let (font, color) = if heading { (c.strong, TEXT) } else if note { (c.small, MUTED) } else { (c.small, TEXT) };
                 let r = RECT { left: c.s(12), top: y, right: rc.right - c.s(12), bottom: y + row_height(line, line_h) };
-                if note {
+                if let Some(detail) = line.strip_prefix('\t') {
+                    // Publisher or path; a long path is cut in the middle.
+                    let r = RECT { left: r.left + c.s(12), ..r };
+                    c.text(c.small, MUTED, r, detail, DT_SINGLELINE | DT_PATH_ELLIPSIS | DT_END_ELLIPSIS);
+                } else if note {
                     c.text(font, color, r, line, DT_WORDBREAK);
                 } else if let Some((name, value)) = line.trim_start().rsplit_once("  ") {
                     // The value right-aligned, the name cut short if needed.

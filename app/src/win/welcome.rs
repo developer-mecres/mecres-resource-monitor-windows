@@ -1,7 +1,7 @@
 //! The first-run screen: "How do you want to see your numbers?". Three
 //! choices on the left; picking one shows a picture of what it looks like
-//! and what it means on the right; Next confirms. Also opened from the menu
-//! ("Help me choose...") and the Display screen.
+//! and what it means on the right; Next confirms. The Display modes screen
+//! draws the same pictures beside its choices.
 //!
 //! It runs its own modal message loop with no app state borrowed, so it is
 //! safe to open before the app state exists and from a menu command.
@@ -29,7 +29,7 @@ thread_local! {
     static NEXT: Cell<HWND> = const { Cell::new(std::ptr::null_mut()) };
 }
 
-fn title(i: usize) -> &'static str {
+pub fn title(i: usize) -> &'static str {
     ["Desktop widget", "Taskbar readout", "Screen-edge strip"][i]
 }
 
@@ -37,7 +37,7 @@ fn summary(i: usize) -> &'static str {
     ["A small panel on your desktop", "Numbers next to the clock", "A strip that reserves a screen edge"][i]
 }
 
-fn explain(i: usize) -> &'static str {
+pub fn explain(i: usize) -> &'static str {
     [
         "A small panel that floats on your desktop. Drag it anywhere. You can keep it on top of other windows, \
          make it see-through, or let clicks pass through it to the window below (Ctrl+Shift+M turns that off).",
@@ -278,16 +278,18 @@ unsafe fn paint(hwnd: HWND) {
 }
 
 /// A small picture of a desktop showing the chosen display.
-unsafe fn preview(c: &Canvas, r: RECT, mode: usize, d: i32) {
+pub unsafe fn preview(c: &Canvas, r: RECT, mode: usize, d: i32) {
     let s = |v: i32| v * d / 96;
     let (w_, h) = (r.right - r.left, r.bottom - r.top);
     c.fill(r, 0x00F0_DFC8); // Soft blue wallpaper (BGR).
-    let tb = RECT { left: r.left, top: r.bottom - (h / 11).max(s(18)), right: r.right, bottom: r.bottom };
+    // The readout picture needs a taskbar tall enough for two lines.
+    let bar_h = if mode == 1 { (h / 8).max(s(34)) } else { (h / 11).max(s(18)) };
+    let tb = RECT { left: r.left, top: r.bottom - bar_h, right: r.right, bottom: r.bottom };
     c.fill(tb, 0x00F3_EEE9);
     c.fill(RECT { left: tb.left, top: tb.top, right: tb.right, bottom: tb.top + 1 }, BORDER);
     // Taskbar icons in the middle and the clock on the right.
     let tbh = tb.bottom - tb.top;
-    let isz = (tbh * 55 / 100).max(4);
+    let isz = (tbh * 55 / 100).clamp(4, s(14));
     for i in 0..5 {
         let x = r.left + w_ / 2 - (5 * (isz + s(6))) / 2 + i * (isz + s(6));
         c.round(RECT { left: x, top: tb.top + (tbh - isz) / 2, right: x + isz, bottom: tb.top + (tbh + isz) / 2 }, [ACCENT, 0x0000_A5FF, 0x0050_A030, 0x00A8_3E7A, 0x0060_6060][i as usize], s(2));
@@ -317,8 +319,16 @@ unsafe fn preview(c: &Canvas, r: RECT, mode: usize, d: i32) {
         }
         1 => {
             app_window(RECT { left: desk.left + w_ / 10, top: desk.top + s(16), right: desk.right - w_ / 10, bottom: desk.bottom - s(16) }, "Your apps keep the whole screen");
-            let bw = s(70);
-            readout(RECT { left: tb.right - s(70) - bw, top: tb.top + s(2), right: tb.right - s(66), bottom: tb.bottom - s(2) }, &["CPU 23%", "RAM 61%"]);
+            // Its own smaller text, centred in two equal rows: nothing cut.
+            let area = RECT { left: tb.right - s(128), top: tb.top + s(2), right: tb.right - s(66), bottom: tb.bottom - s(2) };
+            c.round(area, 0x0030_241F, s(4));
+            let small = ui_font(d, 10, 400);
+            let half = (area.bottom - area.top) / 2;
+            for (i, l) in ["CPU 23%", "RAM 61%"].iter().enumerate() {
+                let top = area.top + i as i32 * half;
+                c.text(small, 0x00F2_EEEA, RECT { left: area.left + s(6), top, right: area.right, bottom: top + half }, l, DT_VCENTER | DT_SINGLELINE);
+            }
+            DeleteObject(small);
         }
         _ => {
             let sw = (w_ * 22 / 100).max(s(90));

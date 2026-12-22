@@ -7,6 +7,7 @@
 //! again from inside some API calls) is skipped or re-posted instead of
 //! panicking. Message boxes and menus run with no borrow held.
 
+mod foldercache;
 mod folderscan;
 mod feedback;
 mod hovertip;
@@ -15,7 +16,7 @@ mod iowrites;
 mod mainwin;
 mod menu;
 mod panel;
-mod preload;
+mod proctip;
 mod report;
 mod sampler;
 mod secret_store;
@@ -29,6 +30,7 @@ mod tasks;
 mod tickets;
 mod tray;
 mod updater;
+mod usn;
 mod util;
 mod watcher;
 mod welcome;
@@ -127,9 +129,14 @@ struct App {
     /// Folder sizes on the Disks screen: the scan, what it found, and the
     /// folders above it (finished ones are shown again without a rescan).
     scanner: folderscan::Scanner,
-    /// Drive sizes counted quietly before the Disks screen asks.
-    pre: preload::Preload,
+    /// Folder sizes kept up to date in the background (docs/FOLDER-CACHE.md).
+    cache: foldercache::FolderCache,
+    /// A storage spike's notification, waiting a moment for the folders that
+    /// grew: the alert, title, text and when to stop waiting.
+    spike_note: Option<(u64, String, String, std::time::Instant)>,
     folder_now: Option<Totals>,
+    /// `folder_now` was counted directly and is complete: nothing updates it.
+    folder_counted: bool,
     folder_up: Vec<(String, Option<Totals>)>,
     /// The CPU list with every process, filtered for "Show all processes".
     cpu_all: Vec<monitor_core::tasks::CpuRow>,
@@ -245,6 +252,7 @@ pub fn run() {
         support::register_class(inst);
         tickets::register_class(inst);
         hovertip::register_class(inst);
+        proctip::register_class(inst);
         // A hidden top-level window (not message-only) so it also receives
         // broadcasts such as TaskbarCreated and WM_DEVICECHANGE.
         CreateWindowExW(0, class.as_ptr(), class.as_ptr(), WS_OVERLAPPED, 0, 0, 0, 0,
@@ -287,8 +295,10 @@ pub fn run() {
         os_paths: tasks::os_paths(),
         open_groups: HashSet::new(),
         scanner: folderscan::Scanner::new(),
-        pre: preload::Preload::new(),
+        cache: foldercache::FolderCache::new(hwnd),
+        spike_note: None,
         folder_now: None,
+        folder_counted: false,
         folder_up: Vec::new(),
         cpu_all: Vec::new(),
         proc_note: String::new(),
@@ -553,6 +563,8 @@ impl App {
         }
         let spikes = self.spikes.check(&snap, &self.cfg);
         let app_line = spikes.last().and_then(|(_, i)| i.app_line());
+        let grew: Vec<(String, u64, u32)> = spikes.iter().map(|(_, i)| (i.volume.clone(), i.grew, i.window_secs)).collect();
+        let mut asked = None;
         fired.extend(spikes.into_iter().map(|(a, _)| a));
         let notify = alerts::should_notify(&self.cfg, snap.at, self.paused_until);
         let mut last_id = None;
@@ -563,6 +575,13 @@ impl App {
                 report::track("alert_shown", &[("kind", report::kind_name(a.kind))]);
                 let e = Entry::from_alert(self.next_id, a);
                 self.next_id += 1;
+                // Ask the folder cache where a storage spike went.
+                if let Some((v, by, secs)) = grew.iter().find(|(v, ..)| e.kind == AlertKind::StorageSpike && e.drive.as_ref() == Some(v)) {
+                    let ask = foldercache::Ask { entry: e.id, root: format!("{v}\\"), grew: *by, since: snap.at.saturating_sub(*secs as u64) };
+                    if self.cache.ask_growth(ask) {
+                        asked = Some(e.id);
+                    }
+                }
                 store::append_activity(&e);
                 self.appended += 1;
                 last_id = Some(e.id);
@@ -589,8 +608,17 @@ impl App {
                 } else {
                     format!("{who}Click to see details.")
                 };
-                self.balloon_entry = last_id;
-                self.tray.balloon(&newest, &body);
+                match asked.filter(|_| asked == last_id) {
+                    // Its folders are named within a few seconds.
+                    Some(id) => {
+                        self.flush_spike_note(true);
+                        self.spike_note = Some((id, newest, body, std::time::Instant::now() + std::time::Duration::from_secs(12)));
+                    }
+                    None => {
+                        self.balloon_entry = last_id;
+                        self.tray.balloon(&newest, &body);
+                    }
+                }
             }
             self.refill_activity(None);
         }
@@ -610,8 +638,10 @@ impl App {
             // Free space changes: keep the drive list's numbers fresh.
             ui.refresh_drives(&self.cfg, &self.all_volumes);
         }
+        self.show_first_drive();
         self.refresh_procs();
-        self.preload_step();
+        self.flush_spike_note(false);
+        self.cache_step();
         self.sync_pause();
         self.update_sensor_wants();
         self.sync_sensor_notes();
@@ -981,34 +1011,48 @@ impl App {
             self.refresh_tickets();
         }
         if page != Some(mainwin::P_DISKS) {
-            // Folder sizes are counted only while the Disks screen shows.
+            // A folder is counted for the user only while the Disks screen shows.
             self.scanner.stop();
-        } else if let Some(t) = &self.folder_now {
-            if !t.finished && !self.scanner.running() {
-                let p = t.path.clone();
-                self.start_folder(p);
-            }
         }
-        self.preload_step();
+        self.show_first_drive();
+        self.cache_step();
         self.refresh_procs();
         self.update_sensor_wants();
         self.push_view();
     }
 
-    /// Starts, paces or speeds up the background count of the drives.
-    fn preload_step(&mut self) {
+    /// The Disks screen opens with the first drive already picked, so its
+    /// folders show without a click.
+    fn show_first_drive(&mut self) {
+        if self.folder_now.is_some() {
+            return;
+        }
+        // SAFETY: our window.
+        let Some(ui) = self.act.as_ref().filter(|u| u.page == mainwin::P_DISKS && unsafe { IsWindowVisible(u.hwnd) != 0 && IsIconic(u.hwnd) == 0 }) else {
+            return;
+        };
+        let Some(id) = ui.drive_at(0) else { return };
+        ui.select_drive(0);
+        self.open_drive(&id);
+    }
+    /// Tells the folder cache about the drives and how busy the PC is, and
+    /// keeps the folder on screen up to date.
+    fn cache_step(&mut self) {
         // SAFETY: our window.
         let visible = self.act.as_ref().is_some_and(|u| unsafe { IsWindowVisible(u.hwnd) != 0 && IsIconic(u.hwnd) == 0 });
         let on_disks = visible && self.act.as_ref().is_some_and(|u| u.page == mainwin::P_DISKS);
-        if on_disks && self.scanner.running() {
-            // The user's own count comes first; don't run a second one beside it.
-            self.pre.stop();
-            return;
-        }
         let Some(s) = &self.last else { return };
         // Fixed drives only: a count would hold a USB stick open.
         let roots: Vec<String> = s.volumes.iter().filter(|v| sampler::is_fixed(&v.id)).map(|v| format!("{}\\", v.id)).collect();
-        self.pre.step(self.hwnd, &roots, s.cpu_percent, on_disks, visible);
+        self.cache.tick(roots, s.cpu_percent, self.scanner.running());
+        if !on_disks {
+            self.cache.unview();
+        } else if !self.cache.viewing() && !self.scanner.running() && !self.folder_counted {
+            // Back on the screen: carry on with the folder it shows.
+            if let Some(t) = self.folder_now.take() {
+                self.start_folder(t.path.clone(), Some(t));
+            }
+        }
     }
 
     /// Reads processes for the Memory or CPU screen, only while one shows.
@@ -1133,21 +1177,15 @@ impl App {
 
     // ---- Folder sizes on the Disks screen ----
 
-    fn start_folder(&mut self, path: String) {
-        let empty = Totals { path: path.clone(), ..Default::default() };
-        if let Some(t) = self.pre.ready(&path) {
-            // Counted already: show it at once.
-            self.scanner.stop();
-            self.folder_now = Some(t);
-        } else if let Some((s, so_far)) = self.pre.take(&path) {
-            // Being counted: the same scan carries on at full speed.
-            self.scanner = s;
-            self.folder_now = Some(so_far.unwrap_or(empty));
-        } else {
-            self.pre.stop();
-            self.folder_now = Some(empty);
+    /// Shows `path`: from the folder cache when it has it, else counted now.
+    /// `earlier` is shown until the first answer.
+    fn start_folder(&mut self, path: String, earlier: Option<Totals>) {
+        self.scanner.stop();
+        self.folder_counted = false;
+        if !self.cache.view(&path) {
             self.scanner.start(self.hwnd, &path);
         }
+        self.folder_now = Some(earlier.unwrap_or_else(|| Totals { path, ..Default::default() }));
         if let Some(ui) = self.act.as_mut() {
             ui.show_folders(self.folder_now.as_ref(), "");
         }
@@ -1160,7 +1198,7 @@ impl App {
             return;
         }
         self.folder_up.clear();
-        self.start_folder(root);
+        self.start_folder(root, None);
     }
 
     fn open_folder(&mut self) {
@@ -1174,29 +1212,69 @@ impl App {
         if self.folder_up.len() > 32 {
             self.folder_up.remove(0);
         }
-        self.start_folder(path);
+        self.start_folder(path, None);
     }
 
     fn folder_up(&mut self) {
         let Some(cur) = &self.folder_now else { return };
         let Some(parent) = monitor_core::folders::parent(&cur.path) else { return };
         match self.folder_up.pop() {
-            Some((p, Some(t))) if p.eq_ignore_ascii_case(&parent) => {
-                self.scanner.stop();
-                self.folder_now = Some(t);
-                if let Some(ui) = self.act.as_mut() {
-                    ui.show_folders(self.folder_now.as_ref(), "");
+            Some((p, Some(t))) if p.eq_ignore_ascii_case(&parent) => self.start_folder(p, Some(t)),
+            _ => self.start_folder(parent, None),
+        }
+    }
+
+    /// Answers from the folder cache's thread.
+    fn cache_msgs(&mut self) {
+        while let Some(r) = self.cache.poll() {
+            match r {
+                foldercache::Reply::View(_, Some(t)) => {
+                    self.folder_now = Some(t);
+                    if let Some(ui) = self.act.as_mut() {
+                        ui.show_folders(self.folder_now.as_ref(), "");
+                    }
+                }
+                // A small folder deep down, or a USB drive: count it now.
+                foldercache::Reply::View(path, None) => self.scanner.start(self.hwnd, &path),
+                foldercache::Reply::Growth { entry, grew, found } => {
+                    if let Some(g) = found {
+                        if let Some(e) = self.entries.iter_mut().find(|e| e.id == entry) {
+                            g.add_to(e, grew);
+                            let title = e.title.clone();
+                            store::rewrite_activity(&self.entries);
+                            self.appended = 0;
+                            if let Some((_, t, body, _)) = self.spike_note.as_mut().filter(|n| n.0 == entry) {
+                                *t = title;
+                                if let Some(l) = g.line() {
+                                    *body = format!("{l} {body}");
+                                }
+                            }
+                            self.refill_activity(None);
+                        }
+                    }
+                    if self.spike_note.as_ref().is_some_and(|n| n.0 == entry) {
+                        self.flush_spike_note(true);
+                    }
                 }
             }
-            _ => self.start_folder(parent),
+        }
+    }
+
+    /// Shows a storage spike's notification once its folders are known, or
+    /// after waiting long enough.
+    fn flush_spike_note(&mut self, now: bool) {
+        if self.spike_note.as_ref().is_some_and(|n| now || std::time::Instant::now() >= n.3) {
+            if let Some((id, title, body, _)) = self.spike_note.take() {
+                self.balloon_entry = Some(id);
+                self.tray.balloon(&title, &body);
+            }
         }
     }
 
     /// Newer folder totals from the scan thread.
     fn folder_msg(&mut self, gen: usize) {
-        self.pre.poll(gen);
         if let Some(t) = self.scanner.poll(gen) {
-            self.pre.keep(&t);
+            self.folder_counted = t.finished;
             self.folder_now = Some(t);
             if let Some(ui) = self.act.as_mut() {
                 ui.show_folders(self.folder_now.as_ref(), "");
@@ -1215,7 +1293,6 @@ impl App {
                 self.go_to(p);
                 return None;
             }
-            (ID_WELCOME, BN_CLICKED) => return Some(Deferred::ChooseDisplay(self.cfg.display_mode)),
             (ID_FILTER, CBN_SELCHANGE) | (ID_DRIVE_FILTER, CBN_SELCHANGE) => {
                 self.refill_activity(None);
                 return None;
@@ -1632,7 +1709,6 @@ enum Deferred {
     AskInstall(update::Plan),
     /// Swap in the staged exe and restart.
     Restart(std::path::PathBuf),
-    ChooseDisplay(DisplayMode),
     /// The feedback form, after a Happy or Angry tap or without one.
     Feedback(Option<Rating>),
     Support,
@@ -1724,15 +1800,6 @@ fn confirm_and_kill(action: KillAction, targets: Vec<Target>, wins: Vec<tasks::W
 fn run_deferred(d: Deferred) {
     match d {
         Deferred::Url(u) => system::open_url(&u),
-        Deferred::ChooseDisplay(current) => {
-            // The dialog runs with no borrow held; the pick is applied after.
-            let (inst, owner) = with(|a| (a.inst, a.act.as_ref().map(|u| u.hwnd).unwrap_or(std::ptr::null_mut()))).unwrap_or((std::ptr::null_mut(), std::ptr::null_mut()));
-            if let Some(m) = welcome::ask(inst, current, owner) {
-                if let Some(id) = MODES.iter().position(|x| *x == m) {
-                    with(|a| a.command(ID_MODE + id as u16));
-                }
-            }
-        }
         Deferred::AskInstall(plan) => {
             let main = format!("Version {} is ready to install", plan.version.display());
             let body = "The app restarts in a second or two. Your settings and Activity list stay as they are.";
@@ -2105,6 +2172,7 @@ fn ui_event(e: UiEvent) {
             a.act_ids.clear();
             // Nothing runs or is kept for screens that are gone.
             a.scanner.stop();
+            a.cache.unview();
             a.folder_now = None;
             a.folder_up.clear();
             a.refresh_procs();
@@ -2162,6 +2230,12 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
         }
         folderscan::WM_FOLDERS => {
             if with(|a| a.folder_msg(wp)).is_none() {
+                PostMessageW(hwnd, msg, wp, lp); // Busy: try again shortly.
+            }
+            0
+        }
+        foldercache::WM_FOLDER_CACHE => {
+            if with(|a| a.cache_msgs()).is_none() {
                 PostMessageW(hwnd, msg, wp, lp); // Busy: try again shortly.
             }
             0

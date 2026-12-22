@@ -177,7 +177,7 @@ pub fn lacks_source(e: &Entry) -> bool {
         // A drive-full alert names neither.
         AlertKind::Storage => true,
         AlertKind::StorageSpike => {
-            let folder = e.detail("Folder").is_some_and(|f| !f.is_empty() && !f.starts_with("Couldn't"));
+            let folder = e.detail("Grew most").is_some() || e.detail("Folder").is_some_and(|f| !f.is_empty() && !f.starts_with("Couldn't"));
             let app = e
                 .details
                 .iter()

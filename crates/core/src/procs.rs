@@ -21,6 +21,8 @@ pub struct ProcSample {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Top {
     pub name: String,
+    /// The biggest of those processes, to name its publisher and path.
+    pub pid: u32,
     /// How many processes share the name.
     pub count: usize,
     /// For the CPU list, percent of the whole machine (as Task Manager shows
@@ -29,15 +31,19 @@ pub struct Top {
 }
 
 fn grouped<F: Fn(&ProcSample) -> Option<f64>>(procs: &[ProcSample], f: F) -> Vec<Top> {
-    let mut by: HashMap<String, (usize, f64, String)> = HashMap::new();
+    // count, total, name, then the biggest member's value and pid.
+    let mut by: HashMap<String, (usize, f64, String, f64, u32)> = HashMap::new();
     for p in procs {
         let Some(v) = f(p) else { continue };
         let key = p.name.to_lowercase();
-        let e = by.entry(key).or_insert((0, 0.0, p.name.clone()));
+        let e = by.entry(key).or_insert((0, 0.0, p.name.clone(), v, p.pid));
         e.0 += 1;
         e.1 += v;
+        if v > e.3 {
+            (e.3, e.4) = (v, p.pid);
+        }
     }
-    let mut out: Vec<Top> = by.into_values().map(|(count, value, name)| Top { name, count, value }).collect();
+    let mut out: Vec<Top> = by.into_values().map(|(count, value, name, _, pid)| Top { name, pid, count, value }).collect();
     // Biggest first; equal values by name so the order doesn't jump.
     out.sort_by(|a, b| b.value.total_cmp(&a.value).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
     out
@@ -76,8 +82,15 @@ pub fn top_cpu(before: &[ProcSample], now: &[ProcSample], elapsed_secs: f64, cor
     v
 }
 
-/// The tooltip text: top 3 by CPU and top 5 by memory.
-pub fn tooltip(cpu: Option<&[Top]>, mem: &[Top], hidden: usize) -> String {
+/// The tooltip text: top 3 by CPU and top 5 by memory. `detail` gives the
+/// lines shown under a process (its publisher and path); each is marked with
+/// a leading tab.
+pub fn tooltip(cpu: Option<&[Top]>, mem: &[Top], hidden: usize, detail: impl Fn(u32) -> Vec<String>) -> String {
+    let under = |s: &mut String, pid: u32| {
+        for line in detail(pid) {
+            s.push_str(&format!("\t{line}\n"));
+        }
+    };
     let mut s = String::from("Top CPU\n");
     match cpu {
         None => s.push_str("  Measuring...\n"),
@@ -85,6 +98,7 @@ pub fn tooltip(cpu: Option<&[Top]>, mem: &[Top], hidden: usize) -> String {
         Some(list) => {
             for t in list {
                 s.push_str(&format!("  {}  {}\n", label(t), crate::format::percent(t.value)));
+                under(&mut s, t.pid);
             }
         }
     }
@@ -94,6 +108,7 @@ pub fn tooltip(cpu: Option<&[Top]>, mem: &[Top], hidden: usize) -> String {
     }
     for t in mem {
         s.push_str(&format!("  {}  {}\n", label(t), crate::format::bytes(t.value as u64)));
+        under(&mut s, t.pid);
     }
     if hidden > 0 {
         s.push_str(&format!("\n{hidden} system processes can't be read without admin rights."));
@@ -127,6 +142,7 @@ mod tests {
         let t = top_memory(&now, 5);
         assert_eq!(t.len(), 5);
         assert_eq!((t[0].name.as_str(), t[0].count, t[0].value), ("chrome.exe", 2, 700.0));
+        assert_eq!(t[0].pid, 2, "the biggest of the two");
         assert_eq!(t[1].name, "code.exe");
         assert!(!t.iter().any(|x| x.name == "System"));
     }
@@ -167,15 +183,15 @@ mod tests {
 
     #[test]
     fn tooltip_text() {
-        let mem = vec![Top { name: "chrome.exe".into(), count: 3, value: 2.0 * 1024.0 * 1024.0 * 1024.0 }];
-        let s = tooltip(None, &mem, 4);
+        let mem = vec![Top { name: "chrome.exe".into(), pid: 7, count: 3, value: 2.0 * 1024.0 * 1024.0 * 1024.0 }];
+        let s = tooltip(None, &mem, 4, |_| Vec::new());
         assert!(s.starts_with("Top CPU\n  Measuring..."));
         assert!(s.contains("chrome.exe (3)"));
         assert!(s.contains("4 system processes"));
-        let cpu = vec![Top { name: "game.exe".into(), count: 1, value: 42.0 }];
-        let s = tooltip(Some(&cpu), &[], 0);
-        assert!(s.contains("game.exe  42%"));
+        let cpu = vec![Top { name: "game.exe".into(), pid: 9, count: 1, value: 42.0 }];
+        let s = tooltip(Some(&cpu), &[], 0, |pid| vec![format!("Publisher of {pid}")]);
+        assert!(s.contains("game.exe  42%\n\tPublisher of 9\n"));
         assert!(s.contains("Not available"));
-        assert!(tooltip(Some(&[]), &mem, 0).contains("Nothing busy"));
+        assert!(tooltip(Some(&[]), &mem, 0, |_| Vec::new()).contains("Nothing busy"));
     }
 }

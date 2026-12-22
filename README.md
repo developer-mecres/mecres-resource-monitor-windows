@@ -40,8 +40,8 @@ You need Windows 10 (version 1709 or later) or Windows 11.
 On first run a welcome window asks how you want to see your numbers:
 **Desktop widget**, **Taskbar readout**, or **Screen-edge strip** (reserves
 its space so maximized windows don't cover it). Picking one shows a preview
-of it and what it means; **Next** confirms. Display > See previews shows it
-again. Then the main window opens, laid out like the mockup: the screens on
+of it and what it means; **Next** confirms. The Display modes screen shows
+the same previews beside the choices (on hover and on pick). Then the main window opens, laid out like the mockup: the screens on
 the left (Overview, Activity, Memory, CPU, GPU when it's turned on, Network,
 Disks, Display modes, and Help and support, About and Settings at the
 bottom), and white cards on a light panel on the right.
