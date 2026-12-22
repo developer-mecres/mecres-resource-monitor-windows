@@ -31,8 +31,8 @@ const RULE: u32 = 0x00_4A_3E_38;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Kind {
-    /// The icon and the full name on two lines, at the bottom of the widget
-    /// and of the strip.
+    /// The icon and the full name on one quiet line, at the bottom of the
+    /// widget and of the strip.
     Brand,
     /// A thin line between CPU, memory, network and disk.
     Separator,
@@ -60,12 +60,15 @@ impl Line {
     pub fn text(text: impl Into<String>, level: u8) -> Line {
         Line { text: text.into(), right: String::new(), level, kind: Kind::Text, icon: None }
     }
+    fn text_of(kind: Kind, text: &str) -> Line {
+        Line::pair(kind, text, "", 0)
+    }
     pub fn pair(kind: Kind, text: impl Into<String>, right: impl Into<String>, level: u8) -> Line {
         Line { text: text.into(), right: right.into(), level, kind, icon: None }
     }
-    /// The bottom bar of the widget and strip: "Mecres" over "Resource Monitor".
+    /// The bottom bar of the widget and strip.
     pub fn brand() -> Line {
-        Line::pair(Kind::Brand, "Mecres", "Resource Monitor", 0)
+        Line::text_of(Kind::Brand, "Mecres Resource Monitor")
     }
     /// The same icon as that screen in the main window's list.
     pub fn with_icon(mut self, page: usize) -> Line {
@@ -74,7 +77,7 @@ impl Line {
     }
     fn height(&self, d: i32) -> i32 {
         scale(match self.kind {
-            Kind::Brand => 40,
+            Kind::Brand => 28,
             Kind::Separator => 13,
             Kind::Label => 24,
             Kind::Text => 21,
@@ -515,19 +518,29 @@ unsafe fn width_of(dc: HDC, text: &str) -> i32 {
     sz.cx
 }
 
+/// The readout's font height in pixels for rows `row` tall: the clock's size
+/// (12 at 100%), smaller when the row can't hold it, since a line of Segoe
+/// takes about 4/3 of its font height.
+fn taskbar_font_px(row: i32, d: i32) -> i32 {
+    (row * 7 / 10).clamp(scale(8, d), scale(12, d))
+}
+
 /// The taskbar readout: only the numbers, no heading or lines. On a narrow
 /// vertical taskbar they are centred, one above the other.
 unsafe fn paint_taskbar(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
     let centre = taskbar_vertical();
     let row = (ht / lines.len().max(1) as i32).max(1);
-    let px = (row * 2 / 3).clamp(scale(9, d), scale(14, d));
-    let f = font(px, 500);
+    // Two numbers sit in from the edges, like the clock beside them.
+    let inset = if lines.len() > 1 { scale(4, d).min(ht / 8) } else { 0 };
+    let row = ((ht - 2 * inset) / lines.len().max(1) as i32).max(1).min(row);
+    let f = font(taskbar_font_px(row, d), 400);
     let of = SelectObject(dc, f);
     SetBkMode(dc, TRANSPARENT as i32);
     let pad = scale(4, d);
     for (i, l) in lines.iter().enumerate() {
         SetTextColor(dc, color(l.level, FG));
-        let r = RECT { left: pad, top: row * i as i32, right: wd - pad, bottom: row * (i as i32 + 1) };
+        let top = inset + row * i as i32;
+        let r = RECT { left: pad, top, right: wd - pad, bottom: top + row };
         draw(dc, &l.text, r, if centre { DT_CENTER } else { DT_LEFT } | DT_END_ELLIPSIS);
     }
     SelectObject(dc, of);
@@ -538,7 +551,8 @@ unsafe fn paint_taskbar(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
 /// Mecres icon and name at the bottom (of the screen edge, on the strip). A value on the right is drawn first, so
 /// on a narrow strip it's a long name that gets cut, never a number.
 unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
-    let fonts = [font(scale(15, d), 600), font(scale(12, d), 400), font(scale(14, d), 500), font(scale(12, d), 400), font(scale(13, d), 400)];
+    // The first is the brand line: 15% under the old 15 px, and not bold.
+    let fonts = [font(scale(13, d), 400), font(scale(12, d), 400), font(scale(14, d), 500), font(scale(12, d), 400)];
     let of = SelectObject(dc, fonts[2]);
     SetBkMode(dc, TRANSPARENT as i32);
     let pad = scale(12, d);
@@ -558,20 +572,21 @@ unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
             Kind::Brand => {
                 // Pinned to the bottom edge when the window is taller (strip).
                 let y = y.max(ht - h - scale(8, d));
-                let icon_px = scale(26, d);
-                let icon = super::util::app_icon(icon_px, icon_px, false);
-                let mut left = pad;
-                if !icon.is_null() {
-                    DrawIconEx(dc, pad, y + (h - icon_px) / 2, icon, icon_px, icon_px, 0, std::ptr::null_mut(), DI_NORMAL);
-                    DestroyIcon(icon);
-                    left += icon_px + scale(8, d);
-                }
-                let mid = y + h / 2;
-                SetTextColor(dc, FG);
                 SelectObject(dc, fonts[0]);
-                draw(dc, &l.text, RECT { left, top: mid - scale(18, d), right: r.right, bottom: mid }, DT_LEFT | DT_END_ELLIPSIS);
-                SelectObject(dc, fonts[4]);
-                draw(dc, &l.right, RECT { left, top: mid, right: r.right, bottom: mid + scale(18, d) }, DT_LEFT | DT_END_ELLIPSIS);
+                SetTextColor(dc, MUTED);
+                let icon_px = scale(16, d);
+                let gap = scale(6, d);
+                let mut left = pad;
+                // On the narrowest strip the name matters more than the icon.
+                if width_of(dc, &l.text) + icon_px + gap <= r.right - r.left {
+                    let icon = super::util::app_icon(icon_px, icon_px, false);
+                    if !icon.is_null() {
+                        DrawIconEx(dc, pad, y + (h - icon_px) / 2, icon, icon_px, icon_px, 0, std::ptr::null_mut(), DI_NORMAL);
+                        DestroyIcon(icon);
+                        left += icon_px + gap;
+                    }
+                }
+                draw(dc, &l.text, RECT { left, top: y, right: r.right, bottom: y + h }, DT_LEFT | DT_END_ELLIPSIS);
             }
             _ => {
                 let (f, normal) = match l.kind {
@@ -603,5 +618,22 @@ unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
     SelectObject(dc, of);
     for f in fonts {
         DeleteObject(f);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn taskbar_text_fits_its_row() {
+        for d in [96, 120, 144, 192] {
+            // Two lines and one line on a 48 px taskbar, and a small one.
+            for row in [scale(20, d), scale(48, d), scale(15, d)] {
+                let px = taskbar_font_px(row, d);
+                assert!(px * 4 / 3 <= row, "{d} {row} {px}");
+                assert!(px <= scale(12, d));
+            }
+        }
     }
 }

@@ -1,6 +1,7 @@
-//! The main window, drawn to look like the mockup: a 240 px list of
-//! screens on the left with icons and a blue marker on the chosen one, and
-//! the chosen screen on the right on a light panel with white cards.
+//! The main window, drawn to look like the mockup: a title bar of its own
+//! (so its text and icon can be larger than Windows'), a list of screens on
+//! the left with icons and a marker on the chosen one, and the chosen screen
+//! on the right on a light panel with white cards.
 //!
 //! Screens with numbers and graphs are painted; their lists (processes,
 //! drives, folders, alerts) are owner-drawn list boxes with rows in
@@ -14,9 +15,9 @@ use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RE
 use windows_sys::Win32::Globalization::GetUserDefaultUILanguage;
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::Controls::{SetScrollInfo, DRAWITEMSTRUCT, MEASUREITEMSTRUCT};
-use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
+use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-    EnableWindow, GetFocus, GetKeyState, VK_BACK, VK_CONTROL, VK_DELETE, VK_LEFT, VK_MENU, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_SPACE,
+    EnableWindow, GetFocus, GetKeyState, TrackMouseEvent, TME_HOVER, TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, VK_BACK, VK_CONTROL, VK_DELETE, VK_LEFT, VK_MENU, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_SPACE,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -28,6 +29,29 @@ use monitor_core::{format, picks, sensors, Snapshot, Volume};
 
 use super::style::*;
 use super::util::{local_time_text, w};
+use super::{proctip, welcome};
+
+// ---- Sizes at 96 DPI: the left list and the title bar, half again as large
+// as Windows' own (Arif, 23 Dec) ----
+const NAV_W: i32 = 272;
+/// A row of the left list; shorter only when the window can't hold them all.
+const NAV_ITEM: i32 = 52;
+const NAV_ITEM_MIN: i32 = 32;
+const NAV_FONT: i32 = 21;
+const NAV_ICON: i32 = 24;
+const CAP_H: i32 = 48;
+const CAP_ICON: i32 = 24;
+const CAP_FONT: i32 = 18;
+const CAP_BTN_W: i32 = 69;
+const WM_MOUSEHOVER: u32 = 0x02A1;
+const WM_MOUSELEAVE: u32 = 0x02A3;
+const WM_NCMOUSELEAVE: u32 = 0x02A2;
+/// Display modes: the narrowest the choices can be, the preview beside them,
+/// and the height of the preview when it has to sit on top instead.
+const CHOICES_MIN: i32 = 464;
+const SIDE_MIN: i32 = 200;
+const SIDE_MAX: i32 = 440;
+const TOP_PREVIEW: i32 = 240;
 
 const CLASS: &str = "MecresResourceMonitorMain2";
 const PANEL_CLASS: &str = "MecresResourceMonitorPanelHost";
@@ -94,7 +118,6 @@ pub const ID_EDGE: i32 = 330;
 pub const ID_WIDTH: i32 = 331;
 pub const ID_MONITOR: i32 = 332;
 pub const ID_SHOW_CPU: i32 = 340; // +0..5: what the widget and strip show
-pub const ID_WELCOME: i32 = 350;
 pub const ID_REFRESH: i32 = 400;
 pub const ID_STARTUP: i32 = 401;
 pub const ID_TRAY: i32 = 402;
@@ -188,6 +211,10 @@ enum Kind {
 /// w: width, 0 = up to 200 px before the card's right edge, -1 = to the
 /// card's right edge. y is from the top of the page, all at 96 DPI.
 struct Spec {
+    /// Not part of the page now (options of a display mode not chosen).
+    hidden: bool,
+    /// On a white card.
+    in_card: bool,
     page: usize,
     kind: Kind,
     id: i32,
@@ -202,6 +229,7 @@ struct Spec {
 #[derive(Clone, Copy)]
 struct CardSpec {
     page: usize,
+    x: i32,
     y: i32,
     h: i32,
 }
@@ -216,6 +244,12 @@ struct Layout {
 struct B {
     page: usize,
     y: i32,
+    /// How far the current block is indented.
+    indent: i32,
+    /// The current block is not shown.
+    hide: bool,
+    /// The last card's top and height.
+    last: (i32, i32),
     out: Layout,
 }
 
@@ -226,11 +260,16 @@ impl B {
     }
     #[allow(clippy::too_many_arguments)]
     fn sp(&mut self, kind: Kind, id: i32, text: &'static str, x: i32, y: i32, w: i32, h: i32) {
-        self.out.specs.push(Spec { page: self.page, kind, id, text, x, y, w, h });
+        let x = if x >= 0 { x + self.indent } else { x };
+        let in_card = y >= self.last.0 && y < self.last.0 + self.last.1;
+        self.out.specs.push(Spec { hidden: self.hide, in_card, page: self.page, kind, id, text, x, y, w, h });
     }
     fn card(&mut self, h: i32) {
-        self.out.cards.push(CardSpec { page: self.page, y: self.y, h });
-        self.out.bottoms[self.page] = self.out.bottoms[self.page].max(self.y + h);
+        self.last = (self.y, h);
+        if !self.hide {
+            self.out.cards.push(CardSpec { page: self.page, x: self.indent, y: self.y, h });
+            self.out.bottoms[self.page] = self.out.bottoms[self.page].max(self.y + h);
+        }
     }
     fn head(&mut self, t: &'static str) {
         if self.y > 0 {
@@ -280,12 +319,25 @@ impl B {
         self.sp(Kind::Button, id, label, -(bw + 16), self.y + 14, bw, 32);
         self.y += 64;
     }
+    /// Options shown, indented, only under the chosen display mode. A
+    /// hidden block takes no room, but its controls still exist.
+    fn block(&mut self, shown: bool, build: impl FnOnce(&mut B)) {
+        let y = self.y;
+        (self.indent, self.hide) = (24, !shown);
+        build(self);
+        (self.indent, self.hide, self.last) = (0, false, (0, 0));
+        if shown {
+            self.y += 8;
+        } else {
+            self.y = y;
+        }
+    }
     /// The six numbers, three to a row.
     fn metrics(&mut self, first: i32) {
         self.card(76);
         for (i, t) in ["CPU", "Memory", "Network", "Disk", "GPU", "Temperature"].iter().enumerate() {
             let (col, row) = (i as i32 % 3, i as i32 / 3);
-            self.sp(Kind::Check, first + i as i32, t, 16 + col * 140, self.y + 10 + row * 30, 130, 24);
+            self.sp(Kind::Check, first + i as i32, t, 16 + col * 132, self.y + 10 + row * 30, 124, 24);
         }
         self.y += 80;
     }
@@ -295,32 +347,56 @@ const NEVER_SENT: &str = "Never sent: file, folder or app names, anything you ty
 pub const GPU_OFF_NOTE: &str = "Adds a GPU screen, an Overview graph and a widget and taskbar choice.";
 pub const TEMP_OFF_NOTE: &str = "Adds an Overview graph and a widget, taskbar and tray icon choice.";
 
-fn layout_table() -> Layout {
-    let mut b = B { page: 0, y: 0, out: Layout { specs: Vec::new(), cards: Vec::new(), bottoms: [0; N_PAGES] } };
+/// Every control of the settings-style pages. `mode`: the chosen display,
+/// whose options show under its choice. The order of the controls is the
+/// same for every mode.
+fn layout_table(mode: DisplayMode) -> Layout {
+    let mut b = B { page: 0, y: 0, indent: 0, hide: false, last: (0, 0), out: Layout { specs: Vec::new(), cards: Vec::new(), bottoms: [0; N_PAGES] } };
 
     b.page(P_DISPLAY);
     b.head("How do you want to see your numbers?");
-    // The three radio buttons come first, one after another, so they form one group.
+    // The widget and the strip share one choice of numbers: room is left for
+    // it under whichever is chosen, and it is placed there at the end.
+    const SHARED: i32 = 30 + 80 + 22;
+    let mut shared_at = 0;
     b.radio(ID_MODE_WIDGET, "1 \u{b7} Desktop widget", "A small panel you can drag anywhere on the desktop.");
+    b.block(mode == DisplayMode::Widget, |b| {
+        b.check(ID_ONTOP, "Always on top", "Stays above other windows");
+        b.check(ID_CLICK, "Click-through", "Clicks go to the window below. Ctrl+Shift+M turns it off.");
+        b.combo(ID_OPACITY, "Opacity", "How see-through the widget is", "100%|85%|70%|50%", 120);
+        if mode == DisplayMode::Widget {
+            shared_at = b.y;
+            b.y += SHARED;
+        }
+    });
     b.radio(ID_MODE_TASKBAR, "2 \u{b7} Taskbar readout", "One or two numbers on the taskbar, next to the clock.");
+    b.block(mode == DisplayMode::Taskbar, |b| {
+        b.sp(Kind::Head, 0, "Taskbar readout shows (pick up to two)", 0, b.y, -1, 24);
+        b.y += 30;
+        b.metrics(ID_TB_CPU);
+        b.sp(Kind::Sub, 0, "Changes show at once. On a vertical taskbar, only the numbers show.", 0, b.y, -1, 18);
+        b.y += 22;
+    });
     b.radio(ID_MODE_STRIP, "3 \u{b7} Screen-edge strip", "Reserves a screen edge, so maximized windows don't cover it.");
-    b.button(ID_WELCOME, "See previews", "Not sure which?", "Shows what each one looks like.", 130);
-    b.head("Widget and strip show");
-    b.metrics(ID_SHOW_CPU);
-    b.sp(Kind::Sub, 0, "GPU and temperature can be picked once they're turned on in Settings.", 0, b.y, -1, 18);
-    b.y += 22;
-    b.head("Desktop widget");
-    b.check(ID_ONTOP, "Always on top", "Stays above other windows");
-    b.check(ID_CLICK, "Click-through", "Clicks go to the window below. Ctrl+Shift+M turns it off.");
-    b.combo(ID_OPACITY, "Opacity", "How see-through the widget is", "100%|85%|70%|50%", 120);
-    b.head("Taskbar readout shows (pick up to two)");
-    b.metrics(ID_TB_CPU);
-    b.sp(Kind::Sub, 0, "Changes show at once. On a taskbar at the left or right of the screen, only the numbers show.", 0, b.y, -1, 18);
-    b.y += 22;
-    b.head("Screen-edge strip");
-    b.combo(ID_EDGE, "Edge", "Which side of the screen", "Left|Right", 120);
-    b.combo(ID_WIDTH, "Width", "Wider fits longer drive names", "180 px|240 px|300 px|360 px", 120);
-    b.combo(ID_MONITOR, "Display", "Which screen it sits on", "Main display", 180);
+    b.block(mode == DisplayMode::Sidebar, |b| {
+        b.combo(ID_EDGE, "Edge", "Which side of the screen", "Left|Right", 120);
+        b.combo(ID_WIDTH, "Width", "Wider fits longer drive names", "180 px|240 px|300 px|360 px", 120);
+        b.combo(ID_MONITOR, "Display", "Which screen it sits on", "Main display", 180);
+        if mode == DisplayMode::Sidebar {
+            shared_at = b.y;
+            b.y += SHARED;
+        }
+    });
+    let end = b.y;
+    b.y = shared_at;
+    b.block(mode != DisplayMode::Taskbar, |b| {
+        b.sp(Kind::Head, 0, "Widget and strip show", 0, b.y, -1, 24);
+        b.y += 30;
+        b.metrics(ID_SHOW_CPU);
+        b.sp(Kind::Sub, 0, "GPU and temperature need turning on in Settings first.", 0, b.y, -1, 18);
+        b.y += 22;
+    });
+    b.y = end;
 
     b.page(P_SETTINGS);
     b.head("General");
@@ -401,6 +477,7 @@ struct Ctl {
     hwnd: HWND,
     id: i32,
     kind: Kind,
+    hidden: bool,
     spec: (i32, i32, i32, i32),
 }
 
@@ -454,6 +531,18 @@ thread_local! {
     static NAV: RefCell<Vec<Option<usize>>> = RefCell::new(nav_items(true));
     /// The lists that take shortcut keys: (memory, cpu, drives, folders).
     static LISTS: Cell<[HWND; 4]> = const { Cell::new([std::ptr::null_mut(); 4]) };
+    /// Who each row of the memory and CPU lists is: (name, its processes).
+    static PROC_ROWS: RefCell<[Vec<ProcRow>; 2]> = const { RefCell::new([Vec::new(), Vec::new()]) };
+    /// Display modes (set by layout): the three choice cards, where the
+    /// preview goes, the chosen mode and the one the pointer is over.
+    static CHOICES: Cell<[RECT; 3]> = const { Cell::new([RECT { left: 0, top: 0, right: 0, bottom: 0 }; 3]) };
+    static PREVIEW: Cell<RECT> = const { Cell::new(RECT { left: 0, top: 0, right: 0, bottom: 0 }) };
+    static PICKED: Cell<usize> = const { Cell::new(0) };
+    static HOVERED: Cell<Option<usize>> = const { Cell::new(None) };
+    static PANEL_HWND: Cell<HWND> = const { Cell::new(std::ptr::null_mut()) };
+    /// The title bar button under the pointer, and the one pressed (HT codes).
+    static CAP_HOT: Cell<u32> = const { Cell::new(0) };
+    static CAP_DOWN: Cell<u32> = const { Cell::new(0) };
     /// Where the Disks screen's growth-alert line is drawn (set by layout).
     static DISK_LINE: Cell<i32> = const { Cell::new(0) };
 }
@@ -469,6 +558,16 @@ pub fn set_view(v: View) {
 /// The page showing in the main window (painting and key handling read it).
 pub fn current_page() -> usize {
     PAGE.with(|p| p.get())
+}
+
+/// A process row's name and process ids.
+type ProcRow = Option<(String, Vec<u32>)>;
+
+/// Who is in this row of the memory or CPU list.
+pub fn proc_row(list: HWND, row: usize) -> Option<(String, Vec<u32>)> {
+    let [mem, cpu, _, _] = LISTS.with(|l| l.get());
+    let i = if list == mem { 0 } else if list == cpu { 1 } else { return None };
+    PROC_ROWS.with(|r| r.borrow()[i].get(row).cloned().flatten())
 }
 
 /// Right-to-left Windows display language: the graph's close button goes
@@ -546,6 +645,8 @@ pub struct Ui {
     small: HFONT,
     head: HFONT,
     pub page: usize,
+    /// The display mode whose options the Display modes screen shows.
+    mode: DisplayMode,
     monitors_shown: usize,
     /// Every drive found, in list order.
     drives: Vec<String>,
@@ -581,10 +682,11 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         // 1180x760 at 100%, like the mockup, never bigger than the work area.
         let mut wa: RECT = std::mem::zeroed();
         SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut wa as *mut _ as *mut _, 0);
-        let ww = (1180 * d / 96).min(wa.right - wa.left);
-        let wh = (760 * d / 96).min(wa.bottom - wa.top);
+        let ww = (1220 * d / 96).min(wa.right - wa.left);
+        let wh = (800 * d / 96).min(wa.bottom - wa.top);
+        // SWP_FRAMECHANGED: ask again for the frame, now without a caption.
         SetWindowPos(hwnd, std::ptr::null_mut(), wa.left + (wa.right - wa.left - ww) / 2,
-            wa.top + (wa.bottom - wa.top - wh) / 2, ww, wh, SWP_NOZORDER);
+            wa.top + (wa.bottom - wa.top - wh) / 2, ww, wh, SWP_NOZORDER | SWP_FRAMECHANGED);
 
         let mk = |parent: HWND, cls: &str, text: &str, style: u32, ex: u32, id: i32| {
             let c = w(cls);
@@ -625,7 +727,9 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             SendMessageW(filter, CB_ADDSTRING, 0, l.as_ptr() as LPARAM);
         }
         SendMessageW(filter, CB_SETCURSEL, 0, 0);
-        let table = layout_table();
+        PANEL_HWND.with(|p| p.set(panel));
+        let mode = DisplayMode::Widget;
+        let table = layout_table(mode);
         let mut ctls = Vec::new();
         let mut first_radio = true;
         for sp in &table.specs {
@@ -654,10 +758,9 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             if sp.kind == Kind::Edit {
                 SendMessageW(h, EM_LIMITTEXT, 3, 0); // Every number here is under 1000.
             }
-            let in_card = table.cards.iter().any(|c| c.page == sp.page && sp.y >= c.y && sp.y < c.y + c.h);
             // User data bit 0: on a white card; bit 1: grey sub text.
-            SetWindowLongPtrW(h, GWLP_USERDATA, (in_card as isize) | (((sp.kind == Kind::Sub) as isize) << 1));
-            ctls.push(Ctl { page: sp.page, hwnd: h, id: sp.id, kind: sp.kind, spec: (sp.x, sp.y, sp.w, sp.h) });
+            SetWindowLongPtrW(h, GWLP_USERDATA, (sp.in_card as isize) | (((sp.kind == Kind::Sub) as isize) << 1));
+            ctls.push(Ctl { page: sp.page, hwnd: h, id: sp.id, kind: sp.kind, hidden: sp.hidden, spec: (sp.x, sp.y, sp.w, sp.h) });
         }
         let mut ui = Ui {
             hwnd,
@@ -684,6 +787,7 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             small: ui_font(d, 12, 400),
             head: ui_font(d, 14, 600),
             page: P_OVERVIEW,
+            mode,
             monitors_shown: 1,
             drives: Vec::new(),
             // Built for the "on" list first, then set to the setting.
@@ -740,7 +844,7 @@ impl Ui {
             let items = NAV.with(|n| n.borrow().clone());
             for (i, it) in items.iter().enumerate() {
                 if it.is_some() {
-                    SendMessageW(self.nav, LB_SETITEMHEIGHT, i, (40 * d / 96) as LPARAM);
+                    SendMessageW(self.nav, LB_SETITEMHEIGHT, i, (NAV_ITEM * d / 96) as LPARAM);
                 }
             }
             for (h, id) in self.row_lists() {
@@ -804,7 +908,7 @@ impl Ui {
                 let l = w(it.map(|p| PAGES[p]).unwrap_or(""));
                 SendMessageW(self.nav, LB_ADDSTRING, 0, l.as_ptr() as LPARAM);
                 if it.is_some() {
-                    SendMessageW(self.nav, LB_SETITEMHEIGHT, i, (40 * d / 96) as LPARAM);
+                    SendMessageW(self.nav, LB_SETITEMHEIGHT, i, (NAV_ITEM * d / 96) as LPARAM);
                 }
             }
             SendMessageW(self.nav, WM_SETREDRAW, 1, 0);
@@ -880,7 +984,37 @@ impl Ui {
     }
 
     fn visible_in_page(&self, c: &Ctl) -> bool {
-        c.page == self.page
+        c.page == self.page && !c.hidden
+    }
+
+    fn show_page_ctls(&self) {
+        // SAFETY: our controls.
+        unsafe {
+            for c in &self.ctls {
+                ShowWindow(c.hwnd, if self.visible_in_page(c) { SW_SHOWNA } else { SW_HIDE });
+            }
+        }
+    }
+
+    /// Moves the Display modes options under the newly chosen mode.
+    fn set_mode(&mut self, mode: DisplayMode) {
+        PICKED.with(|p| p.set(mode_index(mode)));
+        if mode == self.mode {
+            return;
+        }
+        self.mode = mode;
+        let table = layout_table(mode);
+        for (c, sp) in self.ctls.iter_mut().zip(&table.specs) {
+            c.hidden = sp.hidden;
+            c.spec = (sp.x, sp.y, sp.w, sp.h);
+        }
+        self.cards = table.cards;
+        self.bottoms = table.bottoms;
+        if self.page == P_DISPLAY {
+            self.show_page_ctls();
+        }
+        self.layout();
+        self.invalidate();
     }
 
     /// The controls of the list pages, with whether each shows now.
@@ -929,14 +1063,11 @@ impl Ui {
         self.page = page;
         PAGE.with(|p| p.set(page));
         SCROLL.with(|s| s.set(0));
+        proctip::hide();
+        HOVERED.with(|h| h.set(None));
         self.select_nav();
         self.show_controls();
-        // SAFETY: our controls.
-        unsafe {
-            for c in &self.ctls {
-                ShowWindow(c.hwnd, if self.visible_in_page(c) { SW_SHOWNA } else { SW_HIDE });
-            }
-        }
+        self.show_page_ctls();
         self.layout();
         self.invalidate();
     }
@@ -971,7 +1102,8 @@ impl Ui {
         let mut rc: RECT = unsafe { std::mem::zeroed() };
         unsafe { GetClientRect(self.panel, &mut rc) };
         let d = self.dpi();
-        let content = (self.page_bottom() + 120) * d / 96;
+        let top = if self.page == P_DISPLAY && display_columns((rc.right * 96 / d) - 56).1.is_none() { TOP_PREVIEW } else { 0 };
+        let content = (self.page_bottom() + top + 120) * d / 96;
         (content - rc.bottom).max(0)
     }
 
@@ -992,22 +1124,52 @@ impl Ui {
             GetClientRect(self.hwnd, &mut rc);
             let d = self.dpi();
             let s = |v: i32| v * d / 96;
-            let nav_w = s(240);
-            let nav_h = rc.bottom - s(16);
-            MoveWindow(self.nav, s(8), s(4), nav_w - s(16), nav_h, 1);
+            let cap = s(CAP_H);
+            let nav_w = s(NAV_W);
+            let nav_h = rc.bottom - cap - s(16);
+            MoveWindow(self.nav, s(8), cap + s(4), nav_w - s(16), nav_h, 1);
             let (count, spacer) = NAV.with(|n| {
                 let n = n.borrow();
                 (n.iter().filter(|x| x.is_some()).count() as i32, n.iter().position(|x| x.is_none()).unwrap_or(0))
             });
-            let gap = (nav_h - s(40) * count).max(1);
-            SendMessageW(self.nav, LB_SETITEMHEIGHT, spacer, gap as LPARAM);
-            MoveWindow(self.panel, nav_w, 0, (rc.right - nav_w).max(s(200)), rc.bottom, 1);
+            let item = nav_item_height(nav_h, count, d);
+            for i in 0..=count as usize {
+                let h = if i == spacer { (nav_h - item * count).max(1) } else { item };
+                SendMessageW(self.nav, LB_SETITEMHEIGHT, i, h as LPARAM);
+            }
+            InvalidateRect(self.nav, std::ptr::null(), 1);
+            MoveWindow(self.panel, nav_w, cap, (rc.right - nav_w).max(s(200)), (rc.bottom - cap).max(1), 1);
             let mut pr: RECT = std::mem::zeroed();
             GetClientRect(self.panel, &mut pr);
             let scroll = SCROLL.with(|x| x.get());
             let x0 = s(28);
             let y0 = s(8 + 24 + 52) - scroll;
-            let card_w = (pr.right - s(56)).min(s(900)).max(s(300));
+            let mut card_w = (pr.right - s(56)).min(s(900)).max(s(300));
+            // Display modes: the preview beside the choices, or above them
+            // when the window is too narrow for both.
+            let mut y0c = y0;
+            if self.page == P_DISPLAY {
+                let (choices, side) = display_columns(pr.right * 96 / d - 56);
+                card_w = s(choices);
+                let top = s(8 + 24 + 52);
+                PREVIEW.with(|p| {
+                    p.set(match side {
+                        Some((x, w)) => RECT { left: x0 + s(x), top, right: x0 + s(x + w), bottom: (pr.bottom - s(16)).max(top + s(260)) },
+                        None => RECT { left: x0, top: y0, right: x0 + card_w, bottom: y0 + s(TOP_PREVIEW - 16) },
+                    })
+                });
+                if side.is_none() {
+                    y0c += s(TOP_PREVIEW);
+                }
+                let mut radios = [RECT { left: 0, top: 0, right: 0, bottom: 0 }; 3];
+                for c in self.ctls.iter().filter(|c| c.kind == Kind::Radio) {
+                    if let Some(r) = radios.get_mut((c.id - ID_MODE_WIDGET) as usize) {
+                        let top = y0c + s(c.spec.1 - 10);
+                        *r = RECT { left: x0, top, right: x0 + card_w, bottom: top + s(60) };
+                    }
+                }
+                CHOICES.with(|c| c.set(radios));
+            }
             let mv = |h: HWND, r: RECT| {
                 MoveWindow(h, r.left, r.top, (r.right - r.left).max(1), (r.bottom - r.top).max(1), 1);
             };
@@ -1062,7 +1224,7 @@ impl Ui {
             let mut cards = Vec::new();
             for c in &self.cards {
                 if c.page == self.page {
-                    cards.push(RECT { left: x0, top: y0 + s(c.y), right: x0 + card_w, bottom: y0 + s(c.y + c.h) });
+                    cards.push(RECT { left: x0 + s(c.x), top: y0c + s(c.y), right: x0 + card_w, bottom: y0c + s(c.y + c.h) });
                 }
             }
             CARDS.with(|x| *x.borrow_mut() = cards);
@@ -1074,7 +1236,8 @@ impl Ui {
                     -1 => (x0 + card_w - s(16) - left).max(s(60)),
                     v => s(v),
                 };
-                MoveWindow(c.hwnd, left, y0 + s(y), width, s(h), 1);
+                let top = if c.page == P_DISPLAY { y0c } else { y0 };
+                MoveWindow(c.hwnd, left, top + s(y), width, s(h), 1);
             }
             // The scroll bar shows only when the page is taller than the window.
             let max = if painted(self.page) || self.page == P_ACTIVITY { 0 } else { self.scroll_max() };
@@ -1097,6 +1260,7 @@ impl Ui {
             self.layout();
             self.invalidate();
         }
+        self.set_mode(c.display_mode);
         // SAFETY: our controls.
         unsafe {
             let focus = GetFocus();
@@ -1220,6 +1384,11 @@ impl Ui {
     /// The drive behind a row of the drive list.
     pub fn drive_at(&self, row: usize) -> Option<String> {
         self.drives.get(row).cloned()
+    }
+
+    pub fn select_drive(&self, row: usize) {
+        // SAFETY: our list box.
+        unsafe { SendMessageW(self.drives_list, LB_SETCURSEL, row, 0) };
     }
 
     pub fn selected_drive(&self) -> Option<String> {
@@ -1437,6 +1606,12 @@ impl Ui {
         // Keep the picked row picked (by app and pid, not position).
         let keep = list_sel(self.mem_list).and_then(|i| self.mem_rows.get(i).cloned().flatten());
         let sel = keep.and_then(|k| map.iter().position(|r| r.as_ref().is_some_and(|r| r.key == k.key && r.pid == k.pid && r.group == k.group)));
+        let who = map
+            .iter()
+            .enumerate()
+            .map(|(i, r)| r.as_ref().map(|r| (rows[i].0.split('\t').next().unwrap_or_default().to_string(), r.pids.clone())))
+            .collect();
+        PROC_ROWS.with(|p| p.borrow_mut()[0] = who);
         fill_list(self.mem_list, &rows, sel, true);
         self.mem_rows = map;
     }
@@ -1459,6 +1634,8 @@ impl Ui {
         }
         let keep = list_sel(self.cpu_list).and_then(|i| self.cpu_rows.get(i).copied().flatten());
         let sel = keep.and_then(|k| map.iter().position(|r| *r == Some(k)));
+        let who = map.iter().zip(list).map(|(r, c)| r.map(|(pid, _)| (c.name.clone(), vec![pid]))).collect();
+        PROC_ROWS.with(|p| p.borrow_mut()[1] = who);
         fill_list(self.cpu_list, &rows, sel, true);
         self.cpu_rows = map;
     }
@@ -1469,6 +1646,8 @@ impl Ui {
         fill_list(self.cpu_list, &[], None, false);
         self.mem_rows.clear();
         self.cpu_rows.clear();
+        PROC_ROWS.with(|p| *p.borrow_mut() = Default::default());
+        proctip::hide();
     }
 
     /// The pids of the picked row on the Memory or CPU screen.
@@ -1605,9 +1784,10 @@ pub unsafe fn pretranslate(m: &MSG) -> Option<(ListEvent, bool)> {
     if main.is_null() || (m.hwnd != main && IsChild(main, m.hwnd) == 0) {
         return None;
     }
-    let [mem, _cpu, drives, folders] = LISTS.with(|l| l.get());
+    let [mem, cpu, drives, folders] = LISTS.with(|l| l.get());
     let page = current_page();
     let d = GetDpiForWindow(main).max(96) as i32;
+    pointer(m, page, mem, cpu);
     match m.message {
         WM_KEYDOWN => {
             let vk = m.wParam as u16;
@@ -1668,6 +1848,289 @@ pub unsafe fn pretranslate(m: &MSG) -> Option<(ListEvent, bool)> {
     }
 }
 
+/// Watches the pointer: resting on a process row shows its publisher and
+/// path; being over a display choice previews it. Nothing runs unless the
+/// pointer moves.
+unsafe fn pointer(m: &MSG, page: usize, mem: HWND, cpu: HWND) {
+    let track = |flags| {
+        let mut t = TRACKMOUSEEVENT {
+            cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32,
+            dwFlags: flags,
+            hwndTrack: m.hwnd,
+            dwHoverTime: u32::MAX, // HOVER_DEFAULT
+        };
+        TrackMouseEvent(&mut t);
+    };
+    let on_list = m.hwnd == mem || m.hwnd == cpu;
+    match m.message {
+        WM_MOUSEMOVE if on_list => {
+            proctip::moved(m.hwnd);
+            track(TME_HOVER | TME_LEAVE);
+        }
+        WM_MOUSEHOVER if on_list => proctip::show(m.hwnd),
+        WM_MOUSELEAVE if on_list => proctip::hide(),
+        WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MOUSEWHEEL | WM_KEYDOWN => proctip::hide(),
+        WM_MOUSEMOVE if page == P_DISPLAY => {
+            hover_choice();
+            track(TME_LEAVE);
+        }
+        WM_MOUSELEAVE if page == P_DISPLAY => hover_choice(),
+        _ => {}
+    }
+}
+
+/// Notes which display choice the pointer is over, and repaints the preview
+/// only when that changes.
+unsafe fn hover_choice() {
+    let panel = PANEL_HWND.with(|p| p.get());
+    let mut p = POINT { x: 0, y: 0 };
+    GetCursorPos(&mut p);
+    let under = WindowFromPoint(p);
+    let mut over = None;
+    if under == panel || IsChild(panel, under) != 0 {
+        ScreenToClient(panel, &mut p);
+        over = CHOICES.with(|c| c.get()).iter().position(|r| PtInRect(r, p) != 0);
+    }
+    if HOVERED.with(|h| h.replace(over)) != over {
+        InvalidateRect(panel, &PREVIEW.with(|r| r.get()), 0);
+    }
+}
+
+fn mode_index(m: DisplayMode) -> usize {
+    match m {
+        DisplayMode::Widget => 0,
+        DisplayMode::Taskbar => 1,
+        DisplayMode::Sidebar => 2,
+    }
+}
+
+/// Display modes, at 96 DPI, for `avail` across: the width of the choices,
+/// and where the preview goes beside them (from their left, and its width).
+/// None: too narrow, so it goes above.
+fn display_columns(avail: i32) -> (i32, Option<(i32, i32)>) {
+    const GAP: i32 = 16;
+    if avail < CHOICES_MIN + GAP + SIDE_MIN {
+        return (avail.max(300), None);
+    }
+    let side = (avail - GAP - CHOICES_MIN).min(SIDE_MAX);
+    let choices = (avail - GAP - side).min(600);
+    (choices, Some((choices + GAP, side)))
+}
+
+/// The preview of the display the pointer is over, else the chosen one.
+unsafe fn display_preview(c: &Canvas) {
+    let r = PREVIEW.with(|p| p.get());
+    let i = HOVERED.with(|h| h.get()).unwrap_or_else(|| PICKED.with(|p| p.get()));
+    let s = |v: i32| c.s(v);
+    c.card(r, CARD, BORDER, 1);
+    let inner = RECT { left: r.left + s(12), top: r.top + s(12), right: r.right - s(12), bottom: r.bottom - s(12) };
+    let w_ = inner.right - inner.left;
+    // Room for the name under the picture, even in the short one on top.
+    let h = (w_ * 10 / 16).min(inner.bottom - inner.top - s(28));
+    let pw = w_.min(h * 16 / 9);
+    let left = inner.left + (w_ - pw) / 2;
+    welcome::preview(c, RECT { left, top: inner.top, right: left + pw, bottom: inner.top + h }, i, c.d);
+    let y = inner.top + h + s(8);
+    c.text(c.strong, TEXT, RECT { left: inner.left, top: y, right: inner.right, bottom: y + s(20) }, welcome::title(i), 0);
+    if y + s(44) < inner.bottom {
+        c.text(c.body, MUTED, RECT { left: inner.left, top: y + s(26), right: inner.right, bottom: inner.bottom }, welcome::explain(i), DT_WORDBREAK | DT_END_ELLIPSIS);
+    }
+}
+
+/// A row of the left list, when `count` rows share `avail` pixels.
+fn nav_item_height(avail: i32, count: i32, d: i32) -> i32 {
+    (avail / count.max(1)).clamp(NAV_ITEM_MIN * d / 96, NAV_ITEM * d / 96)
+}
+
+// ---- The title bar, drawn by us inside the window ----
+
+/// What is at a point of the title bar, as the hit-test code Windows acts
+/// on (so dragging, snapping, the system menu and snap layouts still work).
+fn caption_hit(x: i32, width: i32, d: i32) -> u32 {
+    let s = |v: i32| v * d / 96;
+    let btn = s(CAP_BTN_W);
+    if x >= width - btn {
+        HTCLOSE
+    } else if x >= width - 2 * btn {
+        HTMAXBUTTON
+    } else if x >= width - 3 * btn {
+        HTMINBUTTON
+    } else if x < s(12 + CAP_ICON + 4) {
+        HTSYSMENU
+    } else {
+        HTCAPTION
+    }
+}
+
+fn is_cap_button(code: u32) -> bool {
+    matches!(code, HTMINBUTTON | HTMAXBUTTON | HTCLOSE)
+}
+
+unsafe fn invalidate_caption(hwnd: HWND) {
+    let mut r: RECT = std::mem::zeroed();
+    GetClientRect(hwnd, &mut r);
+    r.bottom = CAP_H * GetDpiForWindow(hwnd).max(96) as i32 / 96;
+    InvalidateRect(hwnd, &r, 0);
+}
+
+unsafe fn paint_caption(hwnd: HWND) {
+    let mut ps: PAINTSTRUCT = std::mem::zeroed();
+    let hdc = BeginPaint(hwnd, &mut ps);
+    let mut rc: RECT = std::mem::zeroed();
+    GetClientRect(hwnd, &mut rc);
+    let d = GetDpiForWindow(hwnd).max(96) as i32;
+    let s = |v: i32| v * d / 96;
+    let bar = RECT { left: 0, top: 0, right: rc.right, bottom: s(CAP_H) };
+    if bar.right > 0 {
+        let c = Canvas::begin(hdc, bar, d);
+        c.fill(bar, WINDOW_BG);
+        let ink = if GetForegroundWindow() == hwnd { TEXT } else { MUTED };
+        let size = s(CAP_ICON);
+        let icon = super::util::app_icon(size, size, false);
+        if !icon.is_null() {
+            DrawIconEx(c.dc, s(12), (bar.bottom - size) / 2, icon, size, size, 0, std::ptr::null_mut(), DI_NORMAL);
+            DestroyIcon(icon);
+        }
+        let font = ui_font(d, CAP_FONT, 400);
+        let title = RECT { left: s(12) + size + s(12), top: 0, right: bar.right - 3 * s(CAP_BTN_W), bottom: bar.bottom };
+        c.text(font, ink, title, "Mecres Resource Monitor", DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+        DeleteObject(font);
+        let hot = CAP_HOT.with(|h| h.get());
+        for (i, code) in [HTMINBUTTON, HTMAXBUTTON, HTCLOSE].into_iter().enumerate() {
+            let left = bar.right - (3 - i as i32) * s(CAP_BTN_W);
+            let b = RECT { left, top: 0, right: left + s(CAP_BTN_W), bottom: bar.bottom };
+            let mut glyph = ink;
+            if hot == code {
+                let close = code == HTCLOSE;
+                c.fill(b, if close { RED } else { BORDER });
+                glyph = if close { CARD } else { TEXT };
+            }
+            // Windows' own 10 px glyphs, half again as large.
+            let (cx, cy, k) = ((b.left + b.right) / 2, bar.bottom / 2, s(15) / 2);
+            let pen = CreatePen(PS_SOLID, s(1).max(1), glyph);
+            let op = SelectObject(c.dc, pen);
+            let ob = SelectObject(c.dc, GetStockObject(NULL_BRUSH));
+            let line = |a: i32, b_: i32, x: i32, y: i32| {
+                MoveToEx(c.dc, a, b_, std::ptr::null_mut());
+                LineTo(c.dc, x, y);
+            };
+            match code {
+                HTMINBUTTON => line(cx - k, cy, cx + k + 1, cy),
+                HTMAXBUTTON if IsZoomed(hwnd) != 0 => {
+                    // Two overlapping squares: restore.
+                    let o = s(3);
+                    Rectangle(c.dc, cx - k, cy - k + o, cx + k - o, cy + k);
+                    line(cx - k + o, cy - k, cx + k, cy - k);
+                    line(cx + k - 1, cy - k, cx + k - 1, cy + k - o);
+                }
+                HTMAXBUTTON => {
+                    Rectangle(c.dc, cx - k, cy - k, cx + k, cy + k);
+                }
+                _ => {
+                    line(cx - k, cy - k, cx + k, cy + k);
+                    line(cx + k - 1, cy - k, cx - k - 1, cy + k);
+                }
+            }
+            SelectObject(c.dc, op);
+            SelectObject(c.dc, ob);
+            DeleteObject(pen);
+        }
+        c.end(hdc);
+    }
+    EndPaint(hwnd, &ps);
+}
+
+/// The title bar's messages; None for any other.
+unsafe fn caption_msg(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LRESULT> {
+    let d = GetDpiForWindow(hwnd).max(96) as i32;
+    match msg {
+        // Windows' frame on the sides and bottom; no caption of its own.
+        WM_NCCALCSIZE if wp != 0 => {
+            let p = &mut *(lp as *mut NCCALCSIZE_PARAMS);
+            let top = p.rgrc[0].top;
+            let r = DefWindowProcW(hwnd, msg, wp, lp);
+            // Maximized, a window reaches past the screen by its frame.
+            let over = if IsZoomed(hwnd) != 0 {
+                GetSystemMetricsForDpi(SM_CYSIZEFRAME, d as u32) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER, d as u32)
+            } else {
+                0
+            };
+            p.rgrc[0].top = top + over;
+            Some(r)
+        }
+        WM_NCHITTEST => {
+            let def = DefWindowProcW(hwnd, msg, wp, lp);
+            if def != HTCLIENT as LRESULT {
+                return Some(def);
+            }
+            let mut p = POINT { x: (lp & 0xFFFF) as i16 as i32, y: ((lp >> 16) & 0xFFFF) as i16 as i32 };
+            ScreenToClient(hwnd, &mut p);
+            let mut rc: RECT = std::mem::zeroed();
+            GetClientRect(hwnd, &mut rc);
+            let edge = 6 * d / 96;
+            let code = if IsZoomed(hwnd) == 0 && p.y < edge {
+                if p.x < edge * 2 { HTTOPLEFT } else if p.x >= rc.right - edge * 2 { HTTOPRIGHT } else { HTTOP }
+            } else if p.y < CAP_H * d / 96 {
+                caption_hit(p.x, rc.right, d)
+            } else {
+                HTCLIENT
+            };
+            Some(code as LRESULT)
+        }
+        WM_NCMOUSEMOVE => {
+            let code = if is_cap_button(wp as u32) { wp as u32 } else { 0 };
+            if CAP_HOT.with(|h| h.replace(code)) != code {
+                invalidate_caption(hwnd);
+            }
+            let mut t = TRACKMOUSEEVENT {
+                cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32,
+                dwFlags: TME_LEAVE | TME_NONCLIENT,
+                hwndTrack: hwnd,
+                dwHoverTime: 0,
+            };
+            TrackMouseEvent(&mut t);
+            None
+        }
+        WM_NCMOUSELEAVE | WM_MOUSEMOVE => {
+            CAP_DOWN.with(|c| c.set(0));
+            if CAP_HOT.with(|h| h.replace(0)) != 0 {
+                invalidate_caption(hwnd);
+            }
+            None
+        }
+        // Our buttons: Windows must not draw its old ones over them.
+        WM_NCLBUTTONDOWN | WM_NCLBUTTONDBLCLK if is_cap_button(wp as u32) => {
+            CAP_DOWN.with(|c| c.set(wp as u32));
+            Some(0)
+        }
+        WM_NCLBUTTONUP if is_cap_button(wp as u32) => {
+            if CAP_DOWN.with(|c| c.replace(0)) == wp as u32 {
+                let cmd = match wp as u32 {
+                    HTMINBUTTON => SC_MINIMIZE,
+                    HTCLOSE => SC_CLOSE,
+                    _ if IsZoomed(hwnd) != 0 => SC_RESTORE,
+                    _ => SC_MAXIMIZE,
+                };
+                CAP_HOT.with(|h| h.set(0));
+                PostMessageW(hwnd, WM_SYSCOMMAND, cmd as WPARAM, 0);
+            }
+            Some(0)
+        }
+        WM_ACTIVATE => {
+            if wp & 0xFFFF == 0 {
+                proctip::hide();
+            }
+            invalidate_caption(hwnd);
+            None
+        }
+        WM_PAINT => {
+            paint_caption(hwnd);
+            Some(0)
+        }
+        _ => None,
+    }
+}
+
 // ---- The left list of screens, drawn like the mockup ----
 
 unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
@@ -1706,18 +2169,19 @@ unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
         let p = CreatePen(PS_SOLID, 1, ACCENT);
         let ob = SelectObject(dc, bar);
         let op = SelectObject(dc, p);
-        RoundRect(dc, inner.left, mid - s(8), inner.left + s(3), mid + s(8), s(3), s(3));
+        RoundRect(dc, inner.left, mid - s(12), inner.left + s(4), mid + s(12), s(4), s(4));
         SelectObject(dc, ob);
         SelectObject(dc, op);
         DeleteObject(bar);
         DeleteObject(p);
     }
-    draw_icon(dc, page, inner.left + s(12), (inner.top + inner.bottom) / 2 - s(8), s(16));
-    let font = ui_font(d, 14, if selected { 600 } else { 400 });
+    let icon = s(NAV_ICON);
+    draw_icon(dc, page, inner.left + s(14), (inner.top + inner.bottom - icon) / 2, icon);
+    let font = ui_font(d, NAV_FONT, if selected { 600 } else { 400 });
     let of = SelectObject(dc, font);
     SetBkMode(dc, TRANSPARENT as i32);
     SetTextColor(dc, TEXT);
-    let mut tr = RECT { left: inner.left + s(40), top: inner.top, right: inner.right - s(4), bottom: inner.bottom };
+    let mut tr = RECT { left: inner.left + s(14) + icon + s(12), top: inner.top, right: inner.right - s(4), bottom: inner.bottom };
     let mut t: Vec<u16> = PAGES.get(page).copied().unwrap_or("").encode_utf16().collect();
     DrawTextW(dc, t.as_mut_ptr(), t.len() as i32, &mut tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
     SelectObject(dc, of);
@@ -2068,8 +2532,13 @@ unsafe fn draw_row(di: &DRAWITEMSTRUCT) {
 }
 
 unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    if let Some(r) = caption_msg(hwnd, msg, wp, lp) {
+        return r;
+    }
     match msg {
         WM_SIZE => {
+            proctip::hide();
+            invalidate_caption(hwnd);
             super::ui_event(super::UiEvent::Resize);
             0
         }
@@ -2082,7 +2551,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         WM_MEASUREITEM => {
             let mi = &mut *(lp as *mut MEASUREITEMSTRUCT);
             let gap = NAV.with(|n| n.borrow().get(mi.itemID as usize).is_some_and(|x| x.is_none()));
-            mi.itemHeight = if gap { 1 } else { (40 * GetDpiForWindow(hwnd).max(96) / 96) as u32 };
+            mi.itemHeight = if gap { 1 } else { (NAV_ITEM as u32 * GetDpiForWindow(hwnd).max(96)) / 96 };
             1
         }
         WM_DRAWITEM => {
@@ -2108,10 +2577,13 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         WM_GETMINMAXINFO => {
             let mm = &mut *(lp as *mut MINMAXINFO);
             let d = GetDpiForWindow(hwnd).max(96) as i32;
-            mm.ptMinTrackSize = POINT { x: 820 * d / 96, y: 520 * d / 96 };
+            mm.ptMinTrackSize = POINT { x: 860 * d / 96, y: 560 * d / 96 };
             0
         }
         WM_DESTROY => {
+            proctip::hide();
+            PROC_ROWS.with(|p| *p.borrow_mut() = Default::default());
+            HOVERED.with(|h| h.set(None));
             OPEN.with(|o| o.set(std::ptr::null_mut()));
             LISTS.with(|l| l.set([std::ptr::null_mut(); 4]));
             super::ui_event(super::UiEvent::Closed);
@@ -2364,6 +2836,7 @@ unsafe fn paint(hwnd: HWND) {
                 c.text(c.body, MUTED, RECT { right: rc.right - s(360), ..subtitle_r },
                     "Every storage, memory and CPU alert, newest first. Pick one to see what happened.", 0);
             }
+            P_DISPLAY => display_preview(&c),
             P_ABOUT => {
                 let icon = super::util::app_icon(s(48), s(48), false);
                 if !icon.is_null() {
@@ -2609,4 +3082,66 @@ unsafe fn metric_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
     c.area(RECT { bottom: inner.top + half - s(8), ..inner }, &hist(v, |h| h.down), None, NET_ORANGE);
     c.text(c.small, MUTED, RECT { left: inner.left, top: inner.top + half, right: inner.right, bottom: inner.top + half + s(18) }, "Upload speed", 0);
     c.area(RECT { top: inner.top + half + s(22), ..inner }, &hist(v, |h| h.up), None, CPU_BLUE);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MODES: [DisplayMode; 3] = [DisplayMode::Widget, DisplayMode::Taskbar, DisplayMode::Sidebar];
+
+    fn display(mode: DisplayMode) -> Vec<Spec> {
+        layout_table(mode).specs.into_iter().filter(|s| s.page == P_DISPLAY).collect()
+    }
+
+    #[test]
+    fn options_show_only_under_their_display_mode() {
+        let ids = |m| display(m).iter().map(|s| s.id).collect::<Vec<_>>();
+        assert!(MODES.iter().all(|&m| ids(m) == ids(MODES[0])), "one order for every mode");
+        for (i, &mode) in MODES.iter().enumerate() {
+            let specs = display(mode);
+            let find = |id: i32| specs.iter().find(|s| s.id == id).unwrap();
+            let shown = |id: i32| !find(id).hidden;
+            assert_eq!(shown(ID_ONTOP), mode == DisplayMode::Widget);
+            assert_eq!(shown(ID_OPACITY), mode == DisplayMode::Widget);
+            assert_eq!(shown(ID_TB_CPU), mode == DisplayMode::Taskbar);
+            assert_eq!(shown(ID_EDGE), mode == DisplayMode::Sidebar);
+            assert_eq!(shown(ID_MONITOR), mode == DisplayMode::Sidebar);
+            assert_eq!(shown(ID_SHOW_CPU), mode != DisplayMode::Taskbar);
+            // Every option sits under the chosen choice and above the next.
+            let radio = [ID_MODE_WIDGET, ID_MODE_TASKBAR, ID_MODE_STRIP].map(|id| find(id).y);
+            let next = radio.get(i + 1).copied().unwrap_or(i32::MAX);
+            for s in specs.iter().filter(|s| !s.hidden && s.x >= 24 && s.kind != Kind::Sub) {
+                assert!(s.y > radio[i] && s.y < next, "{mode:?} {} {}", s.id, s.y);
+            }
+            // Nothing shown is on top of anything else.
+            let boxes: Vec<_> = specs.iter().filter(|s| !s.hidden && s.kind == Kind::Radio).map(|s| (s.y - 10, s.y + 50)).collect();
+            for c in layout_table(mode).cards.iter().filter(|c| c.page == P_DISPLAY && c.x > 0) {
+                assert!(boxes.iter().all(|&(a, b)| c.y >= b || c.y + c.h <= a), "{mode:?} card {}", c.y);
+            }
+        }
+    }
+
+    #[test]
+    fn preview_goes_beside_or_above() {
+        assert_eq!(display_columns(500), (500, None));
+        for avail in [680, 900, 1400] {
+            let (choices, side) = display_columns(avail);
+            let (x, w_) = side.unwrap();
+            assert!(choices >= CHOICES_MIN && w_ >= SIDE_MIN && x >= choices && x + w_ <= avail, "{avail}");
+        }
+    }
+
+    #[test]
+    fn left_list_and_title_bar_at_any_scale() {
+        for d in [96, 120, 144, 192] {
+            let s = |v: i32| v * d / 96;
+            assert_eq!(nav_item_height(s(700), 11, d), s(NAV_ITEM));
+            assert_eq!(nav_item_height(s(440), 11, d), s(440) / 11);
+            assert_eq!(caption_hit(s(1000) - 1, s(1000), d), HTCLOSE);
+            assert_eq!(caption_hit(s(1000 - CAP_BTN_W) - 1, s(1000), d), HTMAXBUTTON);
+            assert_eq!(caption_hit(s(10), s(1000), d), HTSYSMENU);
+            assert_eq!(caption_hit(s(300), s(1000), d), HTCAPTION);
+        }
+    }
 }

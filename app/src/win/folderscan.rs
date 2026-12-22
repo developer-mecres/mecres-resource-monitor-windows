@@ -8,8 +8,9 @@
 //! keeps one total per folder, never follows links, and never shows Windows'
 //! "insert a disk" box for a drive that went away.
 //!
-//! A preload scan (see `preload.rs`) is also held to a quarter of one core,
-//! by resting three times as long as it works, and can be paused.
+//! `foldercache.rs` reads the disk through the same `WinFs`. Its background
+//! work is held to a quarter of one core, by resting three times as long as it
+//! works, and can be paused.
 
 use std::cell::Cell;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -43,6 +44,33 @@ pub struct Pace {
     limited: AtomicBool,
     /// Waits altogether (the PC is busy). Only counts while limited.
     paused: AtomicBool,
+    /// A short job that is worth doing even while paused, still limited.
+    urgent: AtomicBool,
+    /// Stops the read under way when it has been paused for a while, so its
+    /// owner can let go of memory.
+    gives_up: AtomicBool,
+}
+
+/// How long that is.
+const PATIENCE: Duration = Duration::from_secs(5);
+
+impl Pace {
+    pub fn set_limited(&self, on: bool) {
+        self.limited.store(on, Ordering::Relaxed);
+    }
+    pub fn set_paused(&self, on: bool) {
+        self.paused.store(on, Ordering::Relaxed);
+    }
+    pub fn set_urgent(&self, on: bool) {
+        self.urgent.store(on, Ordering::Relaxed);
+    }
+    pub fn set_gives_up(&self) {
+        self.gives_up.store(true, Ordering::Relaxed);
+    }
+    /// Limited work has to wait now.
+    pub fn waiting(&self) -> bool {
+        self.paused.load(Ordering::Relaxed) && !self.urgent.load(Ordering::Relaxed)
+    }
 }
 
 /// Work done before resting, and the longest stretch a rest is based on.
@@ -58,12 +86,17 @@ fn breathe(pace: &Pace, cancel: &AtomicBool, slice: &Cell<Instant>) {
         return;
     }
     let worked = slice.get().elapsed();
-    if worked < SLICE && !pace.paused.load(Ordering::Relaxed) {
+    if worked < SLICE && !pace.waiting() {
         return;
     }
     let mut rest = worked.min(SLICE_CAP) * REST;
+    let began = Instant::now();
     while !cancel.load(Ordering::Relaxed) && pace.limited.load(Ordering::Relaxed) {
-        if rest.is_zero() && !pace.paused.load(Ordering::Relaxed) {
+        if rest.is_zero() && !pace.waiting() {
+            break;
+        }
+        if pace.waiting() && pace.gives_up.load(Ordering::Relaxed) && began.elapsed() >= PATIENCE {
+            cancel.store(true, Ordering::Relaxed);
             break;
         }
         let step = if rest.is_zero() { Duration::from_millis(200) } else { rest.min(Duration::from_millis(50)) };
@@ -74,14 +107,21 @@ fn breathe(pace: &Pace, cancel: &AtomicBool, slice: &Cell<Instant>) {
 }
 
 /// The real disk, through FindFirstFileEx (the fast, large-fetch way).
-struct WinFs {
+pub(super) struct WinFs {
     pace: Arc<Pace>,
     cancel: Arc<AtomicBool>,
     slice: Cell<Instant>,
+    /// How many more files to ask for their exact size. A folder's listing
+    /// shows a file that's still being written at its old size.
+    pub exact: Cell<u32>,
 }
 
 impl WinFs {
-    fn breathe(&self) {
+    pub fn new(pace: Arc<Pace>, cancel: Arc<AtomicBool>) -> WinFs {
+        WinFs { pace, cancel, slice: Cell::new(Instant::now()), exact: Cell::new(0) }
+    }
+
+    pub fn breathe(&self) {
         breathe(&self.pace, &self.cancel, &self.slice);
     }
 }
@@ -110,13 +150,19 @@ impl Fs for WinFs {
                 if !dots {
                     let a = d.dwFileAttributes;
                     let kind = if a & FILE_ATTRIBUTE_DIRECTORY != 0 {
-                        if a & FILE_ATTRIBUTE_REPARSE_POINT != 0 { Kind::Link } else { Kind::Dir }
+                        // A folder whose list is still in the cloud is left
+                        // alone too: opening it would download the list.
+                        if a & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | FILE_ATTRIBUTE_RECALL_ON_OPEN) != 0 { Kind::Link } else { Kind::Dir }
                     } else if a & (FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | FILE_ATTRIBUTE_RECALL_ON_OPEN | FILE_ATTRIBUTE_OFFLINE) != 0 {
                         // A cloud file that isn't on this PC (OneDrive "online
                         // only"): it takes no space here.
                         Kind::File(0)
                     } else {
-                        Kind::File(((d.nFileSizeHigh as u64) << 32) | d.nFileSizeLow as u64)
+                        let listed = ((d.nFileSizeHigh as u64) << 32) | d.nFileSizeLow as u64;
+                        let left = self.exact.get();
+                        self.exact.set(left.saturating_sub(1));
+                        let now = if left > 0 { super::watcher::file_size(&folders::join(path, &String::from_utf16_lossy(name))) } else { None };
+                        Kind::File(now.unwrap_or(listed))
                     };
                     if !f(&String::from_utf16_lossy(name), kind) {
                         break;
@@ -140,27 +186,18 @@ pub struct Scanner {
     rx: Option<Receiver<Totals>>,
     /// Which scan the posted messages belong to.
     pub gen: usize,
-    pub path: Option<String>,
-    pace: Arc<Pace>,
 }
 
 impl Scanner {
     pub fn new() -> Scanner {
-        Scanner { cancel: None, rx: None, gen: 0, path: None, pace: Arc::default() }
+        Scanner { cancel: None, rx: None, gen: 0 }
     }
 
     /// Starts counting `path`, cancelling any scan already running.
     pub fn start(&mut self, notify: HWND, path: &str) {
-        self.start_paced(notify, path, false);
-    }
-
-    /// The same, held to a quarter of one core when `limited`.
-    pub fn start_paced(&mut self, notify: HWND, path: &str, limited: bool) {
         self.stop();
         self.gen = NEXT_GEN.fetch_add(1, Ordering::Relaxed);
-        self.pace = Arc::default();
-        self.pace.limited.store(limited, Ordering::Relaxed);
-        let pace = self.pace.clone();
+        let pace = Arc::new(Pace::default());
         let cancel = Arc::new(AtomicBool::new(false));
         let (tx, rx) = channel();
         let gen = self.gen;
@@ -186,13 +223,12 @@ impl Scanner {
                     }
                 }
             };
-            let fs = WinFs { pace, cancel: c.clone(), slice: Cell::new(Instant::now()) };
+            let fs = WinFs::new(pace, c.clone());
             folders::scan(&fs, &root, &c, 2000, &mut send);
         });
         if spawned.is_ok() {
             self.cancel = Some(cancel);
             self.rx = Some(rx);
-            self.path = Some(path.to_string());
         }
     }
 
@@ -202,7 +238,6 @@ impl Scanner {
             c.store(true, Ordering::Relaxed);
         }
         self.rx = None;
-        self.path = None;
     }
 
     /// The newest totals for the current scan, if new ones came in.
@@ -224,16 +259,6 @@ impl Scanner {
 
     pub fn running(&self) -> bool {
         self.rx.is_some()
-    }
-
-    /// Holds the running scan to its share, or lets it go at full speed.
-    pub fn set_limited(&self, on: bool) {
-        self.pace.limited.store(on, Ordering::Relaxed);
-    }
-
-    /// Makes a limited scan wait until this is turned off.
-    pub fn set_paused(&self, on: bool) {
-        self.pace.paused.store(on, Ordering::Relaxed);
     }
 }
 
@@ -301,7 +326,7 @@ mod tests {
             let pace = Arc::new(Pace::default());
             pace.limited.store(limited, Ordering::Relaxed);
             let cancel = Arc::new(AtomicBool::new(false));
-            let fs = WinFs { pace, cancel: cancel.clone(), slice: Cell::new(Instant::now()) };
+            let fs = WinFs::new(pace, cancel.clone());
             let (start, cpu) = (Instant::now(), thread_cpu());
             let t = folders::scan(&fs, &root, &cancel, 2000, &mut |_| {}).unwrap();
             let (wall, used) = (start.elapsed(), thread_cpu() - cpu);

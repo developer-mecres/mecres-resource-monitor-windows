@@ -109,7 +109,8 @@ impl Signatures {
         let key = path.to_lowercase();
         let mut s = lock(&self.shared);
         let known = s.files.get(&key).map(|f| (f.facts.clone(), f.at >= created));
-        if !matches!(known, Some((_, true))) && s.waiting.insert(key) {
+        let unproven = prove && known.as_ref().is_some_and(|(f, _)| f.signer.is_none());
+        if (unproven || !matches!(known, Some((_, true)))) && s.waiting.insert(key) {
             s.queue.push_back(Job::File(path.to_string(), prove));
         }
         known.map(|k| k.0)
@@ -181,9 +182,13 @@ fn work(shared: &Mutex<Shared>) {
                 let meta = if path.starts_with("\\\\") { None } else { std::fs::metadata(&path).ok() };
                 let size = meta.as_ref().map_or(0, |m| m.len());
                 let modified = meta.as_ref().and_then(|m| m.modified().ok()).map_or(0, filetime);
-                let same = lock(shared).files.get(&key).filter(|f| meta.is_some() && f.size == size && f.modified == modified).map(|f| f.facts.clone());
+                let same = lock(shared).files.get(&key).filter(|f| meta.is_some() && f.size == size && f.modified == modified && (!prove || f.facts.signer.is_some())).map(|f| f.facts.clone());
                 let facts = same.unwrap_or_else(|| {
-                    let signer = prove.then(|| checker.get_or_insert_with(Checker::new).signer(&path));
+                    // Nothing on another PC is opened, not even to check it.
+                    let signer = prove.then(|| match path.starts_with("\\\\") {
+                        true => Signer::Unknown,
+                        false => checker.get_or_insert_with(Checker::new).signer(&path),
+                    });
                     let company = if meta.is_some() { company(&path) } else { String::new() };
                     Arc::new(Facts { signer, company })
                 });

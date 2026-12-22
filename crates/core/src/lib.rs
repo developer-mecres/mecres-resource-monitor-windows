@@ -9,9 +9,11 @@
 pub mod activity;
 pub mod alerts;
 pub mod consent;
+pub mod foldercache;
 pub mod folders;
 pub mod feedback;
 pub mod format;
+pub mod growth;
 pub mod net;
 pub mod origin;
 pub mod picks;

@@ -62,6 +62,10 @@ pub struct Totals {
     pub root_denied: bool,
     pub root_failed: bool,
     pub finished: bool,
+    /// From the folder cache: how old the sizes are. None for a fresh count.
+    pub age_secs: Option<u64>,
+    /// Some of these sizes changed since and are being read again.
+    pub updating: bool,
 }
 
 /// "C:\" + "Users" -> "C:\Users"; "C:\Users" + "a" -> "C:\Users\a".
@@ -169,6 +173,16 @@ pub fn sorted(t: &Totals) -> Vec<&Folder> {
     v
 }
 
+/// "5 minutes ago", "3 hours ago", "2 days ago".
+fn ago(secs: u64) -> String {
+    let (n, unit) = match secs {
+        s if s < 3600 => (s / 60, "minute"),
+        s if s < 86_400 => (s / 3600, "hour"),
+        s => (s / 86_400, "day"),
+    };
+    format!("{n} {unit}{} ago", if n == 1 { "" } else { "s" })
+}
+
 /// The line above the list: progress while counting, then what was missed.
 pub fn status(t: &Totals) -> String {
     if t.root_denied {
@@ -188,6 +202,14 @@ pub fn status(t: &Totals) -> String {
     } else {
         format!("Counting... {done} of {} folders done.", t.folders.len())
     };
+    if let (true, Some(age)) = (t.finished, t.age_secs) {
+        s.push_str(&match (t.updating, age) {
+            (true, a) if a < 60 => " Updating...".to_string(),
+            (true, a) => format!(" Sizes from {}, updating...", ago(a)),
+            (false, a) if a < 60 => " Up to date.".to_string(),
+            (false, a) => format!(" Sizes from {}.", ago(a)),
+        });
+    }
     if missed > 0 {
         s.push_str(&format!(" {missed} couldn't be fully read without administrator rights."));
     }
@@ -323,6 +345,16 @@ mod tests {
         assert!(status(first).starts_with("Counting... 0 of 4"));
         assert!(snaps.last().unwrap().finished);
         assert_eq!(status(&Totals { folders: vec![Folder::default()], finished: true, ..Default::default() }), "1 folder, largest first.");
+    }
+
+    #[test]
+    fn cached_sizes_say_how_old_they_are() {
+        let s = |age, updating| status(&Totals { folders: vec![Folder::default()], finished: true, age_secs: Some(age), updating, ..Default::default() });
+        assert_eq!(s(5, false), "1 folder, largest first. Up to date.");
+        assert_eq!(s(5, true), "1 folder, largest first. Updating...");
+        assert_eq!(s(7300, true), "1 folder, largest first. Sizes from 2 hours ago, updating...");
+        assert_eq!(s(60, false), "1 folder, largest first. Sizes from 1 minute ago.");
+        assert_eq!(s(200_000, false), "1 folder, largest first. Sizes from 2 days ago.");
     }
 
     #[test]

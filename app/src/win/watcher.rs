@@ -224,7 +224,7 @@ fn handle_event(
 }
 
 /// Size of a regular file, or None for folders, links and files we can't read.
-fn file_size(path: &str) -> Option<u64> {
+pub(super) fn file_size(path: &str) -> Option<u64> {
     // Long paths: the \\?\ prefix lifts the 260-character limit.
     let p = if path.len() >= 248 { w(&format!("\\\\?\\{path}")) } else { w(path) };
     let mut d: WIN32_FILE_ATTRIBUTE_DATA = unsafe { std::mem::zeroed() };
