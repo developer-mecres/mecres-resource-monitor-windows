@@ -12,6 +12,8 @@
 //! Windows XP. It counts all writes the process made, so the result is shown
 //! as "likely", never as certain.
 
+use std::collections::HashMap;
+
 use monitor_core::writers::IoSample;
 use windows_sys::Wdk::System::SystemInformation::{NtQuerySystemInformation, SystemProcessInformation};
 use windows_sys::Win32::System::WindowsProgramming::SYSTEM_PROCESS_INFORMATION;
@@ -28,6 +30,19 @@ const WRITE_TRANSFER: usize = 4;
 /// WorkingSetPrivateSize, HardFaultCount, NumberOfThreadsHighWatermark and
 /// CycleTime).
 const CREATE_TIME: std::ops::Range<usize> = 24..32;
+/// UserTime and KernelTime follow it.
+const USER_TIME: std::ops::Range<usize> = 32..40;
+const KERNEL_TIME: std::ops::Range<usize> = 40..48;
+
+/// A process's numbers, as Windows keeps them.
+#[derive(Debug, Clone, Copy)]
+pub struct Numbers {
+    /// FILETIME; 0 for the idle process.
+    pub created: u64,
+    pub cpu_secs: f64,
+    /// Working set, in bytes.
+    pub mem: u64,
+}
 
 pub struct IoReader {
     // u64 words keep the buffer 8-byte aligned, as the records need.
@@ -41,6 +56,24 @@ impl IoReader {
 
     /// Every process's write total now. Empty if Windows refuses.
     pub fn read(&mut self) -> Vec<IoSample> {
+        parse(self.records())
+    }
+
+    /// Every process's start time, CPU time and memory now, by pid. Unlike
+    /// opening each process, this also covers services and other users'
+    /// processes without admin rights.
+    pub fn numbers(&mut self) -> HashMap<u32, Numbers> {
+        let mut out = HashMap::new();
+        walk(self.records(), |p| {
+            let at = |r: std::ops::Range<usize>| u64::from_le_bytes(p.Reserved1[r].try_into().unwrap_or([0; 8]));
+            let cpu_secs = (at(USER_TIME) + at(KERNEL_TIME)) as f64 / 1e7;
+            out.insert(p.UniqueProcessId as usize as u32, Numbers { created: at(CREATE_TIME), cpu_secs, mem: p.WorkingSetSize as u64 });
+        });
+        out
+    }
+
+    /// One fresh reading of Windows' process records.
+    fn records(&mut self) -> &[u8] {
         if self.buf.is_empty() {
             self.buf = vec![0u64; 256 * 1024 / 8];
         }
@@ -55,30 +88,40 @@ impl IoReader {
                 // Room for the size Windows asked for plus new processes.
                 let want = (len as usize + 64 * 1024).max(self.buf.len() * 16).div_ceil(8);
                 if want * 8 > MAX_BUF {
-                    return Vec::new();
+                    return &[];
                 }
                 self.buf = vec![0u64; want];
                 continue;
             }
             if status < 0 {
-                return Vec::new();
+                return &[];
             }
             break;
         }
         let used = (len as usize).min(self.buf.len() * 8);
         // SAFETY: Windows wrote `used` bytes of records into our buffer.
-        let bytes = unsafe { std::slice::from_raw_parts(self.buf.as_ptr() as *const u8, used) };
-        parse(bytes)
+        unsafe { std::slice::from_raw_parts(self.buf.as_ptr() as *const u8, used) }
     }
 }
 
-fn parse(bytes: &[u8]) -> Vec<IoSample> {
-    let mut out = Vec::with_capacity(400);
+/// Calls `f` with each record in the buffer.
+fn walk(bytes: &[u8], mut f: impl FnMut(&SYSTEM_PROCESS_INFORMATION)) {
     let size = std::mem::size_of::<SYSTEM_PROCESS_INFORMATION>();
     let mut off = 0usize;
     while off + size <= bytes.len() && off.is_multiple_of(8) {
         // SAFETY: the record lies inside the buffer and is 8-byte aligned.
         let p = unsafe { &*(bytes.as_ptr().add(off) as *const SYSTEM_PROCESS_INFORMATION) };
+        f(p);
+        if p.NextEntryOffset == 0 {
+            break;
+        }
+        off += p.NextEntryOffset as usize;
+    }
+}
+
+fn parse(bytes: &[u8]) -> Vec<IoSample> {
+    let mut out = Vec::with_capacity(400);
+    walk(bytes, |p| {
         let pid = p.UniqueProcessId as usize as u32;
         let name = if pid != 0 { image_name(p, bytes) } else { String::new() };
         if !name.is_empty() {
@@ -86,11 +129,7 @@ fn parse(bytes: &[u8]) -> Vec<IoSample> {
             let written = p.Reserved7[WRITE_TRANSFER].max(0) as u64;
             out.push(IoSample { pid, start, name, written });
         }
-        if p.NextEntryOffset == 0 {
-            break;
-        }
-        off += p.NextEntryOffset as usize;
-    }
+    });
     out
 }
 
@@ -150,6 +189,24 @@ mod tests {
         let list = IoReader::new().read();
         assert!(list.len() > 10, "{}", list.len());
         assert!(list.iter().all(|s| !s.name.is_empty() && s.pid != 0));
+    }
+
+    #[test]
+    fn numbers_match_our_own_process() {
+        let pid = std::process::id();
+        let mut r = IoReader::new();
+        let t = std::time::Instant::now();
+        while t.elapsed().as_millis() < 60 {
+            std::hint::black_box(0);
+        }
+        let start = me(&mut r).start;
+        let all = r.numbers();
+        let n = all[&pid];
+        assert_eq!(n.created, start);
+        assert!(n.cpu_secs > 0.0 && n.cpu_secs < 3600.0, "{}", n.cpu_secs);
+        assert!(n.mem > 500_000 && n.mem < 8 << 30, "{}", n.mem);
+        // System's too, which can't be opened without admin rights.
+        assert!(all[&4].cpu_secs > 0.0);
     }
 
     #[test]

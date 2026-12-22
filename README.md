@@ -79,9 +79,12 @@ bottom), and white cards on a light panel on the right.
 - Memory: every app by memory, biggest first, in a list on the right using
   the whole height. A browser's many processes are one row; an app's
   service and its user part (TeamViewer, LogMeIn, GoToMyPC) are one row,
-  grouped by install folder; everything Windows runs for itself (anything
-  in the Windows folder, Explorer included, and Windows Defender) is one
-  "Windows operating system" row. Click a row's arrow (or press Enter,
+  grouped by install folder; everything Windows runs for itself (Explorer
+  and Windows Defender included) is one "Windows operating system" row. A
+  program counts as Windows only if it's in one of Windows' folders and
+  carries Microsoft's signature, so drivers' services (AMD, Realtek) get
+  their maker's row. Signatures are checked in the background, on this PC
+  only. Click a row's arrow (or press Enter,
   Right, Left) to see its processes. The X on the graph hides it so the
   list gets the room; "Show graph" brings it back.
 - CPU: every process on its own, busiest first, in whole percent of the
@@ -111,7 +114,8 @@ bottom), and white cards on a light panel on the right.
 
 After that the app lives in the notification area next to the clock.
 Click its icon to open the main window; right-click it (or the widget) for
-the menu, which has the three display choices at the top. Clicking an alert
+a short menu (Open, Help and support, About, Exit). The display choices are
+on the Display modes screen. Clicking an alert
 notification opens Activity on that alert. Windows 11 hides new icons, so if
 you don't see it, click the **^** arrow next to the clock (you can drag the
 icon onto the taskbar to keep it in view).
@@ -136,8 +140,8 @@ Windows** points at wherever the exe is.
 The app updates itself from this repo's GitHub Releases, and from nowhere else.
 
 - It checks 2 minutes after it starts and then once a day (after a failed
-  check: 1 hour, 2, 4 ... up to a day). **Check now** in Settings > Updates,
-  or **Check for updates** in the tray menu, checks at once; if that fails
+  check: 1 hour, 2, 4 ... up to a day). **Check now** on the About screen
+  checks at once; if that fails
   (offline, say) it says why and doesn't lengthen the automatic wait.
 - Offline: every request runs on a worker thread with timeouts (name lookup,
   connect, send, each read) and a total deadline, so the app never waits on

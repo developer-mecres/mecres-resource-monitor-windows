@@ -7,8 +7,12 @@
 //! The thread runs at background priority (low CPU and disk priority), only
 //! keeps one total per folder, never follows links, and never shows Windows'
 //! "insert a disk" box for a drive that went away.
+//!
+//! A preload scan (see `preload.rs`) is also held to a quarter of one core,
+//! by resting three times as long as it works, and can be paused.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::cell::Cell;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, Receiver};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -28,13 +32,65 @@ use super::util::w;
 
 pub const WM_FOLDERS: u32 = WM_APP + 6;
 
+/// Scan numbers are unique across every scanner, so a posted message can
+/// only ever match the scan it came from.
+static NEXT_GEN: AtomicUsize = AtomicUsize::new(1);
+
+/// How hard a scan may run. Changed by the UI thread while it runs.
+#[derive(Default)]
+pub struct Pace {
+    /// Held to a quarter of one core.
+    limited: AtomicBool,
+    /// Waits altogether (the PC is busy). Only counts while limited.
+    paused: AtomicBool,
+}
+
+/// Work done before resting, and the longest stretch a rest is based on.
+const SLICE: Duration = Duration::from_millis(10);
+const SLICE_CAP: Duration = Duration::from_millis(100);
+/// Rest this many times as long as the work: 1 part in 4 is 25%.
+const REST: u32 = 3;
+
+/// Called between files. Sleeps when a limited scan has had its share, and
+/// for as long as it is paused. Cancelling or lifting the limit ends the wait.
+fn breathe(pace: &Pace, cancel: &AtomicBool, slice: &Cell<Instant>) {
+    if !pace.limited.load(Ordering::Relaxed) {
+        return;
+    }
+    let worked = slice.get().elapsed();
+    if worked < SLICE && !pace.paused.load(Ordering::Relaxed) {
+        return;
+    }
+    let mut rest = worked.min(SLICE_CAP) * REST;
+    while !cancel.load(Ordering::Relaxed) && pace.limited.load(Ordering::Relaxed) {
+        if rest.is_zero() && !pace.paused.load(Ordering::Relaxed) {
+            break;
+        }
+        let step = if rest.is_zero() { Duration::from_millis(200) } else { rest.min(Duration::from_millis(50)) };
+        std::thread::sleep(step);
+        rest = rest.saturating_sub(step);
+    }
+    slice.set(Instant::now());
+}
+
 /// The real disk, through FindFirstFileEx (the fast, large-fetch way).
-struct WinFs;
+struct WinFs {
+    pace: Arc<Pace>,
+    cancel: Arc<AtomicBool>,
+    slice: Cell<Instant>,
+}
+
+impl WinFs {
+    fn breathe(&self) {
+        breathe(&self.pace, &self.cancel, &self.slice);
+    }
+}
 
 impl Fs for WinFs {
     fn visit(&self, path: &str, f: &mut dyn FnMut(&str, Kind) -> bool) -> Result<(), ListError> {
         // "\\?\" lifts the 260-character path limit.
         let pattern = w(&format!("\\\\?\\{}", folders::join(path, "*")));
+        self.breathe();
         // SAFETY: documented find loop; the handle is closed on every path.
         unsafe {
             let mut d: WIN32_FIND_DATAW = std::mem::zeroed();
@@ -66,6 +122,7 @@ impl Fs for WinFs {
                         break;
                     }
                 }
+                self.breathe();
                 if FindNextFileW(h, &mut d) == 0 {
                     let e = GetLastError();
                     FindClose(h);
@@ -84,17 +141,26 @@ pub struct Scanner {
     /// Which scan the posted messages belong to.
     pub gen: usize,
     pub path: Option<String>,
+    pace: Arc<Pace>,
 }
 
 impl Scanner {
     pub fn new() -> Scanner {
-        Scanner { cancel: None, rx: None, gen: 0, path: None }
+        Scanner { cancel: None, rx: None, gen: 0, path: None, pace: Arc::default() }
     }
 
     /// Starts counting `path`, cancelling any scan already running.
     pub fn start(&mut self, notify: HWND, path: &str) {
+        self.start_paced(notify, path, false);
+    }
+
+    /// The same, held to a quarter of one core when `limited`.
+    pub fn start_paced(&mut self, notify: HWND, path: &str, limited: bool) {
         self.stop();
-        self.gen = self.gen.wrapping_add(1);
+        self.gen = NEXT_GEN.fetch_add(1, Ordering::Relaxed);
+        self.pace = Arc::default();
+        self.pace.limited.store(limited, Ordering::Relaxed);
+        let pace = self.pace.clone();
         let cancel = Arc::new(AtomicBool::new(false));
         let (tx, rx) = channel();
         let gen = self.gen;
@@ -120,7 +186,8 @@ impl Scanner {
                     }
                 }
             };
-            folders::scan(&WinFs, &root, &c, 2000, &mut send);
+            let fs = WinFs { pace, cancel: c.clone(), slice: Cell::new(Instant::now()) };
+            folders::scan(&fs, &root, &c, 2000, &mut send);
         });
         if spawned.is_ok() {
             self.cancel = Some(cancel);
@@ -158,10 +225,88 @@ impl Scanner {
     pub fn running(&self) -> bool {
         self.rx.is_some()
     }
+
+    /// Holds the running scan to its share, or lets it go at full speed.
+    pub fn set_limited(&self, on: bool) {
+        self.pace.limited.store(on, Ordering::Relaxed);
+    }
+
+    /// Makes a limited scan wait until this is turned off.
+    pub fn set_paused(&self, on: bool) {
+        self.pace.paused.store(on, Ordering::Relaxed);
+    }
 }
 
 impl Drop for Scanner {
     fn drop(&mut self) {
         self.stop();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use windows_sys::Win32::Foundation::FILETIME;
+    use windows_sys::Win32::System::Threading::GetThreadTimes;
+
+    /// CPU time this thread has used.
+    fn thread_cpu() -> Duration {
+        let mut t = [FILETIME { dwLowDateTime: 0, dwHighDateTime: 0 }; 4];
+        let [a, b, c, d] = &mut t;
+        // SAFETY: four valid out-pointers for the current thread.
+        unsafe { GetThreadTimes(GetCurrentThread(), a, b, c, d) };
+        let ft = |f: &FILETIME| ((f.dwHighDateTime as u64) << 32) | f.dwLowDateTime as u64;
+        Duration::from_nanos((ft(&t[2]) + ft(&t[3])) * 100)
+    }
+
+    #[test]
+    fn a_limited_scan_uses_at_most_a_quarter_of_a_core() {
+        let pace = Pace::default();
+        pace.limited.store(true, Ordering::Relaxed);
+        let cancel = AtomicBool::new(false);
+        let (start, cpu) = (Instant::now(), thread_cpu());
+        let slice = Cell::new(start);
+        let mut n = 0u64;
+        while start.elapsed() < Duration::from_secs(3) {
+            n = std::hint::black_box(n.wrapping_add(1));
+            breathe(&pace, &cancel, &slice);
+        }
+        let share = (thread_cpu() - cpu).as_secs_f64() / start.elapsed().as_secs_f64();
+        println!("limited: {:.1}% of one core", share * 100.0);
+        assert!(share < 0.30, "used {share}");
+    }
+
+    #[test]
+    fn pause_holds_a_limited_scan_until_the_limit_is_lifted() {
+        let pace = Arc::new(Pace::default());
+        pace.limited.store(true, Ordering::Relaxed);
+        pace.paused.store(true, Ordering::Relaxed);
+        let p = pace.clone();
+        let t = std::thread::spawn(move || {
+            let start = Instant::now();
+            breathe(&p, &AtomicBool::new(false), &Cell::new(start));
+            start.elapsed()
+        });
+        std::thread::sleep(Duration::from_millis(500));
+        pace.limited.store(false, Ordering::Relaxed);
+        assert!(t.join().unwrap() >= Duration::from_millis(450));
+    }
+
+    /// By hand: MRM_SCAN_DIR=C:\some\folder cargo test measure_real -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn measure_real_scan() {
+        let root = std::env::var("MRM_SCAN_DIR").expect("MRM_SCAN_DIR");
+        for limited in [false, false, true] {
+            let pace = Arc::new(Pace::default());
+            pace.limited.store(limited, Ordering::Relaxed);
+            let cancel = Arc::new(AtomicBool::new(false));
+            let fs = WinFs { pace, cancel: cancel.clone(), slice: Cell::new(Instant::now()) };
+            let (start, cpu) = (Instant::now(), thread_cpu());
+            let t = folders::scan(&fs, &root, &cancel, 2000, &mut |_| {}).unwrap();
+            let (wall, used) = (start.elapsed(), thread_cpu() - cpu);
+            let files: u64 = t.folders.iter().map(|f| f.files).sum();
+            println!("limited={limited} files={files} wall={wall:?} cpu={used:?} share={:.1}%", used.as_secs_f64() / wall.as_secs_f64() * 100.0);
+        }
     }
 }

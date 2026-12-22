@@ -36,7 +36,7 @@ pub fn save_settings(s: &Settings) -> bool {
     write_atomic(&d.join("settings.json"), s.to_json().as_bytes())
 }
 
-fn write_atomic(path: &PathBuf, bytes: &[u8]) -> bool {
+pub(super) fn write_atomic(path: &PathBuf, bytes: &[u8]) -> bool {
     let tmp = path.with_extension("tmp");
     let ok = (|| -> std::io::Result<()> {
         let mut f = fs::File::create(&tmp)?;

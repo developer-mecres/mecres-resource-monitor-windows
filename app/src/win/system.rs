@@ -143,3 +143,18 @@ pub fn open_in_notepad(path: &str) {
         ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), exe.as_ptr(), arg.as_ptr(), std::ptr::null(), SW_SHOWNORMAL);
     }
 }
+
+/// "Windows 11 26300", sent with feedback and support requests.
+pub fn os_name() -> String {
+    use windows_sys::Win32::System::SystemInformation::{GetVersionExW, OSVERSIONINFOW};
+    // SAFETY: plain out-struct; the manifest declares Windows 10+, so the real
+    // build number is reported.
+    unsafe {
+        let mut v: OSVERSIONINFOW = std::mem::zeroed();
+        v.dwOSVersionInfoSize = std::mem::size_of::<OSVERSIONINFOW>() as u32;
+        if GetVersionExW(&mut v) == 0 {
+            return "Windows".to_string();
+        }
+        monitor_core::feedback::os_label(v.dwBuildNumber)
+    }
+}

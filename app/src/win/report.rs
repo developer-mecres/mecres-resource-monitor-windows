@@ -22,7 +22,6 @@ use monitor_core::settings::{DisplayMode, Settings};
 use monitor_core::telemetry::{Event, Value};
 use monitor_core::wire::{self, Backoff, CrashReport, Keys, Outcome, Queue};
 use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, GENERIC_WRITE, INVALID_HANDLE_VALUE};
-use windows_sys::Win32::Networking::WinHttp::*;
 use windows_sys::Win32::Storage::FileSystem::{CreateFileW, WriteFile, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL};
 use windows_sys::Win32::System::Diagnostics::Debug::{RtlCaptureStackBackTrace, SetUnhandledExceptionFilter, EXCEPTION_POINTERS};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -31,7 +30,7 @@ use windows_sys::Win32::System::SystemInformation::{GetSystemInfo, GetVersionExW
 use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
 
 use super::store;
-use super::util::{now_secs, w};
+use super::util::now_secs;
 
 /// Same version the updater uses: the release tag, or Cargo.toml's.
 const VERSION: &str = match option_env!("MRM_VERSION") {
@@ -420,50 +419,12 @@ fn send_crashes() -> bool {
 /// HTTPS POST to `host` (no scheme). Returns the HTTP status, or None when
 /// there was no answer. Never follows redirects.
 fn post(host: &str, path: &str, headers: &[&str], body: &[u8], timeout: Duration) -> Option<u32> {
-    let (name, port) = match host.rsplit_once(':') {
-        Some((h, p)) => (h, p.parse::<u16>().ok()?),
-        None => (host, 443u16),
-    };
-    let agent = w(&format!("MecresResourceMonitor/{VERSION}"));
-    let wname = w(name);
-    let wpath = w(path);
-    let verb = w("POST");
-    let hdr = w(&headers.join("\r\n"));
-    let ms = timeout.as_millis().min(60_000) as i32;
-    // SAFETY: every handle is checked and closed; buffers outlive the calls.
-    unsafe {
-        let session = WinHttpOpen(agent.as_ptr(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, std::ptr::null(), std::ptr::null(), 0);
-        if session.is_null() {
-            return None;
-        }
-        WinHttpSetTimeouts(session, ms, ms, ms, ms);
-        let never: u32 = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
-        WinHttpSetOption(session, WINHTTP_OPTION_REDIRECT_POLICY, &never as *const u32 as *const _, 4);
-        let mut status = None;
-        let conn = WinHttpConnect(session, wname.as_ptr(), port, 0);
-        if !conn.is_null() {
-            let req = WinHttpOpenRequest(conn, verb.as_ptr(), wpath.as_ptr(), std::ptr::null(), std::ptr::null(), std::ptr::null(), WINHTTP_FLAG_SECURE);
-            if !req.is_null() {
-                let sent = WinHttpSendRequest(req, hdr.as_ptr(), u32::MAX, body.as_ptr() as *const _, body.len() as u32, body.len() as u32, 0);
-                if sent != 0 && WinHttpReceiveResponse(req, std::ptr::null_mut()) != 0 {
-                    let mut code: u32 = 0;
-                    let mut len: u32 = 4;
-                    if WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, std::ptr::null(), &mut code as *mut u32 as *mut _, &mut len, std::ptr::null_mut()) != 0 {
-                        status = Some(code);
-                    }
-                }
-                WinHttpCloseHandle(req);
-            }
-            WinHttpCloseHandle(conn);
-        }
-        WinHttpCloseHandle(session);
-        status
-    }
+    super::http::post(host, path, headers, body, timeout).map(|(code, _)| code as u32)
 }
 
 /// 16 unpredictable bytes. std's hasher keys come from the OS random
 /// source (ProcessPrng), so no extra DLL is needed.
-fn random16() -> [u8; 16] {
+pub(super) fn random16() -> [u8; 16] {
     use std::collections::hash_map::RandomState;
     use std::hash::{BuildHasher, Hasher};
     let mut out = [0u8; 16];
