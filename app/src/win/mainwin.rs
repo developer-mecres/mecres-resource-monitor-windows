@@ -37,6 +37,9 @@ const NAV_W: i32 = 272;
 /// A row of the left list; shorter only when the window can't hold them all.
 const NAV_ITEM: i32 = 52;
 const NAV_ITEM_MIN: i32 = 32;
+/// The separator, icon and two-line name under the left list.
+const BRAND_H: i32 = 112;
+const BRAND_ICON: i32 = 64;
 const NAV_FONT: i32 = 21;
 const NAV_ICON: i32 = 24;
 const CAP_H: i32 = 48;
@@ -445,11 +448,11 @@ fn layout_table(mode: DisplayMode) -> Layout {
     b.y += 56;
 
     b.page(P_ABOUT);
-    b.card(96);
+    b.card(192);
     let y = b.y;
-    b.sp(Kind::Head, 0, "Mecres Resource Monitor", 84, y + 22, -1, 26);
-    b.sp(Kind::Sub, ID_ABOUT_VERSION, "", 84, y + 52, -1, 18);
-    b.y += 100;
+    b.sp(Kind::Head, 0, "Mecres Resource Monitor", 180, y + 70, -1, 26);
+    b.sp(Kind::Sub, ID_ABOUT_VERSION, "", 180, y + 100, -1, 18);
+    b.y += 196;
     b.head("Updates");
     b.check(ID_AUTO_UPDATE, "Install updates automatically", "New versions come from GitHub Releases");
     b.check(ID_BETA, "Get beta versions", "Try new features before everyone else");
@@ -632,6 +635,8 @@ pub struct Ui {
     mem_list: HWND,
     cpu_list: HWND,
     kill_btns: [HWND; 3],
+    /// The picked process is part of Windows: no buttons to end it.
+    os_picked: std::cell::Cell<bool>,
     show_all: HWND,
     drives_list: HWND,
     folders_list: HWND,
@@ -774,6 +779,7 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             mem_list,
             cpu_list,
             kill_btns,
+            os_picked: Default::default(),
             show_all,
             drives_list,
             folders_list,
@@ -1039,7 +1045,7 @@ impl Ui {
             (self.folders_list, disks && self.folders_shown),
             (self.folder_up, disks && self.folder_up_shown),
         ];
-        v.extend(self.kill_btns.iter().map(|h| (*h, procs)));
+        v.extend(self.kill_btns.iter().map(|h| (*h, procs && !self.os_picked.get())));
         v
     }
 
@@ -1126,12 +1132,17 @@ impl Ui {
             let s = |v: i32| v * d / 96;
             let cap = s(CAP_H);
             let nav_w = s(NAV_W);
-            let nav_h = rc.bottom - cap - s(16);
-            MoveWindow(self.nav, s(8), cap + s(4), nav_w - s(16), nav_h, 1);
             let (count, spacer) = NAV.with(|n| {
                 let n = n.borrow();
                 (n.iter().filter(|x| x.is_some()).count() as i32, n.iter().position(|x| x.is_none()).unwrap_or(0))
             });
+            let mut nav_h = rc.bottom - cap - s(16);
+            // The brand goes under the list, unless the window is too short.
+            if nav_h - s(BRAND_H) >= count * s(NAV_ITEM_MIN) {
+                nav_h -= s(BRAND_H);
+            }
+            MoveWindow(self.nav, s(8), cap + s(4), nav_w - s(16), nav_h, 1);
+            InvalidateRect(self.hwnd, &RECT { left: 0, top: cap, right: nav_w, bottom: rc.bottom }, 1);
             let item = nav_item_height(nav_h, count, d);
             for i in 0..=count as usize {
                 let h = if i == spacer { (nav_h - item * count).max(1) } else { item };
@@ -1650,6 +1661,12 @@ impl Ui {
         proctip::hide();
     }
 
+    pub fn set_os_picked(&self, os: bool) {
+        if self.os_picked.replace(os) != os {
+            self.show_controls();
+        }
+    }
+
     /// The pids of the picked row on the Memory or CPU screen.
     pub fn selected_pids(&self) -> Option<Vec<u32>> {
         match self.page {
@@ -1973,6 +1990,40 @@ unsafe fn invalidate_caption(hwnd: HWND) {
     InvalidateRect(hwnd, &r, 0);
 }
 
+/// The separator, Mecres icon and name in the space under the left list.
+unsafe fn paint_brand(hdc: HDC, hwnd: HWND, client: RECT, d: i32) {
+    let s = |v: i32| v * d / 96;
+    let mut nav: RECT = std::mem::zeroed();
+    let list = GetDlgItem(hwnd, ID_NAV);
+    if list.is_null() || GetWindowRect(list, &mut nav) == 0 {
+        return;
+    }
+    let mut end = POINT { x: nav.left, y: nav.bottom };
+    ScreenToClient(hwnd, &mut end);
+    let area = RECT { left: 0, top: end.y, right: s(NAV_W), bottom: client.bottom };
+    if area.bottom - area.top < s(BRAND_H) {
+        return;
+    }
+    let c = Canvas::begin(hdc, area, d);
+    c.fill(area, WINDOW_BG);
+    c.fill(RECT { left: s(20), top: area.top + s(8), right: s(NAV_W - 20), bottom: area.top + s(8) + s(1).max(1) }, BORDER);
+    let size = s(BRAND_ICON);
+    let top = area.top + s(28);
+    let icon = super::util::app_icon(size, size, false);
+    if !icon.is_null() {
+        DrawIconEx(c.dc, s(24), top, icon, size, size, 0, std::ptr::null_mut(), DI_NORMAL);
+        DestroyIcon(icon);
+    }
+    let font = ui_font(d, NAV_FONT, 600);
+    let x = s(24) + size + s(14);
+    for (i, line) in ["Mecres", "Resource Monitor"].into_iter().enumerate() {
+        let y = top + s(6) + i as i32 * s(26);
+        c.text(font, TEXT, RECT { left: x, top: y, right: area.right - s(4), bottom: y + s(26) }, line, DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    }
+    DeleteObject(font);
+    c.end(hdc);
+}
+
 unsafe fn paint_caption(hwnd: HWND) {
     let mut ps: PAINTSTRUCT = std::mem::zeroed();
     let hdc = BeginPaint(hwnd, &mut ps);
@@ -2037,6 +2088,7 @@ unsafe fn paint_caption(hwnd: HWND) {
         }
         c.end(hdc);
     }
+    paint_brand(hdc, hwnd, rc, d);
     EndPaint(hwnd, &ps);
 }
 
@@ -2838,9 +2890,9 @@ unsafe fn paint(hwnd: HWND) {
             }
             P_DISPLAY => display_preview(&c),
             P_ABOUT => {
-                let icon = super::util::app_icon(s(48), s(48), false);
+                let icon = super::util::app_icon(s(144), s(144), false);
                 if !icon.is_null() {
-                    DrawIconEx(c.dc, s(28 + 18), s(8 + 24 + 52 + 24) - scroll, icon, s(48), s(48), 0, std::ptr::null_mut(), DI_NORMAL);
+                    DrawIconEx(c.dc, s(28 + 18), s(8 + 24 + 52 + 24) - scroll, icon, s(144), s(144), 0, std::ptr::null_mut(), DI_NORMAL);
                     DestroyIcon(icon);
                 }
             }
