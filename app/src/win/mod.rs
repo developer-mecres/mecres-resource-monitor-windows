@@ -1103,6 +1103,7 @@ impl App {
         }
         self.procs_prev = Some((at, now.clone()));
         self.procs_now = now;
+        self.sync_kill_buttons();
         if self.procs.checking() || measuring {
             // CPU % needs a second reading: take it soon, not a full refresh later.
             // The same while signatures are being checked, to show whose each process is.
@@ -1149,6 +1150,27 @@ impl App {
         }
     }
 
+    /// Whether the picked Memory or CPU row is part of Windows.
+    fn os_picked(&self) -> bool {
+        let Some(ui) = self.act.as_ref() else { return false };
+        if ui.os_row_selected() {
+            return true;
+        }
+        if ui.page != mainwin::P_CPU {
+            return false;
+        }
+        let Some(pids) = ui.selected_pids() else { return false };
+        monitor_core::tasks::group_memory(&self.procs_now, &self.os_paths).iter().any(|g| g.os && g.members.iter().any(|m| pids.contains(&m.pid)))
+    }
+
+    /// Shows or hides the End task and Kill buttons for the picked row.
+    fn sync_kill_buttons(&self) {
+        let os = self.os_picked();
+        if let Some(ui) = self.act.as_ref() {
+            ui.set_os_picked(os);
+        }
+    }
+
     /// End task, Kill process or Kill process tree on the picked row. The
     /// shortcuts do nothing unless the Memory or CPU screen shows and a
     /// process is picked.
@@ -1159,7 +1181,7 @@ impl App {
         }
         let pids = ui.selected_pids()?;
         let owner = ui.hwnd;
-        if ui.os_row_selected() {
+        if self.os_picked() {
             return Some(Deferred::Message(
                 format!("Can't {}", action.label().to_lowercase()),
                 "These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them.".into(),
@@ -1291,6 +1313,10 @@ impl App {
                 // The blank gap in the list puts the selection back.
                 let p = ui.nav_index().unwrap_or(ui.page);
                 self.go_to(p);
+                return None;
+            }
+            (ID_MEM_LIST, LBN_SELCHANGE) | (ID_CPU_LIST, LBN_SELCHANGE) => {
+                self.sync_kill_buttons();
                 return None;
             }
             (ID_FILTER, CBN_SELCHANGE) | (ID_DRIVE_FILTER, CBN_SELCHANGE) => {
@@ -1855,6 +1881,14 @@ fn run_deferred(d: Deferred) {
         }
         Deferred::Message(main, body) => message(&main, &body),
         Deferred::ProcMenu(x, y) => {
+            // Windows' own processes get no menu.
+            if with(|a| {
+                a.sync_kill_buttons();
+                a.os_picked()
+            }) == Some(true)
+            {
+                return;
+            }
             let owner = main_owner();
             // SAFETY: the menu is ours and destroyed here; no borrow is held
             // while it runs its own message loop.
