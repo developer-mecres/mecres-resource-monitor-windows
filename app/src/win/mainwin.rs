@@ -17,7 +17,7 @@ use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::Controls::{SetScrollInfo, DRAWITEMSTRUCT, MEASUREITEMSTRUCT};
 use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-    EnableWindow, GetFocus, GetKeyState, TrackMouseEvent, TME_HOVER, TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, VK_BACK, VK_CONTROL, VK_DELETE, VK_LEFT, VK_MENU, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_SPACE,
+    EnableWindow, GetFocus, GetKeyState, TrackMouseEvent, TME_HOVER, TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, VK_BACK, VK_ADD, VK_CONTROL, VK_DELETE, VK_DOWN, VK_OEM_MINUS, VK_OEM_PLUS, VK_SUBTRACT, VK_UP, VK_LEFT, VK_MENU, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_SPACE,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -38,8 +38,6 @@ const NAV_W: i32 = 272;
 const NAV_ITEM: i32 = 52;
 const NAV_ITEM_MIN: i32 = 32;
 /// The separator, icon and two-line name under the left list.
-const BRAND_H: i32 = 112;
-const BRAND_ICON: i32 = 64;
 const NAV_FONT: i32 = 21;
 const NAV_ICON: i32 = 24;
 const CAP_H: i32 = 48;
@@ -101,6 +99,7 @@ pub const ID_SUGGEST1: i32 = 205;
 pub const ID_SUGGEST2: i32 = 206;
 pub const ID_MEM_LIST: i32 = 210;
 pub const ID_CPU_LIST: i32 = 211;
+pub const ID_NET_LIST: i32 = 215;
 pub const ID_END_TASK: i32 = 212;
 pub const ID_KILL: i32 = 213;
 pub const ID_KILL_TREE: i32 = 214;
@@ -134,10 +133,12 @@ pub const ID_DISK_LIMIT: i32 = 415;
 pub const ID_SPIKE_ON: i32 = 416;
 pub const ID_SPIKE_GB: i32 = 417;
 pub const ID_SPIKE_WIN: i32 = 418;
+/// The - and + beside a number: STEP_BASE + 2 * (its place in STEPPED), + 1 for +.
+pub const STEP_BASE: i32 = 600;
+pub const STEPPED: [i32; 4] = [ID_MEM_LIMIT, ID_CPU_LIMIT, ID_DISK_LIMIT, ID_SPIKE_GB];
 pub const ID_MEMSPIKE: i32 = 419;
 pub const ID_CPUSPIKE: i32 = 420;
 pub const ID_SHARE: i32 = 430;
-pub const ID_EDIT_FILE: i32 = 440;
 pub const ID_PAUSE_ALERTS: i32 = 445;
 pub const ID_OPEN_DISKS: i32 = 441;
 pub const ID_SHOW_GPU: i32 = 442;
@@ -311,8 +312,11 @@ impl B {
     fn number(&mut self, check: i32, t: &'static str, edit: i32, unit: &'static str) {
         self.card(48);
         self.sp(Kind::Check, check, t, 16, self.y + 12, 0, 24);
-        self.sp(Kind::Edit, edit, "", -176, self.y + 11, 56, 26);
-        self.sp(Kind::Label, 0, unit, -112, self.y + 15, 104, 20);
+        let step = STEP_BASE + 2 * STEPPED.iter().position(|e| *e == edit).unwrap_or(0) as i32;
+        self.sp(Kind::Button, step, "\u{2212}", -200, self.y + 9, 30, 30);
+        self.sp(Kind::Edit, edit, "", -164, self.y + 11, 48, 26);
+        self.sp(Kind::Button, step + 1, "+", -110, self.y + 9, 30, 30);
+        self.sp(Kind::Label, 0, unit, -72, self.y + 15, 64, 20);
         self.y += 52;
     }
     fn button(&mut self, id: i32, label: &'static str, t: &'static str, sub: &'static str, bw: i32) {
@@ -413,15 +417,17 @@ fn layout_table(mode: DisplayMode) -> Layout {
     b.check(ID_NOTIFY, "Show Windows notifications", "When a limit below is crossed");
     b.button(ID_PAUSE_ALERTS, "Pause", "Pause alerts", "No notifications for 1 hour", 100);
     b.number(ID_MEM_ON, "Alert me when memory use goes above", ID_MEM_LIMIT, "%");
-    b.number(ID_CPU_ON, "Alert me when CPU use stays above", ID_CPU_LIMIT, "% for 1 minute");
+    b.number(ID_CPU_ON, "Alert me when CPU is above, 1 minute", ID_CPU_LIMIT, "%");
     b.number(ID_DISK_ON, "Alert me when a drive is fuller than", ID_DISK_LIMIT, "%");
     b.card(84);
     let y = b.y;
     b.sp(Kind::Check, ID_SPIKE_ON, "Storage spike: a folder suddenly grows", 16, y + 10, -1, 24);
     b.sp(Kind::Sub, 0, "Alert when it grows by", 37, y + 50, 140, 18);
-    b.sp(Kind::Edit, ID_SPIKE_GB, "", 180, y + 46, 56, 26);
-    b.sp(Kind::Label, 0, "GB within", 244, y + 50, 70, 20);
-    b.sp(Kind::Combo, ID_SPIKE_WIN, "30 seconds|1 minute|5 minutes", 318, y + 46, 130, 300);
+    b.sp(Kind::Button, STEP_BASE + 6, "\u{2212}", 180, y + 44, 30, 30);
+    b.sp(Kind::Edit, ID_SPIKE_GB, "", 214, y + 46, 48, 26);
+    b.sp(Kind::Button, STEP_BASE + 7, "+", 266, y + 44, 30, 30);
+    b.sp(Kind::Label, 0, "GB within", 304, y + 50, 70, 20);
+    b.sp(Kind::Combo, ID_SPIKE_WIN, "30 seconds|1 minute|5 minutes", 378, y + 46, 130, 300);
     b.y += 88;
     b.check(ID_MEMSPIKE, "Memory spike", "Free RAM falls by 3 GB within a minute");
     b.check(ID_CPUSPIKE, "CPU spike", "CPU jumps by 50 points and stays up");
@@ -433,7 +439,6 @@ fn layout_table(mode: DisplayMode) -> Layout {
     b.button(ID_OPEN_DISKS, "Open Disks", "Turn drives on or off", "Each drive has its own check box on the Disks screen.", 120);
     b.head("Privacy");
     b.check(ID_SHARE, "Share usage and diagnostic data", NEVER_SENT);
-    b.button(ID_EDIT_FILE, "Open", "Settings file", "Every setting, in a file you can edit in Notepad", 100);
 
     b.page(P_HELP);
     b.head("Get help");
@@ -448,11 +453,11 @@ fn layout_table(mode: DisplayMode) -> Layout {
     b.y += 56;
 
     b.page(P_ABOUT);
-    b.card(192);
+    b.card(92);
     let y = b.y;
-    b.sp(Kind::Head, 0, "Mecres Resource Monitor", 180, y + 70, -1, 26);
-    b.sp(Kind::Sub, ID_ABOUT_VERSION, "", 180, y + 100, -1, 18);
-    b.y += 196;
+    // The name is painted beside the icon.
+    b.sp(Kind::Sub, ID_ABOUT_VERSION, "", 94, y + 50, -1, 20);
+    b.y += 96;
     b.head("Updates");
     b.check(ID_AUTO_UPDATE, "Install updates automatically", "New versions come from GitHub Releases");
     b.check(ID_BETA, "Get beta versions", "Try new features before everyone else");
@@ -521,6 +526,8 @@ pub struct View {
     /// Above the Memory and CPU lists: how many processes, and how many
     /// couldn't be read.
     pub proc_note: String,
+    /// The person is an administrator but this copy isn't elevated.
+    pub can_elevate: bool,
 }
 
 thread_local! {
@@ -535,7 +542,8 @@ thread_local! {
     /// The lists that take shortcut keys: (memory, cpu, drives, folders).
     static LISTS: Cell<[HWND; 4]> = const { Cell::new([std::ptr::null_mut(); 4]) };
     /// Who each row of the memory and CPU lists is: (name, its processes).
-    static PROC_ROWS: RefCell<[Vec<ProcRow>; 2]> = const { RefCell::new([Vec::new(), Vec::new()]) };
+    static PROC_ROWS: RefCell<[Vec<ProcRow>; 3]> = const { RefCell::new([Vec::new(), Vec::new(), Vec::new()]) };
+    static NET: Cell<HWND> = const { Cell::new(std::ptr::null_mut()) };
     /// Display modes (set by layout): the three choice cards, where the
     /// preview goes, the chosen mode and the one the pointer is over.
     static CHOICES: Cell<[RECT; 3]> = const { Cell::new([RECT { left: 0, top: 0, right: 0, bottom: 0 }; 3]) };
@@ -563,13 +571,27 @@ pub fn current_page() -> usize {
     PAGE.with(|p| p.get())
 }
 
+/// A Network row: pid, start time, name, open connections, account.
+pub struct NetRow {
+    pub pid: u32,
+    pub created: Option<u64>,
+    pub name: String,
+    pub user: Option<String>,
+    pub count: u32,
+    /// Who it talks to: a name or an address.
+    pub address: String,
+    /// Bytes per second; None when not measured.
+    pub down: Option<u64>,
+    pub up: Option<u64>,
+}
+
 /// A process row's name and process ids.
 type ProcRow = Option<(String, Vec<u32>)>;
 
 /// Who is in this row of the memory or CPU list.
 pub fn proc_row(list: HWND, row: usize) -> Option<(String, Vec<u32>)> {
     let [mem, cpu, _, _] = LISTS.with(|l| l.get());
-    let i = if list == mem { 0 } else if list == cpu { 1 } else { return None };
+    let i = if list == mem { 0 } else if list == cpu { 1 } else if list == NET.with(|n| n.get()) { 2 } else { return None };
     PROC_ROWS.with(|r| r.borrow()[i].get(row).cloned().flatten())
 }
 
@@ -662,6 +684,8 @@ pub struct Ui {
     sug_actions: Vec<Action>,
     mem_rows: Vec<Option<MemRow>>,
     cpu_rows: Vec<Option<(u32, Option<u64>)>>,
+    net_list: HWND,
+    net_rows: Vec<Option<(u32, Option<u64>)>>,
     /// Folder rows: Some(name) for a folder that can be opened.
     folder_rows: Vec<Option<String>>,
     folder_up_shown: bool,
@@ -713,6 +737,7 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         let sug = [mk(panel, "BUTTON", "", btn, 0, ID_SUGGEST1), mk(panel, "BUTTON", "", btn, 0, ID_SUGGEST2)];
         let mem_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_MEM_LIST);
         let cpu_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_CPU_LIST);
+        let net_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_NET_LIST);
         let kill_btns = [
             mk(panel, "BUTTON", "End task", btn, 0, ID_END_TASK),
             mk(panel, "BUTTON", "Kill process (Del)", btn, 0, ID_KILL),
@@ -727,6 +752,7 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         // Grey status line (user data bit 1).
         SetWindowLongPtrW(folder_status, GWLP_USERDATA, 2);
         LISTS.with(|l| l.set([mem_list, cpu_list, drives_list, folders_list]));
+        NET.with(|l| l.set(net_list));
         for (_, label) in FILTERS {
             let l = w(label);
             SendMessageW(filter, CB_ADDSTRING, 0, l.as_ptr() as LPARAM);
@@ -749,7 +775,11 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
                     ("BUTTON", BS_AUTORADIOBUTTON as u32 | WS_TABSTOP | g, 0)
                 }
                 Kind::Combo => ("COMBOBOX", CBS_DROPDOWNLIST as u32 | WS_VSCROLL | WS_TABSTOP | WS_GROUP, 0),
-                Kind::Edit => ("EDIT", (ES_NUMBER | ES_CENTER) as u32 | WS_TABSTOP | WS_GROUP | WS_BORDER, 0),
+                Kind::Edit => {
+                    // The storage spike takes halves, so it can't be digits only.
+                    let digits = if sp.id == ID_SPIKE_GB { 0 } else { ES_NUMBER };
+                    ("EDIT", (digits | ES_CENTER) as u32 | WS_TABSTOP | WS_GROUP | WS_BORDER, 0)
+                }
                 Kind::Button => ("BUTTON", btn, 0),
             };
             let shown = if sp.kind == Kind::Combo { "" } else { sp.text };
@@ -778,6 +808,8 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             sug,
             mem_list,
             cpu_list,
+            net_list,
+            net_rows: Vec::new(),
             kill_btns,
             os_picked: Default::default(),
             show_all,
@@ -789,9 +821,10 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             ctls,
             cards: table.cards,
             bottoms: table.bottoms,
-            font: ui_font(d, 14, 400),
-            small: ui_font(d, 12, 400),
-            head: ui_font(d, 14, 600),
+            // The screens' text: the content DPI, like their positions.
+            font: ui_font(content_dpi(hwnd), 14, 400),
+            small: ui_font(content_dpi(hwnd), 12, 400),
+            head: ui_font(content_dpi(hwnd), 14, 600),
             page: P_OVERVIEW,
             mode,
             monitors_shown: 1,
@@ -822,6 +855,13 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
     }
 }
 
+/// The DPI the screens are laid out at: 1.2 times the real one, so their
+/// text and controls are about 80% of the left list's size. The title bar
+/// and left list use the real DPI.
+unsafe fn content_dpi(h: HWND) -> i32 {
+    GetDpiForWindow(h).max(96) as i32 * 6 / 5
+}
+
 /// Row heights at 96 DPI, by list.
 fn row_height(id: i32) -> i32 {
     match id {
@@ -835,11 +875,11 @@ fn row_height(id: i32) -> i32 {
 impl Ui {
     fn dpi(&self) -> i32 {
         // SAFETY: our window.
-        unsafe { GetDpiForWindow(self.hwnd) }.max(96) as i32
+        unsafe { content_dpi(self.hwnd) }
     }
 
-    fn row_lists(&self) -> [(HWND, i32); 5] {
-        [(self.list, ID_LIST), (self.mem_list, ID_MEM_LIST), (self.cpu_list, ID_CPU_LIST), (self.drives_list, ID_DRIVES), (self.folders_list, ID_FOLDERS)]
+    fn row_lists(&self) -> [(HWND, i32); 6] {
+        [(self.list, ID_LIST), (self.mem_list, ID_MEM_LIST), (self.cpu_list, ID_CPU_LIST), (self.net_list, ID_NET_LIST), (self.drives_list, ID_DRIVES), (self.folders_list, ID_FOLDERS)]
     }
 
     fn apply_fonts(&self) {
@@ -1027,7 +1067,7 @@ impl Ui {
     fn page_controls(&self) -> Vec<(HWND, bool)> {
         let p = self.page;
         let act = p == P_ACTIVITY;
-        let procs = p == P_MEMORY || p == P_CPU;
+        let procs = matches!(p, P_MEMORY | P_CPU | P_NETWORK);
         let disks = p == P_DISKS;
         let mut v = vec![
             (self.filter, act),
@@ -1038,6 +1078,7 @@ impl Ui {
             (self.sug[1], act && self.sug_actions.len() > 1),
             (self.mem_list, p == P_MEMORY),
             (self.cpu_list, p == P_CPU),
+            (self.net_list, p == P_NETWORK),
             (self.show_all, p == P_CPU),
             (self.drives_list, disks),
             (self.folder_path, disks),
@@ -1128,7 +1169,8 @@ impl Ui {
         unsafe {
             let mut rc: RECT = std::mem::zeroed();
             GetClientRect(self.hwnd, &mut rc);
-            let d = self.dpi();
+            // The title bar and left list: the real DPI.
+            let d = GetDpiForWindow(self.hwnd).max(96) as i32;
             let s = |v: i32| v * d / 96;
             let cap = s(CAP_H);
             let nav_w = s(NAV_W);
@@ -1136,11 +1178,7 @@ impl Ui {
                 let n = n.borrow();
                 (n.iter().filter(|x| x.is_some()).count() as i32, n.iter().position(|x| x.is_none()).unwrap_or(0))
             });
-            let mut nav_h = rc.bottom - cap - s(16);
-            // The brand goes under the list, unless the window is too short.
-            if nav_h - s(BRAND_H) >= count * s(NAV_ITEM_MIN) {
-                nav_h -= s(BRAND_H);
-            }
+            let nav_h = rc.bottom - cap - s(16);
             MoveWindow(self.nav, s(8), cap + s(4), nav_w - s(16), nav_h, 1);
             InvalidateRect(self.hwnd, &RECT { left: 0, top: cap, right: nav_w, bottom: rc.bottom }, 1);
             let item = nav_item_height(nav_h, count, d);
@@ -1150,6 +1188,9 @@ impl Ui {
             }
             InvalidateRect(self.nav, std::ptr::null(), 1);
             MoveWindow(self.panel, nav_w, cap, (rc.right - nav_w).max(s(200)), (rc.bottom - cap).max(1), 1);
+            // Everything inside the panel: the larger content DPI.
+            let d = self.dpi();
+            let s = |v: i32| v * d / 96;
             let mut pr: RECT = std::mem::zeroed();
             GetClientRect(self.panel, &mut pr);
             let scroll = SCROLL.with(|x| x.get());
@@ -1201,26 +1242,37 @@ impl Ui {
             }
             // Memory and CPU: the number card and graph on the left, the
             // process list on the right using the whole height.
-            if self.page == P_MEMORY || self.page == P_CPU {
-                let g = proc_geo(pr.right, pr.bottom, d, self.page == P_CPU || self.mem_graph);
-                let list = if self.page == P_MEMORY { self.mem_list } else { self.cpu_list };
-                mv(list, g.list);
-                let b = g.buttons;
-                let widths = [s(96), s(148), s(214)];
+            if matches!(self.page, P_MEMORY | P_CPU | P_NETWORK) {
+                let (list, b) = if self.page == P_NETWORK {
+                    let g = net_geo(pr.right, pr.bottom, d);
+                    (self.net_list, (g.list, g.buttons))
+                } else {
+                    let g = proc_geo(pr.right, pr.bottom, d, self.page == P_CPU || self.mem_graph);
+                    (if self.page == P_MEMORY { self.mem_list } else { self.cpu_list }, (g.list, g.buttons))
+                };
+                let (area, b) = b;
+                mv(list, area);
+                // Narrow lists: the three buttons shrink together.
+                let mut widths = [s(96), s(148), s(214)];
+                let (want, room) = (widths.iter().sum::<i32>(), b.right - b.left - 2 * s(8));
+                if want > room {
+                    widths = widths.map(|w| w * room / want);
+                }
                 let mut right = b.right;
                 for (i, h) in self.kill_btns.iter().enumerate().rev() {
                     mv(*h, RECT { left: (right - widths[i]).max(b.left), top: b.top, right, bottom: b.bottom });
                     right -= widths[i] + s(8);
                 }
                 // "Show all processes" sits at the bottom, under the CPU list.
-                mv(self.show_all, RECT { left: g.list.left, top: b.bottom + s(6), right: g.list.right, bottom: b.bottom + s(30) });
+                mv(self.show_all, RECT { left: area.left, top: b.bottom + s(6), right: area.right, bottom: b.bottom + s(30) });
             }
             // Disks: the drives (each with its check box), then the folders
             // of the one clicked.
             if self.page == P_DISKS {
                 let n = self.drives.len().clamp(1, 4) as i32;
                 let lh = n * s(row_height(ID_DRIVES)) + s(4);
-                let top = s(8 + 24 + 52);
+                // Below the help line, clear of the title above it.
+                let top = s(8 + 24 + 62);
                 mv(self.drives_list, RECT { left: x0, top, right: x0 + aw, bottom: top + lh });
                 let line = top + lh + s(8);
                 DISK_LINE.with(|c| c.set(line));
@@ -1342,7 +1394,9 @@ impl Ui {
             check(self, ID_DISK_ON, c.disk_alert);
             num(self, ID_DISK_LIMIT, c.disk_limit);
             check(self, ID_SPIKE_ON, c.storage_spike);
-            num(self, ID_SPIKE_GB, c.spike_gb);
+            if self.ctl(ID_SPIKE_GB).is_some_and(|h| h != focus) {
+            self.set_text(ID_SPIKE_GB, &c.spike_gb.to_string());
+        }
             combo(self, ID_SPIKE_WIN, SPIKE_WINDOWS.iter().position(|x| *x == c.spike_window_secs).unwrap_or(0));
             check(self, ID_MEMSPIKE, c.mem_spike);
             check(self, ID_CPUSPIKE, c.cpu_spike);
@@ -1356,6 +1410,10 @@ impl Ui {
             enable(self, ID_CPU_LIMIT, c.cpu_alert);
             enable(self, ID_DISK_LIMIT, c.disk_alert);
             enable(self, ID_SPIKE_GB, c.storage_spike);
+        for (i, on) in [c.mem_alert, c.cpu_alert, c.disk_alert, c.storage_spike].into_iter().enumerate() {
+            enable(self, STEP_BASE + 2 * i as i32, on);
+            enable(self, STEP_BASE + 2 * i as i32 + 1, on);
+        }
             enable(self, ID_SPIKE_WIN, c.storage_spike);
         }
         self.fill_drives(c, volumes);
@@ -1464,6 +1522,15 @@ impl Ui {
         // SAFETY: our control. CB_ERR is -1.
         let i = unsafe { SendMessageW(h, CB_GETCURSEL, 0, 0) };
         (i >= 0).then_some(i as usize)
+    }
+
+    /// A number that may have a fraction ("1.5" or "1,5").
+    pub fn decimal(&self, id: i32) -> Option<f64> {
+        let h = self.ctl(id)?;
+        let mut buf = [0u16; 8];
+        // SAFETY: buffer length passed matches.
+        let n = unsafe { GetWindowTextW(h, buf.as_mut_ptr(), buf.len() as i32) };
+        String::from_utf16_lossy(&buf[..n.max(0) as usize]).trim().replace(',', ".").parse().ok().filter(|v: &f64| v.is_finite())
     }
 
     pub fn number(&self, id: i32) -> Option<u32> {
@@ -1590,23 +1657,31 @@ impl Ui {
     pub fn fill_memory(&mut self, groups: &[Group], open: &std::collections::HashSet<String>, measuring: bool) {
         let mut rows: Vec<(String, isize)> = Vec::new();
         let mut map: Vec<Option<MemRow>> = Vec::new();
+        let users = tasks::many_users(groups.iter().flat_map(|g| g.members.iter().map(|m| m.user.as_deref())));
+        let owner = |u: &Option<String>| u.clone().filter(|_| users).unwrap_or_default();
         for g in groups {
+            // A group of several accounts says so.
+            let whole = match g.members.first() {
+                Some(m) if !tasks::many_users(g.members.iter().map(|m| m.user.as_deref())) => owner(&m.user),
+                _ if users => "Several".to_string(),
+                _ => String::new(),
+            };
             let os = if g.os { ROW_OS } else { 0 };
             let pids: Vec<u32> = g.members.iter().map(|m| m.pid).collect();
             if g.members.len() > 1 {
                 let is_open = open.contains(&g.key);
-                rows.push((format!("{}\t{} processes\t{}", g.label, g.members.len(), format::bytes(g.mem)), ROW_GROUP | os | if is_open { ROW_OPEN } else { 0 }));
+                rows.push((format!("{}\t{} processes\t{}\t{whole}", g.label, g.members.len(), format::bytes(g.mem)), ROW_GROUP | os | if is_open { ROW_OPEN } else { 0 }));
                 map.push(Some(MemRow { key: g.key.clone(), pid: None, pids: pids.clone(), group: true }));
                 if is_open {
                     for m in &g.members {
                         let mem = m.mem.map(format::bytes).unwrap_or_else(|| "-".into());
-                        rows.push((format!("{}\tPID {}\t{}", m.name, m.pid, mem), ROW_CHILD | os));
+                        rows.push((format!("{}\tPID {}\t{}\t{}", m.name, m.pid, mem, owner(&m.user)), ROW_CHILD | os));
                         map.push(Some(MemRow { key: g.key.clone(), pid: Some(m.pid), pids: vec![m.pid], group: false }));
                     }
                 }
             } else if let Some(m) = g.members.first() {
                 let mem = m.mem.map(format::bytes).unwrap_or_else(|| "-".into());
-                rows.push((format!("{}\tPID {}\t{}", g.label, m.pid, mem), os));
+                rows.push((format!("{}\tPID {}\t{}\t{whole}", g.label, m.pid, mem), os));
                 map.push(Some(MemRow { key: g.key.clone(), pid: Some(m.pid), pids, group: false }));
             }
         }
@@ -1629,8 +1704,14 @@ impl Ui {
 
     /// The CPU list: every process, busiest first, whole-number percent.
     pub fn fill_cpu(&mut self, list: &[CpuRow], measuring: bool, show_all: bool) {
-        let mut rows: Vec<(String, isize)> =
-            list.iter().map(|r| (format!("{}\tPID {}\t{}", r.name, r.pid, tasks::cpu_text(r.pct)), 0)).collect();
+        let users = tasks::many_users(list.iter().map(|r| r.user.as_deref()));
+        let mut rows: Vec<(String, isize)> = list
+            .iter()
+            .map(|r| {
+                let user = r.user.as_deref().filter(|_| users).unwrap_or("");
+                (format!("{}\tPID {}\t{}\t{user}", r.name, r.pid, tasks::cpu_text(r.pct)), 0)
+            })
+            .collect();
         let mut map: Vec<Option<(u32, Option<u64>)>> = list.iter().map(|r| Some((r.pid, r.created))).collect();
         if rows.is_empty() {
             let t = if measuring {
@@ -1651,10 +1732,37 @@ impl Ui {
         self.cpu_rows = map;
     }
 
+    /// The Network list: processes with open connections, most first.
+    pub fn fill_net(&mut self, list: &[NetRow]) {
+        let users = tasks::many_users(list.iter().map(|r| r.user.as_deref()));
+        let speed = |v: Option<u64>| v.map_or_else(|| "\u{2014}".to_string(), |b| format::mbps(b as f64));
+        let mut rows: Vec<(String, isize)> = list
+            .iter()
+            .map(|r| {
+                let user = r.user.as_deref().filter(|_| users).unwrap_or("");
+                let name = if r.count > 1 { format!("{} ({})", r.name, r.count) } else { r.name.clone() };
+                (format!("{name}\t{}\t\u{2193} {}\t{user}\t\u{2191} {}", r.address, speed(r.down), speed(r.up)), 0)
+            })
+            .collect();
+        let mut map: Vec<Option<(u32, Option<u64>)>> = list.iter().map(|r| Some((r.pid, r.created))).collect();
+        if rows.is_empty() {
+            rows.push(("No program has an open connection right now.".to_string(), ROW_NOTE));
+            map.push(None);
+        }
+        let keep = list_sel(self.net_list).and_then(|i| self.net_rows.get(i).copied().flatten());
+        let sel = keep.and_then(|k| map.iter().position(|r| *r == Some(k)));
+        let who = map.iter().zip(list).map(|(r, c)| r.map(|(pid, _)| (c.name.clone(), vec![pid]))).collect();
+        PROC_ROWS.with(|p| p.borrow_mut()[2] = who);
+        fill_list(self.net_list, &rows, sel, true);
+        self.net_rows = map;
+    }
+
     /// Empties both process lists (when their screens close).
     pub fn clear_processes(&mut self) {
         fill_list(self.mem_list, &[], None, false);
         fill_list(self.cpu_list, &[], None, false);
+        fill_list(self.net_list, &[], None, false);
+        self.net_rows.clear();
         self.mem_rows.clear();
         self.cpu_rows.clear();
         PROC_ROWS.with(|p| *p.borrow_mut() = Default::default());
@@ -1672,6 +1780,7 @@ impl Ui {
         match self.page {
             P_MEMORY => list_sel(self.mem_list).and_then(|i| self.mem_rows.get(i).cloned().flatten()).map(|r| r.pids),
             P_CPU => list_sel(self.cpu_list).and_then(|i| self.cpu_rows.get(i).copied().flatten()).map(|(p, _)| vec![p]),
+            P_NETWORK => list_sel(self.net_list).and_then(|i| self.net_rows.get(i).copied().flatten()).map(|(p, _)| vec![p]),
             _ => None,
         }
     }
@@ -1739,6 +1848,34 @@ struct ProcGeo {
     buttons: RECT,
 }
 
+/// The Network screen: the speed, its graph, then the list and its buttons.
+struct NetGeo {
+    head: RECT,
+    graph: RECT,
+    list: RECT,
+    buttons: RECT,
+}
+
+/// The orange warning on the CPU screen's title row.
+fn admin_rect(wd: i32, d: i32) -> RECT {
+    let s = |v: i32| v * d / 96;
+    RECT { left: (wd - s(28 + 330)).max(s(110)), top: s(16), right: wd - s(28), bottom: s(48) }
+}
+
+fn net_geo(wd: i32, ht: i32, d: i32) -> NetGeo {
+    let s = |v: i32| v * d / 96;
+    let x0 = s(28);
+    let cw = (wd - s(56)).max(s(300));
+    let top = s(8 + 24 + 52);
+    let bottom = (ht - s(16)).max(top + s(480));
+    let head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(96) };
+    let graph_h = ((bottom - head.bottom) * 40 / 100).max(s(130));
+    let graph = RECT { left: x0, top: head.bottom + s(12), right: x0 + cw, bottom: head.bottom + s(12) + graph_h };
+    let buttons = RECT { left: x0, top: bottom - s(32), right: x0 + cw, bottom };
+    let list = RECT { left: x0, top: graph.bottom + s(28), right: x0 + cw, bottom: buttons.top - s(8) };
+    NetGeo { head, graph, list, buttons }
+}
+
 fn proc_geo(wd: i32, ht: i32, d: i32, graph: bool) -> ProcGeo {
     let s = |v: i32| v * d / 96;
     let x0 = s(28);
@@ -1781,6 +1918,8 @@ fn proc_geo(wd: i32, ht: i32, d: i32, graph: bool) -> ProcGeo {
 pub enum ListEvent {
     /// Del or Shift+Del on the Memory or CPU screen.
     Kill(KillAction),
+    /// The key was used; there is nothing more to do.
+    Nothing,
     /// Turn a drive on or off (its check box was clicked, or Space).
     ToggleDrive(usize),
     /// Open (Some(true)), close (Some(false)) or flip (None) a Memory group.
@@ -1803,13 +1942,27 @@ pub unsafe fn pretranslate(m: &MSG) -> Option<(ListEvent, bool)> {
     }
     let [mem, cpu, drives, folders] = LISTS.with(|l| l.get());
     let page = current_page();
-    let d = GetDpiForWindow(main).max(96) as i32;
+    let d = content_dpi(main);
     pointer(m, page, mem, cpu);
     match m.message {
         WM_KEYDOWN => {
             let vk = m.wParam as u16;
+            // Up/right/plus and down/left/minus step the number in focus.
+            if page == P_SETTINGS {
+                let id = GetDlgCtrlID(GetFocus());
+                let up = match vk {
+                    VK_UP | VK_ADD | VK_OEM_PLUS => Some(true),
+                    VK_DOWN | VK_SUBTRACT | VK_OEM_MINUS => Some(false),
+                    _ => None,
+                };
+                if let (Some(i), Some(up)) = (STEPPED.iter().position(|e| *e == id), up) {
+                    let button = STEP_BASE + 2 * i as i32 + up as i32;
+                    SendMessageW(GetParent(m.hwnd), WM_COMMAND, button as usize, 0);
+                    return Some((ListEvent::Nothing, true));
+                }
+            }
             let down = |k: u16| GetKeyState(k as i32) < 0;
-            if vk == VK_DELETE && (page == P_MEMORY || page == P_CPU) {
+            if vk == VK_DELETE && matches!(page, P_MEMORY | P_CPU | P_NETWORK) {
                 // Not while typing in a box.
                 let mut cls = [0u16; 16];
                 let n = GetClassNameW(GetFocus(), cls.as_mut_ptr(), cls.len() as i32);
@@ -1878,7 +2031,10 @@ unsafe fn pointer(m: &MSG, page: usize, mem: HWND, cpu: HWND) {
         };
         TrackMouseEvent(&mut t);
     };
-    let on_list = m.hwnd == mem || m.hwnd == cpu;
+    let on_list = m.hwnd == mem || m.hwnd == cpu || m.hwnd == NET.with(|n| n.get());
+    if matches!(m.message, WM_MOUSEMOVE | WM_MOUSELEAVE) && GetDlgCtrlID(m.hwnd) == ID_NAV {
+        nav_hover(m.hwnd, (m.message == WM_MOUSEMOVE).then_some(m.lParam));
+    }
     match m.message {
         WM_MOUSEMOVE if on_list => {
             proctip::moved(m.hwnd);
@@ -1990,40 +2146,6 @@ unsafe fn invalidate_caption(hwnd: HWND) {
     InvalidateRect(hwnd, &r, 0);
 }
 
-/// The separator, Mecres icon and name in the space under the left list.
-unsafe fn paint_brand(hdc: HDC, hwnd: HWND, client: RECT, d: i32) {
-    let s = |v: i32| v * d / 96;
-    let mut nav: RECT = std::mem::zeroed();
-    let list = GetDlgItem(hwnd, ID_NAV);
-    if list.is_null() || GetWindowRect(list, &mut nav) == 0 {
-        return;
-    }
-    let mut end = POINT { x: nav.left, y: nav.bottom };
-    ScreenToClient(hwnd, &mut end);
-    let area = RECT { left: 0, top: end.y, right: s(NAV_W), bottom: client.bottom };
-    if area.bottom - area.top < s(BRAND_H) {
-        return;
-    }
-    let c = Canvas::begin(hdc, area, d);
-    c.fill(area, WINDOW_BG);
-    c.fill(RECT { left: s(20), top: area.top + s(8), right: s(NAV_W - 20), bottom: area.top + s(8) + s(1).max(1) }, BORDER);
-    let size = s(BRAND_ICON);
-    let top = area.top + s(28);
-    let icon = super::util::app_icon(size, size, false);
-    if !icon.is_null() {
-        DrawIconEx(c.dc, s(24), top, icon, size, size, 0, std::ptr::null_mut(), DI_NORMAL);
-        DestroyIcon(icon);
-    }
-    let font = ui_font(d, NAV_FONT, 600);
-    let x = s(24) + size + s(14);
-    for (i, line) in ["Mecres", "Resource Monitor"].into_iter().enumerate() {
-        let y = top + s(6) + i as i32 * s(26);
-        c.text(font, TEXT, RECT { left: x, top: y, right: area.right - s(4), bottom: y + s(26) }, line, DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
-    }
-    DeleteObject(font);
-    c.end(hdc);
-}
-
 unsafe fn paint_caption(hwnd: HWND) {
     let mut ps: PAINTSTRUCT = std::mem::zeroed();
     let hdc = BeginPaint(hwnd, &mut ps);
@@ -2088,7 +2210,6 @@ unsafe fn paint_caption(hwnd: HWND) {
         }
         c.end(hdc);
     }
-    paint_brand(hdc, hwnd, rc, d);
     EndPaint(hwnd, &ps);
 }
 
@@ -2185,6 +2306,32 @@ unsafe fn caption_msg(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LR
 
 // ---- The left list of screens, drawn like the mockup ----
 
+thread_local! {
+    /// The row of the left list under the pointer, or -1.
+    static NAV_HOT: Cell<i32> = const { Cell::new(-1) };
+}
+/// Hover on the left list, in the Mecres purples: a lilac wash and outline.
+const NAV_HOVER: u32 = 0x00FE_E9ED;
+const NAV_HOVER_LINE: u32 = 0x00FD_B5C4;
+const NAV_HOVER_TEXT: u32 = 0x00D9_286D;
+
+/// The pointer moved over the left list (`at`) or left it (`None`).
+unsafe fn nav_hover(nav: HWND, at: Option<LPARAM>) {
+    let hot = at.map_or(-1, |lp| {
+        let r = SendMessageW(nav, LB_ITEMFROMPOINT, 0, lp) as u32;
+        let i = (r & 0xFFFF) as usize;
+        let screen = NAV.with(|n| matches!(n.borrow().get(i), Some(Some(_))));
+        if r >> 16 == 0 && screen { i as i32 } else { -1 }
+    });
+    if NAV_HOT.with(|h| h.replace(hot)) != hot {
+        InvalidateRect(nav, std::ptr::null(), 0);
+        if at.is_some() {
+            let mut t = TRACKMOUSEEVENT { cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32, dwFlags: TME_LEAVE, hwndTrack: nav, dwHoverTime: 0 };
+            TrackMouseEvent(&mut t);
+        }
+    }
+}
+
 unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
     if di.itemID == u32::MAX {
         return;
@@ -2205,6 +2352,18 @@ unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
     DeleteObject(bg);
     let selected = di.itemState & ODS_SELECTED != 0;
     let inner = RECT { left: r.left, top: r.top + s(2), right: r.right, bottom: r.bottom - s(2) };
+    let hot = !selected && NAV_HOT.with(|h| h.get()) == di.itemID as i32;
+    if hot {
+        let b = CreateSolidBrush(NAV_HOVER);
+        let p = CreatePen(PS_SOLID, 1, NAV_HOVER_LINE);
+        let ob = SelectObject(dc, b);
+        let op = SelectObject(dc, p);
+        RoundRect(dc, inner.left, inner.top, inner.right, inner.bottom, s(8), s(8));
+        SelectObject(dc, ob);
+        SelectObject(dc, op);
+        DeleteObject(b);
+        DeleteObject(p);
+    }
     if selected {
         let b = CreateSolidBrush(NAV_SELECTED);
         let p = CreatePen(PS_SOLID, 1, NAV_SELECTED);
@@ -2232,7 +2391,7 @@ unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
     let font = ui_font(d, NAV_FONT, if selected { 600 } else { 400 });
     let of = SelectObject(dc, font);
     SetBkMode(dc, TRANSPARENT as i32);
-    SetTextColor(dc, TEXT);
+    SetTextColor(dc, if hot { NAV_HOVER_TEXT } else { TEXT });
     let mut tr = RECT { left: inner.left + s(14) + icon + s(12), top: inner.top, right: inner.right - s(4), bottom: inner.bottom };
     let mut t: Vec<u16> = PAGES.get(page).copied().unwrap_or("").encode_utf16().collect();
     DrawTextW(dc, t.as_mut_ptr(), t.len() as i32, &mut tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
@@ -2248,7 +2407,7 @@ const ICON_STROKE: u32 = 0x00ED_3A7C;
 /// Icon fill: the lilac of the logo's inner ring (#c4b5fd).
 const ICON_FILL: u32 = 0x00FD_B5C4;
 
-/// The 16 px duotone icons (Mecres purple outline, lilac fill), drawn with
+/// The duotone icons (Mecres purple outline, lilac fill), drawn with
 /// GDI. No emoji or symbol characters are used as icons anywhere (Arif,
 /// 21 Dec). Help is the headset used by Battery Doctor and Family Den.
 pub unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32) {
@@ -2442,7 +2601,7 @@ unsafe fn draw_row(di: &DRAWITEMSTRUCT) {
     }
     let dc = di.hDC;
     let r = di.rcItem;
-    let d = GetDpiForWindow(di.hwndItem).max(96) as i32;
+    let d = content_dpi(di.hwndItem);
     let s = |v: i32| v * d / 96;
     let id = di.CtlID as i32;
     let data = di.itemData as isize;
@@ -2482,7 +2641,20 @@ unsafe fn draw_row(di: &DRAWITEMSTRUCT) {
                 draw_text(dc, small, MUTED, RECT { left: inner.left + s(20), right: inner.left + s(20) + tw, ..inner }, col(0), DT_LEFT);
                 draw_text(dc, font, TEXT, RECT { left: inner.left + s(20) + tw + s(8), ..inner }, col(1), DT_LEFT);
             }
-            ID_MEM_LIST | ID_CPU_LIST => {
+            ID_NET_LIST if !col(1).is_empty() || !col(2).is_empty() => {
+                // From the right: up, down, whose, then who it talks to.
+                let mut right = inner.right;
+                for (text, font, ink, width) in [(col(4), bold, NET_ORANGE, 92), (col(2), bold, NET_ORANGE, 92), (col(3), small, MUTED, 70)] {
+                    if !text.is_empty() {
+                        draw_text(dc, font, ink, RECT { left: right - s(width), right, ..inner }, text, DT_RIGHT);
+                        right -= s(width + 8);
+                    }
+                }
+                let split = inner.left + (right - inner.left) * 45 / 100;
+                draw_text(dc, small, MUTED, RECT { left: split + s(8), right, ..inner }, col(1), DT_LEFT);
+                draw_text(dc, font, TEXT, RECT { right: split, ..inner }, col(0), DT_LEFT);
+            }
+            ID_MEM_LIST | ID_CPU_LIST | ID_NET_LIST => {
                 let child = flags & ROW_CHILD != 0;
                 let mut left = inner.left + if child { s(26) } else { 0 };
                 if flags & ROW_GROUP != 0 {
@@ -2501,9 +2673,20 @@ unsafe fn draw_row(di: &DRAWITEMSTRUCT) {
                 let value = col(2);
                 let vw = text_width(dc, bold, value);
                 let value_r = RECT { left: inner.right - vw, ..inner };
-                draw_text(dc, bold, if id == ID_CPU_LIST { CPU_BLUE } else { RAM_PURPLE }, value_r, value, DT_RIGHT);
-                let mid_r = RECT { left: value_r.left - s(12) - s(110), right: value_r.left - s(12), ..inner };
+                let ink = match id {
+                    ID_CPU_LIST => CPU_BLUE,
+                    ID_NET_LIST => NET_ORANGE,
+                    _ => RAM_PURPLE,
+                };
+                draw_text(dc, bold, ink, value_r, value, DT_RIGHT);
+                let mut mid_r = RECT { left: value_r.left - s(12) - s(80), right: value_r.left - s(12), ..inner };
                 draw_text(dc, small, MUTED, mid_r, col(1), DT_RIGHT);
+                // Whose it is, when the list has more than one account.
+                if !col(3).is_empty() {
+                    let user_r = RECT { left: mid_r.left - s(100), right: mid_r.left - s(8), ..inner };
+                    draw_text(dc, small, MUTED, user_r, col(3), DT_RIGHT);
+                    mid_r.left = user_r.left;
+                }
                 let name_font = if flags & (ROW_GROUP | ROW_OS) != 0 && !child { bold } else { font };
                 draw_text(dc, name_font, TEXT, RECT { left, right: mid_r.left - s(8), ..inner }, col(0), DT_LEFT);
             }
@@ -2629,7 +2812,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         WM_GETMINMAXINFO => {
             let mm = &mut *(lp as *mut MINMAXINFO);
             let d = GetDpiForWindow(hwnd).max(96) as i32;
-            mm.ptMinTrackSize = POINT { x: 860 * d / 96, y: 560 * d / 96 };
+            mm.ptMinTrackSize = POINT { x: 1000 * d / 96, y: 620 * d / 96 };
             0
         }
         WM_DESTROY => {
@@ -2678,7 +2861,7 @@ unsafe extern "system" fn panel_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARA
         }
         WM_MEASUREITEM => {
             let mi = &mut *(lp as *mut MEASUREITEMSTRUCT);
-            mi.itemHeight = (row_height(mi.CtlID as i32) * GetDpiForWindow(hwnd).max(96) as i32 / 96) as u32;
+            mi.itemHeight = (row_height(mi.CtlID as i32) * content_dpi(hwnd) / 96) as u32;
             1
         }
         WM_DRAWITEM => {
@@ -2690,7 +2873,7 @@ unsafe extern "system" fn panel_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARA
             // pointer, then show End task / Kill process / Kill process tree.
             let list = wp as HWND;
             let [mem, cpu, _, _] = LISTS.with(|l| l.get());
-            if list.is_null() || (list != mem && list != cpu) {
+            if list.is_null() || (list != mem && list != cpu && list != NET.with(|n| n.get())) {
                 return DefWindowProcW(hwnd, msg, wp, lp);
             }
             let mut p = POINT { x: (lp & 0xFFFF) as i16 as i32, y: ((lp >> 16) & 0xFFFF) as i16 as i32 };
@@ -2756,6 +2939,7 @@ unsafe extern "system" fn panel_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARA
             match hit(hwnd, p) {
                 Some(Hit::Page(page)) => super::ui_event(super::UiEvent::Nav(page)),
                 Some(Hit::Graph) => super::ui_event(super::UiEvent::ToggleGraph),
+                Some(Hit::Elevate) => super::ui_event(super::UiEvent::Elevate),
                 None => {}
             }
             0
@@ -2827,6 +3011,7 @@ enum Hit {
     Page(usize),
     /// The memory graph's X, or "Show graph".
     Graph,
+    Elevate,
 }
 
 /// What a click on a painted screen does.
@@ -2834,11 +3019,14 @@ unsafe fn hit(hwnd: HWND, p: POINT) -> Option<Hit> {
     let page = current_page();
     let mut rc: RECT = std::mem::zeroed();
     GetClientRect(hwnd, &mut rc);
-    let d = GetDpiForWindow(hwnd).max(96) as i32;
+    let d = content_dpi(hwnd);
     if page == P_MEMORY {
         let graph = VIEW.with(|v| v.try_borrow().map(|g| g.mem_graph).unwrap_or(true));
         let g = proc_geo(rc.right, rc.bottom, d, graph);
         return (PtInRect(&g.toggle, p) != 0).then_some(Hit::Graph);
+    }
+    if matches!(page, P_CPU | P_NETWORK) && VIEW.with(|v| v.try_borrow().map(|g| g.can_elevate).unwrap_or(false)) && PtInRect(&admin_rect(rc.right, d), p) != 0 {
+        return Some(Hit::Elevate);
     }
     if page != P_OVERVIEW {
         return None;
@@ -2856,7 +3044,7 @@ unsafe fn paint(hwnd: HWND) {
     let mut rc: RECT = std::mem::zeroed();
     GetClientRect(hwnd, &mut rc);
     if rc.right > 0 && rc.bottom > 0 {
-        let d = GetDpiForWindow(hwnd).max(96) as i32;
+        let d = content_dpi(hwnd);
         let c = Canvas::begin(hdc, rc, d);
         let s = |v: i32| c.s(v);
         // The panel: lighter than the window, with a rounded top-left corner.
@@ -2877,7 +3065,8 @@ unsafe fn paint(hwnd: HWND) {
             P_MEMORY | P_CPU => proc_page(&c, &view, rc, page),
             P_GPU | P_NETWORK => metric_page(&c, &view, rc, page),
             P_DISKS => {
-                c.text(c.body, MUTED, subtitle_r, "Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it.", 0);
+                let help = RECT { top: s(8 + 24 + 40) - s(4), bottom: s(8 + 24 + 60), ..subtitle_r };
+                c.text(c.body, MUTED, help, "Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it.", 0);
                 let y = DISK_LINE.with(|l| l.get());
                 if y > 0 {
                     c.text(c.small, MUTED, RECT { left: s(28), top: y, right: rc.right - s(28), bottom: y + s(18) },
@@ -2890,11 +3079,16 @@ unsafe fn paint(hwnd: HWND) {
             }
             P_DISPLAY => display_preview(&c),
             P_ABOUT => {
-                let icon = super::util::app_icon(s(144), s(144), false);
+                let (size, top) = (s(60), s(8 + 24 + 52 + 16) - scroll);
+                let icon = super::util::app_icon(size, size, false);
                 if !icon.is_null() {
-                    DrawIconEx(c.dc, s(28 + 18), s(8 + 24 + 52 + 24) - scroll, icon, s(144), s(144), 0, std::ptr::null_mut(), DI_NORMAL);
+                    DrawIconEx(c.dc, s(28 + 18), top, icon, size, size, 0, std::ptr::null_mut(), DI_NORMAL);
                     DestroyIcon(icon);
                 }
+                let font = ui_font(c.d, 20, 600);
+                let name = RECT { left: s(28 + 94), top: top + s(4), right: rc.right - s(36), bottom: top + s(34) };
+                c.text(font, TEXT, name, "Mecres Resource Monitor", DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+                DeleteObject(font);
             }
             _ => {}
         }
@@ -3102,13 +3296,25 @@ unsafe fn proc_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
     } else {
         number_card(c, g.head, &format::percent(snap.cpu_percent), "all processor cores together", CPU_BLUE, Some(snap.cpu_percent), v.cpu_limit);
         if let Some(gr) = g.graph {
-            graph_card(c, gr, &format!("CPU use: alert when above {}% for 1 minute", v.cpu_limit), v.hist.len(), &hist(v, |h| h.cpu), Some(100.0), CPU_BLUE, 0);
+            graph_card(c, gr, &format!("CPU alert: above {}% for 1 minute", v.cpu_limit), v.hist.len(), &hist(v, |h| h.cpu), Some(100.0), CPU_BLUE, 0);
         }
+    }
+    if page == P_CPU && v.can_elevate {
+        admin_bar(c, rc, "Run as admin to see all processes");
     }
     // The count, above the list.
     if !v.proc_note.is_empty() {
         c.text(c.small, MUTED, RECT { left: g.list.left, top: g.list.top - s(22), right: g.list.right, bottom: g.list.top - s(4) }, &v.proc_note, 0);
     }
+}
+
+/// The orange bar that restarts the app as administrator.
+unsafe fn admin_bar(c: &Canvas, rc: RECT, words: &str) {
+    let r = admin_rect(rc.right, c.d);
+    c.round(r, NET_ORANGE, c.s(8));
+    let font = ui_font(c.d, 14, 600);
+    c.text(font, CARD, r, words, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    DeleteObject(font);
 }
 
 unsafe fn metric_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
@@ -3117,8 +3323,17 @@ unsafe fn metric_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
     let x0 = s(28);
     let cw = rc.right - s(56);
     let top = s(8 + 24 + 52);
-    let head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(120) };
-    let graph = RECT { left: x0, top: head.bottom + s(16), right: x0 + cw, bottom: (rc.bottom - s(24)).max(head.bottom + s(120)) };
+    let mut head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(120) };
+    let mut graph = RECT { left: x0, top: head.bottom + s(16), right: x0 + cw, bottom: (rc.bottom - s(24)).max(head.bottom + s(120)) };
+    if page == P_NETWORK {
+        let g = net_geo(rc.right, rc.bottom, c.d);
+        (head, graph) = (g.head, g.graph);
+        if v.can_elevate {
+            admin_bar(c, rc, "Run as admin to see each speed");
+        }
+        let label = RECT { left: g.list.left, top: g.list.top - s(22), right: g.list.right, bottom: g.list.top - s(4) };
+        c.text(c.small, MUTED, label, "Programs with open connections, their speed and who they talk to. Only administrators can measure speed.", 0);
+    }
     if page == P_GPU {
         let (big, sub) = match snap.gpu_percent {
             Some(p) => (format::percent(p), "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it".to_string()),

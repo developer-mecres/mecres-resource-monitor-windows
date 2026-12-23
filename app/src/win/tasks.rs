@@ -13,7 +13,7 @@ use windows_sys::Wdk::System::SystemInformation::NtQuerySystemInformation;
 use windows_sys::Win32::Foundation::{
     CloseHandle, GetLastError, BOOL, ERROR_ACCESS_DENIED, ERROR_CANCELLED, FILETIME, HANDLE, HWND, LPARAM, UNICODE_STRING,
 };
-use windows_sys::Win32::Security::{GetTokenInformation, TokenElevation, TOKEN_ELEVATION, TOKEN_QUERY};
+use windows_sys::Win32::Security::{GetTokenInformation, TokenElevation, TokenElevationType, TokenElevationTypeLimited, TOKEN_ELEVATION, TOKEN_QUERY};
 use windows_sys::Win32::Storage::FileSystem::QueryDosDeviceW;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
@@ -92,11 +92,12 @@ pub struct ProcReader {
     drives: Vec<(String, String)>,
     numbers: IoReader,
     signatures: Signatures,
+    users: super::users::Users,
 }
 
 impl ProcReader {
     pub fn new() -> ProcReader {
-        ProcReader { paths: HashMap::new(), os: os_paths(), drives: Vec::new(), numbers: IoReader::new(), signatures: Signatures::default() }
+        ProcReader { paths: HashMap::new(), os: os_paths(), drives: Vec::new(), numbers: IoReader::new(), signatures: Signatures::default(), users: Default::default() }
     }
 
     /// Forgets the processes (when the screens close). Only who made each
@@ -161,6 +162,7 @@ impl ProcReader {
             CloseHandle(snap);
         }
         self.fill_gaps(&mut out, want_paths, &mut keep);
+        self.users.fill(&mut out);
         if want_paths {
             self.add_facts(&mut out);
             // Ended processes leave the cache.
@@ -449,6 +451,23 @@ pub fn is_elevated() -> bool {
         let ok = GetTokenInformation(tok, TokenElevation, &mut e as *mut _ as *mut _, std::mem::size_of::<TOKEN_ELEVATION>() as u32, &mut len) != 0;
         CloseHandle(tok);
         ok && e.TokenIsElevated != 0
+    }
+}
+
+/// Whether the person signed in is an administrator running this copy
+/// without those rights (so Windows' prompt would just ask "Yes?").
+pub fn can_elevate() -> bool {
+    // SAFETY: our own process token, read-only; closed after use.
+    unsafe {
+        let mut tok: HANDLE = std::ptr::null_mut();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut tok) == 0 {
+            return false;
+        }
+        let mut kind: i32 = 0;
+        let mut len = 0u32;
+        let ok = GetTokenInformation(tok, TokenElevationType, &mut kind as *mut _ as *mut _, 4, &mut len) != 0;
+        CloseHandle(tok);
+        ok && kind == TokenElevationTypeLimited
     }
 }
 

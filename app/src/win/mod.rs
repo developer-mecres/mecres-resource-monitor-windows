@@ -8,6 +8,8 @@
 //! panicking. Message boxes and menus run with no borrow held.
 
 mod foldercache;
+mod hoverinfo;
+mod netinfo;
 mod folderscan;
 mod feedback;
 mod hovertip;
@@ -17,6 +19,7 @@ mod mainwin;
 mod menu;
 mod panel;
 mod proctip;
+mod users;
 mod report;
 mod sampler;
 mod secret_store;
@@ -121,6 +124,7 @@ struct App {
     elevated: bool,
     /// Processes for the Memory and CPU screens, read only while one shows.
     procs: tasks::ProcReader,
+    net: netinfo::Net,
     procs_now: Vec<Proc>,
     procs_prev: Option<(std::time::Instant, Vec<Proc>)>,
     os_paths: OsPaths,
@@ -141,6 +145,7 @@ struct App {
     /// The CPU list with every process, filtered for "Show all processes".
     cpu_all: Vec<monitor_core::tasks::CpuRow>,
     proc_note: String,
+    can_elevate: bool,
     /// The lines under Settings' GPU and temperature switches, as shown.
     sensor_notes: (String, String),
     act_ids: Vec<u64>,
@@ -289,7 +294,9 @@ pub fn run() {
         hist: std::collections::VecDeque::new(),
         sensors: sensors::Sensors::new(),
         elevated: tasks::is_elevated(),
+            can_elevate: tasks::can_elevate(),
         procs: tasks::ProcReader::new(),
+        net: Default::default(),
         procs_now: Vec::new(),
         procs_prev: None,
         os_paths: tasks::os_paths(),
@@ -863,7 +870,8 @@ impl App {
                 // The widget and strip carry the app's name at the bottom.
                 if !compact {
                     out.push(Line::pair(panel::Kind::Separator, "", "", 0));
-                    out.push(Line::brand());
+                    let sidebar = self.cfg.display_mode == DisplayMode::Sidebar;
+                    out.push(if sidebar { Line::brand_big() } else { Line::brand() });
                 }
                 out
             }
@@ -938,6 +946,7 @@ impl App {
             temp_note: view_note(self.sensors.temp, "This PC doesn't report a temperature the app can read."),
             mem_graph: c.mem_graph,
             proc_note: self.proc_note.clone(),
+            can_elevate: self.can_elevate,
         });
         ui.invalidate();
     }
@@ -1060,7 +1069,7 @@ impl App {
         // SAFETY: our window.
         let visible = self.act.as_ref().is_some_and(|u| unsafe { IsWindowVisible(u.hwnd) != 0 && IsIconic(u.hwnd) == 0 });
         let page = self.act.as_ref().map(|u| u.page).unwrap_or(0);
-        if !(visible && (page == mainwin::P_MEMORY || page == mainwin::P_CPU)) {
+        if !(visible && matches!(page, mainwin::P_MEMORY | mainwin::P_CPU | mainwin::P_NETWORK)) {
             if !self.procs_now.is_empty() || self.procs_prev.is_some() {
                 // Nothing is kept once the screens close.
                 self.procs_now = Vec::new();
@@ -1087,6 +1096,30 @@ impl App {
             let groups = monitor_core::tasks::group_memory(&now, &self.os_paths);
             if let Some(ui) = self.act.as_mut() {
                 ui.fill_memory(&groups, &self.open_groups, false);
+            }
+        } else if page == mainwin::P_NETWORK {
+            let open = self.net.read(self.elevated);
+            let mut list: Vec<mainwin::NetRow> = now
+                .iter()
+                .filter(|p| p.pid != 0)
+                .filter_map(|p| {
+                    let n = open.get(&p.pid)?;
+                    Some(mainwin::NetRow {
+                        pid: p.pid,
+                        created: p.created,
+                        name: p.name.clone(),
+                        user: p.user.clone(),
+                        count: n.count,
+                        address: self.net.address(n),
+                        down: n.down,
+                        up: n.up,
+                    })
+                })
+                .collect();
+            let speed = |r: &mainwin::NetRow| r.down.unwrap_or(0) + r.up.unwrap_or(0);
+            list.sort_by(|a, b| speed(b).cmp(&speed(a)).then(b.count.cmp(&a.count)).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+            if let Some(ui) = self.act.as_mut() {
+                ui.fill_net(&list);
             }
         } else {
             match &self.procs_prev {
@@ -1156,7 +1189,7 @@ impl App {
         if ui.os_row_selected() {
             return true;
         }
-        if ui.page != mainwin::P_CPU {
+        if ui.page != mainwin::P_CPU && ui.page != mainwin::P_NETWORK {
             return false;
         }
         let Some(pids) = ui.selected_pids() else { return false };
@@ -1176,7 +1209,7 @@ impl App {
     /// process is picked.
     fn kill_request(&mut self, action: KillAction) -> Option<Deferred> {
         let ui = self.act.as_ref()?;
-        if ui.page != mainwin::P_MEMORY && ui.page != mainwin::P_CPU {
+        if !matches!(ui.page, mainwin::P_MEMORY | mainwin::P_CPU | mainwin::P_NETWORK) {
             return None;
         }
         let pids = ui.selected_pids()?;
@@ -1244,6 +1277,48 @@ impl App {
             Some((p, Some(t))) if p.eq_ignore_ascii_case(&parent) => self.start_folder(p, Some(t)),
             _ => self.start_folder(parent, None),
         }
+    }
+
+    /// The five apps using most memory, Windows itself left out.
+    fn memory_card(&mut self) -> String {
+        let now = self.procs.read(true);
+        let rows: Vec<_> = monitor_core::tasks::group_memory(&now, &self.os_paths)
+            .into_iter()
+            .filter(|g| !g.os)
+            .take(5)
+            .map(|g| {
+                let n = g.members.len();
+                let name = if n > 1 { format!("{} ({n})", g.label) } else { g.label };
+                (name, format::bytes(g.mem), None)
+            })
+            .collect();
+        hoverinfo::list("Top memory, apps", &rows, "Nothing to show yet.")
+    }
+
+    /// The three apps moving the most data, or without the rights to measure
+    /// that, holding the most connections.
+    fn network_card(&mut self) -> String {
+        let now = self.procs.read(true);
+        let open = self.net.read(self.elevated);
+        let mut apps: Vec<(u64, u32, String)> = monitor_core::tasks::group_memory(&now, &self.os_paths)
+            .into_iter()
+            .map(|g| {
+                let used = || g.members.iter().filter_map(|m| open.get(&m.pid));
+                let bytes = used().map(|n| n.down.unwrap_or(0) + n.up.unwrap_or(0)).sum();
+                (bytes, used().map(|n| n.count).sum(), g.label)
+            })
+            .filter(|a| a.1 > 0)
+            .collect();
+        apps.sort_by(|a, b| b.0.cmp(&a.0).then(b.1.cmp(&a.1)).then_with(|| a.2.cmp(&b.2)));
+        let rows: Vec<_> = apps
+            .into_iter()
+            .take(3)
+            .map(|(bytes, count, name)| {
+                let value = if self.elevated { format::mbps(bytes as f64) } else { format!("{count} connections") };
+                (name, value, None)
+            })
+            .collect();
+        hoverinfo::list("Top network", &rows, "No program has an open connection.")
     }
 
     /// Answers from the folder cache's thread.
@@ -1315,7 +1390,7 @@ impl App {
                 self.go_to(p);
                 return None;
             }
-            (ID_MEM_LIST, LBN_SELCHANGE) | (ID_CPU_LIST, LBN_SELCHANGE) => {
+            (ID_MEM_LIST, LBN_SELCHANGE) | (ID_CPU_LIST, LBN_SELCHANGE) | (ID_NET_LIST, LBN_SELCHANGE) => {
                 self.sync_kill_buttons();
                 return None;
             }
@@ -1396,7 +1471,6 @@ impl App {
                 return None;
             }
             (ID_SOURCE, BN_CLICKED) => return Some(Deferred::Url(REPO.to_string())),
-            (ID_EDIT_FILE, BN_CLICKED) => return Some(Deferred::EditSettings),
             (ID_PAUSE_ALERTS, BN_CLICKED) => {
                 self.toggle_pause();
                 return None;
@@ -1463,7 +1537,18 @@ impl App {
             (ID_MEM_LIMIT, EN_KILLFOCUS) => c.mem_limit = num.unwrap_or(c.mem_limit),
             (ID_CPU_LIMIT, EN_KILLFOCUS) => c.cpu_limit = num.unwrap_or(c.cpu_limit),
             (ID_DISK_LIMIT, EN_KILLFOCUS) => c.disk_limit = num.unwrap_or(c.disk_limit),
-            (ID_SPIKE_GB, EN_KILLFOCUS) => c.spike_gb = num.unwrap_or(c.spike_gb),
+            (ID_SPIKE_GB, EN_KILLFOCUS) => c.spike_gb = ui.decimal(ID_SPIKE_GB).unwrap_or(c.spike_gb),
+            (b, BN_CLICKED) if (STEP_BASE..STEP_BASE + 8).contains(&b) => {
+                let up = (b - STEP_BASE) % 2 == 1;
+                let by = |v: u32| if up { v + 1 } else { v.saturating_sub(1) };
+                match (b - STEP_BASE) / 2 {
+                    0 => c.mem_limit = by(c.mem_limit),
+                    1 => c.cpu_limit = by(c.cpu_limit),
+                    2 => c.disk_limit = by(c.disk_limit),
+                    // Half a GB at a time; the settings clamp keeps it in range.
+                    _ => c.spike_gb += if up { 0.5 } else { -0.5 },
+                }
+            }
             (ID_SHARE, BN_CLICKED) => {
                 c.share_data = !c.share_data;
                 if self.needs_consent {
@@ -1739,7 +1824,6 @@ enum Deferred {
     Feedback(Option<Rating>),
     Support,
     Tickets,
-    EditSettings,
     Exit,
     /// A short message box: (heading, text).
     Message(String, String),
@@ -1868,11 +1952,6 @@ fn run_deferred(d: Deferred) {
             tickets::show(inst, owner);
             // Opening a ticket marks its reply as seen: update the badge.
             with(|a| a.sync_tickets_badge());
-        }
-        Deferred::EditSettings => {
-            if let Some(dir) = store::data_dir() {
-                system::open_in_notepad(&dir.join("settings.json").to_string_lossy());
-            }
         }
         Deferred::Exit => {
             with(|a| a.cleanup());
@@ -2082,6 +2161,18 @@ fn replace_panel() {
     with(|a| a.place_panel());
 }
 
+/// The text of a sidebar card that isn't the plain CPU and memory one. None
+/// while the app is busy; the card keeps what it had.
+fn hover_text(topic: hoverinfo::Topic) -> Option<String> {
+    use hoverinfo::Topic;
+    match topic {
+        Topic::Storage => Some(hoverinfo::storage()),
+        Topic::Memory => with(|a| a.memory_card()),
+        Topic::Network => with(|a| a.network_card()),
+        Topic::All | Topic::Cpu => None,
+    }
+}
+
 /// The pointer rests on the widget, strip or taskbar readout.
 fn panel_hover(on: bool) {
     if !on {
@@ -2093,7 +2184,9 @@ fn panel_hover(on: bool) {
     unsafe {
         GetCursorPos(&mut p);
         let above = panel_mode() == Some(DisplayMode::Taskbar);
-        hovertip::show(GetModuleHandleW(std::ptr::null()) as HINSTANCE, p, above);
+        // On the sidebar the card is about the part under the pointer.
+        let topic = if panel_mode() == Some(DisplayMode::Sidebar) { panel::topic_at(&panel_lines(), p) } else { Default::default() };
+        hovertip::show(GetModuleHandleW(std::ptr::null()) as HINSTANCE, p, above, topic);
     }
 }
 
@@ -2128,6 +2221,7 @@ enum UiEvent {
     Nav(usize),
     /// The memory graph's X or "Show graph" was clicked.
     ToggleGraph,
+    Elevate,
     /// Right-click on the Memory or CPU list, at this screen point.
     ProcMenu(i32, i32),
     /// A shortcut key or click on one of the lists.
@@ -2166,6 +2260,7 @@ fn ui_event(e: UiEvent) {
             a.go_to(page);
             None
         }
+        UiEvent::Elevate => Some(Deferred::RestartAdmin),
         UiEvent::ToggleGraph => {
             let old = a.cfg.clone();
             a.cfg.mem_graph = !a.cfg.mem_graph;
@@ -2176,6 +2271,7 @@ fn ui_event(e: UiEvent) {
         UiEvent::ProcMenu(x, y) => Some(Deferred::ProcMenu(x, y)),
         UiEvent::List(e) => match e {
             mainwin::ListEvent::Kill(k) => a.kill_request(k),
+            mainwin::ListEvent::Nothing => None,
             mainwin::ListEvent::ToggleDrive(i) => {
                 if let Some(id) = a.act.as_ref().and_then(|u| u.drive_at(i)) {
                     let old = a.cfg.clone();
@@ -2298,7 +2394,7 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 NIN_POPUPOPEN => {
                     let mut p = POINT { x, y };
                     GetCursorPos(&mut p);
-                    hovertip::show(GetModuleHandleW(std::ptr::null()) as HINSTANCE, p, true);
+                    hovertip::show(GetModuleHandleW(std::ptr::null()) as HINSTANCE, p, true, Default::default());
                 }
                 NIN_POPUPCLOSE => hovertip::hide(),
                 _ => {}

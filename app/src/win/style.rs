@@ -105,6 +105,8 @@ impl Canvas {
         let bmp = CreateCompatibleBitmap(target, (rc.right - rc.left).max(1), (rc.bottom - rc.top).max(1));
         let old = SelectObject(dc, bmp);
         SetBkMode(dc, TRANSPARENT as i32);
+        // Callers draw in the window's own coordinates, wherever `rc` is.
+        SetViewportOrgEx(dc, -rc.left, -rc.top, std::ptr::null_mut());
         Canvas {
             dc,
             d,
@@ -125,7 +127,7 @@ impl Canvas {
     /// # Safety
     /// Same `target` as `begin`.
     pub unsafe fn end(self, target: HDC) {
-        BitBlt(target, self.rc.left, self.rc.top, self.rc.right - self.rc.left, self.rc.bottom - self.rc.top, self.dc, 0, 0, SRCCOPY);
+        BitBlt(target, self.rc.left, self.rc.top, self.rc.right - self.rc.left, self.rc.bottom - self.rc.top, self.dc, self.rc.left, self.rc.top, SRCCOPY);
         for f in [self.title, self.h2, self.big, self.strong, self.body, self.small] {
             DeleteObject(f);
         }

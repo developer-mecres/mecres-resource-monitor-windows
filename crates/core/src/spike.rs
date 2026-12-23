@@ -116,7 +116,7 @@ impl SpikeDetector {
         }
 
         let mut out = Vec::new();
-        let limit = cfg.spike_gb as u64 * GB;
+        let limit = (cfg.spike_gb * GB as f64) as u64;
         let live: Vec<String> = s.volumes.iter().map(|v| v.id.clone()).collect();
         self.free.retain(|k, _| live.contains(k));
         self.alerted.retain(|k, (at, _)| live.contains(k) && now.saturating_sub(*at) < REPEAT_SECS && *at <= now);
@@ -399,7 +399,7 @@ mod tests {
     #[test]
     fn higher_limit() {
         let mut cfg = Settings::default();
-        cfg.spike_gb = 5;
+        cfg.spike_gb = 5.0;
         let mut d = SpikeDetector::new();
         d.check(&snap(0, 162.0), &cfg);
         assert!(d.check(&snap(20, 159.0), &cfg).is_empty());

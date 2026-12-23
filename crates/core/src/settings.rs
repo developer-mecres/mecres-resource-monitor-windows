@@ -93,7 +93,7 @@ pub struct Settings {
     pub disk_alert: bool,
     pub disk_limit: u32,
     pub storage_spike: bool,
-    pub spike_gb: u32,
+    pub spike_gb: f64,
     pub spike_window_secs: u32,
     pub mem_spike: bool,
     pub cpu_spike: bool,
@@ -150,7 +150,7 @@ impl Default for Settings {
             disk_alert: true,
             disk_limit: 90,
             storage_spike: true,
-            spike_gb: 1,
+            spike_gb: 1.0,
             spike_window_secs: 30,
             mem_spike: false,
             cpu_spike: false,
@@ -231,7 +231,8 @@ impl Settings {
         self.mem_limit = self.mem_limit.clamp(10, 99);
         self.cpu_limit = self.cpu_limit.clamp(50, 100);
         self.disk_limit = self.disk_limit.clamp(50, 99);
-        self.spike_gb = self.spike_gb.clamp(1, 100);
+        // Halves of a GB.
+        self.spike_gb = if self.spike_gb.is_finite() { ((self.spike_gb * 2.0).round() / 2.0).clamp(0.5, 100.0) } else { 1.0 };
         // GPU and temperature appear only while their switch is on, so a
         // list never holds a number that can't be shown.
         let (gpu, temp) = (self.show_gpu, self.show_temp);
@@ -341,7 +342,7 @@ mod tests {
         assert!(s.storage_spike);
         assert!(!s.mem_spike);
         assert!(!s.cpu_spike);
-        assert_eq!(s.spike_gb, 1);
+        assert_eq!(s.spike_gb, 1.0);
         assert_eq!(s.spike_window_secs, 30);
         assert!(s.auto_update);
         assert!(!s.beta);
@@ -442,7 +443,7 @@ mod tests {
         assert_eq!(s.disk_limit, 50);
         assert_eq!(s.widget_opacity, 20);
         assert_eq!(s.sidebar_width, 360);
-        assert_eq!(s.spike_gb, 1);
+        assert_eq!(s.spike_gb, 0.5);
         assert_eq!(s.spike_window_secs, 30);
     }
 

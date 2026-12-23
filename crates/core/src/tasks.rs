@@ -40,6 +40,8 @@ pub struct Proc {
     pub cpu_secs: Option<f64>,
     /// Memory in use (working set), in bytes.
     pub mem: Option<u64>,
+    /// The account it runs as ("System" for Windows' own).
+    pub user: Option<String>,
 }
 
 /// A service's file (its DLL) that a svchost.exe runs.
@@ -422,6 +424,7 @@ pub struct Member {
     pub name: String,
     pub created: Option<u64>,
     pub mem: Option<u64>,
+    pub user: Option<String>,
 }
 
 /// One row of the Memory list.
@@ -456,7 +459,7 @@ pub fn group_memory(procs: &[Proc], paths: &OsPaths) -> Vec<Group> {
         });
         let g = &mut groups[i];
         g.mem += p.mem.unwrap_or(0);
-        g.members.push(Member { pid: p.pid, name: p.name.clone(), created: p.created, mem: p.mem });
+        g.members.push(Member { pid: p.pid, name: p.name.clone(), created: p.created, mem: p.mem, user: p.user.clone() });
     }
     for g in &mut groups {
         g.members.sort_by(|a, b| b.mem.unwrap_or(0).cmp(&a.mem.unwrap_or(0)).then(a.pid.cmp(&b.pid)));
@@ -486,6 +489,15 @@ pub struct CpuRow {
     /// Share of the whole machine, 0 to 100. None for the first reading of
     /// a process, or one Windows won't let us read.
     pub pct: Option<f64>,
+    pub user: Option<String>,
+}
+
+/// Whether a list holds processes of more than one account: only then is
+/// there a point in a User column.
+pub fn many_users<'a>(users: impl IntoIterator<Item = Option<&'a str>>) -> bool {
+    let mut seen = users.into_iter().flatten();
+    let Some(first) = seen.next() else { return false };
+    seen.any(|u| u != first)
 }
 
 /// Processes at or under this share are hidden unless "Show all processes" is ticked.
@@ -517,7 +529,7 @@ pub fn cpu_rows(before: &[Proc], now: &[Proc], elapsed_secs: f64, cores: usize, 
                 let used = (p.cpu_secs? - was.cpu_secs?).max(0.0);
                 Some((used * 100.0 / total).clamp(0.0, 100.0))
             })();
-            CpuRow { pid: p.pid, name: p.name.clone(), created: p.created, pct }
+            CpuRow { pid: p.pid, name: p.name.clone(), created: p.created, pct, user: p.user.clone() }
         })
         .collect();
     rows = visible_cpu(rows, show_all);
@@ -1243,5 +1255,17 @@ mod tests {
         let long = "x".repeat(300);
         let (_, b) = warning(KillAction::Kill, &t, &[(long, "y".into())]);
         assert!(b.lines().all(|l| l.chars().count() < 100));
+    }
+}
+
+#[cfg(test)]
+mod user_tests {
+    use super::many_users;
+
+    #[test]
+    fn column_only_for_more_than_one_user() {
+        assert!(!many_users([None, None]));
+        assert!(!many_users([Some("a"), None, Some("a")]));
+        assert!(many_users([Some("a"), Some("System")]));
     }
 }
