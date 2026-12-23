@@ -10,6 +10,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 use monitor_core::settings::{DisplayMode, Edge, Settings};
 
+use super::hoverinfo::Topic;
 use super::util::w;
 
 pub const WM_APPBAR: u32 = WM_APP + 2;
@@ -34,6 +35,8 @@ pub enum Kind {
     /// The icon and the full name on one quiet line, at the bottom of the
     /// widget and of the strip.
     Brand,
+    /// The screen-edge sidebar's: a larger icon, the name on two lines.
+    BrandBig,
     /// A thin line between CPU, memory, network and disk.
     Separator,
     /// A section's name, small and grey, with the value on the right.
@@ -70,6 +73,10 @@ impl Line {
     pub fn brand() -> Line {
         Line::text_of(Kind::Brand, "Mecres Resource Monitor")
     }
+    /// The sidebar's bottom bar.
+    pub fn brand_big() -> Line {
+        Line::text_of(Kind::BrandBig, "Mecres Resource Monitor")
+    }
     /// The same icon as that screen in the main window's list.
     pub fn with_icon(mut self, page: usize) -> Line {
         self.icon = Some(page);
@@ -78,6 +85,7 @@ impl Line {
     fn height(&self, d: i32) -> i32 {
         scale(match self.kind {
             Kind::Brand => 28,
+            Kind::BrandBig => 48,
             Kind::Separator => 13,
             Kind::Label => 24,
             Kind::Text => 21,
@@ -207,6 +215,47 @@ pub fn monitors() -> Vec<(HMONITOR, RECT, RECT)> {
         .collect();
     out.sort_by_key(|(_, r, _, p)| (!*p, r.left, r.top));
     out.into_iter().map(|(m, r, wk, _)| (m, r, wk)).collect()
+}
+
+/// The screen whose section of the sidebar holds y (client pixels).
+fn page_at(lines: &[Line], y: i32, dpi: i32) -> Option<usize> {
+    let mut top = scale(8, dpi);
+    let mut page = None;
+    for l in lines {
+        if matches!(l.kind, Kind::Separator | Kind::Brand | Kind::BrandBig) {
+            page = None;
+        } else if l.icon.is_some() {
+            page = l.icon;
+        }
+        if y >= top && y < top + l.height(dpi) {
+            return page;
+        }
+        top += l.height(dpi);
+    }
+    None
+}
+
+/// What the sidebar's hover card should be about, for a screen point.
+pub fn topic_at(lines: &[Line], at: POINT) -> Topic {
+    let class = w(CLASS);
+    let mut p = at;
+    // SAFETY: read-only queries on our own window.
+    let y = unsafe {
+        let hwnd = FindWindowW(class.as_ptr(), std::ptr::null());
+        if hwnd.is_null() || ScreenToClient(hwnd, &mut p) == 0 {
+            return Topic::All;
+        }
+        p.y
+    };
+    // SAFETY: as above.
+    let d = dpi(unsafe { FindWindowW(class.as_ptr(), std::ptr::null()) });
+    match page_at(lines, y, d) {
+        Some(super::mainwin::P_CPU) => Topic::Cpu,
+        Some(super::mainwin::P_MEMORY) => Topic::Memory,
+        Some(super::mainwin::P_NETWORK) => Topic::Network,
+        Some(super::mainwin::P_DISKS) => Topic::Storage,
+        _ => Topic::All,
+    }
 }
 
 pub fn content_height(lines: &[Line], dpi: i32) -> i32 {
@@ -588,6 +637,28 @@ unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
                 }
                 draw(dc, &l.text, RECT { left, top: y, right: r.right, bottom: y + h }, DT_LEFT | DT_END_ELLIPSIS);
             }
+            Kind::BrandBig => {
+                let y = y.max(ht - h - scale(10, d));
+                // A line across the top, so the name sits apart from the numbers.
+                let p = CreatePen(PS_SOLID, scale(1, d).max(1), RULE);
+                let op = SelectObject(dc, p);
+                MoveToEx(dc, pad, y - scale(9, d), std::ptr::null_mut());
+                LineTo(dc, wd - pad, y - scale(9, d));
+                SelectObject(dc, op);
+                DeleteObject(p);
+                SelectObject(dc, fonts[2]);
+                SetTextColor(dc, FG);
+                let size = scale(32, d);
+                let icon = super::util::app_icon(size, size, false);
+                if !icon.is_null() {
+                    DrawIconEx(dc, pad, y + (h - size) / 2, icon, size, size, 0, std::ptr::null_mut(), DI_NORMAL);
+                    DestroyIcon(icon);
+                }
+                let left = pad + size + scale(10, d);
+                let (mid, line) = (y + h / 2, scale(18, d));
+                draw(dc, "Mecres", RECT { left, top: mid - line, right: r.right, bottom: mid }, DT_LEFT | DT_END_ELLIPSIS);
+                draw(dc, "Resource Monitor", RECT { left, top: mid, right: r.right, bottom: mid + line }, DT_LEFT | DT_END_ELLIPSIS);
+            }
             _ => {
                 let (f, normal) = match l.kind {
                     Kind::Label => (fonts[1], MUTED),
@@ -624,6 +695,22 @@ unsafe fn paint_rows(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_pointer_finds_its_section() {
+        let lines = [
+            Line::pair(Kind::Label, "CPU", "1%", 0).with_icon(3),
+            Line::pair(Kind::Separator, "", "", 0),
+            Line::pair(Kind::Label, "Memory", "2%", 0).with_icon(2),
+            Line::pair(Kind::Sub, "Free", "1 GB", 0),
+            Line::brand_big(),
+        ];
+        assert_eq!(page_at(&lines, 10, 96), Some(3));
+        assert_eq!(page_at(&lines, 35, 96), None, "the line between");
+        assert_eq!(page_at(&lines, 70, 96), Some(2), "a section's second row");
+        assert_eq!(page_at(&lines, 90, 96), None, "the name at the bottom");
+        assert_eq!(page_at(&lines, 900, 96), None);
+    }
 
     #[test]
     fn taskbar_text_fits_its_row() {

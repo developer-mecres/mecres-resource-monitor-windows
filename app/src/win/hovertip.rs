@@ -24,6 +24,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 use monitor_core::procs::{self, ProcSample};
 
+use super::hoverinfo::Topic;
 use super::style::*;
 use super::util::{from_wide, w};
 
@@ -34,6 +35,7 @@ thread_local! {
     static HWND_: Cell<HWND> = const { Cell::new(std::ptr::null_mut()) };
     static TIP_TEXT: RefCell<String> = const { RefCell::new(String::new()) };
     static PREV: RefCell<Option<(Instant, Vec<ProcSample>)>> = const { RefCell::new(None) };
+    static TOPIC: Cell<Topic> = const { Cell::new(Topic::All) };
     static ANCHOR: Cell<(i32, i32, bool)> = const { Cell::new((0, 0, false)) };
     /// True when the card's corners come from a window region (Windows 10),
     /// false when Windows 11 rounds it.
@@ -97,6 +99,13 @@ fn cores() -> usize {
 
 /// Reads processes and refreshes the text. The first call only has memory.
 fn refresh() {
+    let topic = TOPIC.with(|t| t.get());
+    if !matches!(topic, Topic::All | Topic::Cpu) {
+        if let Some(text) = super::hover_text(topic) {
+            TIP_TEXT.with(|t| *t.borrow_mut() = text);
+        }
+        return;
+    }
     let (now, hidden) = sample();
     let at = Instant::now();
     let mem = procs::top_memory(&now, 5);
@@ -107,6 +116,11 @@ fn refresh() {
         let a = super::proctip::about(pid);
         vec![a.publisher, a.path.unwrap_or_else(|| super::proctip::NO_PATH.to_string())]
     });
+    // The CPU card stops before the memory list.
+    let text = match text.match_indices("Top ").nth(1) {
+        Some((i, _)) if topic == Topic::Cpu => text[..i].trim_end().to_string(),
+        _ => text,
+    };
     TIP_TEXT.with(|t| *t.borrow_mut() = text);
     PREV.with(|p| *p.borrow_mut() = Some((at, now)));
 }
@@ -130,7 +144,7 @@ pub fn register_class(inst: HINSTANCE) {
 
 /// Shows the card next to the pointer. `above` puts it above the pointer
 /// (for the tray icon and the taskbar, at the bottom of the screen).
-pub fn show(inst: HINSTANCE, at: POINT, above: bool) {
+pub fn show(inst: HINSTANCE, at: POINT, above: bool, topic: Topic) {
     let mut hwnd = HWND_.with(|h| h.get());
     // SAFETY: our own window.
     unsafe {
@@ -143,18 +157,26 @@ pub fn show(inst: HINSTANCE, at: POINT, above: bool) {
             }
             HWND_.with(|h| h.set(hwnd));
             // Rounded like the main window (Arif, 21 Dec).
-            let d = GetDpiForWindow(hwnd).max(96) as i32;
+            let d = text_dpi(hwnd);
             REGION.with(|r| r.set(round_corners(hwnd, 8 * d / 96, true)));
         }
-        if IsWindowVisible(hwnd) != 0 {
+        if IsWindowVisible(hwnd) != 0 && TOPIC.with(|t| t.get()) == topic {
             return;
         }
+        TOPIC.with(|t| t.set(topic));
+        TIP_TEXT.with(|t| t.borrow_mut().clear());
         PREV.with(|p| *p.borrow_mut() = None);
         ANCHOR.with(|a| a.set((at.x, at.y, above)));
         refresh();
         place(hwnd);
         ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-        SetTimer(hwnd, TIMER, 1000, None);
+        InvalidateRect(hwnd, std::ptr::null(), 0);
+        // Folder sizes don't change by the second.
+        if topic == Topic::Storage {
+            KillTimer(hwnd, TIMER);
+        } else {
+            SetTimer(hwnd, TIMER, 1000, None);
+        }
     }
 }
 
@@ -174,7 +196,7 @@ pub fn hide() {
 
 /// Sizes the card to its text and keeps it on the pointer's screen.
 unsafe fn place(hwnd: HWND) {
-    let d = GetDpiForWindow(hwnd).max(96) as i32;
+    let d = text_dpi(hwnd);
     let s = |v: i32| v * d / 96;
     let text = TIP_TEXT.with(|t| t.borrow().clone());
     let rows: i32 = text.lines().map(|l| row_height(l, s(17))).sum();
@@ -229,7 +251,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             let hdc = BeginPaint(hwnd, &mut ps);
             let mut rc: RECT = std::mem::zeroed();
             GetClientRect(hwnd, &mut rc);
-            let d = GetDpiForWindow(hwnd).max(96) as i32;
+            let d = text_dpi(hwnd);
             let c = Canvas::begin(hdc, rc, d);
             if REGION.with(|r| r.get()) {
                 // Our own rounded border, inside the rounded region.
@@ -271,4 +293,9 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         WM_MOUSEACTIVATE => MA_NOACTIVATE as LRESULT,
         _ => DefWindowProcW(hwnd, msg, wp, lp),
     }
+}
+
+/// The hover cards' DPI: their text is a fifth larger than at 100%.
+unsafe fn text_dpi(hwnd: HWND) -> i32 {
+    GetDpiForWindow(hwnd).max(96) as i32 * 6 / 5
 }

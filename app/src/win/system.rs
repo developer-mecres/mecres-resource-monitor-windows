@@ -133,17 +133,6 @@ pub fn open_url(url: &str) {
     }
 }
 
-/// Opens a local file (the settings file) in Notepad.
-pub fn open_in_notepad(path: &str) {
-    let verb = w("open");
-    let exe = w("notepad.exe");
-    let arg = w(&format!("\"{path}\""));
-    // SAFETY: valid strings.
-    unsafe {
-        ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), exe.as_ptr(), arg.as_ptr(), std::ptr::null(), SW_SHOWNORMAL);
-    }
-}
-
 /// "Windows 11 26300", sent with feedback and support requests.
 pub fn os_name() -> String {
     use windows_sys::Win32::System::SystemInformation::{GetVersionExW, OSVERSIONINFOW};

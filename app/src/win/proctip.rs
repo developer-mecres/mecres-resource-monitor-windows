@@ -196,7 +196,7 @@ unsafe fn place(hwnd: HWND) {
     mi.cbSize = std::mem::size_of::<MONITORINFO>() as u32;
     GetMonitorInfoW(mon, &mut mi);
     let wa = mi.rcWork;
-    let d = GetDpiForWindow(hwnd).max(96) as i32;
+    let d = text_dpi(hwnd);
     let s = |v: i32| v * d / 96;
     let wd = s(420);
     let lines = LINES.with(|l| l.borrow().clone());
@@ -234,7 +234,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             let hdc = BeginPaint(hwnd, &mut ps);
             let mut rc: RECT = std::mem::zeroed();
             GetClientRect(hwnd, &mut rc);
-            let d = GetDpiForWindow(hwnd).max(96) as i32;
+            let d = text_dpi(hwnd);
             let c = Canvas::begin(hdc, rc, d);
             c.fill(rc, CARD);
             c.card(RECT { left: 0, top: 0, right: rc.right - 1, bottom: rc.bottom - 1 }, CARD, BORDER, 1);
@@ -258,4 +258,9 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         WM_MOUSEACTIVATE => MA_NOACTIVATE as LRESULT,
         _ => DefWindowProcW(hwnd, msg, wp, lp),
     }
+}
+
+/// The hover cards' DPI: their text is a fifth larger than at 100%.
+unsafe fn text_dpi(hwnd: HWND) -> i32 {
+    GetDpiForWindow(hwnd).max(96) as i32 * 6 / 5
 }
