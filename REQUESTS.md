@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Mac repo has its own copy.
 
-Summary: 56 done, 7 partly, 1 not applicable.
+Summary: 57 done, 7 partly, 1 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -72,3 +72,4 @@ Summary: 56 done, 7 partly, 1 not applicable.
 | 62 | Offline review: everything resumes correctly when the network comes back | 21 Dec | Done | A long gap between ticks counts as wake from sleep: network rates restart, an overdue update check waits a minute for Wi-Fi (no burst), waiting telemetry and crash reports retry within 30 s; when an adapter comes back after failed checks the next one runs within a minute, once per run of failures (REVIEW 67). Uses the adapter list already read each tick, no extra listener. Sleep not yet tried on a real PC |
 | 63 | Feedback and mood (Happy or Angry) sent to PostHog surveys; Sentry log lines without personal info, cleared when diagnostics are turned off | 22 Dec | Done | Built on your laptop, commit 291394d; GitHub's checks pass on main. Not reviewed in the cloud; never run against real PostHog or Sentry (keys not set) |
 | 64 | Support ticket and feedback forms in the app (with a ticket list), OS processes grouped by signature, disk preload, themed menus, widget branding | 22 Dec | Done | Built on your laptop, commit 0418021; GitHub's checks pass on main. Not reviewed in the cloud; not yet tried on a real PC here |
+| 65 | Folder-size cache with growth attribution, process publisher and path on hover, larger navigation and title bar, settings previews, larger About icon, sidebar brand, no end-process buttons for Windows' own processes | 22 Dec | Done | Built on your laptop, commits dd1ceff and 794b30d; GitHub's checks pass on main. Not reviewed in the cloud; not yet tried on a real PC here |
