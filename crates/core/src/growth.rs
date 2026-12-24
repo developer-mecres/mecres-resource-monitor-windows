@@ -4,7 +4,6 @@
 
 use std::collections::HashMap;
 
-use crate::activity::Entry;
 use crate::folders::parent;
 use crate::format;
 
@@ -13,7 +12,7 @@ const MAX_NAMED: usize = 3;
 /// A folder is worth naming from this share of the drive's growth.
 const MIN_SHARE: f64 = 0.10;
 /// A folder is left out for the folders inside it when they hold this share
-/// of its growth. Also the share one folder needs to be named in the title.
+/// of its growth.
 const COVERS: f64 = 0.70;
 /// Sizes compared with a time this much before the alert's window say so.
 const SLACK_SECS: u64 = 60;
@@ -103,9 +102,9 @@ fn last_part(path: &str) -> &str {
     path.trim_end_matches('\\').rsplit('\\').next().unwrap_or(path)
 }
 
-/// The folder in the alert is a real folder, not just "C:".
-fn names_a_folder(v: &str) -> bool {
-    !v.starts_with("Couldn't") && v.trim_end_matches('\\').contains('\\')
+/// A real folder, not just "C:".
+pub(crate) fn names_a_folder(v: &str) -> bool {
+    v.trim_end_matches('\\').contains('\\')
 }
 
 impl Growth {
@@ -115,27 +114,58 @@ impl Growth {
         Some(format!("{} {} ({}).", if self.top.len() > 1 { "Most in" } else { "In" }, last_part(p), format::bytes(*b)))
     }
 
-    /// Adds the findings to a saved alert. `grew` is the alert's own number.
-    pub fn add_to(&self, e: &mut Entry, grew: u64) {
-        if let Some((p, b)) = self.top.first() {
-            let specific = e.details.iter().any(|(k, v)| k == "Folder" && names_a_folder(v));
-            if !specific {
-                e.details.retain(|(k, _)| k != "Folder" && k != "Why");
-                if *b as f64 >= grew as f64 * COVERS && names_a_folder(p) {
-                    if let Some(i) = e.title.rfind(" grew by ") {
-                        e.title = format!("{}{}", last_part(p), &e.title[i..]);
-                    }
-                }
+    /// The folder that holds at least `share` of `grew`, if one does.
+    pub fn main(&self, grew: u64, share: f64) -> Option<&str> {
+        let (p, b) = self.top.first()?;
+        (*b as f64 >= grew as f64 * share && names_a_folder(p)).then_some(p.as_str())
+    }
+
+    /// The same without the page file, which sits at the drive's top. Its
+    /// growth is measured exactly, so what the folders miss of it is known.
+    pub fn without_page_file(&self, bytes: u64, grew: u64) -> Growth {
+        let mut g = self.clone();
+        let mut left = bytes;
+        if let Some(i) = g.top.iter().position(|(p, _)| !names_a_folder(p)) {
+            let cut = left.min(g.top[i].1);
+            g.top[i].1 -= cut;
+            left -= cut;
+            if (g.top[i].1 as f64) < grew as f64 * MIN_SHARE {
+                g.other = g.other.saturating_add(g.top.remove(i).1);
+            }
+            g.top.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        }
+        g.unexplained = g.unexplained.saturating_sub(left);
+        g
+    }
+
+    /// Two spikes in a row, as one.
+    pub fn merge(mut self, o: &Growth) -> Growth {
+        for (p, b) in &o.top {
+            match self.top.iter_mut().find(|(q, _)| q == p) {
+                Some(t) => t.1 = t.1.saturating_add(*b),
+                None => self.top.push((p.clone(), *b)),
             }
         }
-        let mut rows: Vec<(String, String)> = Vec::new();
+        self.top.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        let rest = self.top.split_off(self.top.len().min(MAX_NAMED));
+        let rest = rest.iter().fold(0u64, |a, (_, b)| a.saturating_add(*b));
+        self.other = self.other.saturating_add(o.other).saturating_add(rest);
+        self.unexplained = self.unexplained.saturating_add(o.unexplained);
+        self.older_by = self.older_by.max(o.older_by);
+        self.partial |= o.partial;
+        self
+    }
+
+    /// The findings as detail rows. `grew` is the alert's own number.
+    pub fn rows(&self, grew: u64) -> Vec<(&'static str, String)> {
+        let mut rows = Vec::new();
         for (i, (p, b)) in self.top.iter().enumerate() {
-            rows.push((if i == 0 { "Grew most" } else { "Also grew" }.into(), format!("{p}, by {}", format::bytes(*b))));
+            rows.push((if i == 0 { "Grew most" } else { "Also grew" }, format!("{p}, by {}", format::bytes(*b))));
         }
         // Below a twentieth of the growth isn't worth a line.
         let small = grew / 20;
         if self.other > small {
-            rows.push(("Other folders".into(), format!("{} in all", format::bytes(self.other))));
+            rows.push(("Other folders", format!("{} in all", format::bytes(self.other))));
         }
         if self.unexplained > small {
             let why = if self.partial {
@@ -143,12 +173,12 @@ impl Growth {
             } else {
                 "it can be in folders this app can't read, or in Windows' own files, such as restore points"
             };
-            rows.push(("Not explained".into(), format!("{}: {why}", format::bytes(self.unexplained))));
+            rows.push(("Not explained", format!("{}: {why}", format::bytes(self.unexplained))));
         }
         if self.older_by > SLACK_SECS && !self.top.is_empty() {
-            rows.push(("Note".into(), format!("Folder sizes are compared with up to {} before that time, so they can include earlier growth", minutes(self.older_by))));
+            rows.push(("Note", format!("Folder sizes are compared with up to {} before that time, so they can include earlier growth", minutes(self.older_by))));
         }
-        e.details.splice(0..0, rows);
+        rows
     }
 }
 
@@ -162,7 +192,6 @@ fn minutes(secs: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::alerts::AlertKind;
 
     const MB: u64 = 1 << 20;
 
@@ -173,17 +202,6 @@ mod tests {
 
     fn top(g: &Growth) -> Vec<(&str, u64)> {
         g.top.iter().map(|(p, b)| (p.as_str(), b / MB)).collect()
-    }
-
-    fn entry() -> Entry {
-        Entry {
-            id: 1,
-            kind: AlertKind::StorageSpike,
-            at: 9,
-            title: "C: grew by 1.0 GB in 5 minutes".into(),
-            details: vec![("Folder".into(), "C:".into()), ("Grew by".into(), "1.0 GB".into())],
-            drive: Some("C:".into()),
-        }
     }
 
     #[test]
@@ -242,51 +260,38 @@ mod tests {
     fn files_at_the_top_of_the_drive() {
         let r = g(&[("C:\\", 900), ("C:\\a", 100)], 1000);
         assert_eq!(top(&r), vec![("C:\\", 900), ("C:\\a", 100)]);
-        let mut e = entry();
-        r.add_to(&mut e, 1000 * MB);
-        assert!(e.title.starts_with("C: grew"), "the drive's top isn't a folder name");
+        assert_eq!(r.main(1000 * MB, 0.7), None, "the drive's top isn't a folder name");
     }
 
     #[test]
-    fn the_saved_alert_names_folders_and_the_unexplained_part() {
+    fn the_rows_name_folders_and_the_unexplained_part() {
         let mut r = g(&[("C:\\Users\\a\\Downloads", 640), ("C:\\Temp", 200)], 1024);
         r.older_by = 240;
-        let mut e = entry();
-        r.add_to(&mut e, 1024 * MB);
-        assert_eq!(e.title, "C: grew by 1.0 GB in 5 minutes", "no single folder explains it");
-        let has = |k: &str, v: &str| assert!(e.details.iter().any(|(a, b)| a == k && b.contains(v)), "{k}: {v} in {:?}", e.details);
+        assert_eq!(r.main(1024 * MB, 0.7), None, "no single folder explains it");
+        let rows = r.rows(1024 * MB);
+        let has = |k: &str, v: &str| assert!(rows.iter().any(|(a, b)| *a == k && b.contains(v)), "{k}: {v} in {rows:?}");
         has("Grew most", "C:\\Users\\a\\Downloads, by 640 MB");
         has("Also grew", "C:\\Temp, by 200 MB");
         has("Not explained", "184 MB");
         has("Note", "4 minutes");
-        assert!(!e.details.iter().any(|(k, _)| k == "Folder"));
         assert_eq!(r.line().unwrap(), "Most in Downloads (640 MB).");
-        // It is still there after a restart.
-        assert_eq!(crate::activity::parse(&e.to_line()), vec![e.clone()]);
-        assert!(!crate::activity::lacks_source(&Entry { details: [e.details, vec![("Written by".into(), "x".into())]].concat(), ..entry() }));
+        assert_eq!(g(&[("C:\\Users\\a\\Downloads", 1000)], 1024).main(1024 * MB, 0.7), Some("C:\\Users\\a\\Downloads"));
     }
 
     #[test]
-    fn the_title_names_the_folder_that_explains_it() {
-        let mut e = entry();
-        g(&[("C:\\Users\\a\\Downloads", 1000)], 1024).add_to(&mut e, 1024 * MB);
-        assert_eq!(e.title, "Downloads grew by 1.0 GB in 5 minutes");
-        // A folder the watcher already named stays in the title.
-        let mut e = entry();
-        e.details[0].1 = "C:\\Games".into();
-        e.title = "Games grew by 1.0 GB in 5 minutes".into();
-        g(&[("C:\\Games\\one", 1000)], 1024).add_to(&mut e, 1024 * MB);
-        assert!(e.title.starts_with("Games") && e.details.iter().any(|(k, _)| k == "Folder"));
-    }
-
-    #[test]
-    fn nothing_found_keeps_the_text_and_says_how_much_is_unexplained() {
-        let mut e = entry();
+    fn nothing_found_says_how_much_is_unexplained() {
         let mut r = g(&[], 1024);
         r.partial = true;
-        r.add_to(&mut e, 1024 * MB);
-        assert_eq!(e.details[0], ("Not explained".to_string(), "1.0 GB: this drive's folders haven't all been counted yet".to_string()));
-        assert_eq!(e.details[1].0, "Folder");
+        assert_eq!(r.rows(1024 * MB), vec![("Not explained", "1.0 GB: this drive's folders haven't all been counted yet".to_string())]);
         assert_eq!(r.line(), None);
+    }
+
+    #[test]
+    fn two_spikes_add_up() {
+        let a = g(&[("C:\\a", 400), ("C:\\b", 300), ("C:\\c", 200)], 1000);
+        let b = g(&[("C:\\b", 500), ("C:\\d", 250)], 800);
+        let r = a.merge(&b);
+        assert_eq!(top(&r), vec![("C:\\b", 800), ("C:\\a", 400), ("C:\\d", 250)]);
+        assert_eq!((r.other / MB, r.unexplained / MB), (200, 150));
     }
 }

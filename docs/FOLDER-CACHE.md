@@ -88,7 +88,8 @@ Repeat it with the `measure_real_cache` test.
 
 ## Which folder grew
 
-When a "C: grew by 1.1 GB" alert fires, the thread takes the cached sizes as
+Ten seconds after a "C: grew by 1.1 GB" alert fires, when late writes are in,
+the thread takes the cached sizes as
 "before", re-reads only the folders the journal lists since the alert's window
 began (and those with a file still being written), and compares. It names up to
 three folders, each the deepest one that explains its growth, never both a
@@ -97,7 +98,10 @@ window show which folder it was. The result is saved with the alert.
 
 - This runs even while the PC is busy, because later the answer would be wrong,
   but still within 25% of one core and for at most 10 seconds. The
-  notification waits for it (12 seconds at most).
+  notification waits for it (12 seconds at most). Spikes that follow each other
+  share one alert, and their folders are added up (`crates/core/src/episode.rs`).
+- The page file has its own line, "Cause", so it is taken out of the folders at
+  the top of the drive and of what is not explained.
 - What no folder explains is shown as "Not explained", never guessed.
 - "Before" can be from the last round, up to 40 minutes earlier for a folder
   that keeps changing. The alert then says so.

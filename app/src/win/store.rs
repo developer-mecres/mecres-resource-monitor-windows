@@ -9,6 +9,7 @@ use std::sync::OnceLock;
 
 use monitor_core::activity::{self, Entry};
 use monitor_core::settings::Settings;
+use monitor_core::usage::{self, History};
 
 /// Worked out once per run; the folder is created on first use.
 pub fn data_dir() -> Option<PathBuf> {
@@ -70,6 +71,23 @@ pub fn load_activity(now: u64) -> Vec<Entry> {
 pub fn rewrite_activity(entries: &[Entry]) -> bool {
     let Some(d) = data_dir() else { return false };
     write_atomic(&d.join("activity.jsonl"), activity::serialize(entries).as_bytes())
+}
+
+/// What each app used over the last week (app names stay in this file).
+/// The second value is true when there was a file that couldn't be read.
+pub fn load_usage(now: u64) -> (History, bool) {
+    let Some(path) = data_dir().map(|d| d.join("usage.json")) else { return (History::new(), false) };
+    let Ok(m) = fs::metadata(&path) else { return (History::new(), false) };
+    let text = if m.len() <= usage::MAX_FILE as u64 { fs::read_to_string(&path).ok() } else { None };
+    match text.and_then(|t| History::load(&t, now)) {
+        Some(h) => (h, false),
+        None => (History::new(), true),
+    }
+}
+
+pub fn save_usage(h: &mut History) -> bool {
+    let Some(d) = data_dir() else { return false };
+    write_atomic(&d.join("usage.json"), h.save().as_bytes())
 }
 
 pub fn append_activity(e: &Entry) -> bool {

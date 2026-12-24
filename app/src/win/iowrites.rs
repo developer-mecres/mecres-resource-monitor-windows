@@ -11,11 +11,18 @@
 //! (WriteTransferCount), which Windows has kept in the same place since
 //! Windows XP. It counts all writes the process made, so the result is shown
 //! as "likely", never as certain.
+//!
+//! Each record also has the memory the process has asked for (its private
+//! bytes), which tells who made the page file grow; and `page_files` reads
+//! how big that file is now.
 
 use std::collections::HashMap;
 
+use monitor_core::usage::Reading;
 use monitor_core::writers::IoSample;
 use windows_sys::Wdk::System::SystemInformation::{NtQuerySystemInformation, SystemProcessInformation};
+use windows_sys::Win32::System::ProcessStatus::{K32EnumPageFilesW, ENUM_PAGE_FILE_INFORMATION};
+use windows_sys::Win32::System::SystemInformation::{GetSystemInfo, SYSTEM_INFO};
 use windows_sys::Win32::System::WindowsProgramming::SYSTEM_PROCESS_INFORMATION;
 
 /// STATUS_INFO_LENGTH_MISMATCH: the buffer was too small.
@@ -26,6 +33,8 @@ const MAX_BUF: usize = 16 * 1024 * 1024;
 /// WriteOperationCount, OtherOperationCount, ReadTransferCount,
 /// WriteTransferCount, OtherTransferCount).
 const WRITE_TRANSFER: usize = 4;
+/// WorkingSetPrivateSize, the first: the memory Task Manager shows.
+const PRIVATE_SET: std::ops::Range<usize> = 0..8;
 /// CreateTime sits at bytes 24..32 of Reserved1 (after
 /// WorkingSetPrivateSize, HardFaultCount, NumberOfThreadsHighWatermark and
 /// CycleTime).
@@ -42,6 +51,41 @@ pub struct Numbers {
     pub cpu_secs: f64,
     /// Working set, in bytes.
     pub mem: u64,
+}
+
+/// Each drive's page file size now, as ("C:", bytes). The file itself can't
+/// be opened, and the size its folder lists can be old; Windows' own figure
+/// is current and needs no admin rights.
+pub fn page_files() -> Vec<(String, u64)> {
+    let mut info: SYSTEM_INFO = unsafe { std::mem::zeroed() };
+    let mut out: (u64, Vec<(String, u64)>) = (0, Vec::new());
+    // SAFETY: valid out-pointers; the callback runs only during the call.
+    unsafe {
+        GetSystemInfo(&mut info);
+        out.0 = info.dwPageSize as u64;
+        K32EnumPageFilesW(Some(page_file), &mut out as *mut _ as *mut _);
+    }
+    out.1
+}
+
+unsafe extern "system" fn page_file(ctx: *mut core::ffi::c_void, info: *mut ENUM_PAGE_FILE_INFORMATION, name: *const u16) -> i32 {
+    // SAFETY: Windows passes our own context, a filled record and the file's
+    // name, ending in a zero.
+    let (out, info, name) = unsafe {
+        let n = (0..1024).take_while(|i| *name.add(*i) != 0).count();
+        (&mut *(ctx as *mut (u64, Vec<(String, u64)>)), &*info, String::from_utf16_lossy(std::slice::from_raw_parts(name, n)))
+    };
+    if let Some(drive) = drive_in(&name) {
+        out.1.push((drive, info.TotalSize as u64 * out.0));
+    }
+    1 // Go on to the next one.
+}
+
+/// "C:\pagefile.sys" or "\??\C:\pagefile.sys" -> "C:"
+fn drive_in(name: &str) -> Option<String> {
+    let at = name.find(":\\")?;
+    let letter = name[..at].chars().next_back().filter(char::is_ascii_alphabetic)?;
+    Some(format!("{}:", letter.to_ascii_uppercase()))
 }
 
 pub struct IoReader {
@@ -68,6 +112,30 @@ impl IoReader {
             let at = |r: std::ops::Range<usize>| u64::from_le_bytes(p.Reserved1[r].try_into().unwrap_or([0; 8]));
             let cpu_secs = (at(USER_TIME) + at(KERNEL_TIME)) as f64 / 1e7;
             out.insert(p.UniqueProcessId as usize as u32, Numbers { created: at(CREATE_TIME), cpu_secs, mem: p.WorkingSetSize as u64 });
+        });
+        out
+    }
+
+    /// Every process's CPU time, own memory and write total, for the
+    /// Activity screen's graphs. The idle process isn't one of them.
+    pub fn usage(&mut self) -> Vec<Reading> {
+        let bytes = self.records();
+        let mut out = Vec::with_capacity(400);
+        walk(bytes, |p| {
+            let pid = p.UniqueProcessId as usize as u32;
+            let name = if pid != 0 { image_name(p, bytes) } else { String::new() };
+            if name.is_empty() {
+                return;
+            }
+            let at = |r: std::ops::Range<usize>| u64::from_le_bytes(p.Reserved1[r].try_into().unwrap_or([0; 8]));
+            out.push(Reading {
+                pid,
+                start: at(CREATE_TIME),
+                name,
+                cpu_secs: (at(USER_TIME) + at(KERNEL_TIME)) as f64 / 1e7,
+                mem: at(PRIVATE_SET),
+                written: p.Reserved7[WRITE_TRANSFER].max(0) as u64,
+            });
         });
         out
     }
@@ -127,7 +195,7 @@ fn parse(bytes: &[u8]) -> Vec<IoSample> {
         if !name.is_empty() {
             let start = u64::from_le_bytes(p.Reserved1[CREATE_TIME].try_into().unwrap_or([0; 8]));
             let written = p.Reserved7[WRITE_TRANSFER].max(0) as u64;
-            out.push(IoSample { pid, start, name, written });
+            out.push(IoSample { pid, start, name, written, memory: p.PrivatePageCount as u64 });
         }
     });
     out
@@ -207,6 +275,43 @@ mod tests {
         assert!(n.mem > 500_000 && n.mem < 8 << 30, "{}", n.mem);
         // System's too, which can't be opened without admin rights.
         assert!(all[&4].cpu_secs > 0.0);
+    }
+
+    /// Memory a process asks for shows up in its record, touched or not.
+    #[test]
+    fn own_memory_shows_up() {
+        let mut r = IoReader::new();
+        let before = me(&mut r).memory;
+        let held = std::hint::black_box(vec![1u8; 200 << 20]);
+        let after = me(&mut r).memory;
+        assert!(after >= before + (150 << 20), "{before} -> {after}");
+        drop(held);
+    }
+
+    #[test]
+    fn usage_has_our_own_memory_and_cpu() {
+        let pid = std::process::id();
+        let mut r = IoReader::new();
+        let mut me = || r.usage().into_iter().find(|p| p.pid == pid).unwrap();
+        let before = me();
+        let held = std::hint::black_box(vec![1u8; 100 << 20]);
+        let after = me();
+        assert_eq!((after.start, &after.name), (before.start, &before.name));
+        assert!(after.mem >= before.mem + (90 << 20), "{} -> {}", before.mem, after.mem);
+        assert!(after.cpu_secs >= before.cpu_secs && after.cpu_secs < 3600.0);
+        drop(held);
+    }
+
+    #[test]
+    fn page_files_have_a_drive_and_a_size() {
+        // A PC can be set up without one.
+        for (drive, bytes) in page_files() {
+            assert!(drive.len() == 2 && drive.ends_with(':'), "{drive}");
+            assert!(bytes >= 1 << 20, "{bytes}");
+        }
+        assert_eq!(drive_in("\\??\\c:\\pagefile.sys").as_deref(), Some("C:"));
+        assert_eq!(drive_in("D:\\pagefile.sys").as_deref(), Some("D:"));
+        assert_eq!(drive_in("\\Device\\HarddiskVolume3\\pagefile.sys"), None);
     }
 
     #[test]
