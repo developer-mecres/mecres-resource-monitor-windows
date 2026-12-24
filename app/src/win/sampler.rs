@@ -6,11 +6,14 @@ use std::time::Instant;
 
 use monitor_core::net::{self, NetIf, NetMeter};
 use monitor_core::{rates, Snapshot, Volume};
-use windows_sys::Win32::Foundation::FILETIME;
+use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::NetworkManagement::IpHelper::{FreeMibTable, GetIfTable2, MIB_IF_TABLE2};
 use windows_sys::Win32::Storage::FileSystem::{
-    GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW, QueryDosDeviceW,
+    CreateFileW, GetDiskFreeSpaceExW, GetDriveTypeW, GetLogicalDrives, GetVolumeInformationW, QueryDosDeviceW,
+    FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
 };
+use windows_sys::Win32::System::Ioctl::VOLUME_DISK_EXTENTS;
+use windows_sys::Win32::System::IO::DeviceIoControl;
 use windows_sys::Win32::System::Diagnostics::Debug::{
     SetThreadErrorMode, SEM_FAILCRITICALERRORS, SEM_NOOPENFILEERRORBOX,
 };
@@ -19,6 +22,8 @@ use windows_sys::Win32::System::Threading::GetSystemTimes;
 
 use super::util::{from_wide, now_secs, w};
 
+// Not in windows-sys.
+const IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS: u32 = 0x0056_0000;
 const DRIVE_REMOVABLE: u32 = 2;
 const DRIVE_FIXED: u32 = 3;
 const IF_TYPE_SOFTWARE_LOOPBACK: u32 = 24;
@@ -199,4 +204,74 @@ pub fn is_fixed(id: &str) -> bool {
     let root = w(&format!("{id}\\"));
     // SAFETY: null-terminated string.
     unsafe { GetDriveTypeW(root.as_ptr()) == DRIVE_FIXED }
+}
+
+/// False for a drive letter with no disk behind it, such as Google Drive's:
+/// it says it is a fixed drive, but its free space is that of C:, so every
+/// spike on C: would be reported again for it. Needs no admin and doesn't
+/// wake the disk.
+///
+/// A drive that doesn't answer counts as a real one: a repeated alert is
+/// better than a missed one.
+pub fn has_disk(id: &str) -> bool {
+    if !is_fixed(id) {
+        return true; // A USB stick; don't open it.
+    }
+    let path = w(&format!("\\\\.\\{id}"));
+    // SAFETY: null-terminated path. Access 0 only asks the device questions.
+    let h = unsafe {
+        CreateFileW(path.as_ptr(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE, std::ptr::null(), OPEN_EXISTING, 0, std::ptr::null_mut())
+    };
+    if h == INVALID_HANDLE_VALUE {
+        return true;
+    }
+    // SAFETY: plain data, for which zeros are valid.
+    let mut found: VOLUME_DISK_EXTENTS = unsafe { std::mem::zeroed() };
+    let mut len = 0u32;
+    // SAFETY: the handle is open and the size passed is the buffer's.
+    let ok = unsafe {
+        DeviceIoControl(h, IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS, std::ptr::null(), 0, (&raw mut found).cast(),
+            std::mem::size_of::<VOLUME_DISK_EXTENTS>() as u32, &mut len, std::ptr::null_mut())
+    } != 0;
+    // SAFETY: opened above, closed once.
+    unsafe { CloseHandle(h) };
+    // A volume over several disks doesn't fit the buffer: not ok, so real.
+    on_disk(ok.then_some((found.NumberOfDiskExtents, found.Extents[0].ExtentLength)))
+}
+
+/// What the answer means: how many pieces of disk the volume has and how long
+/// the first is. Google Drive answers with none, or with an empty one.
+fn on_disk(answer: Option<(u32, i64)>) -> bool {
+    answer.is_none_or(|(pieces, length)| pieces > 0 && length > 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_volume_with_no_piece_of_disk_is_not_a_disk() {
+        assert!(!on_disk(Some((0, 0))));
+        assert!(!on_disk(Some((1, 0)))); // Google Drive's answer.
+        assert!(on_disk(Some((1, 512))));
+        assert!(on_disk(None)); // No answer: keep alerting.
+    }
+
+    #[test]
+    fn the_system_drive_has_a_disk() {
+        let id = std::env::var("SystemDrive").unwrap_or_else(|_| "C:".into());
+        assert!(is_fixed(&id) && has_disk(&id));
+        assert!(has_disk("1:")); // Not a drive: no answer.
+    }
+
+    #[test]
+    fn asking_about_the_disk_is_cheap() {
+        let id = std::env::var("SystemDrive").unwrap_or_else(|_| "C:".into());
+        let t = Instant::now();
+        for _ in 0..100 {
+            has_disk(&id);
+        }
+        // It runs on the UI thread at each reading. Generous, for busy PCs.
+        assert!(t.elapsed().as_millis() < 500, "{:?} for 100", t.elapsed());
+    }
 }
