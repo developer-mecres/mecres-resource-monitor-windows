@@ -12,13 +12,23 @@
 //! also keep each process's running write total (see `writers`) and name the
 //! app that wrote the most during the window as "likely". If no app wrote
 //! enough, the alert names the folder only.
+//!
+//! Windows' page file grows on its own when memory runs short. No app writes
+//! it, so its size is watched too (`record_swap`), and the app whose memory
+//! grew most in that time is named as the likely reason.
+//!
+//! The alert goes out at once with what is known, but the evidence can come
+//! in later than the drop. So each spike stays open for `SETTLE_SECS`, takes
+//! in what the drive loses meanwhile, and is then looked at again: see
+//! `take_settled`. Spikes that follow each other are marked `continues` and
+//! share one alert (see `episode`).
 
 use std::collections::{HashMap, VecDeque};
 
 use crate::alerts::{Alert, AlertKind, MAX_GAP_SECS};
-use crate::format;
+use crate::episode::Episode;
 use crate::settings::Settings;
-use crate::writers::{IoSample, LikelyWriter, WriteTracker};
+use crate::writers::{IoSample, LikelyWriter, WriteTracker, SETTLE_SECS};
 use crate::Snapshot;
 
 pub const GB: u64 = 1024 * 1024 * 1024;
@@ -31,6 +41,13 @@ pub const MIN_COVERAGE: f64 = 0.50;
 /// Cloud drives (Google Drive, OneDrive) fill and empty their cache in
 /// waves, and each wave looked like a new spike (Arif's laptop, 20 Dec).
 pub const REPEAT_SECS: u64 = 10 * 60;
+/// A spike this soon after the last one on the same drive belongs to it,
+/// unless the space had come back in between.
+pub const MERGE_SECS: u64 = 30 * 60;
+/// A drive that never stops losing space gets a new alert after this long.
+pub const EPISODE_SECS: u64 = 2 * 3600;
+/// The page file is mentioned from this share of the lost space.
+const SWAP_SHARE: f64 = 0.10;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Growth {
@@ -44,9 +61,29 @@ pub struct Growth {
     pub app: Option<String>,
 }
 
+/// How much the page file grew, and the app behind it.
 #[derive(Debug, Clone, PartialEq)]
+pub struct SwapGrowth {
+    pub bytes: u64,
+    /// The app whose memory grew most meanwhile, and by how much.
+    pub by: Option<(String, u64)>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct SpikeInfo {
+    /// Tells spikes apart; the settled answer has the same one.
+    pub id: u64,
     pub volume: String,
+    /// "Local Disk (C:)"
+    pub label: String,
+    /// The time looked at.
+    pub from: u64,
+    pub at: u64,
+    /// It goes on from the last spike on this drive.
+    pub continues: bool,
+    /// Settled only: it was in a folder the user ignores.
+    pub ignored: bool,
+    pub swap: Option<SwapGrowth>,
     pub folder: Option<String>,
     pub grew: u64,
     pub window_secs: u32,
@@ -72,9 +109,33 @@ pub struct SpikeDetector {
     free: HashMap<String, VecDeque<(u64, u64)>>,
     growth: VecDeque<Growth>,
     writes: WriteTracker,
+    /// (at, page file bytes per drive), oldest first; only changes are kept.
+    swaps: VecDeque<(u64, Vec<(String, u64)>)>,
     last_at: Option<u64>,
-    /// Per drive: when it last alerted and its free space then.
-    alerted: HashMap<String, (u64, u64)>,
+    alerted: HashMap<String, Last>,
+    /// Spikes waiting for late evidence, per drive.
+    open: HashMap<String, Open>,
+    settled: Vec<SpikeInfo>,
+    next_id: u64,
+}
+
+/// The last spike on a drive.
+#[derive(Debug)]
+struct Last {
+    at: u64,
+    /// Free space then.
+    free: u64,
+    /// When the first spike of its alert was.
+    first: u64,
+}
+
+#[derive(Debug)]
+struct Open {
+    info: SpikeInfo,
+    /// Free space before the drop, and the least seen since.
+    start: u64,
+    low: u64,
+    due: u64,
 }
 
 impl SpikeDetector {
@@ -96,6 +157,45 @@ impl SpikeDetector {
         self.writes.record(at, samples, cfg.spike_window_secs as u64);
     }
 
+    /// Feed the size of each drive's page file. Call it like `record_writes`.
+    pub fn record_swap(&mut self, at: u64, files: Vec<(String, u64)>, cfg: &Settings) {
+        if matches!(self.swaps.back(), Some((t, _)) if at < *t) {
+            self.swaps.clear(); // Clock went backwards.
+        }
+        if self.swaps.back().is_none_or(|(_, f)| *f != files) {
+            self.swaps.push_back((at, files));
+        }
+        let from = at.saturating_sub(cfg.spike_window_secs as u64 + SETTLE_SECS);
+        while self.swaps.len() >= 2 && self.swaps[1].0 <= from {
+            self.swaps.pop_front();
+        }
+    }
+
+    /// How much a drive's page file grew since `from`, if that is a fair
+    /// share of `drop`.
+    fn swap_grew(&self, volume: &str, from: u64, drop: u64) -> Option<SwapGrowth> {
+        let size = |f: &[(String, u64)]| f.iter().filter(|(v, _)| v == volume).map(|(_, b)| *b).sum::<u64>();
+        let base = self.swaps.iter().rposition(|(t, _)| *t <= from).unwrap_or(0);
+        let bytes = size(&self.swaps.back()?.1).saturating_sub(size(&self.swaps[base].1)).min(drop);
+        if (bytes as f64) < (drop as f64 * SWAP_SHARE).max(1.0) {
+            return None;
+        }
+        Some(SwapGrowth { bytes, by: self.writes.memory_grew(from, bytes) })
+    }
+
+    /// Fills in what is known now about a spike.
+    fn explain(&self, info: &mut SpikeInfo) {
+        let events = self.growth.iter().filter(|g| g.volume == info.volume && g.at >= info.from);
+        (info.folder, info.app) = attribute(events, info.grew);
+        info.likely = if info.app.is_none() { self.writes.likely(info.from, info.grew) } else { None };
+        info.swap = self.swap_grew(&info.volume, info.from, info.grew);
+    }
+
+    /// Spikes whose late evidence is in, looked at again. Call after `check`.
+    pub fn take_settled(&mut self) -> Vec<SpikeInfo> {
+        std::mem::take(&mut self.settled)
+    }
+
     /// Feed a snapshot; returns spikes that fire now.
     pub fn check(&mut self, s: &Snapshot, cfg: &Settings) -> Vec<(Alert, SpikeInfo)> {
         let now = s.at;
@@ -106,12 +206,15 @@ impl SpikeDetector {
                 self.growth.clear();
                 self.alerted.clear();
                 self.writes.clear();
+                self.swaps.clear();
+                self.open.clear();
             }
         }
         self.last_at = Some(now);
 
         let keep_from = now.saturating_sub(window);
-        while matches!(self.growth.front(), Some(g) if g.at < keep_from) {
+        let needed = self.open.values().map(|o| o.info.from).fold(keep_from, u64::min);
+        while matches!(self.growth.front(), Some(g) if g.at < needed) {
             self.growth.pop_front();
         }
 
@@ -119,9 +222,35 @@ impl SpikeDetector {
         let limit = (cfg.spike_gb * GB as f64) as u64;
         let live: Vec<String> = s.volumes.iter().map(|v| v.id.clone()).collect();
         self.free.retain(|k, _| live.contains(k));
-        self.alerted.retain(|k, (at, _)| live.contains(k) && now.saturating_sub(*at) < REPEAT_SECS && *at <= now);
+        self.alerted.retain(|k, l| live.contains(k) && now.saturating_sub(l.at) < MERGE_SECS && l.at <= now);
+        self.open.retain(|k, _| live.contains(k) && cfg.storage_spike);
 
+        let ignored = |folder: &Option<String>| {
+            folder.as_ref().is_some_and(|f| cfg.ignored_folders.iter().any(|ig| is_within(f, ig)))
+        };
         for v in &s.volumes {
+            if let Some(mut o) = self.open.remove(&v.id) {
+                // What it loses meanwhile is the same spike.
+                o.low = o.low.min(v.free);
+                if now < o.due {
+                    self.open.insert(v.id.clone(), o);
+                    continue;
+                }
+                let mut info = o.info;
+                info.grew = o.start.saturating_sub(o.low);
+                info.at = now;
+                info.free_now = v.free;
+                self.explain(&mut info);
+                info.ignored = ignored(&info.folder);
+                self.settled.push(info);
+                if let Some(l) = self.alerted.get_mut(&v.id) {
+                    (l.at, l.free) = (now, o.low);
+                }
+                // Start a fresh baseline so the same drop doesn't fire again.
+                self.free.insert(v.id.clone(), VecDeque::from([(now, v.free)]));
+                self.growth.retain(|g| g.volume != v.id);
+                continue;
+            }
             let hist = self.free.entry(v.id.clone()).or_default();
             hist.push_back((now, v.free));
             while matches!(hist.front(), Some((t, _)) if *t < keep_from) {
@@ -135,88 +264,56 @@ impl SpikeDetector {
             if drop < limit {
                 continue;
             }
-            if let Some((_, free_then)) = self.alerted.get(&v.id) {
+            let last = self.alerted.get(&v.id);
+            let soon = last.is_some_and(|l| now - l.at < REPEAT_SECS);
+            if soon && last.is_some_and(|l| v.free.saturating_add(limit) > l.free) {
                 // A cache wave that comes back down to where it was: not new.
-                if v.free.saturating_add(limit) > *free_then {
-                    hist.clear();
-                    hist.push_back((now, v.free));
-                    continue;
-                }
+                hist.clear();
+                hist.push_back((now, v.free));
+                continue;
             }
-            let (folder, app) = attribute(
-                self.growth.iter().filter(|g| g.volume == v.id && g.at >= keep_from),
-                drop,
-            );
-            if let Some(f) = &folder {
-                if cfg.ignored_folders.iter().any(|ig| is_within(f, ig)) {
-                    hist.clear();
-                    hist.push_back((now, v.free));
-                    continue;
-                }
-            }
-            let likely = if app.is_none() { self.writes.likely(keep_from, drop) } else { None };
-            let info = SpikeInfo {
+            // Space that came back since the last spike ends its alert.
+            let last = last.filter(|l| now - l.first < EPISODE_SECS && (soon || max_free < l.free.saturating_add(limit)));
+            let start = last.map_or(max_free, |l| max_free.min(l.free));
+            let mut info = SpikeInfo {
+                id: self.next_id,
                 volume: v.id.clone(),
-                folder: folder.clone(),
-                grew: drop,
+                label: v.label.clone(),
+                // Nothing the last spike already claimed.
+                from: last.map_or(keep_from, |l| keep_from.max(l.at)),
+                at: now,
+                continues: last.is_some(),
+                grew: start.saturating_sub(v.free),
                 window_secs: cfg.spike_window_secs,
-                app: app.clone(),
-                likely: likely.clone(),
                 free_now: v.free,
+                ..Default::default()
             };
-            let name = folder.as_deref().map(last_segment).unwrap_or(v.label.as_str()).to_string();
-            let mut details = vec![
-                ("Folder".to_string(), folder.clone().unwrap_or_else(|| "Couldn't name the folder".into())),
-                ("Grew by".to_string(), format::bytes(drop)),
-                ("Window".to_string(), format::window(cfg.spike_window_secs)),
-            ];
-            details.extend(writer_details(app.as_deref(), likely.as_ref()));
-            details.push(("Drive".to_string(), format!("{}, {} free", v.label, format::bytes(v.free))));
-            if folder.is_none() {
-                details.push(("Why".into(), "The app can't see where this happened without more access".into()));
-            }
-            out.push((
-                Alert {
-                    kind: AlertKind::StorageSpike,
-                    at: now,
-                    title: format!("{} grew by {} in {}", name, format::bytes(drop), format::window(cfg.spike_window_secs)),
-                    details,
-                    drive: Some(v.id.clone()),
-                },
-                info,
-            ));
-            self.alerted.insert(v.id.clone(), (now, v.free));
-            // Start a fresh baseline so the same drop doesn't fire again.
+            let first = last.map_or(now, |l| l.first);
             hist.clear();
             hist.push_back((now, v.free));
-            self.growth.retain(|g| g.volume != v.id);
+            self.explain(&mut info);
+            if ignored(&info.folder) {
+                continue;
+            }
+            self.next_id += 1;
+            let (title, details) = Episode::new(0, info.clone()).text();
+            let alert = Alert { kind: AlertKind::StorageSpike, at: now, title, details, drive: Some(v.id.clone()) };
+            self.alerted.insert(v.id.clone(), Last { at: now, free: v.free, first });
+            self.open.insert(v.id.clone(), Open { info: info.clone(), start, low: v.free, due: now + SETTLE_SECS });
+            out.push((alert, info));
         }
         // Two drives can show the same folder (a cloud drive mounted twice):
         // one alert for it.
         let mut seen = std::collections::HashSet::new();
-        out.retain(|(a, _)| seen.insert(a.title.clone()));
+        out.retain(|(a, i)| {
+            let new = seen.insert(a.title.clone());
+            if !new {
+                self.open.remove(&i.volume);
+            }
+            new
+        });
         out
     }
-}
-
-/// Detail rows naming the app: the exact one, the likely one, or neither.
-fn writer_details(app: Option<&str>, likely: Option<&LikelyWriter>) -> Vec<(String, String)> {
-    if let Some(a) = app {
-        return vec![("Written by".into(), a.to_string())];
-    }
-    let Some(l) = likely else {
-        return vec![("Written by".into(), "Unknown app".into())];
-    };
-    let who = if l.count > 1 { format!("{} ({} processes)", l.name, l.count) } else { l.name.clone() };
-    let mut v = vec![("Likely written by".into(), format!("{who}, wrote {} in this time", format::bytes(l.written)))];
-    if let Some((n, b)) = &l.also {
-        v.push(("Also writing".into(), format!("{n}, {}", format::bytes(*b))));
-    }
-    v.push((
-        "How we know".into(),
-        "From how much each app wrote during this time. Naming the exact app needs admin rights".into(),
-    ));
-    v
 }
 
 /// Name the deepest folder that holds at least 70% of the observed growth.
@@ -267,7 +364,7 @@ fn depth(path: &str) -> usize {
     segments(path).len()
 }
 
-fn last_segment(path: &str) -> &str {
+pub(crate) fn last_segment(path: &str) -> &str {
     segments(path).last().copied().unwrap_or(path)
 }
 
@@ -282,7 +379,7 @@ fn ancestors(path: &str) -> Vec<String> {
 }
 
 /// Case-insensitive on Windows-style paths, exact elsewhere.
-fn is_within(path: &str, folder: &str) -> bool {
+pub(crate) fn is_within(path: &str, folder: &str) -> bool {
     let a = segments(path);
     let b = segments(folder);
     if b.is_empty() || b.len() > a.len() {
@@ -494,7 +591,7 @@ mod tests {
     }
 
     fn io(pid: u32, name: &str, gb: f64) -> IoSample {
-        IoSample { pid, start: 1, name: name.into(), written: (gb * GB as f64) as u64 }
+        IoSample { pid, start: 1, name: name.into(), written: (gb * GB as f64) as u64, memory: 0 }
     }
 
     #[test]
@@ -578,6 +675,90 @@ mod tests {
         d.record_writes(3600, vec![io(1, "a.exe", 50.0)], &cfg);
         d.check(&snap(3600, 162.0), &cfg);
         assert!(d.writes.len() <= 1);
+    }
+
+    /// A write that Windows counts only when it ends, after the alert.
+    #[test]
+    fn late_evidence_names_the_app() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        d.record_writes(0, vec![io(1, "ollama app.exe", 0.0)], &cfg);
+        d.check(&snap(0, 162.0), &cfg);
+        d.record_writes(20, vec![io(1, "ollama app.exe", 0.0)], &cfg);
+        let id = {
+            let out = d.check(&snap(20, 160.7), &cfg);
+            assert_eq!((out[0].1.likely.as_ref(), out[0].1.folder.as_ref()), (None, None));
+            out[0].1.id
+        };
+        assert!(d.take_settled().is_empty());
+        d.record_growth(grow(22, r"C:\Users\you\updates", 2.0, None));
+        d.record_writes(24, vec![io(1, "ollama app.exe", 2.0)], &cfg);
+        assert!(d.check(&snap(24, 160.0), &cfg).is_empty(), "the rest of it isn't a new spike");
+        d.record_writes(30, vec![io(1, "ollama app.exe", 2.0)], &cfg);
+        assert!(d.check(&snap(30, 160.0), &cfg).is_empty());
+        let s = d.take_settled();
+        assert_eq!((s.len(), s[0].id, s[0].grew), (1, id, 2 * GB));
+        assert_eq!(s[0].likely.as_ref().unwrap().name, "ollama app.exe");
+        assert_eq!(s[0].folder.as_deref(), Some(r"C:\Users\you\updates"));
+        assert!(d.take_settled().is_empty());
+    }
+
+    #[test]
+    fn a_growing_page_file_is_the_cause() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        let mem = |gb: u64| vec![IoSample { memory: gb * GB, ..io(1, "llama-server.exe", 0.0) }];
+        let swap = |gb: u64| vec![("C:".to_string(), gb * GB), ("D:".to_string(), 50 * GB)];
+        d.record_writes(0, mem(0), &cfg);
+        d.record_swap(0, swap(4), &cfg);
+        d.check(&snap(0, 20.0), &cfg);
+        d.record_writes(20, mem(9), &cfg);
+        d.record_swap(20, swap(12), &cfg);
+        let out = d.check(&snap(20, 12.0), &cfg);
+        assert_eq!(out[0].0.title, "Windows page file grew by 8.0 GB in 30 seconds");
+        assert_eq!(out[0].1.swap, Some(SwapGrowth { bytes: 8 * GB, by: Some(("llama-server.exe".into(), 9 * GB)) }));
+        assert_eq!(out[0].1.app_line(), None);
+    }
+
+    #[test]
+    fn spikes_in_a_row_continue_the_first() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        let mut found = Vec::new();
+        // 1.5 GB lost every 5 minutes, for 3 hours.
+        for t in (0..3 * 3600u64).step_by(5) {
+            found.extend(d.check(&snap(t, 400.0 - (t / 300) as f64 * 1.5), &cfg).into_iter().map(|(_, i)| i));
+        }
+        assert_eq!(found.len(), 35);
+        assert_eq!(found.iter().filter(|i| !i.continues).count(), 2, "a new alert only after two hours");
+        assert!(found.iter().all(|i| i.grew == 3 * GB / 2));
+        let settled = d.take_settled();
+        assert_eq!(settled.iter().map(|i| i.id).collect::<Vec<_>>(), found.iter().map(|i| i.id).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn space_that_came_back_starts_a_new_alert() {
+        let cfg = Settings::default();
+        let mut d = SpikeDetector::new();
+        let mut run = |from: u64, to: u64, free: f64| {
+            (from..to).step_by(5).flat_map(|t| d.check(&snap(t, free), &cfg)).map(|(_, i)| i.continues).collect::<Vec<_>>()
+        };
+        assert!(run(0, 60, 50.0).is_empty());
+        assert_eq!(run(60, 200, 40.0), [false]);
+        assert!(run(200, 900, 60.0).is_empty(), "20 GB was freed");
+        assert_eq!(run(900, 950, 55.0), [false]);
+    }
+
+    #[test]
+    fn a_folder_known_later_can_still_be_ignored() {
+        let mut cfg = Settings::default();
+        cfg.ignored_folders.push(r"C:\cache".into());
+        let mut d = SpikeDetector::new();
+        d.check(&snap(0, 162.0), &cfg);
+        assert_eq!(d.check(&snap(20, 160.0), &cfg).len(), 1);
+        d.record_growth(grow(22, r"C:\cache\x", 2.0, None));
+        d.check(&snap(30, 160.0), &cfg);
+        assert!(d.take_settled()[0].ignored);
     }
 
     #[test]

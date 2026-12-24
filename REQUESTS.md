@@ -4,7 +4,7 @@ Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
 repo; the Mac repo has its own copy.
 
-Summary: 57 done, 7 partly, 1 not applicable.
+Summary: 58 done, 8 partly, 1 not applicable.
 
 | # | Request | Asked | Status | Notes |
 |---|---|---|---|---|
@@ -74,3 +74,5 @@ Summary: 57 done, 7 partly, 1 not applicable.
 | 64 | Support ticket and feedback forms in the app (with a ticket list), OS processes grouped by signature, disk preload, themed menus, widget branding | 22 Dec | Done | Built on your laptop, commit 0418021; GitHub's checks pass on main. Not reviewed in the cloud; not yet tried on a real PC here |
 | 65 | Folder-size cache with growth attribution, process publisher and path on hover, larger navigation and title bar, settings previews, larger About icon, sidebar brand, no end-process buttons for Windows' own processes | 22 Dec | Done | Built on your laptop, commits dd1ceff and 794b30d; GitHub's checks pass on main. Not reviewed in the cloud; not yet tried on a real PC here |
 | 66 | Run-as-admin hint on CPU and Network, User column, network program list with speeds and addresses, - / + steppers with arrow and + - keys (spike in 0.5 GB), no settings-file button, larger and consistent text, section hover cards in sidebar mode, smaller logo and About, nav hover | 23 Dec | Done | Orange Run as admin bar for administrators; per-program speeds only when run as admin; hover cards and admin speeds not yet tried with a real pointer or elevated; Mac has the same (without the admin hint) |
+| 67 | After a storage spike on 24 Dec without a clear cause: name what caused it, and stop repeating the same thing | 24 Dec | Partly | The Windows page file is named with the app whose memory grew; each spike is looked at again after 10 s, so writes that end late count; spikes in a row (30 min) share one alert with a running total; repeated detail lines removed (REVIEW 69). Tests, clippy and release build pass here; not yet seen on a real spike. Restore points still show as "Not explained" |
+| 68 | Activity screen: a tab each for Disk, Memory and CPU, with a graph on top of growing layers in one colour per app (how much free space shrank, how memory and CPU are used) | 24 Dec | Done | Last hour, 24 hours or 7 days; alerts marked on the graph; memory and CPU alerts name the app behind them; the main button is always visible (REVIEW 70, docs/ACTIVITY-GRAPH.md). Tests, clippy and release build pass here and the real window was drawn with made-up apps at the smallest and usual size; not yet used by hand. The history starts when this version is installed |

@@ -14,14 +14,15 @@ use std::cell::{Cell, RefCell};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Globalization::GetUserDefaultUILanguage;
 use windows_sys::Win32::Graphics::Gdi::*;
-use windows_sys::Win32::UI::Controls::{SetScrollInfo, DRAWITEMSTRUCT, MEASUREITEMSTRUCT};
+use windows_sys::Win32::UI::Controls::{SetScrollInfo, DRAWITEMSTRUCT, MEASUREITEMSTRUCT, NMHDR};
 use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     EnableWindow, GetFocus, GetKeyState, TrackMouseEvent, TME_HOVER, TME_LEAVE, TME_NONCLIENT, TRACKMOUSEEVENT, VK_BACK, VK_ADD, VK_CONTROL, VK_DELETE, VK_DOWN, VK_OEM_MINUS, VK_OEM_PLUS, VK_SUBTRACT, VK_UP, VK_LEFT, VK_MENU, VK_RETURN, VK_RIGHT, VK_SHIFT, VK_SPACE,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-use monitor_core::activity::{Action, Entry, Suggestion};
+use monitor_core::activity::{self, Action, Entry, Suggestion};
+use monitor_core::chart;
 use monitor_core::folders::{self, Totals};
 use monitor_core::settings::{DisplayMode, Edge, Metric, Settings, TrayShows, REFRESH_CHOICES, SPIKE_WINDOWS};
 use monitor_core::tasks::{self, CpuRow, Group, KillAction};
@@ -29,6 +30,7 @@ use monitor_core::{format, picks, sensors, Snapshot, Volume};
 
 use super::style::*;
 use super::util::{local_time_text, w};
+use super::activitypage::{self, ID_RANGE, ID_TAB};
 use super::{proctip, welcome};
 
 // ---- Sizes at 96 DPI: the left list and the title bar, half again as large
@@ -91,7 +93,6 @@ fn painted(p: usize) -> bool {
 }
 
 pub const ID_NAV: i32 = 200;
-pub const ID_FILTER: i32 = 201;
 pub const ID_LIST: i32 = 202;
 pub const ID_DETAILS: i32 = 203;
 pub const ID_DRIVE_FILTER: i32 = 204;
@@ -162,7 +163,6 @@ pub const METRICS: [Metric; 6] = [Metric::Cpu, Metric::Ram, Metric::Net, Metric:
 pub const OPACITIES: [u32; 4] = [100, 85, 70, 50];
 pub const WIDTHS: [u32; 4] = [180, 240, 300, 360];
 pub const TRAY_SHOWS: [TrayShows; 5] = [TrayShows::Cpu, TrayShows::Ram, TrayShows::Net, TrayShows::Temp, TrayShows::IconOnly];
-pub const FILTERS: [(&str, &str); 4] = [("all", "All"), ("storage", "Storage"), ("memory", "Memory"), ("cpu", "CPU")];
 
 const SS_NOPREFIX: u32 = 0x0080;
 const SS_LEFT: u32 = 0;
@@ -649,7 +649,9 @@ pub struct Ui {
     pub hwnd: HWND,
     nav: HWND,
     panel: HWND,
-    filter: HWND,
+    /// Activity's tabs (Disk, Memory, CPU) and ranges: radio buttons.
+    tabs: [HWND; 3],
+    ranges: [HWND; 3],
     drive_filter: HWND,
     list: HWND,
     details: HWND,
@@ -730,10 +732,21 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         // Lists with coloured rows: owner-drawn, fixed height, keeping their strings.
         let rows = (LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS) as u32 | WS_VSCROLL | WS_TABSTOP | WS_GROUP;
         let btn = BS_PUSHBUTTON as u32 | WS_TABSTOP | WS_GROUP;
-        let filter = mk(panel, "COMBOBOX", "", WS_TABSTOP | CBS_DROPDOWNLIST as u32 | WS_VSCROLL, 0, ID_FILTER);
-        let drive_filter = mk(panel, "COMBOBOX", "", WS_TABSTOP | CBS_DROPDOWNLIST as u32 | WS_VSCROLL, 0, ID_DRIVE_FILTER);
+        // Each three are one group: Tab goes to the chosen one, the arrow
+        // keys choose.
+        let three = |id: i32, label: fn(usize) -> &'static str| {
+            [0, 1, 2].map(|i| {
+                let first = if i == 0 { WS_GROUP | WS_TABSTOP } else { 0 };
+                let h = mk(panel, "BUTTON", label(i), (BS_AUTORADIOBUTTON | BS_PUSHLIKE) as u32 | first, 0, id + i as i32);
+                SendMessageW(h, BM_SETCHECK, (i == 0) as usize, 0);
+                h
+            })
+        };
+        let tabs = three(ID_TAB, activitypage::tab_label);
+        let ranges = three(ID_RANGE, activitypage::range_label);
+        let drive_filter = mk(panel, "COMBOBOX", "", WS_TABSTOP | WS_GROUP | CBS_DROPDOWNLIST as u32 | WS_VSCROLL, 0, ID_DRIVE_FILTER);
         let list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_LIST);
-        let details = mk(panel, "EDIT", "", WS_TABSTOP | (ES_MULTILINE | ES_READONLY) as u32 | WS_VSCROLL, 0, ID_DETAILS);
+        let details = mk(panel, "EDIT", "", WS_TABSTOP | WS_GROUP | (ES_MULTILINE | ES_READONLY) as u32 | WS_VSCROLL, 0, ID_DETAILS);
         let sug = [mk(panel, "BUTTON", "", btn, 0, ID_SUGGEST1), mk(panel, "BUTTON", "", btn, 0, ID_SUGGEST2)];
         let mem_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_MEM_LIST);
         let cpu_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_CPU_LIST);
@@ -751,13 +764,10 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         let folders_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_FOLDERS);
         // Grey status line (user data bit 1).
         SetWindowLongPtrW(folder_status, GWLP_USERDATA, 2);
+        // The details sit on a white card (bit 0).
+        SetWindowLongPtrW(details, GWLP_USERDATA, 1);
         LISTS.with(|l| l.set([mem_list, cpu_list, drives_list, folders_list]));
         NET.with(|l| l.set(net_list));
-        for (_, label) in FILTERS {
-            let l = w(label);
-            SendMessageW(filter, CB_ADDSTRING, 0, l.as_ptr() as LPARAM);
-        }
-        SendMessageW(filter, CB_SETCURSEL, 0, 0);
         PANEL_HWND.with(|p| p.set(panel));
         let mode = DisplayMode::Widget;
         let table = layout_table(mode);
@@ -801,7 +811,8 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             hwnd,
             nav,
             panel,
-            filter,
+            tabs,
+            ranges,
             drive_filter,
             list,
             details,
@@ -865,7 +876,7 @@ unsafe fn content_dpi(h: HWND) -> i32 {
 /// Row heights at 96 DPI, by list.
 fn row_height(id: i32) -> i32 {
     match id {
-        ID_LIST => 34,
+        ID_LIST => 50,
         ID_DRIVES => 54,
         ID_FOLDERS => 36,
         _ => 30,
@@ -896,8 +907,9 @@ impl Ui {
             for (h, id) in self.row_lists() {
                 SendMessageW(h, LB_SETITEMHEIGHT, 0, (row_height(id) * d / 96) as LPARAM);
             }
-            let mut all = vec![self.nav, self.filter, self.drive_filter, self.details, self.show_all, self.folder_up];
+            let mut all = vec![self.nav, self.drive_filter, self.details, self.show_all, self.folder_up];
             all.extend(self.sug);
+            all.extend(self.ranges);
             all.extend(self.kill_btns);
             all.extend(self.row_lists().iter().map(|(h, _)| *h));
             for h in all {
@@ -1070,7 +1082,6 @@ impl Ui {
         let procs = matches!(p, P_MEMORY | P_CPU | P_NETWORK);
         let disks = p == P_DISKS;
         let mut v = vec![
-            (self.filter, act),
             (self.drive_filter, act && self.drive_picker),
             (self.list, act),
             (self.details, act),
@@ -1086,6 +1097,7 @@ impl Ui {
             (self.folders_list, disks && self.folders_shown),
             (self.folder_up, disks && self.folder_up_shown),
         ];
+        v.extend(self.tabs.iter().chain(&self.ranges).map(|h| (*h, act)));
         v.extend(self.kill_btns.iter().map(|h| (*h, procs && !self.os_picked.get())));
         v
     }
@@ -1225,20 +1237,16 @@ impl Ui {
             let mv = |h: HWND, r: RECT| {
                 MoveWindow(h, r.left, r.top, (r.right - r.left).max(1), (r.bottom - r.top).max(1), 1);
             };
-            // Activity: filters top right of the title, list and details below.
             let aw = pr.right - s(56);
-            MoveWindow(self.filter, x0 + aw - s(160), s(8 + 26), s(160), s(240), 1);
-            MoveWindow(self.drive_filter, x0 + aw - s(160 + 12 + 150), s(8 + 26), s(150), s(240), 1);
-            let lw = aw * 58 / 100;
-            let ah = (pr.bottom - y0 - s(24)).max(s(80));
-            MoveWindow(self.list, x0, y0, lw, ah, 1);
-            let dx = x0 + lw + s(16);
-            let dw = aw - lw - s(16);
-            let nsug = self.sug_actions.len().min(2) as i32;
-            let dh = (ah - nsug * s(40)).max(s(60));
-            MoveWindow(self.details, dx, y0, dw, dh, 1);
-            for (i, b) in self.sug.iter().enumerate() {
-                MoveWindow(*b, dx, y0 + dh + s(8) + i as i32 * s(40), dw, s(32), 1);
+            if self.page == P_ACTIVITY {
+                let g = activitypage::geo(pr.right, pr.bottom, d, self.sug_actions.len());
+                let all = self.tabs.iter().chain(&self.ranges).chain(&self.sug);
+                for (h, r) in all.zip(g.tabs.into_iter().chain(g.ranges).chain(g.buttons)) {
+                    mv(*h, r);
+                }
+                mv(self.drive_filter, g.drive);
+                mv(self.list, g.list);
+                mv(self.details, g.details);
             }
             // Memory and CPU: the number card and graph on the left, the
             // process list on the right using the whole height.
@@ -1548,16 +1556,26 @@ impl Ui {
         NAV.with(|n| n.borrow().get(i).copied().flatten())
     }
 
-    pub fn filter_key(&self) -> &'static str {
-        // SAFETY: our combo box.
-        let i = unsafe { SendMessageW(self.filter, CB_GETCURSEL, 0, 0) };
-        FILTERS.get(i.max(0) as usize).map(|f| f.0).unwrap_or("all")
+    /// Activity's chosen tab and range.
+    pub fn tab(&self) -> chart::Metric {
+        chart::Metric::ALL[activitypage::checked(&self.tabs)]
     }
 
-    pub fn set_filter(&self, key: &str) {
-        let i = FILTERS.iter().position(|f| f.0 == key).unwrap_or(0);
+    pub fn range(&self) -> chart::Range {
+        chart::Range::ALL[activitypage::checked(&self.ranges)]
+    }
+
+    pub fn set_tab(&self, tab: chart::Metric) {
+        for (h, t) in self.tabs.iter().zip(chart::Metric::ALL) {
+            // SAFETY: our radio buttons.
+            unsafe { SendMessageW(*h, BM_SETCHECK, (t == tab) as usize, 0) };
+        }
+    }
+
+    /// Back to "All drives".
+    pub fn clear_drive(&self) {
         // SAFETY: our combo box.
-        unsafe { SendMessageW(self.filter, CB_SETCURSEL, i, 0) };
+        unsafe { SendMessageW(self.drive_filter, CB_SETCURSEL, 0, 0) };
     }
 
     /// The drive picked in Activity's second drop-down; None = all drives.
@@ -1571,9 +1589,9 @@ impl Ui {
     }
 
     /// Fills Activity's drive drop-down ("All drives" + each) and shows it
-    /// only for Storage with two or more drives.
+    /// only on the Disk tab with two or more drives.
     pub fn set_drive_choices(&mut self, choices: Vec<String>) {
-        let show = monitor_core::activity::shows_drive_picker(self.filter_key(), choices.len());
+        let show = monitor_core::activity::shows_drive_picker(self.tab().filter(), choices.len());
         if choices != self.drive_choices {
             let keep = if self.drive_picker { self.drive_key() } else { None };
             // SAFETY: our combo box; strings live through each call.
@@ -1600,18 +1618,13 @@ impl Ui {
         list_sel(self.list)
     }
 
-    /// The Activity list, in colour by kind (Arif, 21 Dec).
+    /// The Activity list: when, what, who was behind it and how much.
     pub fn fill(&self, entries: &[&Entry], select: Option<usize>) {
         let rows: Vec<(String, isize)> = entries
             .iter()
             .map(|e| {
-                let kind = match e.kind.filter() {
-                    "storage" => 0,
-                    "memory" => 1,
-                    "cpu" => 2,
-                    _ => 3,
-                };
-                (format!("{}\t{}", local_time_text(e.at), e.title), kind)
+                let cols = [local_time_text(e.at), activity::short_title(e), activity::reason(e), chart::amount(e).unwrap_or_default()];
+                (cols.map(|c| c.replace('\t', " ")).join("\t"), 0)
             })
             .collect();
         fill_list(self.list, &rows, select, select.is_none());
@@ -1630,7 +1643,7 @@ impl Ui {
                 }
                 s
             }
-            None if empty => "No alerts yet. Alerts you get show up here.".to_string(),
+            None if empty => "No alerts here yet. Alerts you get show up in the list.".to_string(),
             None => "Pick an alert to see its details.".to_string(),
         };
         set_window_text(self.details, &text);
@@ -2543,15 +2556,6 @@ pub unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32) {
 
 // ---- The coloured list rows ----
 
-fn kind_color(k: isize) -> u32 {
-    match k {
-        0 => DISK_GREEN,
-        1 => RAM_PURPLE,
-        2 => CPU_BLUE,
-        _ => NET_ORANGE,
-    }
-}
-
 unsafe fn rounded(dc: HDC, r: RECT, color: u32, radius: i32) {
     let b = CreateSolidBrush(color);
     let p = CreatePen(PS_SOLID, 1, color);
@@ -2633,13 +2637,16 @@ unsafe fn draw_row(di: &DRAWITEMSTRUCT) {
     } else {
         match id {
             ID_LIST => {
-                // A coloured dot for the kind, the time, the title.
-                let color = kind_color(data);
-                let cy = (r.top + r.bottom) / 2;
-                rounded(dc, RECT { left: inner.left, top: cy - s(5), right: inner.left + s(10), bottom: cy + s(5) }, color, s(10));
-                let tw = s(132);
-                draw_text(dc, small, MUTED, RECT { left: inner.left + s(20), right: inner.left + s(20) + tw, ..inner }, col(0), DT_LEFT);
-                draw_text(dc, font, TEXT, RECT { left: inner.left + s(20) + tw + s(8), ..inner }, col(1), DT_LEFT);
+                // When and how much on the sides; what and why in between.
+                let up = RECT { top: r.top + s(5), bottom: r.top + s(27), ..inner };
+                let low = RECT { top: r.top + s(26), bottom: r.bottom - s(4), ..inner };
+                let left = inner.left + s(98);
+                draw_text(dc, small, MUTED, RECT { right: left - s(6), ..up }, col(0), DT_LEFT);
+                let vw = text_width(dc, bold, col(3));
+                draw_text(dc, bold, TEXT, RECT { left: inner.right - vw, ..up }, col(3), DT_RIGHT);
+                let right = if vw > 0 { inner.right - vw - s(10) } else { inner.right };
+                draw_text(dc, bold, TEXT, RECT { left, right, ..up }, col(1), DT_LEFT);
+                draw_text(dc, small, MUTED, RECT { left, ..low }, col(2), DT_LEFT);
             }
             ID_NET_LIST if !col(1).is_empty() || !col(2).is_empty() => {
                 // From the right: up, down, whose, then who it talks to.
@@ -2898,8 +2905,15 @@ unsafe extern "system" fn panel_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARA
             super::ui_event(super::UiEvent::ProcMenu(p.x, p.y));
             0
         }
-        // The two rating buttons get a coloured face.
-        WM_NOTIFY => rating_draw(lp, ID_LIKE, ID_DISLIKE).unwrap_or_else(|| DefWindowProcW(hwnd, msg, wp, lp)),
+        // The two rating buttons get a coloured face; Activity's tabs and
+        // buttons are drawn in the app's own style.
+        WM_NOTIFY => {
+            let sug = matches!((*(lp as *const NMHDR)).idFrom as i32, ID_SUGGEST1 | ID_SUGGEST2);
+            rating_draw(lp, ID_LIKE, ID_DISLIKE)
+                .or_else(|| activitypage::segment_draw(lp))
+                .or_else(|| if sug { button_draw(lp, ID_SUGGEST1) } else { None })
+                .unwrap_or_else(|| DefWindowProcW(hwnd, msg, wp, lp))
+        }
         WM_CTLCOLORSTATIC | WM_CTLCOLORBTN => {
             let dc = wp as HDC;
             let flags = GetWindowLongPtrW(lp as HWND, GWLP_USERDATA);
@@ -3073,10 +3087,7 @@ unsafe fn paint(hwnd: HWND) {
                         &format!("Sudden growth alerts: {}  A drive fuller than {}% also alerts.", view.spike_text, view.disk_limit), 0);
                 }
             }
-            P_ACTIVITY => {
-                c.text(c.body, MUTED, RECT { right: rc.right - s(360), ..subtitle_r },
-                    "Every storage, memory and CPU alert, newest first. Pick one to see what happened.", 0);
-            }
+            P_ACTIVITY => activitypage::paint(&c, rc),
             P_DISPLAY => display_preview(&c),
             P_ABOUT => {
                 let (size, top) = (s(60), s(8 + 24 + 52 + 16) - scroll);
