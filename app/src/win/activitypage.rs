@@ -18,7 +18,10 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowTextW, SendMessageW, 
 use super::style::*;
 use super::util::{clock_text, day_text, local_time_text};
 
-/// The first of the three tabs (`Metric::ALL`) and range buttons (`Range::ALL`).
+/// How many tabs (`Metric::ALL`) and range buttons (`Range::ALL`) there are.
+pub const TABS: usize = Metric::ALL.len();
+pub const RANGES: usize = Range::ALL.len();
+/// The first of the tabs and of the range buttons.
 pub const ID_TAB: i32 = 230;
 pub const ID_RANGE: i32 = 240;
 
@@ -38,6 +41,8 @@ pub struct Shown {
     pub cpu_limit: Option<u32>,
     /// The picked alert: its mark is drawn solid.
     pub picked: Option<u64>,
+    /// A tab without alerts: no list under the graph.
+    pub no_list: bool,
 }
 
 thread_local! {
@@ -53,10 +58,16 @@ pub fn pick(entry: Option<u64>) {
     SHOWN.with(|x| x.borrow_mut().picked = entry);
 }
 
+/// Whether a tab lists alerts. Network has none, so its graph and its text
+/// get the room.
+pub fn has_list(tab: Metric) -> bool {
+    tab != Metric::Network
+}
+
 /// Where everything goes, for a panel of `wd` by `ht` at DPI `d`.
 pub struct Geo {
-    pub tabs: [RECT; 3],
-    pub ranges: [RECT; 3],
+    pub tabs: [RECT; TABS],
+    pub ranges: [RECT; RANGES],
     /// The line under the tabs.
     pub line: RECT,
     pub drive: RECT,
@@ -68,14 +79,14 @@ pub struct Geo {
     pub buttons: [RECT; 2],
 }
 
-pub fn geo(wd: i32, ht: i32, d: i32, buttons: usize) -> Geo {
+pub fn geo(wd: i32, ht: i32, d: i32, buttons: usize, list: bool) -> Geo {
     let s = |v: i32| v * d / 96;
     let (x0, x1) = (s(28), wd - s(28));
     let (top, bottom) = (s(76), s(108));
     let mut x = x0;
-    let tabs = [s(56), s(84), s(56)].map(|w| {
+    let tabs = [s(52), s(80), s(52), s(84)].map(|w| {
         let r = RECT { left: x, top, right: x + w, bottom };
-        x += w + s(12);
+        x += w + s(8);
         r
     });
     let rw = [s(80), s(80), s(68)];
@@ -88,20 +99,24 @@ pub fn geo(wd: i32, ht: i32, d: i32, buttons: usize) -> Geo {
     let y = bottom + s(12);
     let end = (ht - s(20)).max(y + s(300));
     // The graph gets a bit less than half; the list and details the rest.
-    let gh = ((end - y) * 47 / 100).clamp(s(166), s(320));
+    // Without a list, the text under the graph needs only a strip.
+    let gh = if list { ((end - y) * 47 / 100).clamp(s(166), s(320)) } else { (end - y - s(12 + 126)).clamp(s(166), s(480)) };
     let graph = RECT { left: x0, top: y, right: x1, bottom: y + gh };
     let y = graph.bottom + s(12);
     let split = x0 + (x1 - x0) * 56 / 100;
-    let side = RECT { left: split + s(12), top: y, right: x1, bottom: end };
+    let side = RECT { left: if list { split + s(12) } else { x0 }, top: y, right: x1, bottom: end };
     let pad = s(12);
     // The buttons stand at the bottom; the details scroll above them.
     let n = buttons.min(2) as i32;
+    let buttons_left = if list { side.left + pad } else { (side.right - pad - s(240)).max(split) };
     let mut b = [side; 2];
     for (i, r) in b.iter_mut().enumerate() {
         let bottom = side.bottom - pad - (n - 1 - i as i32).max(0) * s(38);
-        *r = RECT { left: side.left + pad, top: bottom - s(32), right: side.right - pad, bottom };
+        *r = RECT { left: buttons_left, top: bottom - s(32), right: side.right - pad, bottom };
     }
-    let text_end = if n > 0 { b[0].top - s(6) } else { side.bottom - s(8) };
+    // Without a list there is room for the text beside the buttons.
+    let text_end = if n > 0 && list { b[0].top - s(6) } else { side.bottom - s(8) };
+    let text_right = if n > 0 && !list { buttons_left - pad } else { side.right - s(6) };
     Geo {
         tabs,
         ranges,
@@ -110,7 +125,7 @@ pub fn geo(wd: i32, ht: i32, d: i32, buttons: usize) -> Geo {
         graph,
         list: RECT { left: x0, top: y, right: split, bottom: end },
         side,
-        details: RECT { left: side.left + pad, top: side.top + s(8), right: side.right - s(6), bottom: text_end.max(side.top + s(30)) },
+        details: RECT { left: side.left + pad, top: side.top + s(8), right: text_right, bottom: text_end.max(side.top + s(30)) },
         buttons: b,
     }
 }
@@ -120,12 +135,12 @@ pub fn geo(wd: i32, ht: i32, d: i32, buttons: usize) -> Geo {
 /// # Safety
 /// Call while painting, with a canvas for the panel.
 pub unsafe fn paint(c: &Canvas, rc: RECT) {
-    let g = geo(rc.right, rc.bottom, c.d, 0);
-    c.fill(g.line, BORDER);
-    c.card(g.side, CARD, BORDER, 1);
-    c.card(g.graph, CARD, BORDER, 1);
     SHOWN.with(|x| {
         if let Ok(shown) = x.try_borrow() {
+            let g = geo(rc.right, rc.bottom, c.d, 0, !shown.no_list);
+            c.fill(g.line, BORDER);
+            c.card(g.side, CARD, BORDER, 1);
+            c.card(g.graph, CARD, BORDER, 1);
             graph_card(c, g.graph, &shown);
         }
     });
@@ -323,8 +338,8 @@ fn room(ch: &Chart, base: &[f64], top: &[f64], x: &dyn Fn(u64) -> i32, y: &dyn F
 pub unsafe fn segment_draw(lp: LPARAM) -> Option<LRESULT> {
     let n = &*(lp as *const NMHDR);
     let id = n.idFrom as i32;
-    let tab = (ID_TAB..ID_TAB + 3).contains(&id);
-    if n.code != NM_CUSTOMDRAW || !(tab || (ID_RANGE..ID_RANGE + 3).contains(&id)) {
+    let tab = is_tab(id);
+    if n.code != NM_CUSTOMDRAW || !(tab || is_range(id)) {
         return None;
     }
     let cd = &*(lp as *const NMCUSTOMDRAW);
@@ -350,7 +365,7 @@ pub unsafe fn segment_draw(lp: LPARAM) -> Option<LRESULT> {
         if on || hot { TEXT } else { MUTED }
     } else {
         fill(r, BORDER);
-        let last = id == ID_RANGE + 2;
+        let last = id == ID_RANGE + RANGES as i32 - 1;
         let inner = RECT { left: r.left + 1, top: r.top + 1, right: r.right - last as i32, bottom: r.bottom - 1 };
         fill(inner, if on { NAV_SELECTED } else if hot { tint(ACCENT, 0.05) } else { CARD });
         if on { ACCENT } else { TEXT }
@@ -374,10 +389,28 @@ pub unsafe fn segment_draw(lp: LPARAM) -> Option<LRESULT> {
     Some(CDRF_SKIPDEFAULT as LRESULT)
 }
 
-/// Which of three radio buttons is on.
-pub fn checked(group: &[HWND; 3]) -> usize {
+/// Which of these radio buttons is on.
+pub fn checked(group: &[HWND]) -> usize {
     // SAFETY: our own buttons; a plain question.
     group.iter().position(|h| unsafe { SendMessageW(*h, BM_GETCHECK, 0, 0) } == 1).unwrap_or(0)
+}
+
+pub fn is_tab(id: i32) -> bool {
+    (ID_TAB..ID_TAB + TABS as i32).contains(&id)
+}
+
+pub fn is_range(id: i32) -> bool {
+    (ID_RANGE..ID_RANGE + RANGES as i32).contains(&id)
+}
+
+/// The name of a tab in the usage events (docs/TELEMETRY.md).
+pub fn tab_screen(id: i32) -> &'static str {
+    match Metric::ALL.get((id - ID_TAB) as usize) {
+        Some(Metric::Memory) => "activity_memory",
+        Some(Metric::Cpu) => "activity_cpu",
+        Some(Metric::Network) => "activity_network",
+        _ => "activity_disk",
+    }
 }
 
 pub fn tab_label(i: usize) -> &'static str {
@@ -392,6 +425,15 @@ pub fn range_label(i: usize) -> &'static str {
 mod tests {
     use super::*;
 
+    #[test]
+    fn every_tab_has_its_own_number_and_event_name() {
+        assert!(ID_TAB + TABS as i32 <= ID_RANGE);
+        let names: std::collections::HashSet<_> = (0..TABS as i32).map(|i| tab_screen(ID_TAB + i)).collect();
+        assert_eq!(names.len(), TABS);
+        assert_eq!(tab_screen(ID_TAB + 3), "activity_network");
+        assert!(is_tab(ID_TAB + 3) && !is_tab(ID_TAB + 4) && !is_range(ID_RANGE + 3));
+    }
+
     /// From the smallest window allowed (1000 by 620) to a large one, at
     /// every scale: nothing overlaps and the buttons are inside the window.
     #[test]
@@ -401,8 +443,8 @@ mod tests {
             for (ww, wh) in [(1000, 620), (1100, 700), (1220, 800), (1920, 1040)] {
                 let (wd, ht) = ((ww - 272) * real / 96, (wh - 48) * real / 96);
                 for n in 0..=2 {
-                    let g = geo(wd, ht, d, n);
-                    assert!(g.tabs[2].right < g.ranges[0].left, "{ww}x{wh} at {real}");
+                    let g = geo(wd, ht, d, n, true);
+                    assert!(g.tabs[TABS - 1].right + 10 * d / 96 < g.ranges[0].left, "{ww}x{wh} at {real}");
                     assert!(g.graph.bottom < g.list.top && g.list.right < g.side.left);
                     assert!(g.side.bottom <= ht && g.list.bottom <= ht);
                     assert!(g.details.bottom - g.details.top >= 60 * d / 96, "{ww}x{wh} at {real}, {n} buttons");
@@ -412,6 +454,13 @@ mod tests {
                     }
                     if n == 2 {
                         assert!(g.buttons[0].bottom < g.buttons[1].top);
+                    }
+                    // The Network tab: no list, the buttons beside the text.
+                    let g = geo(wd, ht, d, n, false);
+                    assert!(g.graph.bottom < g.side.top && g.side.bottom <= ht && g.graph.bottom - g.graph.top >= 166 * d / 96);
+                    assert!(g.details.bottom - g.details.top >= 60 * d / 96 && g.details.right - g.details.left >= 240 * d / 96);
+                    if n > 0 {
+                        assert!(g.details.right < g.buttons[0].left && g.buttons[0].top > g.side.top && g.buttons[n - 1].bottom < g.side.bottom);
                     }
                 }
             }
@@ -522,6 +571,10 @@ mod pictures {
                 p[2].written += 13 * GB / 10;
                 free -= 1.3;
             }
+            // A download by the browser, then a long upload.
+            p[3].net = if (12..=20).contains(&m) { 300 << 20 } else { 4 << 20 };
+            p[2].net = if m > 35 { 60 << 20 } else { 0 };
+            h.net((p[3].net + (3 << 20)) as f64 / 60.0, p[2].net as f64 / 60.0);
             let at = now - 3600 + m * 60;
             let d = [DriveNow { id: "C:".into(), free: (free * GB as f64) as u64, page_file: (page * GB as f64) as u64 }];
             h.cpu((busy[0] + busy[1] + 0.12) * 100.0);
@@ -566,20 +619,25 @@ mod pictures {
                 for tab in Metric::ALL {
                     ui.set_tab(tab);
                     ui.set_drive_choices(vec!["C:".into(), "D:".into()]);
+                    ui.sync_tab();
                     let shown = activity::filter(&entries, tab.filter());
                     // The oldest, so a picked mark in the middle is seen too.
-                    let i = if size == "normal" { shown.len() - 1 } else { 0 };
-                    ui.fill(&shown, Some(i));
-                    ui.show_details(Some(shown[i]), false, Some(&activity::suggestion(shown[i], false, "https://github.com/example/repo")));
+                    let i = if size == "normal" { shown.len().saturating_sub(1) } else { 0 };
+                    let e = shown.get(i).copied();
+                    ui.fill(&shown, e.map(|_| i));
+                    let tip = e.map_or_else(|| activity::network_help(false), |e| activity::suggestion(e, false, "https://github.com/example/repo"));
+                    ui.show_details(e, shown.is_empty(), Some(&tip));
                     let mut c = chart(&h, &mut colors, tab, Range::ALL[if size == "normal" { 0 } else { 1 }], "C:", now);
                     c.as_mut().unwrap().mark(&shown);
-                    show(Shown { chart: c, mem_total: 32 * GB - GB / 2, cpu_limit: Some(90), picked: Some(shown[i].id) });
+                    show(Shown { chart: c, mem_total: 32 * GB - GB / 2, cpu_limit: Some(90), picked: e.map(|e| e.id), no_list: !has_list(tab) });
                     ui.layout();
                     ui.invalidate();
                     let mut m: MSG = std::mem::zeroed();
                     while PeekMessageW(&mut m, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {
                         DispatchMessageW(&m);
                     }
+                    // Windows puts the finished picture together a moment later.
+                    std::thread::sleep(std::time::Duration::from_millis(150));
                     save(&dir.join(format!("{size}-{}.bmp", tab.label())), ww, wh, |dc| {
                         assert_ne!(PrintWindow(ui.hwnd, dc, 2), 0);
                     });

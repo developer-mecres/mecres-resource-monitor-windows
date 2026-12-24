@@ -31,6 +31,8 @@ const CPU_APPS: usize = 8;
 const CPU_MIN: f64 = 1.0;
 const TOOK_APPS: usize = 8;
 const TOOK_MIN: i64 = MB as i64;
+const NET_APPS: usize = 8;
+const NET_MIN: u64 = 64 * 1024;
 /// A file bigger than this isn't ours.
 pub const MAX_FILE: usize = 8 * 1024 * 1024;
 const VERSION: u32 = 1;
@@ -50,6 +52,9 @@ pub struct Reading {
     /// Memory only this process uses, in bytes.
     pub mem: u64,
     pub written: u64,
+    /// Bytes it moved over the network since the reading before (not a total
+    /// like the others: connections come and go). 0 when not measured.
+    pub net: u64,
 }
 
 /// A drive at one moment. `page_file`: the size of the page file on it.
@@ -69,6 +74,15 @@ pub struct DriveUse {
     pub took: Vec<(u32, i64)>,
 }
 
+/// What went over the network since the bucket before, in bytes.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct NetUse {
+    pub down: u64,
+    pub up: u64,
+    /// Each app's part, both ways together. Never more than `down` + `up`.
+    pub apps: Vec<(u32, u64)>,
+}
+
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct Bucket {
     pub at: u64,
@@ -80,6 +94,9 @@ pub struct Bucket {
     pub mem: u64,
     pub mem_apps: Vec<(u32, u64)>,
     pub drives: Vec<DriveUse>,
+    /// None in buckets from before the network was recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub net: Option<NetUse>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -99,6 +116,9 @@ struct Counting {
     cpu_secs: HashMap<u32, f64>,
     secs: u64,
     written: HashMap<u32, u64>,
+    /// Network readings of the whole machine: bytes a second down and up.
+    net: (f64, f64, u32),
+    net_apps: HashMap<u32, u64>,
 }
 
 #[derive(Debug, Default)]
@@ -148,6 +168,17 @@ fn split(lost: i64, page_file: i64, written: &mut HashMap<u32, u64>) -> Vec<(u32
     out
 }
 
+/// The network use of `secs` seconds. What was measured per app can come out
+/// a little above the adapters' total (the two are read at different
+/// moments); the apps are then scaled down, so the total is always right.
+fn net_use(rates: (f64, f64, u32), secs: u64, apps: &HashMap<u32, u64>) -> NetUse {
+    let bytes = |sum: f64| if rates.2 > 0 { (sum / rates.2 as f64 * secs as f64) as u64 } else { 0 };
+    let (down, up) = (bytes(rates.0), bytes(rates.1));
+    let named = apps.values().fold(0u64, |a, b| a.saturating_add(*b));
+    let share = if named > 0 { (down.saturating_add(up) as f64 / named as f64).min(1.0) } else { 0.0 };
+    NetUse { down, up, apps: biggest(apps.iter().map(|(a, b)| (*a, (*b as f64 * share) as u64)), NET_MIN, NET_APPS) }
+}
+
 impl History {
     pub fn new() -> History {
         let mut h = History::default();
@@ -188,6 +219,15 @@ impl History {
         }
     }
 
+    /// The network speed of the whole machine, in bytes a second, at every tick.
+    pub fn net(&mut self, down: f64, up: f64) {
+        if down.is_finite() && up.is_finite() {
+            self.now.net.0 += down.max(0.0);
+            self.now.net.1 += up.max(0.0);
+            self.now.net.2 += 1;
+        }
+    }
+
     /// Whether it is time to call `record`.
     pub fn due(&self, at: u64) -> bool {
         self.prev_at.is_none_or(|p| at < p || at - p >= SAMPLE_SECS)
@@ -220,6 +260,10 @@ impl History {
             }
             if written > 0 {
                 *self.now.written.entry(app).or_default() += written;
+            }
+            if p.net > 0 {
+                let n = self.now.net_apps.entry(app).or_default();
+                *n = n.saturating_add(p.net);
             }
         }
         self.prev = prev;
@@ -280,6 +324,8 @@ impl History {
             mem,
             mem_apps: biggest(self.mem_now.iter().map(|(a, m)| (*a, *m)), MEM_MIN, MEM_APPS),
             drives: uses,
+            // At a start there is nothing before to count from.
+            net: Some(if start { NetUse::default() } else { net_use(self.now.net, self.now.secs, &self.now.net_apps) }),
         };
         self.drives = drives.iter().map(|d| (d.id.clone(), d.clone())).collect();
         self.now = Counting { from: at, ..Default::default() };
@@ -299,6 +345,17 @@ impl History {
                 }
                 if b.mem > o.mem {
                     (o.mem, o.mem_apps) = (b.mem, b.mem_apps.clone());
+                }
+                if let Some(n) = &b.net {
+                    let on = o.net.get_or_insert_with(NetUse::default);
+                    on.down = on.down.saturating_add(n.down);
+                    on.up = on.up.saturating_add(n.up);
+                    for (app, bytes) in &n.apps {
+                        match on.apps.iter_mut().find(|t| t.0 == *app) {
+                            Some(t) => t.1 = t.1.saturating_add(*bytes),
+                            None => on.apps.push((*app, *bytes)),
+                        }
+                    }
                 }
                 for d in &b.drives {
                     let Some(od) = o.drives.iter_mut().find(|x| x.id == d.id) else {
@@ -364,10 +421,12 @@ impl History {
             b.cpu_apps.iter_mut().for_each(|a| keep(&mut a.0));
             b.mem_apps.iter_mut().for_each(|a| keep(&mut a.0));
             b.drives.iter_mut().flat_map(|d| d.took.iter_mut()).for_each(|a| keep(&mut a.0));
+            b.net.iter_mut().flat_map(|n| n.apps.iter_mut()).for_each(|a| keep(&mut a.0));
         }
         let now = &mut self.now;
         now.cpu_secs = now.cpu_secs.drain().map(|(mut a, v)| (keep(&mut a), (a, v)).1).collect();
         now.written = now.written.drain().map(|(mut a, v)| (keep(&mut a), (a, v)).1).collect();
+        now.net_apps = now.net_apps.drain().map(|(mut a, v)| (keep(&mut a), (a, v)).1).collect();
         self.mem_now = self.mem_now.drain().map(|(mut a, v)| (keep(&mut a), (a, v)).1).collect();
         self.by_name = names.iter().enumerate().map(|(i, n)| (n.to_lowercase(), i as u32)).collect();
         self.names = names;
@@ -392,6 +451,7 @@ impl History {
                     && b.cpu_apps.iter().all(|a| a.0 < known && a.1.is_finite())
                     && b.mem_apps.iter().all(|a| a.0 < known)
                     && b.drives.iter().flat_map(|d| &d.took).all(|a| a.0 < known)
+                    && b.net.iter().flat_map(|n| &n.apps).all(|a| a.0 < known)
             });
             v.sort_by_key(|b| b.at);
             v.dedup_by_key(|b| b.at);
@@ -416,7 +476,7 @@ mod tests {
     const T: u64 = 900 * 2_000_000;
 
     fn p(pid: u32, name: &str, cpu: f64, mem: u64, written: u64) -> Reading {
-        Reading { pid, start: pid as u64, name: name.into(), cpu_secs: cpu, mem, written }
+        Reading { pid, start: pid as u64, name: name.into(), cpu_secs: cpu, mem, written, net: 0 }
     }
 
     fn c(free: u64, page_file: u64) -> Vec<DriveNow> {
@@ -555,6 +615,58 @@ mod tests {
         let bad = text.replace("\"mem_apps\":[[1,", "\"mem_apps\":[[99,");
         assert_ne!(bad, text);
         assert!(History::load(&bad, T + 100).unwrap().fine().is_empty());
+    }
+
+    #[test]
+    fn network_use_adds_up_by_app() {
+        let mut h = History::new();
+        let app = |net: u64| Reading { net, ..p(1, "chrome.exe", 0.0, 0, 0) };
+        h.net(9e9, 9e9); // Before the start: not counted.
+        h.record(T, GB, 1, &[], &[app(5 * GB)]);
+        assert_eq!(h.fine()[0].net, Some(NetUse::default()));
+        for i in 1..=6 {
+            h.net(3.0 * MB as f64, MB as f64);
+            h.net(f64::NAN, 1.0);
+            h.record(T + i * 10, GB, 1, &[], &[app(20 * MB), Reading { net: 100, ..p(2, "tiny.exe", 0.0, 0, 0) }]);
+        }
+        let n = h.fine().last().unwrap().net.clone().unwrap();
+        assert_eq!((n.down, n.up, n.apps.len()), (180 * MB, 60 * MB, 1));
+        assert_eq!((h.name(n.apps[0].0), n.apps[0].1), ("chrome.exe", 120 * MB));
+        // The next minutes add up in the 15-minute bucket.
+        for i in 7..=12 {
+            h.net(MB as f64, 0.0);
+            h.record(T + i * 10, GB, 1, &[], &[app(5 * MB)]);
+        }
+        let n = h.coarse().last().unwrap().net.clone().unwrap();
+        assert_eq!((n.down, n.up, n.apps[0].1), (240 * MB, 60 * MB, 150 * MB));
+        // After a gap nothing is counted, however much the reading says.
+        h.net(MB as f64, 0.0);
+        h.record(T + 4000, GB, 1, &[], &[app(GB)]);
+        assert_eq!(h.fine().last().unwrap().net, Some(NetUse::default()));
+        // The names still fit after a save, and the file gives it all back.
+        let text = h.save();
+        let back = History::load(&text, T + 4000).unwrap();
+        assert_eq!((back.fine(), back.coarse()), (h.fine(), h.coarse()));
+        let bad = text.replace("\"apps\":[[1,", "\"apps\":[[99,");
+        assert_ne!(bad, text);
+        assert!(History::load(&bad, T + 4000).unwrap().fine().len() < h.fine().len());
+    }
+
+    #[test]
+    fn apps_never_get_more_than_went_over_the_network() {
+        let apps = HashMap::from([(1, 300 * MB), (2, 100 * MB)]);
+        let n = net_use((MB as f64, MB as f64, 1), 100, &apps);
+        assert_eq!((n.down + n.up, n.apps), (200 * MB, vec![(1, 150 * MB), (2, 50 * MB)]));
+        assert_eq!(net_use((0.0, 0.0, 0), 60, &apps), NetUse::default(), "never measured");
+        assert!(net_use((9e9, 0.0, 1), u64::MAX, &HashMap::from([(1, u64::MAX), (2, u64::MAX)])).apps.len() == 2, "no overflow");
+    }
+
+    /// A file from before the network was recorded still loads.
+    #[test]
+    fn an_older_file_has_no_network_use() {
+        let old = format!("{{\"version\":1,\"names\":[\"{PAGE_FILE_NAME}\"],\"fine\":[{{\"at\":{T},\"cpu\":1.0,\"cpu_apps\":[],\"mem\":5,\"mem_apps\":[],\"drives\":[]}}],\"coarse\":[]}}");
+        let h = History::load(&old, T).unwrap();
+        assert_eq!((h.fine().len(), &h.fine()[0].net), (1, &None));
     }
 
     #[test]

@@ -9,7 +9,7 @@ and warns you when a folder suddenly grows (for example 1 GB in 30 seconds).
 - Alerts for memory above 80%, CPU above 90% and storage above 90% (all on by
   default and adjustable), plus storage spike alerts (on), memory and CPU
   spike alerts (off by default). There are no network alerts.
-- An Activity screen shows, for disk, memory and CPU, which app took how
+- An Activity screen shows, for disk, memory, CPU and network, which app took how
   much over the last hour, day or week, with every alert under the graph and
   a suggestion for each; clicking a notification opens it.
 - Memory and CPU screens list every process (Memory groups them into apps),
@@ -70,16 +70,16 @@ bottom), and white cards on a light panel on the right.
   symbolic links) aren't followed, OneDrive files that are only in the
   cloud count as 0 bytes, and folders that can't be read without
   administrator rights are marked. Only one total per folder is kept.
-- Activity: a tab each for Disk, Memory and CPU, with a graph of growing
+- Activity: a tab each for Disk, Memory, CPU and Network, with a graph of growing
   layers, one colour per app (see `docs/ACTIVITY-GRAPH.md`), over the last
   hour, 24 hours or 7 days. On Disk with two or more drives, a drop-down
   picks the drive. Picking a row shows its details and what you can do,
   with buttons: open the Memory, CPU or Disks screen, and, for storage
   alerts that couldn't name the folder or app while the app isn't running
   as administrator, a note and "Restart as administrator" (Windows asks
-  first; saying no there leaves the app as it is).
-- Memory: every app by memory, biggest first, in a list on the right using
-  the whole height. A browser's many processes are one row; an app's
+  first; saying no there leaves the app as it is). Network has no alerts;
+  its graph shows the data moved, per app when run as administrator.
+- Memory: every app by memory, biggest first, in a list under the number. A browser's many processes are one row; an app's
   service and its user part (TeamViewer, LogMeIn, GoToMyPC) are one row,
   grouped by install folder; everything Windows runs for itself (Explorer
   and Windows Defender included) is one "Windows operating system" row. A
@@ -87,8 +87,8 @@ bottom), and white cards on a light panel on the right.
   carries Microsoft's signature, so drivers' services (AMD, Realtek) get
   their maker's row. Signatures are checked in the background, on this PC
   only. Click a row's arrow (or press Enter,
-  Right, Left) to see its processes. The X on the graph hides it so the
-  list gets the room; "Show graph" brings it back.
+  Right, Left) to see its processes. The graphs of memory, CPU and network
+  are on the Activity screen.
 - CPU: every process on its own, busiest first, in whole percent of the
   whole PC. "Show all processes" (off by default) also lists those at 1%
   or less.

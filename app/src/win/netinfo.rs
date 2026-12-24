@@ -132,6 +132,46 @@ fn counted(row: &Row) -> Option<(u64, u64)> {
     }
 }
 
+/// How much each process moved over the network between two readings, for
+/// the Activity graph. It keeps its own totals, so the Network screen's
+/// faster readings don't disturb it. Administrators only.
+#[derive(Default)]
+pub struct Moved {
+    before: HashMap<Row, (u64, u64)>,
+}
+
+impl Moved {
+    /// Bytes both ways since the last call, by process id. A connection
+    /// counts from when it was first seen; what a program sends to this PC
+    /// itself doesn't go over the network and is left out.
+    pub fn read(&mut self) -> HashMap<u32, u64> {
+        let now = table()
+            .into_iter()
+            .filter(|(_, _, ip)| !ip.is_loopback())
+            .filter_map(|(row, pid, _)| counted(&row).map(|total| (row, pid, total)))
+            .collect();
+        self.add_up(now)
+    }
+
+    fn add_up(&mut self, now: Vec<(Row, u32, (u64, u64))>) -> HashMap<u32, u64> {
+        let mut out: HashMap<u32, u64> = HashMap::new();
+        let mut next = HashMap::with_capacity(now.len());
+        for (row, pid, total) in now {
+            if let Some(old) = self.before.get(&row) {
+                // Smaller than before: another connection on the same ports.
+                let bytes = total.0.saturating_sub(old.0).saturating_add(total.1.saturating_sub(old.1));
+                if bytes > 0 {
+                    let sum = out.entry(pid).or_default();
+                    *sum = sum.saturating_add(bytes);
+                }
+            }
+            next.insert(row, total);
+        }
+        self.before = next;
+        out
+    }
+}
+
 /// Smaller sorts first: the internet, then the local network, then this PC.
 fn nearness(ip: &IpAddr) -> u8 {
     match ip {
@@ -306,6 +346,31 @@ mod tests {
         v.sort_by_key(nearness);
         assert_eq!(v[0].to_string(), "8.8.8.8");
         assert_eq!(v[2].to_string(), "127.0.0.1");
+    }
+
+    #[test]
+    fn what_each_process_moved_between_two_readings() {
+        let row = |port: u32| Row::V4([5, 1, port, 2, 443]);
+        let mut m = Moved::default();
+        assert!(m.add_up(vec![(row(1), 7, (900, 100)), (row(2), 7, (0, 0))]).is_empty(), "nothing to compare with yet");
+        let now = vec![(row(1), 7, (1000, 150)), (row(2), 7, (30, 0)), (row(3), 8, (5000, 5000)), (row(4), 9, (0, 0))];
+        assert_eq!(m.add_up(now), HashMap::from([(7, 180)]), "a connection counts from when it was first seen");
+        // One closed, and another now uses the same ports with a lower count.
+        assert_eq!(m.add_up(vec![(row(1), 7, (10, 10)), (row(3), 8, (5000, 5001))]), HashMap::from([(8, 1)]));
+        assert_eq!(m.before.len(), 2, "closed connections are forgotten");
+        m.add_up(vec![(row(5), 1, (0, 0))]);
+        assert_eq!(m.add_up(vec![(row(5), 1, (u64::MAX, u64::MAX))])[&1], u64::MAX, "no overflow");
+    }
+
+    /// The real tables, read every ten seconds for as long as the app runs.
+    #[test]
+    fn reading_what_moved_is_quick() {
+        let mut m = Moved::default();
+        let t = std::time::Instant::now();
+        for _ in 0..5 {
+            m.read();
+        }
+        assert!(t.elapsed().as_millis() < 2500, "{:?}", t.elapsed());
     }
 
     #[test]

@@ -3,20 +3,9 @@
 
 use super::*;
 
-/// Where the Memory and CPU screens put things.
-pub(super) struct ProcGeo {
+/// Where the Memory, CPU and Network screens put things.
+pub(super) struct ListGeo {
     pub(super) head: RECT,
-    pub(super) graph: Option<RECT>,
-    /// The X on the memory graph, or the "Show graph" button when hidden.
-    pub(super) toggle: RECT,
-    pub(super) list: RECT,
-    pub(super) buttons: RECT,
-}
-
-/// The Network screen: the speed, its graph, then the list and its buttons.
-pub(super) struct NetGeo {
-    pub(super) head: RECT,
-    pub(super) graph: RECT,
     pub(super) list: RECT,
     pub(super) buttons: RECT,
 }
@@ -27,54 +16,23 @@ pub(super) fn admin_rect(wd: i32, d: i32) -> RECT {
     RECT { left: (wd - s(28 + 330)).max(s(110)), top: s(16), right: wd - s(28), bottom: s(48) }
 }
 
-pub(super) fn net_geo(wd: i32, ht: i32, d: i32) -> NetGeo {
+/// The number card on top, then the list with the whole width and height
+/// that is left, and its buttons, always in view, at the bottom. The graphs
+/// are on the Activity screen.
+pub(super) fn list_geo(wd: i32, ht: i32, d: i32, page: usize) -> ListGeo {
     let s = |v: i32| v * d / 96;
     let x0 = s(28);
-    let cw = (wd - s(56)).max(s(300));
+    let right = x0 + (wd - s(56)).max(s(300));
     let top = s(8 + 24 + 52);
-    let bottom = (ht - s(16)).max(top + s(480));
-    let head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(96) };
-    let graph_h = ((bottom - head.bottom) * 40 / 100).max(s(130));
-    let graph = RECT { left: x0, top: head.bottom + s(12), right: x0 + cw, bottom: head.bottom + s(12) + graph_h };
-    let buttons = RECT { left: x0, top: bottom - s(32), right: x0 + cw, bottom };
-    let list = RECT { left: x0, top: graph.bottom + s(28), right: x0 + cw, bottom: buttons.top - s(8) };
-    NetGeo { head, graph, list, buttons }
-}
-
-pub(super) fn proc_geo(wd: i32, ht: i32, d: i32, graph: bool) -> ProcGeo {
-    let s = |v: i32| v * d / 96;
-    let x0 = s(28);
-    let cw = (wd - s(56)).max(s(300));
-    let top = s(8 + 24 + 52);
-    // Room at the bottom for the buttons and the CPU screen's check box.
-    let bottom = (ht - s(24)).max(top + s(260));
-    let btn_h = s(32);
-    let below = btn_h + s(8) + s(30);
-    if graph {
-        let lw = (cw * 40 / 100).max(s(240)).min(cw - s(280));
-        let rx = x0 + lw + s(16);
-        let head = RECT { left: x0, top, right: x0 + lw, bottom: top + s(120) };
-        let g = RECT { left: x0, top: head.bottom + s(16), right: x0 + lw, bottom };
-        let toggle = if rtl() {
-            RECT { left: g.left + s(8), top: g.top + s(8), right: g.left + s(36), bottom: g.top + s(36) }
-        } else {
-            RECT { left: g.right - s(36), top: g.top + s(8), right: g.right - s(8), bottom: g.top + s(36) }
-        };
-        let list = RECT { left: rx, top: top + s(22), right: x0 + cw, bottom: bottom - below };
-        let buttons = RECT { left: rx, top: list.bottom + s(8), right: x0 + cw, bottom: list.bottom + s(8) + btn_h };
-        ProcGeo { head, graph: Some(g), toggle, list, buttons }
-    } else {
-        // The graph is closed: the number on top, the list gets the room.
-        let head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(120) };
-        let toggle = if rtl() {
-            RECT { left: head.left + s(16), top: head.top + s(14), right: head.left + s(136), bottom: head.top + s(44) }
-        } else {
-            RECT { left: head.right - s(136), top: head.top + s(14), right: head.right - s(16), bottom: head.top + s(44) }
-        };
-        let list = RECT { left: x0, top: head.bottom + s(38), right: x0 + cw, bottom: bottom - below };
-        let buttons = RECT { left: x0, top: list.bottom + s(8), right: x0 + cw, bottom: list.bottom + s(8) + btn_h };
-        ProcGeo { head, graph: None, toggle, list, buttons }
-    }
+    let bottom = (ht - s(16)).max(top + s(260));
+    // Network has no bar in its card. CPU has a check box under the buttons.
+    let head_h = if page == P_NETWORK { s(96) } else { s(120) };
+    let below = if page == P_CPU { s(30) } else { 0 };
+    let head = RECT { left: x0, top, right, bottom: top + head_h };
+    let buttons = RECT { left: x0, top: bottom - below - s(32), right, bottom: bottom - below };
+    // Room for the line above the list.
+    let list = RECT { left: x0, top: head.bottom + s(30), right, bottom: buttons.top - s(8) };
+    ListGeo { head, list, buttons }
 }
 
 pub(super) fn mode_index(m: DisplayMode) -> usize {
@@ -169,8 +127,6 @@ pub(super) fn overview_geo(wd: i32, ht: i32, d: i32, n: usize) -> OverviewGeo {
 
 pub(super) enum Hit {
     Page(usize),
-    /// The memory graph's X, or "Show graph".
-    Graph,
     Elevate,
 }
 
@@ -180,11 +136,6 @@ pub(super) unsafe fn hit(hwnd: HWND, p: POINT) -> Option<Hit> {
     let mut rc: RECT = std::mem::zeroed();
     GetClientRect(hwnd, &mut rc);
     let d = content_dpi(hwnd);
-    if page == P_MEMORY {
-        let graph = VIEW.with(|v| v.try_borrow().map(|g| g.mem_graph).unwrap_or(true));
-        let g = proc_geo(rc.right, rc.bottom, d, graph);
-        return (PtInRect(&g.toggle, p) != 0).then_some(Hit::Graph);
-    }
     if matches!(page, P_CPU | P_NETWORK) && VIEW.with(|v| v.try_borrow().map(|g| g.can_elevate).unwrap_or(false)) && PtInRect(&admin_rect(rc.right, d), p) != 0 {
         return Some(Hit::Elevate);
     }
@@ -406,55 +357,31 @@ pub(super) unsafe fn number_card(c: &Canvas, r: RECT, big: &str, sub: &str, colo
 }
 
 /// The graph card: a title, "The last N readings", and the graph.
-/// `right_pad` keeps the title clear of a button in the corner.
-#[allow(clippy::too_many_arguments)]
-pub(super) unsafe fn graph_card(c: &Canvas, r: RECT, label: &str, readings: usize, values: &[f64], max: Option<f64>, color: u32, right_pad: i32) -> RECT {
+pub(super) unsafe fn graph_card(c: &Canvas, r: RECT, label: &str, readings: usize, values: &[f64], max: Option<f64>, color: u32) {
     let s = |x: i32| c.s(x);
     c.card(r, CARD, BORDER, 1);
-    let left = if rtl() { r.left + s(20) + right_pad } else { r.left + s(20) };
-    let right = if rtl() { r.right - s(20) } else { r.right - s(20) - right_pad };
+    let (left, right) = (r.left + s(20), r.right - s(20));
     c.text(c.strong, TEXT, RECT { left, top: r.top + s(14), right, bottom: r.top + s(34) }, label, 0);
     c.text(c.small, MUTED, RECT { left, top: r.top + s(34), right, bottom: r.top + s(52) }, &format!("The last {readings} readings"), 0);
     let inner = RECT { left: r.left + s(20), top: r.top + s(60), right: r.right - s(20), bottom: r.bottom - s(20) };
     if !values.is_empty() {
         c.area(inner, values, max, color);
     }
-    inner
 }
 
-/// The Memory and CPU screens: number and graph on the left, the process
-/// list (a real control) on the right.
+/// The Memory and CPU screens: the number, and the process list (a real
+/// control) under it.
 pub(super) unsafe fn proc_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
     let s = |x: i32| c.s(x);
-    let graph = page == P_CPU || v.mem_graph;
-    let g = proc_geo(rc.right, rc.bottom, c.d, graph);
+    let g = list_geo(rc.right, rc.bottom, c.d, page);
     let Some(snap) = &v.snap else { return };
     if page == P_MEMORY {
+        let alert = if v.mem_on { format!("  \u{b7}  alert above {}%", v.mem_limit) } else { String::new() };
         number_card(c, g.head, &format::bytes(snap.mem_free()),
-            &format!("free  \u{b7}  {} of {} in use", format::bytes(snap.mem_used), format::bytes(snap.mem_total)), RAM_PURPLE, Some(snap.mem_percent()), v.mem_limit);
-        if let Some(gr) = g.graph {
-            graph_card(c, gr, &format!("Memory use: alert above {}%", v.mem_limit), v.hist.len(), &hist(v, |h| h.mem), Some(100.0), RAM_PURPLE, s(32));
-            // The X that closes the graph (top right; top left in
-            // right-to-left languages), drawn as two lines, not a character.
-            let x = g.toggle;
-            c.round(x, ZEBRA, s(6));
-            let m = s(9);
-            let p = CreatePen(PS_SOLID, s(2).max(1), MUTED);
-            let op = SelectObject(c.dc, p);
-            MoveToEx(c.dc, x.left + m, x.top + m, std::ptr::null_mut());
-            LineTo(c.dc, x.right - m, x.bottom - m);
-            MoveToEx(c.dc, x.right - m, x.top + m, std::ptr::null_mut());
-            LineTo(c.dc, x.left + m, x.bottom - m);
-            SelectObject(c.dc, op);
-            DeleteObject(p);
-        } else {
-            c.button(g.toggle, "Show graph");
-        }
+            &format!("free  \u{b7}  {} of {} in use{alert}", format::bytes(snap.mem_used), format::bytes(snap.mem_total)), RAM_PURPLE, Some(snap.mem_percent()), v.mem_limit);
     } else {
-        number_card(c, g.head, &format::percent(snap.cpu_percent), "all processor cores together", CPU_BLUE, Some(snap.cpu_percent), v.cpu_limit);
-        if let Some(gr) = g.graph {
-            graph_card(c, gr, &format!("CPU alert: above {}% for 1 minute", v.cpu_limit), v.hist.len(), &hist(v, |h| h.cpu), Some(100.0), CPU_BLUE, 0);
-        }
+        let alert = if v.cpu_on { format!("  \u{b7}  alert above {}% for 1 minute", v.cpu_limit) } else { String::new() };
+        number_card(c, g.head, &format::percent(snap.cpu_percent), &format!("all processor cores together{alert}"), CPU_BLUE, Some(snap.cpu_percent), v.cpu_limit);
     }
     if page == P_CPU && v.can_elevate {
         admin_bar(c, rc, "Run as admin to see all processes");
@@ -474,36 +401,51 @@ pub(super) unsafe fn admin_bar(c: &Canvas, rc: RECT, words: &str) {
     DeleteObject(font);
 }
 
+/// The Network screen (its list is a real control) and the GPU screen.
 pub(super) unsafe fn metric_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
     let s = |x: i32| c.s(x);
     let Some(snap) = &v.snap else { return };
-    let x0 = s(28);
-    let cw = rc.right - s(56);
-    let top = s(8 + 24 + 52);
-    let mut head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(120) };
-    let mut graph = RECT { left: x0, top: head.bottom + s(16), right: x0 + cw, bottom: (rc.bottom - s(24)).max(head.bottom + s(120)) };
     if page == P_NETWORK {
-        let g = net_geo(rc.right, rc.bottom, c.d);
-        (head, graph) = (g.head, g.graph);
+        let g = list_geo(rc.right, rc.bottom, c.d, page);
         if v.can_elevate {
             admin_bar(c, rc, "Run as admin to see each speed");
         }
+        number_card(c, g.head, &format!("\u{2193} {}", format::mbps(snap.net_down_bps)), &format::net_detail(snap.net_connected, snap.net_up_bps), NET_ORANGE, None, 0);
         let label = RECT { left: g.list.left, top: g.list.top - s(22), right: g.list.right, bottom: g.list.top - s(4) };
         c.text(c.small, MUTED, label, "Programs with open connections, their speed and who they talk to. Only administrators can measure speed.", 0);
-    }
-    if page == P_GPU {
-        let (big, sub) = match snap.gpu_percent {
-            Some(p) => (format::percent(p), "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it".to_string()),
-            None => ("-".to_string(), if v.gpu_note.is_empty() { "Reading...".to_string() } else { v.gpu_note.clone() }),
-        };
-        number_card(c, head, &big, &sub, GPU_TEAL, snap.gpu_percent, 100);
-        graph_card(c, graph, "GPU use", v.hist.len(), &hist(v, |h| h.gpu), Some(100.0), GPU_TEAL, 0);
         return;
     }
-    number_card(c, head, &format!("\u{2193} {}", format::mbps(snap.net_down_bps)), &format::net_detail(snap.net_connected, snap.net_up_bps), NET_ORANGE, None, 0);
-    let inner = graph_card(c, graph, "Download speed. There are no network alerts.", v.hist.len(), &[], None, NET_ORANGE, 0);
-    let half = (inner.bottom - inner.top) / 2;
-    c.area(RECT { bottom: inner.top + half - s(8), ..inner }, &hist(v, |h| h.down), None, NET_ORANGE);
-    c.text(c.small, MUTED, RECT { left: inner.left, top: inner.top + half, right: inner.right, bottom: inner.top + half + s(18) }, "Upload speed", 0);
-    c.area(RECT { top: inner.top + half + s(22), ..inner }, &hist(v, |h| h.up), None, CPU_BLUE);
+    let (x0, cw, top) = (s(28), rc.right - s(56), s(8 + 24 + 52));
+    let head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(120) };
+    let graph = RECT { left: x0, top: head.bottom + s(16), right: x0 + cw, bottom: (rc.bottom - s(24)).max(head.bottom + s(120)) };
+    let (big, sub) = match snap.gpu_percent {
+        Some(p) => (format::percent(p), "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it".to_string()),
+        None => ("-".to_string(), if v.gpu_note.is_empty() { "Reading...".to_string() } else { v.gpu_note.clone() }),
+    };
+    number_card(c, head, &big, &sub, GPU_TEAL, snap.gpu_percent, 100);
+    graph_card(c, graph, "GPU use", v.hist.len(), &hist(v, |h| h.gpu), Some(100.0), GPU_TEAL);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// From the smallest window allowed to a large one, at every scale: the
+    /// buttons are in view, nothing overlaps, and the list has room.
+    #[test]
+    fn lists_and_their_buttons_fit_at_any_size_and_scale() {
+        for real in [96, 120, 144, 192, 240, 288] {
+            let d = real * 6 / 5;
+            for (ww, wh) in [(1000, 620), (1100, 700), (1220, 800), (1920, 1040)] {
+                let (wd, ht) = ((ww - 272) * real / 96, (wh - 48) * real / 96);
+                for page in [P_MEMORY, P_CPU, P_NETWORK] {
+                    let g = list_geo(wd, ht, d, page);
+                    let below = if page == P_CPU { 30 * d / 96 } else { 0 };
+                    assert!(g.head.bottom < g.list.top && g.list.bottom < g.buttons.top, "{ww}x{wh} at {real}");
+                    assert!(g.buttons.bottom + below <= ht && g.buttons.right <= wd, "{ww}x{wh} at {real}");
+                    assert!(g.list.bottom - g.list.top >= 150 * d / 96, "{ww}x{wh} at {real}: {}", g.list.bottom - g.list.top);
+                }
+            }
+        }
+    }
 }

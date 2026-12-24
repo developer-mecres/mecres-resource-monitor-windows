@@ -64,12 +64,6 @@ pub fn temp_level(c: f64) -> u8 {
     }
 }
 
-/// Whether a Windows language id is written right to left (Arabic, Hebrew,
-/// Persian, Urdu and others), from its primary language.
-pub fn is_rtl_language(langid: u16) -> bool {
-    matches!(langid & 0x3FF, 0x01 | 0x0D | 0x20 | 0x29 | 0x3D | 0x5A | 0x63 | 0x65 | 0x80 | 0x8C | 0x92)
-}
-
 /// Columns of number cards on the Overview: four across on a wide window;
 /// with GPU or temperature added, three across; two on a narrow window.
 pub fn overview_columns(cards: usize, wide: bool, medium: bool) -> usize {
@@ -136,17 +130,6 @@ mod tests {
         assert_eq!(temp_level(79.9), 0);
         assert_eq!(temp_level(80.0), 1);
         assert_eq!(temp_level(95.0), 2);
-    }
-
-    #[test]
-    fn right_to_left_languages() {
-        assert!(is_rtl_language(0x0401)); // Arabic (Saudi Arabia)
-        assert!(is_rtl_language(0x040D)); // Hebrew
-        assert!(is_rtl_language(0x0429)); // Persian
-        assert!(is_rtl_language(0x0420)); // Urdu
-        assert!(!is_rtl_language(0x0409)); // English (US)
-        assert!(!is_rtl_language(0x0439)); // Hindi
-        assert!(!is_rtl_language(0));
     }
 
     #[test]

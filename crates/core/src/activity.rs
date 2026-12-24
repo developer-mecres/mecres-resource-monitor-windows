@@ -172,6 +172,7 @@ pub enum Action {
     OpenMemory,
     OpenCpu,
     OpenDisks,
+    OpenNetwork,
     RestartAsAdmin,
 }
 
@@ -181,6 +182,7 @@ impl Action {
             Action::OpenMemory => "Open the Memory screen",
             Action::OpenCpu => "Open the CPU screen",
             Action::OpenDisks => "Open the Disks screen",
+            Action::OpenNetwork => "Open the Network screen",
             Action::RestartAsAdmin => "Restart as administrator",
         }
     }
@@ -227,6 +229,26 @@ pub fn lacks_source(e: &Entry) -> bool {
 /// The suggestion for an alert. `elevated`: the app runs as administrator.
 pub fn suggestion(e: &Entry, elevated: bool, repo: &str) -> Suggestion {
     suggestion_for(e.kind.filter(), e.kind == AlertKind::Storage, lacks_source(e), elevated, repo)
+}
+
+/// What the Network tab says where the others show an alert: there are no
+/// network alerts, and how to see each app's part.
+pub fn network_help(elevated: bool) -> Suggestion {
+    let mut text = String::from("There are no network alerts. The Network screen shows who uses the network now.\r\n");
+    let mut actions = vec![Action::OpenNetwork];
+    if elevated {
+        text.push_str(
+            "Windows doesn't count every kind of traffic per app (some video calls and games, and \
+             very short connections). That part is under \"Everything else\".",
+        );
+    } else {
+        text.push_str(
+            "To see how much each app uses from now on, run this app as administrator: Windows \
+             lets only administrators measure that.",
+        );
+        actions.push(Action::RestartAsAdmin);
+    }
+    Suggestion { text, actions }
 }
 
 /// The same, from the filter key ("storage", "memory", "cpu", or anything
@@ -359,6 +381,16 @@ mod tests {
         assert!(!shows_drive_picker("storage", 1));
         assert!(!shows_drive_picker("all", 5));
         assert_eq!(drive_choices(&[], &[]), Vec::<String>::new());
+    }
+
+    #[test]
+    fn the_network_tab_offers_admin_only_when_needed() {
+        let s = network_help(false);
+        assert!(s.text.contains("run this app as administrator"));
+        assert_eq!(s.actions, [Action::OpenNetwork, Action::RestartAsAdmin]);
+        let s = network_help(true);
+        assert!(!s.text.contains("administrator") && s.text.contains("Everything else"));
+        assert_eq!(s.actions, [Action::OpenNetwork]);
     }
 
     #[test]

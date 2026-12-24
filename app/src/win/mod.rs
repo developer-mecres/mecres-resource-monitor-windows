@@ -156,6 +156,8 @@ struct App {
     /// Processes for the Memory and CPU screens, read only while one shows.
     procs: tasks::ProcReader,
     net: netinfo::Net,
+    /// What each process moved over the network, for the Activity graph.
+    net_moved: netinfo::Moved,
     procs_now: Vec<Proc>,
     procs_prev: Option<(std::time::Instant, Vec<Proc>)>,
     os_paths: OsPaths,
@@ -340,6 +342,7 @@ pub fn run() {
             can_elevate: tasks::can_elevate(),
         procs: tasks::ProcReader::new(),
         net: Default::default(),
+        net_moved: Default::default(),
         procs_now: Vec::new(),
         procs_prev: None,
         os_paths: tasks::os_paths(),
@@ -600,7 +603,6 @@ impl App {
             cpu: snap.cpu_percent,
             mem: snap.mem_percent(),
             down: snap.net_down_bps,
-            up: snap.net_up_bps,
             gpu: snap.gpu_percent.unwrap_or(f64::NAN),
             temp: snap.temp_c.unwrap_or(f64::NAN),
         });
@@ -786,7 +788,6 @@ impl App {
             show_temp: self.temp_shown(),
             gpu_note: view_note(self.sensors.gpu, "This PC doesn't report GPU use the app can read."),
             temp_note: view_note(self.sensors.temp, "This PC doesn't report a temperature the app can read."),
-            mem_graph: c.mem_graph,
             proc_note: self.proc_note.clone(),
             can_elevate: self.can_elevate,
         });
@@ -823,13 +824,13 @@ impl App {
                 self.refill_activity(None);
                 return None;
             }
-            (id, BN_CLICKED) if (activitypage::ID_TAB..activitypage::ID_TAB + 3).contains(&id) => {
-                let screen = ["activity_disk", "activity_memory", "activity_cpu"][(id - activitypage::ID_TAB) as usize];
+            (id, BN_CLICKED) if activitypage::is_tab(id) => {
+                let screen = activitypage::tab_screen(id);
                 report::track("screen_viewed", &[("screen", monitor_core::telemetry::Value::Text(screen.into()))]);
                 self.refill_activity(None);
                 return None;
             }
-            (id, BN_CLICKED) if (activitypage::ID_RANGE..activitypage::ID_RANGE + 3).contains(&id) => {
+            (id, BN_CLICKED) if activitypage::is_range(id) => {
                 self.refresh_chart();
                 return None;
             }
@@ -852,6 +853,10 @@ impl App {
                     }
                     Some(activity::Action::OpenCpu) => {
                         self.go_to(P_CPU);
+                        None
+                    }
+                    Some(activity::Action::OpenNetwork) => {
+                        self.go_to(P_NETWORK);
                         None
                     }
                     Some(activity::Action::OpenDisks) => {
@@ -1140,8 +1145,6 @@ enum UiEvent {
     ScrollTo(i32),
     /// A card on the Overview was clicked: open that screen.
     Nav(usize),
-    /// The memory graph's X or "Show graph" was clicked.
-    ToggleGraph,
     Elevate,
     /// Right-click on the Memory or CPU list, at this screen point.
     ProcMenu(i32, i32),
@@ -1182,13 +1185,6 @@ fn ui_event(e: UiEvent) {
             None
         }
         UiEvent::Elevate => Some(Deferred::RestartAdmin),
-        UiEvent::ToggleGraph => {
-            let old = a.cfg.clone();
-            a.cfg.mem_graph = !a.cfg.mem_graph;
-            a.save();
-            a.apply(&old);
-            None
-        }
         UiEvent::ProcMenu(x, y) => Some(Deferred::ProcMenu(x, y)),
         UiEvent::List(e) => match e {
             mainwin::ListEvent::Kill(k) => a.kill_request(k),

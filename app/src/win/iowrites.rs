@@ -135,6 +135,7 @@ impl IoReader {
                 cpu_secs: (at(USER_TIME) + at(KERNEL_TIME)) as f64 / 1e7,
                 mem: at(PRIVATE_SET),
                 written: p.Reserved7[WRITE_TRANSFER].max(0) as u64,
+                net: 0,
             });
         });
         out

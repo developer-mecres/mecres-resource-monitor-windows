@@ -74,6 +74,9 @@ Allowed property keys: `screen, mode, metrics, refresh_secs, alert, enabled,
 kind, channel, from_version, to_version, answer, site, self_mem_mb,
 self_cpu_pct`
 
+The Activity tabs are the screens `activity_disk`, `activity_memory`,
+`activity_cpu` and `activity_network`.
+
 Every event also carries `$lib` (`mecres-rm-windows` / `mecres-rm-mac`),
 `$lib_version` (app version), `$os` (`Windows` / `Mac OS X`),
 `$os_version`, `$process_person_profile: false`, `$geoip_disable: true`.

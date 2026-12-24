@@ -19,7 +19,6 @@ mod rows;
 use std::cell::{Cell, RefCell};
 
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
-use windows_sys::Win32::Globalization::GetUserDefaultUILanguage;
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::Controls::{SetScrollInfo, DRAWITEMSTRUCT, MEASUREITEMSTRUCT, NMHDR};
 use windows_sys::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
@@ -510,7 +509,6 @@ pub struct Point {
     pub cpu: f64,
     pub mem: f64,
     pub down: f64,
-    pub up: f64,
     pub gpu: f64,
     pub temp: f64,
 }
@@ -537,7 +535,6 @@ pub struct View {
     /// Why GPU or temperature shows no number ("This PC doesn't report...").
     pub gpu_note: String,
     pub temp_note: String,
-    pub mem_graph: bool,
     /// Above the Memory and CPU lists: how many processes, and how many
     /// couldn't be read.
     pub proc_note: String,
@@ -610,15 +607,6 @@ pub fn proc_row(list: HWND, row: usize) -> Option<(String, Vec<u32>)> {
     PROC_ROWS.with(|r| r.borrow()[i].get(row).cloned().flatten())
 }
 
-/// Right-to-left Windows display language: the graph's close button goes
-/// to the top left (Arif, 21 Dec).
-fn rtl() -> bool {
-    use std::sync::OnceLock;
-    static RTL: OnceLock<bool> = OnceLock::new();
-    // SAFETY: plain query.
-    *RTL.get_or_init(|| sensors::is_rtl_language(unsafe { GetUserDefaultUILanguage() }))
-}
-
 pub fn register_class(inst: HINSTANCE) {
     let icons = super::util::class_icons();
     // SAFETY: valid class descriptions; names outlive the calls. The
@@ -665,8 +653,8 @@ pub struct Ui {
     nav: HWND,
     panel: HWND,
     /// Activity's tabs (Disk, Memory, CPU) and ranges: radio buttons.
-    tabs: [HWND; 3],
-    ranges: [HWND; 3],
+    tabs: Vec<HWND>,
+    ranges: Vec<HWND>,
     drive_filter: HWND,
     list: HWND,
     details: HWND,
@@ -695,9 +683,10 @@ pub struct Ui {
     /// Every drive found, in list order.
     drives: Vec<String>,
     gpu_listed: bool,
-    mem_graph: bool,
     drive_choices: Vec<String>,
     drive_picker: bool,
+    /// The chosen Activity tab has a list of alerts.
+    list_shown: bool,
     sug_actions: Vec<Action>,
     mem_rows: Vec<Option<MemRow>>,
     cpu_rows: Vec<Option<(u32, Option<u64>)>>,
@@ -747,18 +736,18 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         // Lists with coloured rows: owner-drawn, fixed height, keeping their strings.
         let rows = (LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS) as u32 | WS_VSCROLL | WS_TABSTOP | WS_GROUP;
         let btn = BS_PUSHBUTTON as u32 | WS_TABSTOP | WS_GROUP;
-        // Each three are one group: Tab goes to the chosen one, the arrow
-        // keys choose.
-        let three = |id: i32, label: fn(usize) -> &'static str| {
-            [0, 1, 2].map(|i| {
+        // The tabs are one group and the ranges another: Tab goes to the
+        // chosen one, the arrow keys choose.
+        let group = |id: i32, n: usize, label: fn(usize) -> &'static str| -> Vec<HWND> {
+            (0..n).map(|i| {
                 let first = if i == 0 { WS_GROUP | WS_TABSTOP } else { 0 };
                 let h = mk(panel, "BUTTON", label(i), (BS_AUTORADIOBUTTON | BS_PUSHLIKE) as u32 | first, 0, id + i as i32);
                 SendMessageW(h, BM_SETCHECK, (i == 0) as usize, 0);
                 h
-            })
+            }).collect()
         };
-        let tabs = three(ID_TAB, activitypage::tab_label);
-        let ranges = three(ID_RANGE, activitypage::range_label);
+        let tabs = group(ID_TAB, activitypage::TABS, activitypage::tab_label);
+        let ranges = group(ID_RANGE, activitypage::RANGES, activitypage::range_label);
         let drive_filter = mk(panel, "COMBOBOX", "", WS_TABSTOP | WS_GROUP | CBS_DROPDOWNLIST as u32 | WS_VSCROLL, 0, ID_DRIVE_FILTER);
         let list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_LIST);
         let details = mk(panel, "EDIT", "", WS_TABSTOP | WS_GROUP | (ES_MULTILINE | ES_READONLY) as u32 | WS_VSCROLL, 0, ID_DETAILS);
@@ -857,9 +846,9 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             drives: Vec::new(),
             // Built for the "on" list first, then set to the setting.
             gpu_listed: true,
-            mem_graph: true,
             drive_choices: Vec::new(),
             drive_picker: false,
+            list_shown: true,
             sug_actions: Vec::new(),
             mem_rows: Vec::new(),
             cpu_rows: Vec::new(),
@@ -1101,11 +1090,6 @@ impl Ui {
     /// Puts every control in step with the settings. A number box being
     /// typed in is left alone.
     pub fn sync(&mut self, c: &Settings, monitor_count: usize, volumes: &[Volume]) {
-        if self.mem_graph != c.mem_graph {
-            self.mem_graph = c.mem_graph;
-            self.layout();
-            self.invalidate();
-        }
         self.set_mode(c.display_mode);
         // SAFETY: our controls.
         unsafe {
@@ -1273,6 +1257,19 @@ impl Ui {
         }
     }
 
+    /// Shows or hides the list of alerts, as the chosen tab needs.
+    pub fn sync_tab(&mut self) {
+        let list = activitypage::has_list(self.tab());
+        if list != self.list_shown {
+            self.list_shown = list;
+            self.show_controls();
+            self.layout();
+            // The controls moved over each other: draw them all afresh.
+            // SAFETY: our window.
+            unsafe { RedrawWindow(self.panel, std::ptr::null(), std::ptr::null_mut(), RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN) };
+        }
+    }
+
     /// Back to "All drives".
     pub fn clear_drive(&self) {
         // SAFETY: our combo box.
@@ -1344,6 +1341,7 @@ impl Ui {
                 }
                 s
             }
+            None if sug.is_some() => sug.map(|g| g.text.replace("\r\n", "\n").replace('\n', "\r\n")).unwrap_or_default(),
             None if empty => "No alerts here yet. Alerts you get show up in the list.".to_string(),
             None => "Pick an alert to see its details.".to_string(),
         };

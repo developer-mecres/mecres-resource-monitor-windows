@@ -336,7 +336,6 @@ pub(super) unsafe extern "system" fn panel_proc(hwnd: HWND, msg: u32, wp: WPARAM
             let p = POINT { x: (lp & 0xFFFF) as i16 as i32, y: ((lp >> 16) & 0xFFFF) as i16 as i32 };
             match hit(hwnd, p) {
                 Some(Hit::Page(page)) => crate::win::ui_event(crate::win::UiEvent::Nav(page)),
-                Some(Hit::Graph) => crate::win::ui_event(crate::win::UiEvent::ToggleGraph),
                 Some(Hit::Elevate) => crate::win::ui_event(crate::win::UiEvent::Elevate),
                 None => {}
             }

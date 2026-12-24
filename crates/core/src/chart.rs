@@ -3,6 +3,7 @@
 //! - Disk: starts at zero and stacks up what each app took from the drive.
 //! - Memory: starts at zero and stacks up what each app added.
 //! - CPU: stacks what each app uses, as a share of the whole processor.
+//! - Network: starts at zero and stacks up what each app moved, both ways.
 //!
 //! This module turns the history (`usage`) into layers, axis marks and
 //! texts; the app only draws them.
@@ -12,7 +13,7 @@ use std::collections::HashMap;
 use crate::activity::Entry;
 use crate::alerts::AlertKind;
 use crate::format;
-use crate::usage::{Bucket, History, COARSE_SECS, GAP_SECS, MEM_APPS, PAGE_FILE};
+use crate::usage::{Bucket, History, NetUse, COARSE_SECS, GAP_SECS, MEM_APPS, PAGE_FILE};
 
 const GB: f64 = 1024.0 * 1024.0 * 1024.0;
 /// Layers with a name of their own; the others are "Everything else".
@@ -22,6 +23,9 @@ pub const REST: usize = NAMED;
 /// The colour kept for the page file.
 const PAGE_FILE_COLOR: usize = 0;
 const REST_NAME: &str = "Everything else";
+/// The only layer of the network graph when no app could be measured.
+const TOGETHER_NAME: &str = "All apps together";
+const MB: f64 = 1024.0 * 1024.0;
 /// A layer thinner than this share of the graph isn't worth a name.
 const MIN_SHARE: f64 = 0.02;
 
@@ -31,16 +35,18 @@ pub enum Metric {
     Disk,
     Memory,
     Cpu,
+    Network,
 }
 
 impl Metric {
-    pub const ALL: [Metric; 3] = [Metric::Disk, Metric::Memory, Metric::Cpu];
+    pub const ALL: [Metric; 4] = [Metric::Disk, Metric::Memory, Metric::Cpu, Metric::Network];
 
     pub fn label(self) -> &'static str {
         match self {
             Metric::Disk => "Disk",
             Metric::Memory => "Memory",
             Metric::Cpu => "CPU",
+            Metric::Network => "Network",
         }
     }
 
@@ -50,6 +56,7 @@ impl Metric {
             Metric::Disk => "storage",
             Metric::Memory => "memory",
             Metric::Cpu => "cpu",
+            Metric::Network => "network",
         }
     }
 
@@ -136,7 +143,8 @@ pub struct Chart {
     pub layers: Vec<Layer>,
     /// Axis marks, from zero to the top of the graph.
     pub ticks: Vec<f64>,
-    /// Free space, memory in use or CPU, at the first and the last time.
+    /// Free space, memory in use or CPU, at the first and the last time; on
+    /// Network, all that was downloaded and all that was uploaded.
     pub first: f64,
     pub last: f64,
     /// Bytes other apps gave back, which the layers don't show.
@@ -193,6 +201,15 @@ fn ticks(max: f64) -> Vec<f64> {
             _ => [1.0, 2.0, 5.0][(i - 1) % 3] * 10f64.powi((i as i32 - 1) / 3) * GB,
         };
     }
+    let n = (max / step).ceil().max(1.0) as usize;
+    (0..=n).map(|i| i as f64 * step).collect()
+}
+
+/// The same for the network, which often moves far less than a GB: 1, 2, 5,
+/// 10 ... 200 MB.
+fn net_ticks(max: f64) -> Vec<f64> {
+    let steps = [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0].map(|s| s * MB);
+    let Some(step) = steps.into_iter().find(|s| max <= s * 4.0) else { return ticks(max) };
     let n = (max / step).ceil().max(1.0) as usize;
     (0..=n).map(|i| i as f64 * step).collect()
 }
@@ -307,6 +324,24 @@ fn cpu_layers(points: &[(&Bucket, f64)]) -> (Stack, Vec<f64>, f64) {
     (stack, rest, 0.0)
 }
 
+/// Data moved since the first point, adding up.
+fn network_layers(points: &[(&Bucket, f64)]) -> (Stack, Vec<f64>, f64) {
+    let n = points.len();
+    let (mut stack, mut rest) = (Stack::new(), vec![0.0; n]);
+    for i in 1..n {
+        rest[i] = rest[i - 1];
+        stack.values_mut().for_each(|v| v[i] = v[i - 1]);
+        let Some(net) = &points[i].0.net else { continue };
+        let mut named = 0.0;
+        for (app, bytes) in &net.apps {
+            *at(&mut stack, *app, i, n) += *bytes as f64;
+            named += *bytes as f64;
+        }
+        rest[i] += (net.down as f64 + net.up as f64 - named).max(0.0);
+    }
+    (stack, rest, 0.0)
+}
+
 /// The graph for one tab. None until two moments were measured.
 pub fn chart(h: &History, colors: &mut Colors, metric: Metric, range: Range, drive: &str, now: u64) -> Option<Chart> {
     let (all, step) = buckets(h, range, now);
@@ -314,6 +349,7 @@ pub fn chart(h: &History, colors: &mut Colors, metric: Metric, range: Range, dri
         Metric::Disk => free_of(b, drive),
         Metric::Memory => Some(b.mem as f64),
         Metric::Cpu => Some(b.cpu),
+        Metric::Network => b.net.as_ref().map(|_| 0.0),
     };
     let mut points: Vec<(&Bucket, f64)> = all.iter().filter_map(|b| Some((b, value(b)?))).collect();
     // A 15-minute bucket has its fullest minute: end with memory as it is now.
@@ -330,7 +366,10 @@ pub fn chart(h: &History, colors: &mut Colors, metric: Metric, range: Range, dri
         Metric::Disk => disk_layers(&points, drive),
         Metric::Memory => memory_layers(&points),
         Metric::Cpu => cpu_layers(&points),
+        Metric::Network => network_layers(&points),
     };
+    let nobody = metric == Metric::Network && stack.is_empty();
+    let moved = |f: fn(&NetUse) -> u64| points[1..].iter().filter_map(|p| p.0.net.as_ref()).map(|n| f(n) as f64).sum::<f64>();
 
     let tallest = (0..n).map(|i| rest[i] + stack.values().map(|v| v[i]).sum::<f64>()).fold(0.0, f64::max);
     let peak = |v: &[f64]| v.iter().copied().fold(0.0, f64::max);
@@ -347,7 +386,7 @@ pub fn chart(h: &History, colors: &mut Colors, metric: Metric, range: Range, dri
         rest.iter_mut().zip(v).for_each(|(r, x)| *r += x);
     }
     if peak(&rest) > tallest * MIN_SHARE {
-        layers.push(Layer { name: REST_NAME.into(), color: REST, values: rest });
+        layers.push(Layer { name: if nobody { TOGETHER_NAME } else { REST_NAME }.into(), color: REST, values: rest });
     }
 
     Some(Chart {
@@ -357,9 +396,13 @@ pub fn chart(h: &History, colors: &mut Colors, metric: Metric, range: Range, dri
         times: points.iter().map(|p| p.0.at).collect(),
         breaks: (1..n).filter(|i| points[*i].0.at - points[i - 1].0.at > step * 2).collect(),
         layers,
-        ticks: if metric == Metric::Cpu { vec![0.0, 25.0, 50.0, 75.0, 100.0] } else { ticks(tallest) },
-        first: points[0].1,
-        last: points[n - 1].1,
+        ticks: match metric {
+            Metric::Cpu => vec![0.0, 25.0, 50.0, 75.0, 100.0],
+            Metric::Network => net_ticks(tallest),
+            _ => ticks(tallest),
+        },
+        first: if metric == Metric::Network { moved(|n| n.down) } else { points[0].1 },
+        last: if metric == Metric::Network { moved(|n| n.up) } else { points[n - 1].1 },
         freed,
         drive: if metric == Metric::Disk { drive.to_string() } else { String::new() },
         marks: Vec::new(),
@@ -404,6 +447,9 @@ impl Chart {
         if self.metric == Metric::Cpu {
             return format!("{v:.0}%");
         }
+        if self.metric == Metric::Network && self.top() < GB {
+            return format!("{:.0} MB", v / MB);
+        }
         let gb = v / GB;
         if gb.fract() == 0.0 {
             format!("{gb:.0} GB")
@@ -433,6 +479,10 @@ impl Chart {
                 change(self.last - self.first, "Memory use grew", "Memory use fell", "Memory use hardly changed"),
                 format!("Since {since}. {} in use then, {} of {} now", size(self.first), size(self.last), format::bytes(total)),
             ),
+            Metric::Network => (
+                if self.first + self.last < 1.0 { "No network use".into() } else { format!("{} moved over the network", size(self.first + self.last)) },
+                format!("Since {since}. {} downloaded, {} uploaded", size(self.first), size(self.last)),
+            ),
             Metric::Cpu => {
                 let sum = |i: usize| self.layers.iter().map(|l| l.values[i]).sum::<f64>();
                 let i = (0..self.times.len()).max_by(|a, b| sum(*a).total_cmp(&sum(*b)).then(b.cmp(a))).unwrap_or(0);
@@ -451,6 +501,7 @@ impl Chart {
             Metric::Disk => "What took the space",
             Metric::Memory => "What added to it",
             Metric::Cpu => "Highest use",
+            Metric::Network => "Who used it",
         }
     }
 
@@ -463,6 +514,7 @@ impl Chart {
             .iter()
             .map(|l| match self.metric {
                 Metric::Cpu => (l, l.peak(), format::percent(l.peak())),
+                Metric::Network => (l, l.end(), size(l.end())),
                 // It took a lot and gave most of it back: the peak is what
                 // the graph shows.
                 _ if l.end() < l.peak() * 0.5 => (l, l.end(), format!("peak {}", size(l.peak()))),
@@ -645,6 +697,59 @@ mod tests {
         let rows = c.legend();
         assert_eq!((rows[0].name.as_str(), rows[0].value.as_str()), ("java.exe", "80%"));
         assert_eq!(rows[1].name, REST_NAME);
+    }
+
+    #[test]
+    fn network_stacks_up_who_moved_the_data() {
+        let mut pc = Pc::new();
+        pc.step();
+        for (chrome, down) in [(2 * G, 3 * G), (0, 0), (G, G)] {
+            pc.procs[2].net = chrome;
+            pc.h.net(down as f64 / 60.0, G as f64 / 60.0);
+            pc.step();
+        }
+        for r in Range::ALL {
+            let c = pc.chart(Metric::Network, r);
+            assert!(c.layers.iter().all(|l| l.values[0] == 0.0 && l.values.windows(2).all(|w| w[0] <= w[1])), "it only grows");
+            assert_eq!((end(&c, "chrome.exe"), end(&c, REST_NAME)), (3.0, 4.0));
+            let (title, sub) = c.title(0, |_| "9:00 AM".into());
+            assert_eq!(title, "7.0 GB moved over the network");
+            assert_eq!(sub, "Since 9:00 AM. 4.0 GB downloaded, 3.0 GB uploaded");
+            let rows = c.legend();
+            assert_eq!((rows.len(), rows[0].name.as_str(), rows[0].value.as_str()), (2, "chrome.exe", "3.0 GB"));
+        }
+    }
+
+    #[test]
+    fn network_without_the_apps_or_without_any_use() {
+        let mut pc = Pc::new();
+        pc.step();
+        let c = pc.chart(Metric::Network, Range::Hour);
+        assert!(c.layers.is_empty() && c.legend().is_empty());
+        assert_eq!(c.title(0, |_| String::new()).0, "No network use");
+        assert_eq!((c.tick_label(0.0), c.tick_label(c.top())), ("0 MB".into(), "1 MB".into()));
+        pc.h.net(3.0 * MB / 60.0, 0.0);
+        pc.step();
+        let c = pc.chart(Metric::Network, Range::Hour);
+        assert_eq!(c.legend(), [LegendRow { color: Some(REST), name: TOGETHER_NAME.into(), value: "3 MB".into() }]);
+        let top = |m: f64| net_ticks(m * MB).last().unwrap() / MB;
+        assert_eq!([0.0, 3.0, 9.0, 70.0, 700.0, 900.0].map(top), [1.0, 3.0, 10.0, 80.0, 800.0, 1024.0]);
+    }
+
+    /// Buckets from before the network was recorded aren't zero use.
+    #[test]
+    fn older_buckets_are_left_out_of_the_network_graph() {
+        let mut pc = Pc::new();
+        pc.step();
+        let text = pc.h.save();
+        let text = text.replace(",\"net\":{\"down\":0,\"up\":0,\"apps\":[]}", "");
+        pc.h = History::load(&text, pc.at).unwrap();
+        assert!(chart(&pc.h, &mut Colors::default(), Metric::Network, Range::Hour, "", pc.at).is_none());
+        let from = pc.at;
+        pc.step();
+        pc.step();
+        assert_eq!(pc.chart(Metric::Network, Range::Hour).from, from);
+        assert!(pc.chart(Metric::Cpu, Range::Hour).from < from);
     }
 
     #[test]

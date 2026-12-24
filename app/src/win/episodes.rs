@@ -88,6 +88,7 @@ impl App {
         let choices = activity::drive_choices(&vols, &self.entries);
         let Some(ui) = self.act.as_mut() else { return };
         ui.set_drive_choices(choices);
+        ui.sync_tab();
         let keep = select.or_else(|| ui.selected_index().and_then(|i| self.act_ids.get(i).copied()));
         let drive = ui.drive_key();
         let shown = activity::filter_drive(&self.entries, ui.tab().filter(), drive.as_deref());
@@ -96,7 +97,10 @@ impl App {
         let idx = keep.and_then(|id| self.act_ids.iter().position(|x| *x == id)).or((!shown.is_empty()).then_some(0));
         ui.fill(&shown, idx);
         let entry = idx.and_then(|i| shown.get(i).copied());
-        let sug = entry.map(|e| activity::suggestion(e, self.elevated, REPO));
+        let sug = match entry {
+            Some(e) => Some(activity::suggestion(e, self.elevated, REPO)),
+            None => (ui.tab() == chart::Metric::Network).then(|| activity::network_help(self.elevated)),
+        };
         ui.show_details(entry, shown.is_empty(), sug.as_ref());
         self.refresh_chart();
     }
@@ -105,6 +109,7 @@ impl App {
     /// the graphs have something new to show.
     pub(super) fn record_usage(&mut self, snap: &Snapshot) -> bool {
         self.usage.cpu(snap.cpu_percent);
+        self.usage.net(snap.net_down_bps, snap.net_up_bps);
         if !self.usage.due(snap.at) {
             return false;
         }
@@ -112,7 +117,13 @@ impl App {
         let size = |id: &str| page_files.iter().filter(|p| p.0.eq_ignore_ascii_case(id)).map(|p| p.1).sum();
         let drives: Vec<usage::DriveNow> =
             snap.volumes.iter().map(|v| usage::DriveNow { id: v.id.clone(), free: v.free, page_file: size(&v.id) }).collect();
-        let new = self.usage.record(snap.at, snap.mem_used, tasks::cores(), &drives, &self.io.usage());
+        let mut procs = self.io.usage();
+        // Windows lets only administrators measure this.
+        if self.elevated {
+            let moved = self.net_moved.read();
+            procs.iter_mut().for_each(|p| p.net = moved.get(&p.pid).copied().unwrap_or(0));
+        }
+        let new = self.usage.record(snap.at, snap.mem_used, tasks::cores(), &drives, &procs);
         if snap.at.abs_diff(self.usage_saved) >= USAGE_SAVE_SECS {
             self.usage_saved = snap.at;
             self.save_usage();
@@ -141,6 +152,7 @@ impl App {
             mem_total: self.last.as_ref().map_or(0, |s| s.mem_total),
             cpu_limit: self.cfg.cpu_alert.then_some(self.cfg.cpu_limit),
             picked: ui.selected_index().and_then(|i| self.act_ids.get(i).copied()),
+            no_list: !activitypage::has_list(tab),
         });
         ui.invalidate();
     }

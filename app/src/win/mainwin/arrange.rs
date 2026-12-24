@@ -19,7 +19,7 @@ impl Ui {
             }
             let mut all = vec![self.nav, self.drive_filter, self.details, self.show_all, self.folder_up];
             all.extend(self.sug);
-            all.extend(self.ranges);
+            all.extend(&self.ranges);
             all.extend(self.kill_btns);
             all.extend(self.row_lists().iter().map(|(h, _)| *h));
             for h in all {
@@ -62,7 +62,7 @@ impl Ui {
         let disks = p == P_DISKS;
         let mut v = vec![
             (self.drive_filter, act && self.drive_picker),
-            (self.list, act),
+            (self.list, act && self.list_shown),
             (self.details, act),
             (self.sug[0], act && !self.sug_actions.is_empty()),
             (self.sug[1], act && self.sug_actions.len() > 1),
@@ -159,7 +159,7 @@ impl Ui {
             };
             let aw = pr.right - s(56);
             if self.page == P_ACTIVITY {
-                let g = activitypage::geo(pr.right, pr.bottom, d, self.sug_actions.len());
+                let g = activitypage::geo(pr.right, pr.bottom, d, self.sug_actions.len(), self.list_shown);
                 let all = self.tabs.iter().chain(&self.ranges).chain(&self.sug);
                 for (h, r) in all.zip(g.tabs.into_iter().chain(g.ranges).chain(g.buttons)) {
                     mv(*h, r);
@@ -168,17 +168,15 @@ impl Ui {
                 mv(self.list, g.list);
                 mv(self.details, g.details);
             }
-            // Memory and CPU: the number card and graph on the left, the
-            // process list on the right using the whole height.
+            // Memory, CPU and Network: the number card on top, the list under
+            // it and its buttons at the bottom.
             if matches!(self.page, P_MEMORY | P_CPU | P_NETWORK) {
-                let (list, b) = if self.page == P_NETWORK {
-                    let g = net_geo(pr.right, pr.bottom, d);
-                    (self.net_list, (g.list, g.buttons))
-                } else {
-                    let g = proc_geo(pr.right, pr.bottom, d, self.page == P_CPU || self.mem_graph);
-                    (if self.page == P_MEMORY { self.mem_list } else { self.cpu_list }, (g.list, g.buttons))
+                let ListGeo { list: area, buttons: b, .. } = list_geo(pr.right, pr.bottom, d, self.page);
+                let list = match self.page {
+                    P_MEMORY => self.mem_list,
+                    P_CPU => self.cpu_list,
+                    _ => self.net_list,
                 };
-                let (area, b) = b;
                 mv(list, area);
                 // Narrow lists: the three buttons shrink together.
                 let mut widths = [s(96), s(148), s(214)];

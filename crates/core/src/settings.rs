@@ -118,8 +118,6 @@ pub struct Settings {
     pub cpu_show_all: bool,
     /// Warn before End task / Kill process ("Don't show this again" turns it off).
     pub kill_warning: bool,
-    /// Memory screen: the graph card is shown (its X hides it).
-    pub mem_graph: bool,
 }
 
 impl Default for Settings {
@@ -165,7 +163,6 @@ impl Default for Settings {
             show_temp: false,
             cpu_show_all: false,
             kill_warning: true,
-            mem_graph: true,
         }
     }
 }
@@ -471,9 +468,9 @@ mod tests {
     fn new_switches_default_off_and_old_files_get_them() {
         let d = Settings::default();
         assert!(!d.show_gpu && !d.show_temp && !d.cpu_show_all);
-        assert!(d.kill_warning && d.mem_graph);
-        let old = Settings::from_json(r#"{"schema_version":3,"display_chosen":true,"refresh_secs":5}"#);
-        assert!(!old.show_gpu && !old.show_temp && old.kill_warning && old.mem_graph);
+        assert!(d.kill_warning);
+        let old = Settings::from_json(r#"{"schema_version":3,"display_chosen":true,"refresh_secs":5,"mem_graph":false}"#); // The memory graph is gone; its switch does no harm.
+        assert!(!old.show_gpu && !old.show_temp && old.kill_warning);
         assert_eq!(old.schema_version, SCHEMA_VERSION);
         // Version 3 already saw the welcome window: not asked again.
         assert!(old.display_chosen);
