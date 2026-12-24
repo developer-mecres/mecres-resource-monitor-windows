@@ -469,6 +469,9 @@ fn task_dialog_ex(main: &str, body: &str, buttons: &[(i32, &str)], default: i32,
         c.cButtons = btns.len() as u32;
         c.pButtons = btns.as_ptr();
         c.nDefaultButton = default;
+        if owner.is_null() {
+            c.pfCallback = Some(task_dialog_icon);
+        }
         // Looked up at run time, not linked: the function only exists in the
         // modern controls library, and linking it would stop the app from
         // starting at all if that library weren't loaded.
@@ -490,6 +493,17 @@ fn task_dialog_ex(main: &str, body: &str, buttons: &[(i32, &str)], default: i32,
         }
         Some((picked, checked != 0))
     }
+}
+
+/// Puts the Mecres icon on a dialog that has no window behind it; its title
+/// bar and taskbar button would otherwise show the generic one.
+unsafe extern "system" fn task_dialog_icon(hwnd: HWND, msg: i32, _: WPARAM, _: LPARAM, _: isize) -> i32 {
+    if msg == windows_sys::Win32::UI::Controls::TDN_CREATED {
+        let (big, small) = util::class_icons();
+        SendMessageW(hwnd, WM_SETICON, ICON_BIG as WPARAM, big as LPARAM);
+        SendMessageW(hwnd, WM_SETICON, ICON_SMALL as WPARAM, small as LPARAM);
+    }
+    0 // S_OK: carry on as usual.
 }
 
 /// The one-time EU/UK question, with "Share data" as the default button
@@ -594,12 +608,16 @@ impl App {
         let list_changed = snap.volumes.iter().map(|v| &v.id).ne(self.all_volumes.iter().map(|v| &v.id));
         self.all_volumes = snap.volumes.clone();
         snap.volumes.retain(|v| self.cfg.monitors_volume(&v.id));
-        self.start_watchers(&snap);
+        // Spikes, folder watching and the graphs are for real disks only: a
+        // cloud drive's letter repeats what happens on C:.
+        let mut disks = snap.clone();
+        disks.volumes.retain(|v| sampler::has_disk(&v.id));
+        self.start_watchers(&disks);
         if list_changed {
             self.sync_main();
         }
 
-        let new_minute = self.record_usage(&snap);
+        let new_minute = self.record_usage(&disks);
         let mut fired = self.alerts.evaluate(&snap, &self.cfg);
         if self.cfg.storage_spike {
             // Write totals, to name the app that most likely caused a spike.
@@ -608,7 +626,7 @@ impl App {
             self.spikes.record_writes(snap.at, io, &self.cfg);
             self.spikes.record_swap(snap.at, iowrites::page_files(), &self.cfg);
         }
-        let spikes = self.spikes.check(&snap, &self.cfg);
+        let spikes = self.spikes.check(&disks, &self.cfg);
         let mut infos = Vec::new();
         for (a, i) in spikes {
             // It goes on from an alert already in the list: no new one.
@@ -2653,6 +2671,28 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 return 0;
             }
             DefWindowProcW(hwnd, msg, wp, lp)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_dialog_gets_its_icons_when_it_is_created() {
+        // SAFETY: a hidden window of our own, on this thread, destroyed below.
+        unsafe {
+            let class = w("STATIC");
+            let hwnd = CreateWindowExW(0, class.as_ptr(), std::ptr::null(), WS_POPUP, 0, 0, 10, 10,
+                std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null());
+            assert!(!hwnd.is_null());
+            let icon = |which: u32| SendMessageW(hwnd, WM_GETICON, which as WPARAM, 0);
+            task_dialog_icon(hwnd, windows_sys::Win32::UI::Controls::TDN_TIMER, 0, 0, 0);
+            assert_eq!((icon(ICON_BIG), icon(ICON_SMALL)), (0, 0));
+            assert_eq!(task_dialog_icon(hwnd, windows_sys::Win32::UI::Controls::TDN_CREATED, 0, 0, 0), 0);
+            assert!(icon(ICON_BIG) != 0 && icon(ICON_SMALL) != 0);
+            DestroyWindow(hwnd);
         }
     }
 }
