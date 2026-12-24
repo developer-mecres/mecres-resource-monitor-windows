@@ -73,10 +73,9 @@ impl Dsn {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Origin {
     Production,
-    /// One of Mecres' own devices, marked with `INTERNAL_VAR`.
+    /// One of Mecres' own devices, marked with `INTERNAL_VAR`, or any copy
+    /// that isn't a release.
     Internal,
-    /// A copy not built by the release workflow.
-    Development,
     /// Sent by a test.
     Test,
 }
@@ -90,7 +89,7 @@ impl Origin {
         match mark.map(str::trim) {
             Some(m) if !m.is_empty() && m != "0" => Origin::Internal,
             _ if release_build => Origin::Production,
-            _ => Origin::Development,
+            _ => Origin::Internal,
         }
     }
 
@@ -99,7 +98,6 @@ impl Origin {
         match self {
             Origin::Production => "production",
             Origin::Internal => "internal",
-            Origin::Development => "development",
             Origin::Test => "test",
         }
     }
@@ -658,16 +656,17 @@ mod tests {
         assert_eq!(Origin::of(true, None), Origin::Production);
         assert_eq!(Origin::of(true, Some("0")), Origin::Production);
         assert_eq!(Origin::of(true, Some(" ")), Origin::Production);
-        assert_eq!(Origin::of(false, None), Origin::Development);
+        assert_eq!(Origin::of(false, None), Origin::Internal, "a local build, on any PC");
+        assert_eq!(Origin::of(false, Some("0")), Origin::Internal, "a local build can't be marked as a real user");
         assert_eq!(Origin::of(false, Some("1")), Origin::Internal);
         assert_eq!(Origin::of(true, Some("1")), Origin::Internal);
-        assert_eq!([Origin::Production, Origin::Internal, Origin::Development, Origin::Test].map(Origin::is_real_user), [true, false, false, false]);
+        assert_eq!([Origin::Production, Origin::Internal, Origin::Test].map(Origin::is_real_user), [true, false, false]);
     }
 
     /// Our own devices and tests are named as such in all three formats.
     #[test]
     fn everything_sent_says_where_it_comes_from() {
-        for o in [Origin::Production, Origin::Internal, Origin::Development, Origin::Test] {
+        for o in [Origin::Production, Origin::Internal, Origin::Test] {
             let last = |s: &str| serde_json::from_str::<J>(s.lines().last().unwrap()).unwrap();
             assert_eq!(last(&sentry_envelope(&report(), "0", 0, "p", o))["environment"], o.name());
             let line = clean_log("info", "app opened", 1).unwrap();

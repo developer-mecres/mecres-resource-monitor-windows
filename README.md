@@ -239,8 +239,8 @@ The keys are not in the code. Add these secrets to the repo (Settings >
 Secrets and variables > Actions) and the release build picks them up:
 `SENTRY_DSN`, `POSTHOG_KEY`, and `POSTHOG_HOST` only for an EU PostHog
 project (`https://eu.i.posthog.com`). A build without them sends nothing.
-To try it on your own PC, set `MECRES_SENTRY_DSN` and `MECRES_POSTHOG_KEY`
-in the terminal before `cargo build --release`.
+A local build takes them from a file in the home folder and is marked
+`internal` (docs/TELEMETRY.md, Local builds).
 
 ## Not built yet
 

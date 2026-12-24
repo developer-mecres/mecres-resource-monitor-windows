@@ -35,14 +35,15 @@ pub const VERSION: &str = match RELEASE {
 /// Sending gives up by itself after about a minute for each file or batch.
 const STUCK_SECS: u64 = 300;
 
-/// Read at build time from the release workflow's secrets. Missing or empty
-/// means nothing is ever sent and no thread is started.
+/// Read at build time: the release workflow's secrets, or for a local build
+/// the file in the home folder (build_keys.rs). Missing or empty means nothing
+/// is ever sent and no thread is started.
 fn keys() -> &'static Keys {
     static K: OnceLock<Keys> = OnceLock::new();
     K.get_or_init(|| Keys::from_build(option_env!("MECRES_SENTRY_DSN"), option_env!("MECRES_POSTHOG_KEY"), option_env!("MECRES_POSTHOG_HOST")))
 }
 
-/// Real user, one of our own devices, or a copy built on someone's PC.
+/// A real user, or us: our own devices and every copy that isn't a release.
 pub fn origin() -> Origin {
     static O: OnceLock<Origin> = OnceLock::new();
     *O.get_or_init(|| Origin::of(RELEASE.is_some_and(|v| !v.is_empty()) && !cfg!(debug_assertions), std::env::var(wire::INTERNAL_VAR).ok().as_deref()))

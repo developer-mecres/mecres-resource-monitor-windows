@@ -5,6 +5,29 @@
 // link.exe takes .res files directly.
 use std::path::Path;
 
+mod build_keys;
+
+/// Gives a local build the keys from the file in the home folder. Says so
+/// when a local build has none: it would then report nothing, silently.
+fn local_keys() {
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=build_keys.rs");
+    let env = |n: &str| std::env::var(n).ok();
+    let set = |n: &str| env(n).is_some_and(|v| !v.trim().is_empty());
+    let file = env("USERPROFILE").or_else(|| env("HOME")).map(|h| Path::new(&h).join(build_keys::FILE));
+    let text = file.as_ref().and_then(|f| std::fs::read_to_string(f).ok());
+    if let Some(f) = file.filter(|_| text.is_some()) {
+        println!("cargo:rerun-if-changed={}", f.display());
+    }
+    let keys = build_keys::from_file(env, text.as_deref());
+    for (name, value) in &keys {
+        println!("cargo:rustc-env={name}={value}");
+    }
+    if keys.is_empty() && !set("CI") && !set(build_keys::VERSION) && !set("MECRES_SENTRY_DSN") {
+        println!("cargo:warning=No Sentry or PostHog keys: this build reports nothing. See docs/TELEMETRY.md, Local builds.");
+    }
+}
+
 fn main() {
     println!("cargo:rerun-if-changed=app.manifest");
     println!("cargo:rerun-if-changed=mecres.ico");
@@ -26,6 +49,7 @@ fn main() {
     for k in ["MECRES_SENTRY_DSN", "MECRES_POSTHOG_KEY", "MECRES_POSTHOG_HOST"] {
         println!("cargo:rerun-if-env-changed={k}");
     }
+    local_keys();
 }
 
 const RT_ICON: u16 = 3;

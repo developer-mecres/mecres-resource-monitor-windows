@@ -33,8 +33,7 @@ PostHog's `environment` and `$internal_or_test_user`:
 | Name | What |
 |---|---|
 | `production` | A released copy on someone's computer |
-| `internal` | One of our own devices, marked as below |
-| `development` | A copy not built by the release workflow (or the Store build) |
+| `internal` | One of our own devices, marked as below, and every copy that isn't a release (or the Store build) |
 | `test` | Sent by a test |
 
 Mark a Windows PC: set the user environment variable `MECRES_INTERNAL` to `1`
@@ -147,5 +146,21 @@ without them sends nothing.
 | `SENTRY_DSN` | Client key (DSN) of a Sentry project, e.g. `mecres-llc/resource-monitor-windows` |
 | `POSTHOG_KEY` | PostHog project API key (starts `phc_`) |
 | `POSTHOG_HOST` | Optional, default `https://us.i.posthog.com` (use `https://eu.i.posthog.com` for an EU project) |
+
+### Local builds
+
+A build on your own PC reports too, always as `internal`. It takes the keys
+from `%USERPROFILE%\.mecres\resource-monitor-windows.env`, outside the
+repository so they can't be committed:
+
+```
+SENTRY_DSN=https://...
+POSTHOG_KEY=phc_...
+POSTHOG_HOST=https://eu.i.posthog.com
+```
+
+A release never reads this file, and keys in the environment go before it.
+Without either, the build warns and reports nothing. After making the file for
+the first time, run `cargo clean -p mecres-resource-monitor` once.
 
 In PostHog, also turn on "Discard client IP data" in the project settings.
