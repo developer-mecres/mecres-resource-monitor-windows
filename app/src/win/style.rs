@@ -1,11 +1,14 @@
 //! The mockup's look, in one place: colours, fonts and the drawing helpers
 //! that every painted screen uses (cards, graphs, bars, text).
 
-use windows_sys::Win32::Foundation::{LPARAM, LRESULT, POINT, RECT};
+use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::Controls::{CDDS_PREPAINT, CDIS_DISABLED, CDIS_FOCUS, CDIS_HOT, CDIS_SELECTED, CDRF_SKIPDEFAULT, NMCUSTOMDRAW, NMHDR, NM_CUSTOMDRAW};
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
-use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindowTextW, SendMessageW, UISF_HIDEFOCUS, WM_GETFONT, WM_QUERYUISTATE};
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    AdjustWindowRectEx, GetWindowLongPtrW, GetWindowTextW, SendMessageW, SetWindowLongPtrW, SetWindowPos, SystemParametersInfoW, GWLP_USERDATA,
+    SPI_GETWORKAREA, SWP_NOZORDER, UISF_HIDEFOCUS, WM_GETFONT, WM_QUERYUISTATE, WS_CAPTION, WS_EX_DLGMODALFRAME, WS_SYSMENU,
+};
 
 use super::util::w;
 
@@ -543,6 +546,52 @@ pub fn round_corners(hwnd: windows_sys::Win32::Foundation::HWND, radius: i32, dw
     true
 }
 
+// ---- Forms ----
+
+/// The scale for a form of `size` (at 100%) in `room` pixels: the screen's
+/// own, or less when the form wouldn't fit. Its buttons are at the bottom,
+/// so a form taller than the screen would hide them.
+fn fit_dpi(dpi: i32, size: (i32, i32), room: (i32, i32)) -> i32 {
+    dpi.min(room.0 * 96 / size.0).min(room.1 * 96 / size.1).max(48)
+}
+
+/// The main screen's work area.
+pub fn work_area() -> RECT {
+    let mut wa = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+    // SAFETY: an out-struct of the documented type.
+    unsafe { SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut wa as *mut _ as *mut _, 0) };
+    wa
+}
+
+/// Sizes a form to `size` (its inside, at 100%), all of it on the screen,
+/// and centres it. Returns its scale, which `form_dpi` gives back later.
+///
+/// # Safety
+/// `hwnd` is a window of ours that doesn't use GWLP_USERDATA.
+pub unsafe fn place_form(hwnd: HWND, size: (i32, i32)) -> i32 {
+    let mut edge = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+    AdjustWindowRectEx(&mut edge, WS_CAPTION | WS_SYSMENU, 0, WS_EX_DLGMODALFRAME);
+    let (ew, eh) = (edge.right - edge.left, edge.bottom - edge.top);
+    let wa = work_area();
+    let (sw, sh) = (wa.right - wa.left, wa.bottom - wa.top);
+    let d = fit_dpi(GetDpiForWindow(hwnd).max(96) as i32, size, (sw - ew, sh - eh));
+    SetWindowLongPtrW(hwnd, GWLP_USERDATA, d as isize);
+    let (w, h) = (size.0 * d / 96 + ew, size.1 * d / 96 + eh);
+    SetWindowPos(hwnd, std::ptr::null_mut(), wa.left + (sw - w) / 2, wa.top + (sh - h) / 2, w, h, SWP_NOZORDER);
+    d
+}
+
+/// The scale `place_form` gave this form.
+///
+/// # Safety
+/// `hwnd` is a window of ours.
+pub unsafe fn form_dpi(hwnd: HWND) -> i32 {
+    match GetWindowLongPtrW(hwnd, GWLP_USERDATA) as i32 {
+        0 => GetDpiForWindow(hwnd).max(96) as i32, // Not placed yet.
+        d => d,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -561,5 +610,21 @@ mod tests {
             c.end(dc);
             DeleteDC(dc);
         }
+    }
+
+    /// The forms' own sizes on common screens: all of it fits, so Send does.
+    #[test]
+    fn a_form_never_grows_past_the_screen() {
+        for size in [(520, 500), (600, 540)] {
+            for (w, h) in [(1366, 768), (1280, 720), (1920, 1080), (2560, 1440)] {
+                for dpi in [96, 120, 144, 192, 240] {
+                    let room = (w - 20, h - 48 * dpi / 96 - 40 * dpi / 96);
+                    let d = fit_dpi(dpi, size, room);
+                    assert!(d <= dpi && size.0 * d / 96 <= room.0 && size.1 * d / 96 <= room.1, "{size:?} {w}x{h} {dpi}");
+                    assert!(d >= 80, "still readable: {d}");
+                }
+            }
+        }
+        assert_eq!(fit_dpi(144, (520, 500), (1900, 1000)), 144, "left alone where it fits");
     }
 }

@@ -82,7 +82,7 @@ pub fn set_start_with_windows(on: bool) -> bool {
     // Quoted so a path with spaces starts the right program.
     let data = w(&format!("\"{exe}\" --autostart"));
     // SAFETY: data is a null-terminated wide string; length in bytes includes the null.
-    unsafe {
+    let err = unsafe {
         RegSetKeyValueW(
             HKEY_CURRENT_USER,
             key.as_ptr(),
@@ -90,8 +90,12 @@ pub fn set_start_with_windows(on: bool) -> bool {
             REG_SZ,
             data.as_ptr() as *const _,
             (data.len() * 2) as u32,
-        ) == 0
+        )
+    };
+    if err != 0 {
+        super::report::failed("Start with Windows couldn't be set", err as i32);
     }
+    err == 0
 }
 
 /// Region code such as "DE" from the Windows region setting. No network call.

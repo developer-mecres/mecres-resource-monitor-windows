@@ -11,7 +11,6 @@ use std::time::Duration;
 use monitor_core::support::{self as sup, Outcome};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::*;
-use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -108,15 +107,8 @@ pub fn ask(inst: HINSTANCE, owner: HWND) {
         if hwnd.is_null() {
             return;
         }
-        let d = GetDpiForWindow(hwnd).max(96) as i32;
+        let d = super::style::place_form(hwnd, (520, 500));
         let s = |v: i32| v * d / 96;
-        // The client area is 520 x 500 at 100%.
-        let mut frame = RECT { left: 0, top: 0, right: s(520), bottom: s(500) };
-        AdjustWindowRectEx(&mut frame, WS_CAPTION | WS_SYSMENU, 0, WS_EX_DLGMODALFRAME);
-        let (ww, wh) = (frame.right - frame.left, frame.bottom - frame.top);
-        let mut wa: RECT = std::mem::zeroed();
-        SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut wa as *mut _ as *mut _, 0);
-        SetWindowPos(hwnd, std::ptr::null_mut(), wa.left + (wa.right - wa.left - ww) / 2, wa.top + (wa.bottom - wa.top - wh) / 2, ww, wh, SWP_NOZORDER);
 
         let font = ui_font(d, 14, 400);
         let make = |class: &str, text: &str, style: u32, ex: u32, id: i32, x: i32, y: i32, cx: i32, cy: i32| {
@@ -334,7 +326,7 @@ unsafe fn paint(hwnd: HWND) {
     let hdc = BeginPaint(hwnd, &mut ps);
     let mut rc: RECT = std::mem::zeroed();
     GetClientRect(hwnd, &mut rc);
-    let d = GetDpiForWindow(hwnd).max(96) as i32;
+    let d = super::style::form_dpi(hwnd);
     let c = Canvas::begin(hdc, rc, d);
     let s = |v: i32| v * d / 96;
     let line = |y: i32, h: i32| RECT { left: s(24), top: s(y), right: rc.right - s(24), bottom: s(y + h) };

@@ -203,7 +203,9 @@ pub(super) unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp:
         WM_GETMINMAXINFO => {
             let mm = &mut *(lp as *mut MINMAXINFO);
             let d = GetDpiForWindow(hwnd).max(96) as i32;
-            mm.ptMinTrackSize = POINT { x: 1000 * d / 96, y: 620 * d / 96 };
+            // Never bigger than the screen, or part of the window couldn't be seen.
+            let wa = work_area();
+            mm.ptMinTrackSize = POINT { x: (1000 * d / 96).min(wa.right - wa.left), y: (620 * d / 96).min(wa.bottom - wa.top) };
             0
         }
         WM_DESTROY => {

@@ -10,7 +10,6 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::Controls::NMHDR;
-use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
@@ -94,14 +93,7 @@ pub fn ask(inst: HINSTANCE, owner: HWND, rating: Option<Rating>) {
             send_rating_alone();
             return;
         }
-        let d = GetDpiForWindow(hwnd).max(96) as i32;
-        let s = |v: i32| v * d / 96;
-        let mut frame = RECT { left: 0, top: 0, right: s(WIDTH), bottom: s(HEIGHT) };
-        AdjustWindowRectEx(&mut frame, WS_CAPTION | WS_SYSMENU, 0, WS_EX_DLGMODALFRAME);
-        let (ww, wh) = (frame.right - frame.left, frame.bottom - frame.top);
-        let mut wa: RECT = std::mem::zeroed();
-        SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut wa as *mut _ as *mut _, 0);
-        SetWindowPos(hwnd, std::ptr::null_mut(), wa.left + (wa.right - wa.left - ww) / 2, wa.top + (wa.bottom - wa.top - wh) / 2, ww, wh, SWP_NOZORDER);
+        let d = super::style::place_form(hwnd, (WIDTH, HEIGHT));
 
         let font = ui_font(d, 14, 400);
         let msg = controls(hwnd, inst, font, d);
@@ -327,7 +319,7 @@ unsafe fn paint(hwnd: HWND) {
     let hdc = BeginPaint(hwnd, &mut ps);
     let mut rc: RECT = std::mem::zeroed();
     GetClientRect(hwnd, &mut rc);
-    let d = GetDpiForWindow(hwnd).max(96) as i32;
+    let d = super::style::form_dpi(hwnd);
     let c = Canvas::begin(hdc, rc, d);
     paint_text(&c, rc);
     c.end(hdc);

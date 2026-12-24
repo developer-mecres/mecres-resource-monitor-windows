@@ -64,6 +64,10 @@ impl Worker {
     /// was given up, and the owner has to start the module again.
     pub fn stuck(&mut self, passed: Duration) -> bool {
         let Some((pulse, thread)) = &self.now else { return false };
+        if thread.is_finished() {
+            self.now = None; // It ended, whatever it said last: nothing to wait for.
+            return false;
+        }
         match self.minder.check(pulse, passed.as_millis() as u64) {
             Verdict::Fine => false,
             Verdict::Nudge => {
@@ -265,6 +269,17 @@ mod tests {
         assert!(w.spawn(64 * 1024, move |p| tx.send(p.retired()).unwrap()));
         assert!(!rx.recv().unwrap());
         assert!((0..100).all(|_| !w.stuck(SEC)));
+    }
+
+    #[test]
+    fn a_thread_that_ended_is_never_stuck() {
+        let mut w = Worker::new("test", 5);
+        assert!(w.spawn(64 * 1024, |p| p.begin())); // Ends without a word.
+        while w.now.as_ref().is_some_and(|(_, t)| !t.is_finished()) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert!((0..100).all(|_| !w.stuck(SEC)));
+        assert!(w.now.is_none());
     }
 
     /// The first remedy, on a real wait: a read from a pipe nobody writes to.

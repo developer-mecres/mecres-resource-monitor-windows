@@ -168,9 +168,14 @@ impl Signatures {
         if s.queue.is_empty() || s.running {
             return s.running;
         }
+        s.running = true;
+        drop(s); // Starting a thread can report a failure, which takes another lock.
         let shared = self.shared.clone();
-        s.running = self.worker.borrow_mut().spawn(512 * 1024, move |pulse| work(&shared, &pulse));
-        s.running
+        let started = self.worker.borrow_mut().spawn(512 * 1024, move |pulse| work(&shared, &pulse));
+        if !started {
+            lock(&self.shared).running = false;
+        }
+        started
     }
 }
 

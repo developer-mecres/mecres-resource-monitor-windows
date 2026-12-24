@@ -38,6 +38,12 @@ pub fn post(host: &str, path: &str, headers: &[&str], body: &[u8], timeout: Dura
         WinHttpSetTimeouts(session, ms, ms, ms, ms);
         let never: u32 = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
         WinHttpSetOption(session, WINHTTP_OPTION_REDIRECT_POLICY, &never as *const u32 as *const _, 4);
+        // Nothing older than TLS 1.2. Windows before 11 doesn't know 1.3.
+        for protocols in [WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2 | WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_3, WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2] {
+            if WinHttpSetOption(session, WINHTTP_OPTION_SECURE_PROTOCOLS, &protocols as *const u32 as *const _, 4) != 0 {
+                break;
+            }
+        }
         let mut answer = None;
         let conn = WinHttpConnect(session, wname.as_ptr(), port, 0);
         if !conn.is_null() {
