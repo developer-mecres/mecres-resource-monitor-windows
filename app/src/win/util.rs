@@ -59,33 +59,47 @@ pub fn now_secs() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
-/// Local time as "5:10 PM" for the Activity list, from the Win32 clock.
-pub fn local_time_text(at: u64) -> String {
+/// (day, month, "11:18 AM") in local time. None for a time that makes no
+/// sense (a corrupt log entry).
+fn local_parts(at: u64) -> Option<(u16, u16, String)> {
     use windows_sys::Win32::Foundation::{FILETIME, SYSTEMTIME};
     use windows_sys::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTime};
-    // Unix seconds -> FILETIME (100 ns since 1601). A corrupt log entry
-    // with a huge time gives an empty label instead of overflowing.
-    let Some(t) = at.checked_add(11_644_473_600).and_then(|v| v.checked_mul(10_000_000)) else {
-        return String::new();
-    };
+    // Unix seconds -> FILETIME (100 ns since 1601), without overflowing.
+    let t = at.checked_add(11_644_473_600).and_then(|v| v.checked_mul(10_000_000))?;
     let ft = FILETIME { dwLowDateTime: t as u32, dwHighDateTime: (t >> 32) as u32 };
     // SAFETY: plain out-parameters on the stack.
-    unsafe {
+    let local = unsafe {
         let mut utc: SYSTEMTIME = std::mem::zeroed();
         let mut local: SYSTEMTIME = std::mem::zeroed();
         if FileTimeToSystemTime(&ft, &mut utc) == 0
             || SystemTimeToTzSpecificLocalTime(std::ptr::null(), &utc, &mut local) == 0
         {
-            return String::new();
+            return None;
         }
-        let (h, ampm) = match local.wHour {
-            0 => (12, "AM"),
-            1..=11 => (local.wHour, "AM"),
-            12 => (12, "PM"),
-            h => (h - 12, "PM"),
-        };
-        format!("{:02} {} {}:{:02} {}", local.wDay, month(local.wMonth), h, local.wMinute, ampm)
-    }
+        local
+    };
+    let (h, ampm) = match local.wHour {
+        0 => (12, "AM"),
+        1..=11 => (local.wHour, "AM"),
+        12 => (12, "PM"),
+        h => (h - 12, "PM"),
+    };
+    Some((local.wDay, local.wMonth, format!("{}:{:02} {}", h, local.wMinute, ampm)))
+}
+
+/// Local time as "5:10 PM" for the Activity list, from the Win32 clock.
+pub fn local_time_text(at: u64) -> String {
+    local_parts(at).map(|(d, m, t)| format!("{d:02} {} {t}", month(m))).unwrap_or_default()
+}
+
+/// "11:18 AM"
+pub fn clock_text(at: u64) -> String {
+    local_parts(at).map(|p| p.2).unwrap_or_default()
+}
+
+/// "24 Dec"
+pub fn day_text(at: u64) -> String {
+    local_parts(at).map(|(d, m, _)| format!("{d:02} {}", month(m))).unwrap_or_default()
 }
 
 fn month(m: u16) -> &'static str {
@@ -98,6 +112,14 @@ fn month(m: u16) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn time_texts_agree_and_survive_nonsense() {
+        let t = 1_766_555_280;
+        assert_eq!(local_time_text(t), format!("{} {}", day_text(t), clock_text(t)));
+        assert!(clock_text(t).ends_with('M') && day_text(t).ends_with(" Dec"), "{}", local_time_text(t));
+        assert_eq!((local_time_text(u64::MAX), clock_text(u64::MAX)), (String::new(), String::new()));
+    }
 
     #[test]
     fn copy_wide_truncates_and_terminates() {

@@ -9,8 +9,9 @@ and warns you when a folder suddenly grows (for example 1 GB in 30 seconds).
 - Alerts for memory above 80%, CPU above 90% and storage above 90% (all on by
   default and adjustable), plus storage spike alerts (on), memory and CPU
   spike alerts (off by default). There are no network alerts.
-- An Activity window lists every alert, coloured by kind, with a suggestion
-  for each; clicking a notification opens it.
+- An Activity screen shows, for disk, memory and CPU, which app took how
+  much over the last hour, day or week, with every alert under the graph and
+  a suggestion for each; clicking a notification opens it.
 - Memory and CPU screens list every process (Memory groups them into apps),
   with End task, Kill process (Del) and Kill process tree (Shift+Del).
 - The Disks screen shows each drive's folders, largest first.
@@ -69,8 +70,9 @@ bottom), and white cards on a light panel on the right.
   symbolic links) aren't followed, OneDrive files that are only in the
   cloud count as 0 bytes, and folders that can't be read without
   administrator rights are marked. Only one total per folder is kept.
-- Activity: rows are coloured by kind (storage green, memory purple, CPU
-  blue). With Storage picked and two or more drives, a second drop-down
+- Activity: a tab each for Disk, Memory and CPU, with a graph of growing
+  layers, one colour per app (see `docs/ACTIVITY-GRAPH.md`), over the last
+  hour, 24 hours or 7 days. On Disk with two or more drives, a drop-down
   picks the drive. Picking a row shows its details and what you can do,
   with buttons: open the Memory, CPU or Disks screen, and, for storage
   alerts that couldn't name the folder or app while the app isn't running
@@ -186,6 +188,8 @@ Windows SmartScreen warns on first run (updates aren't affected by that).
   Display screens). **Open the settings file** opens it in Notepad; the app picks up your changes within one refresh. A value
   it can't read is reset to its default; the rest are kept.
 - `activity.jsonl`: the alert history (newest 2,000 alerts, at most 90 days).
+- `usage.json`: what each app used over the last 7 days, for the Activity
+  graphs. App names in it never leave the PC.
 
 To reset the app, quit it and delete that folder.
 
@@ -206,7 +210,8 @@ exe and the data folder.
   (`tasks.rs`), folder sizes (`folderscan.rs`), GPU and temperature
   (`sensors.rs`)). The logic behind them is in `crates/core`: `tasks.rs`
   (grouping, CPU list, what to end and in which order), `folders.rs`,
-  `sensors.rs`, `activity.rs` (drive filter, suggestions), `picks.rs`
+  `sensors.rs`, `activity.rs` (drive filter, suggestions), `usage.rs` and
+  `chart.rs` (the Activity graphs), `picks.rs`
   (taskbar text).
 - `.github/workflows`: CI build and tests, the Semgrep and cargo-audit
   security scan, and the release build.
