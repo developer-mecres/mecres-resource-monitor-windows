@@ -25,6 +25,28 @@ new id, so the two periods can't be linked.
 
 EU/UK detection reads only the OS region and time zone. No network call.
 
+## Real users only
+
+Everything sent says where it comes from, in Sentry's `environment` and in
+PostHog's `environment` and `$internal_or_test_user`:
+
+| Name | What |
+|---|---|
+| `production` | A released copy on someone's computer |
+| `internal` | One of our own devices, marked as below |
+| `development` | A copy not built by the release workflow (or the Store build) |
+| `test` | Sent by a test |
+
+Mark a Windows PC: set the user environment variable `MECRES_INTERNAL` to `1`
+and start the app again. Mark a Mac: `defaults write -g MecresInternal -bool true`.
+Dashboards should show only `environment = production`.
+
+## What failed
+
+Failures the app can go on without (a file that can't be saved, a request
+that's refused) are Sentry log lines, each kind once per run, with fixed words
+and Windows' or the server's error number.
+
 ## What is never sent
 
 File, folder, drive and app names; window titles; anything typed; user name,
@@ -67,12 +89,13 @@ network comes back or the PC wakes, a waiting retry runs within 30 seconds.
 Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
 
 ```json
-{"api_key":"phc_...","batch":[{"event":"app_opened","timestamp":"2026-12-20T09:00:00Z","properties":{"distinct_id":"...","mode":"widget","$lib":"mecres-rm-windows","$lib_version":"2026.12.19","$os":"Windows","$os_version":"10.0.22631","$process_person_profile":false,"$geoip_disable":true}}]}
+{"api_key":"phc_...","batch":[{"event":"app_opened","timestamp":"2026-12-20T09:00:00Z","properties":{"distinct_id":"...","mode":"widget","$lib":"mecres-rm-windows","$lib_version":"2026.12.19","$os":"Windows","$os_version":"10.0.22631","$process_person_profile":false,"$geoip_disable":true,"environment":"production","$internal_or_test_user":false}}]}
 ```
 
 ## Crash reports
 
-On a crash the app writes a small JSON file to `crashes/` in its data
+A window that stops answering is reported the same way, as kind `hang`
+(docs/WATCHDOG.md). On a crash the app writes a small JSON file to `crashes/` in its data
 folder (at most 5 kept, older than 30 days deleted) and sends it on the next
 launch, then deletes it. Nothing is sent at the moment of the crash. If the
 next launch is offline, the files stay and are retried after 5 minutes, then
@@ -105,6 +128,14 @@ Body (three lines):
 
 `server_name`, `user` and IP are never set. Return addresses are not
 symbolicated yet (release builds keep no debug symbols).
+
+## Tests
+
+The sender is tested whole with a server of its own, so nothing leaves the
+computer. One more test sends an event, a log line and a crash report to the
+real servers, marked `test`. It runs only when asked for, with the keys in the
+environment:
+`cargo test -p mecres-resource-monitor live_ -- --ignored`.
 
 ## What Arif supplies
 

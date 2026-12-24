@@ -12,6 +12,7 @@
 //! only those would otherwise be taken for Windows. For the rest the version
 //! details are enough, so no big app is ever read in full.
 
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::ffi::c_void;
 use std::os::windows::ffi::OsStrExt;
@@ -47,6 +48,9 @@ use windows_sys::Win32::System::Services::{
 };
 use windows_sys::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_BELOW_NORMAL};
 
+use monitor_core::watchdog::Pulse;
+
+use super::guard::Worker;
 use super::util::{from_wide, w};
 
 /// Files remembered at most; far more than any PC runs at once.
@@ -77,6 +81,8 @@ struct Shared {
     waiting: HashSet<String>,
     services_waiting: bool,
     running: bool,
+    /// The file being checked now, by lower-case path.
+    doing: Option<String>,
     /// The service files each svchost.exe runs, by pid.
     services: HashMap<u32, Vec<String>>,
     /// When that was read, as a FILETIME.
@@ -96,9 +102,18 @@ fn filetime(t: SystemTime) -> u64 {
     t.duration_since(UNIX_EPOCH).map(|d| d.as_nanos() as u64 / 100 + 116_444_736_000_000_000).unwrap_or(0)
 }
 
-#[derive(Default)]
+/// The longest checking one file can take: a very big one on a slow drive.
+const STUCK_SECS: u64 = 120;
+
 pub struct Signatures {
     shared: Arc<Mutex<Shared>>,
+    worker: RefCell<Worker>,
+}
+
+impl Default for Signatures {
+    fn default() -> Signatures {
+        Signatures { shared: Default::default(), worker: RefCell::new(Worker::new("signature", STUCK_SECS)) }
+    }
 }
 
 impl Signatures {
@@ -138,6 +153,14 @@ impl Signatures {
             .collect()
     }
 
+    /// Lets go of a thread that is stuck. The file it was at counts as
+    /// "unknown", so it isn't waited for again; `run` goes on with the rest.
+    pub fn check(&self, passed: std::time::Duration) {
+        if self.worker.borrow_mut().stuck(passed) {
+            give_up(&mut lock(&self.shared));
+        }
+    }
+
     /// Checks what was asked for, on its own thread. Returns whether any
     /// answers are still to come.
     pub fn run(&self) -> bool {
@@ -146,22 +169,49 @@ impl Signatures {
             return s.running;
         }
         let shared = self.shared.clone();
-        s.running = std::thread::Builder::new().name("signatures".into()).stack_size(512 * 1024).spawn(move || work(&shared)).is_ok();
+        s.running = self.worker.borrow_mut().spawn(512 * 1024, move |pulse| work(&shared, &pulse));
         s.running
     }
 }
 
-fn work(shared: &Mutex<Shared>) {
+fn give_up(s: &mut Shared) {
+    s.running = false;
+    match s.doing.take() {
+        Some(key) => {
+            s.waiting.remove(&key);
+            let facts = Arc::new(Facts { signer: Some(Signer::Unknown), company: String::new() });
+            s.files.insert(key, Seen { size: 0, modified: 0, at: now(), facts });
+        }
+        None if s.services_waiting => {
+            s.services_waiting = false;
+            s.services_at = now();
+        }
+        None => {}
+    }
+}
+
+fn work(shared: &Mutex<Shared>, pulse: &Pulse) {
     // SAFETY: this thread's own priority.
     unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL) };
     let mut checker = None;
     loop {
         let job = {
+            pulse.begin();
             let mut s = lock(shared);
+            if pulse.retired() {
+                return; // Another thread does this now.
+            }
+            s.doing = None;
             match s.queue.pop_front() {
-                Some(j) => j,
+                Some(j) => {
+                    if let Job::File(p, _) = &j {
+                        s.doing = Some(p.to_lowercase());
+                    }
+                    j
+                }
                 None => {
                     s.running = false;
+                    pulse.rest();
                     return;
                 }
             }
@@ -171,6 +221,9 @@ fn work(shared: &Mutex<Shared>) {
                 let at = now();
                 let found = service_files();
                 let mut s = lock(shared);
+                if pulse.retired() {
+                    return;
+                }
                 s.services = found;
                 s.services_at = at;
                 s.services_waiting = false;
@@ -193,6 +246,9 @@ fn work(shared: &Mutex<Shared>) {
                     Arc::new(Facts { signer, company })
                 });
                 let mut s = lock(shared);
+                if pulse.retired() {
+                    return;
+                }
                 if s.files.len() >= MAX_FILES {
                     s.files.clear();
                 }
@@ -521,5 +577,30 @@ mod tests {
         let s = service_files();
         assert!(s.len() > 5, "{}", s.len());
         assert!(s.values().flatten().any(|d| d.to_lowercase().contains("\\system32\\")), "names are filled in");
+    }
+
+    #[test]
+    fn a_file_that_hangs_is_unknown_and_not_asked_for_again() {
+        let mut s = Shared { running: true, doing: Some("x:\\a.exe".into()), ..Default::default() };
+        s.waiting.insert("x:\\a.exe".into());
+        s.queue.push_back(Job::Services);
+        give_up(&mut s);
+        assert!(!s.running && s.doing.is_none() && s.waiting.is_empty());
+        assert_eq!(s.files["x:\\a.exe"].facts.signer, Some(Signer::Unknown));
+        assert_eq!(s.queue.len(), 1, "the rest is still to do");
+        // The list of services hung.
+        let mut s = Shared { running: true, services_waiting: true, ..Default::default() };
+        give_up(&mut s);
+        assert!(!s.services_waiting && s.services_at > 0);
+    }
+
+    #[test]
+    fn a_replaced_thread_changes_nothing() {
+        let (shared, pulse) = (Mutex::new(Shared { running: true, ..Default::default() }), Pulse::default());
+        lock(&shared).queue.push_back(Job::Services);
+        pulse.retire();
+        work(&shared, &pulse);
+        let s = lock(&shared);
+        assert!(s.running && s.queue.len() == 1 && s.services_at == 0);
     }
 }

@@ -4,12 +4,16 @@
 
 use std::fs::{self, OpenOptions};
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use monitor_core::activity::{self, Entry};
 use monitor_core::settings::Settings;
 use monitor_core::usage::{self, History};
+
+use super::report;
+
+const LOG_UNSAVED: &str = "The activity log couldn't be saved";
 
 /// Worked out once per run; the folder is created on first use.
 pub fn data_dir() -> Option<PathBuf> {
@@ -17,15 +21,28 @@ pub fn data_dir() -> Option<PathBuf> {
     DIR.get_or_init(|| {
         let base = std::env::var_os("LOCALAPPDATA")?;
         let dir = PathBuf::from(base).join("Mecres").join("ResourceMonitor");
-        fs::create_dir_all(&dir).ok()?;
+        fs::create_dir_all(&dir).map_err(|e| report::io_failed("The app's folder couldn't be made", &e)).ok()?;
         Some(dir)
     })
     .clone()
 }
 
+/// The file's text; None when there is none. Any other reason is reported.
+fn read(path: &Path, what: &'static str) -> Option<String> {
+    match fs::read_to_string(path) {
+        Ok(t) => Some(t),
+        Err(e) => {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                report::io_failed(what, &e);
+            }
+            None
+        }
+    }
+}
+
 pub fn load_settings() -> Settings {
     data_dir()
-        .and_then(|d| fs::read_to_string(d.join("settings.json")).ok())
+        .and_then(|d| read(&d.join("settings.json"), "The settings couldn't be read"))
         .map(|t| Settings::from_json(&t))
         .unwrap_or_default()
 }
@@ -34,34 +51,35 @@ pub fn load_settings() -> Settings {
 /// full). The app keeps running with the settings in memory.
 pub fn save_settings(s: &Settings) -> bool {
     let Some(d) = data_dir() else { return false };
-    write_atomic(&d.join("settings.json"), s.to_json().as_bytes())
+    write_atomic(&d.join("settings.json"), s.to_json().as_bytes(), "The settings couldn't be saved")
 }
 
-pub(super) fn write_atomic(path: &PathBuf, bytes: &[u8]) -> bool {
+/// `what`: the words for Sentry when it fails.
+pub(super) fn write_atomic(path: &Path, bytes: &[u8], what: &'static str) -> bool {
     let tmp = path.with_extension("tmp");
-    let ok = (|| -> std::io::Result<()> {
+    let done = (|| -> std::io::Result<()> {
         let mut f = fs::File::create(&tmp)?;
         f.write_all(bytes)?;
         f.sync_all()?;
         fs::rename(&tmp, path)
-    })()
-    .is_ok();
-    if !ok {
+    })();
+    if let Err(e) = &done {
+        report::io_failed(what, e);
         let _ = fs::remove_file(&tmp);
     }
-    ok
+    done.is_ok()
 }
 
 /// Load, trim to the retention limits and rewrite if anything was dropped.
 pub fn load_activity(now: u64) -> Vec<Entry> {
     let Some(d) = data_dir() else { return Vec::new() };
     let path = d.join("activity.jsonl");
-    let text = fs::read_to_string(&path).unwrap_or_default();
+    let text = read(&path, "The activity log couldn't be read").unwrap_or_default();
     let parsed = activity::parse(&text);
     let before = parsed.len();
     let trimmed = activity::trim(parsed, now);
     if trimmed.len() != before || text.lines().count() != before {
-        write_atomic(&path, activity::serialize(&trimmed).as_bytes());
+        write_atomic(&path, activity::serialize(&trimmed).as_bytes(), LOG_UNSAVED);
     }
     trimmed
 }
@@ -70,7 +88,7 @@ pub fn load_activity(now: u64) -> Vec<Entry> {
 /// out). Used when appends have made the file much longer than the limit.
 pub fn rewrite_activity(entries: &[Entry]) -> bool {
     let Some(d) = data_dir() else { return false };
-    write_atomic(&d.join("activity.jsonl"), activity::serialize(entries).as_bytes())
+    write_atomic(&d.join("activity.jsonl"), activity::serialize(entries).as_bytes(), LOG_UNSAVED)
 }
 
 /// What each app used over the last week (app names stay in this file).
@@ -87,7 +105,7 @@ pub fn load_usage(now: u64) -> (History, bool) {
 
 pub fn save_usage(h: &mut History) -> bool {
     let Some(d) = data_dir() else { return false };
-    write_atomic(&d.join("usage.json"), h.save().as_bytes())
+    write_atomic(&d.join("usage.json"), h.save().as_bytes(), "The usage history couldn't be saved")
 }
 
 pub fn append_activity(e: &Entry) -> bool {
@@ -97,5 +115,26 @@ pub fn append_activity(e: &Entry) -> bool {
         .append(true)
         .open(d.join("activity.jsonl"))
         .and_then(|mut f| f.write_all(e.to_line().as_bytes()))
+        .map_err(|e| report::io_failed(LOG_UNSAVED, &e))
         .is_ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_file_is_replaced_whole_or_left_as_it_was() {
+        let dir = std::env::temp_dir().join(format!("mrm-store-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("a.json");
+        assert!(write_atomic(&f, b"one", "A test couldn't write"));
+        assert!(write_atomic(&f, b"two", "A test couldn't write"));
+        assert_eq!(read(&f, "A test couldn't read").as_deref(), Some("two"));
+        assert!(!f.with_extension("tmp").exists());
+        // In a folder that isn't there: false, no crash, and it is reported.
+        assert!(!write_atomic(&dir.join("no").join("a.json"), b"x", "A test couldn't write"));
+        assert_eq!(read(&dir.join("no.json"), "A test couldn't read"), None);
+        fs::remove_dir_all(dir).unwrap();
+    }
 }

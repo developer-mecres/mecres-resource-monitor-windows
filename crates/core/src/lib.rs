@@ -30,6 +30,7 @@ pub mod telemetry;
 pub mod update;
 pub mod usage;
 pub mod version;
+pub mod watchdog;
 pub mod wire;
 pub mod writers;
 

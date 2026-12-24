@@ -7,13 +7,18 @@
 //! closes its handle while holding that lock; the UI thread only calls
 //! CancelIoEx while holding the same lock. So the UI thread can never touch
 //! a handle that was already closed and reused.
+//!
+//! Waiting for the next change is resting; only looking at the files that
+//! changed is work that can get stuck (docs/WATCHDOG.md).
 
 use std::collections::HashMap;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 
 use monitor_core::spike::Growth;
+use monitor_core::watchdog::Pulse;
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, GetFileAttributesExW, GetFileExInfoStandard, ReadDirectoryChangesW,
@@ -26,6 +31,7 @@ use windows_sys::Win32::Storage::FileSystem::{
 };
 use windows_sys::Win32::System::IO::CancelIoEx;
 
+use super::guard::Worker;
 use super::util::{now_secs, w};
 
 /// Most files tracked per drive. Past this the map is cleared; the cost is
@@ -37,13 +43,31 @@ const BUF_WORDS: usize = 16 * 1024;
 
 pub enum WatchMsg {
     Growth(Growth),
-    /// The watcher for this drive ended (drive removed, access lost).
-    Stopped(String),
+    /// The watcher with this number ended (drive removed, access lost).
+    Stopped(u64),
 }
 
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+
+/// The longest looking at one changed file can take.
+const STUCK_SECS: u64 = 60;
+
+/// A drive being watched. Dropping it ends its thread.
 pub struct Watch {
     pub volume: String,
+    pub id: u64,
     handle: Arc<Mutex<Option<isize>>>,
+    stop: Arc<AtomicBool>,
+    worker: Option<Worker>,
+}
+
+impl Drop for Watch {
+    fn drop(&mut self) {
+        if let Some(w) = self.worker.as_mut() {
+            w.retire();
+        }
+        self.cancel();
+    }
 }
 
 impl Watch {
@@ -55,6 +79,8 @@ impl Watch {
     /// Ask the thread to stop (for "Safely remove" or exit). Safe to call
     /// more than once and after the thread has already ended.
     pub fn cancel(&self) {
+        // For a thread that is just between two waits.
+        self.stop.store(true, Ordering::Release);
         let g = self.handle.lock().unwrap_or_else(|p| p.into_inner());
         if let Some(h) = *g {
             // SAFETY: the handle is still open because the watcher only
@@ -64,7 +90,17 @@ impl Watch {
     }
 }
 
-pub fn start(volume: &str, tx: Sender<WatchMsg>) -> Option<Watch> {
+/// Checks on the thread. When it hangs for good, gives back what the drive's
+/// next watch should be started with.
+pub fn stuck(watch: &mut Watch, passed: std::time::Duration) -> Option<Worker> {
+    if watch.worker.as_mut()?.stuck(passed) { watch.worker.take() } else { None }
+}
+
+pub fn worker() -> Worker {
+    Worker::new("folder watcher", STUCK_SECS)
+}
+
+pub fn start(volume: &str, tx: Sender<WatchMsg>, mut worker: Worker) -> Option<Watch> {
     let root = format!("{volume}\\");
     let wroot = w(&root);
     // SAFETY: valid string; flags as documented for directory handles.
@@ -85,11 +121,10 @@ pub fn start(volume: &str, tx: Sender<WatchMsg>) -> Option<Watch> {
     let handle = Arc::new(Mutex::new(Some(h as isize)));
     let shared = handle.clone();
     let vol = volume.to_string();
-    let spawned = std::thread::Builder::new()
-        .name(format!("watch-{vol}"))
-        .stack_size(256 * 1024)
-        .spawn(move || run(vol, root, shared, tx));
-    if spawned.is_err() {
+    let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+    let stop = Arc::new(AtomicBool::new(false));
+    let s = stop.clone();
+    if !worker.spawn(256 * 1024, move |pulse| run(id, vol, root, shared, tx, &s, &pulse)) {
         let mut g = handle.lock().unwrap_or_else(|p| p.into_inner());
         if let Some(h) = g.take() {
             // SAFETY: we opened it and no thread uses it.
@@ -97,10 +132,10 @@ pub fn start(volume: &str, tx: Sender<WatchMsg>) -> Option<Watch> {
         }
         return None;
     }
-    Some(Watch { volume: volume.to_string(), handle })
+    Some(Watch { volume: volume.to_string(), id, handle, stop, worker: Some(worker) })
 }
 
-fn run(volume: String, root: String, handle: Arc<Mutex<Option<isize>>>, tx: Sender<WatchMsg>) {
+fn run(id: u64, volume: String, root: String, handle: Arc<Mutex<Option<isize>>>, tx: Sender<WatchMsg>, stop: &AtomicBool, pulse: &Pulse) {
     let mut buf = vec![0u32; BUF_WORDS];
     let mut sizes: HashMap<String, u64> = HashMap::new();
     let mut renamed_from: Option<u64> = None;
@@ -108,7 +143,8 @@ fn run(volume: String, root: String, handle: Arc<Mutex<Option<isize>>>, tx: Send
         Some(h) => h as HANDLE,
         None => return,
     };
-    loop {
+    while !stop.load(Ordering::Acquire) {
+        pulse.rest();
         let mut got = 0u32;
         // SAFETY: buffer is DWORD aligned (Vec<u32>) and its byte length is
         // passed. Synchronous call: no OVERLAPPED.
@@ -124,6 +160,7 @@ fn run(volume: String, root: String, handle: Arc<Mutex<Option<isize>>>, tx: Send
                 None,
             )
         };
+        pulse.begin();
         if ok == 0 {
             break; // Cancelled, drive gone or access lost.
         }
@@ -148,6 +185,10 @@ fn run(volume: String, root: String, handle: Arc<Mutex<Option<isize>>>, tx: Send
             let name = unsafe {
                 std::slice::from_raw_parts(bytes.as_ptr().add(name_start) as *const u16, name_len)
             };
+            pulse.beat();
+            if pulse.retired() {
+                break; // Another watch counts these files now.
+            }
             let rel = String::from_utf16_lossy(name);
             let full = format!("{root}{rel}");
             handle_event(rec.Action, &full, &volume, now, &mut sizes, &mut renamed_from, &tx);
@@ -166,7 +207,7 @@ fn run(volume: String, root: String, handle: Arc<Mutex<Option<isize>>>, tx: Send
         unsafe { CloseHandle(h as HANDLE) };
     }
     drop(g);
-    let _ = tx.send(WatchMsg::Stopped(volume));
+    let _ = tx.send(WatchMsg::Stopped(id));
 }
 
 fn handle_event(

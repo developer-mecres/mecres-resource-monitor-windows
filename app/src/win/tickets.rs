@@ -220,6 +220,9 @@ unsafe fn open_selected(hwnd: HWND) {
             .filter(|(status, _)| *status == 200)
             .and_then(|(_, text)| sup::parse_messages(&text))
             .map(|(m, _more)| m);
+        if messages.is_none() {
+            super::report::failed("A support ticket couldn't be opened", 0);
+        }
         if let Ok(mut f) = FETCHED.lock() {
             *f = Some((id, messages));
         }

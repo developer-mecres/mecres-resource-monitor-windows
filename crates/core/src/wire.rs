@@ -68,6 +68,47 @@ impl Dsn {
     }
 }
 
+/// Who this copy's data comes from. Only `Production` is a real user; the
+/// others are kept off the main dashboards by their name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Origin {
+    Production,
+    /// One of Mecres' own devices, marked with `INTERNAL_VAR`.
+    Internal,
+    /// A copy not built by the release workflow.
+    Development,
+    /// Sent by a test.
+    Test,
+}
+
+/// Set to 1 on Mecres' own devices.
+pub const INTERNAL_VAR: &str = "MECRES_INTERNAL";
+
+impl Origin {
+    /// `mark`: the value of `INTERNAL_VAR`, if it is set.
+    pub fn of(release_build: bool, mark: Option<&str>) -> Origin {
+        match mark.map(str::trim) {
+            Some(m) if !m.is_empty() && m != "0" => Origin::Internal,
+            _ if release_build => Origin::Production,
+            _ => Origin::Development,
+        }
+    }
+
+    /// As sent, in Sentry's `environment` and PostHog's `environment`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Origin::Production => "production",
+            Origin::Internal => "internal",
+            Origin::Development => "development",
+            Origin::Test => "test",
+        }
+    }
+
+    pub fn is_real_user(self) -> bool {
+        self == Origin::Production
+    }
+}
+
 /// The keys built into the exe. Empty or malformed parts are just off.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Keys {
@@ -178,7 +219,7 @@ pub fn clean_location(file: &str, line: u32) -> String {
 /// One crash, written to disk when it happens and sent on the next launch.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CrashReport {
-    /// "panic" or "exception".
+    /// "panic", "exception" or "hang".
     pub kind: String,
     pub message: String,
     pub location: Option<String>,
@@ -202,7 +243,7 @@ impl CrashReport {
     /// written by an older build can't carry anything that shouldn't go.
     pub fn from_json(text: &str) -> Option<CrashReport> {
         let mut r: CrashReport = serde_json::from_str(text).ok()?;
-        if r.kind != "panic" && r.kind != "exception" {
+        if !matches!(r.kind.as_str(), "panic" | "exception" | "hang") {
             return None;
         }
         r.message = scrub(&r.message);
@@ -252,7 +293,7 @@ pub fn crashes_to_delete(files: &[(String, u64)], now: u64) -> Vec<String> {
 }
 
 /// The Sentry envelope for one crash: three lines of JSON.
-pub fn sentry_envelope(r: &CrashReport, event_id: &str, now: u64, product: &str) -> String {
+pub fn sentry_envelope(r: &CrashReport, event_id: &str, now: u64, product: &str, origin: Origin) -> String {
     let header = json!({ "event_id": event_id, "sent_at": iso8601(now) });
     let mut extra = Map::new();
     if !r.frames.is_empty() {
@@ -275,7 +316,7 @@ pub fn sentry_envelope(r: &CrashReport, event_id: &str, now: u64, product: &str)
         "platform": "native",
         "level": "fatal",
         "release": format!("{product}@{}", r.release),
-        "environment": "production",
+        "environment": origin.name(),
         "contexts": { "os": { "name": "Windows", "version": r.os_version } },
         "exception": { "values": [ {
             "type": r.kind,
@@ -313,7 +354,7 @@ pub fn clean_log(level: &str, message: &str, at: u64) -> Option<LogLine> {
 
 /// The Sentry envelope for a batch of logs. No user, host name, IP or
 /// custom attributes: only the release, environment and OS name.
-pub fn sentry_log_envelope(lines: &[LogLine], trace_id: &str, now: u64, product: &str, release: &str) -> String {
+pub fn sentry_log_envelope(lines: &[LogLine], trace_id: &str, now: u64, product: &str, release: &str, origin: Origin) -> String {
     let items: Vec<J> = lines
         .iter()
         .map(|l| {
@@ -324,7 +365,7 @@ pub fn sentry_log_envelope(lines: &[LogLine], trace_id: &str, now: u64, product:
                 "body": l.message,
                 "attributes": {
                     "sentry.release": { "value": format!("{product}@{release}"), "type": "string" },
-                    "sentry.environment": { "value": "production", "type": "string" },
+                    "sentry.environment": { "value": origin.name(), "type": "string" },
                     "os.name": { "value": "Windows", "type": "string" },
                 }
             })
@@ -343,6 +384,7 @@ pub struct Common {
     pub version: String,
     pub os: String,
     pub os_version: String,
+    pub origin: Origin,
 }
 
 /// A queued event and when it happened.
@@ -375,6 +417,8 @@ pub fn posthog_batch(api_key: &str, common: &Common, events: &[Queued]) -> Strin
             p.insert("$os_version".into(), json!(common.os_version));
             p.insert("$process_person_profile".into(), json!(false));
             p.insert("$geoip_disable".into(), json!(true));
+            p.insert("environment".into(), json!(common.origin.name()));
+            p.insert("$internal_or_test_user".into(), json!(!common.origin.is_real_user()));
             json!({ "event": e.name, "timestamp": iso8601(at), "properties": p })
         })
         .collect();
@@ -592,7 +636,7 @@ mod tests {
     }
 
     fn common() -> Common {
-        Common { distinct_id: "0b6a4f53-1c2d-4e5f-8a9b-0c1d2e3f4a5b".into(), lib: "mecres-rm-windows".into(), version: "2026.12.19".into(), os: "Windows".into(), os_version: "10.0.22631".into() }
+        Common { distinct_id: "0b6a4f53-1c2d-4e5f-8a9b-0c1d2e3f4a5b".into(), lib: "mecres-rm-windows".into(), version: "2026.12.19".into(), os: "Windows".into(), os_version: "10.0.22631".into(), origin: Origin::Production }
     }
 
     fn report() -> CrashReport {
@@ -606,6 +650,34 @@ mod tests {
             release: "2026.12.19".into(),
             os_version: "10.0.22631".into(),
             at: 1797757200,
+        }
+    }
+
+    #[test]
+    fn only_a_release_on_someone_elses_pc_is_a_real_user() {
+        assert_eq!(Origin::of(true, None), Origin::Production);
+        assert_eq!(Origin::of(true, Some("0")), Origin::Production);
+        assert_eq!(Origin::of(true, Some(" ")), Origin::Production);
+        assert_eq!(Origin::of(false, None), Origin::Development);
+        assert_eq!(Origin::of(false, Some("1")), Origin::Internal);
+        assert_eq!(Origin::of(true, Some("1")), Origin::Internal);
+        assert_eq!([Origin::Production, Origin::Internal, Origin::Development, Origin::Test].map(Origin::is_real_user), [true, false, false, false]);
+    }
+
+    /// Our own devices and tests are named as such in all three formats.
+    #[test]
+    fn everything_sent_says_where_it_comes_from() {
+        for o in [Origin::Production, Origin::Internal, Origin::Development, Origin::Test] {
+            let last = |s: &str| serde_json::from_str::<J>(s.lines().last().unwrap()).unwrap();
+            assert_eq!(last(&sentry_envelope(&report(), "0", 0, "p", o))["environment"], o.name());
+            let line = clean_log("info", "app opened", 1).unwrap();
+            let logs = last(&sentry_log_envelope(&[line], "0", 0, "p", "1", o));
+            assert_eq!(logs["items"][0]["attributes"]["sentry.environment"]["value"], o.name());
+            let q = [Queued { event: ev("app_opened", &[]), at: 0 }];
+            let body = last(&posthog_batch("phc_x", &Common { origin: o, ..common() }, &q));
+            let p = &body["batch"][0]["properties"];
+            assert_eq!(p["environment"], o.name());
+            assert_eq!(p["$internal_or_test_user"], !o.is_real_user());
         }
     }
 
@@ -713,7 +785,7 @@ mod tests {
     #[test]
     fn log_envelope_has_no_personal_fields() {
         let lines = vec![clean_log("error", "disk query failed", 1797757200).unwrap()];
-        let env = sentry_log_envelope(&lines, "0123456789abcdef0123456789abcdef", 1797757260, "p", "2026.12.19");
+        let env = sentry_log_envelope(&lines, "0123456789abcdef0123456789abcdef", 1797757260, "p", "2026.12.19", Origin::Production);
         let parts: Vec<&str> = env.split('\n').collect();
         assert_eq!(parts.len(), 3);
         let item: J = serde_json::from_str(parts[1]).unwrap();
@@ -775,7 +847,7 @@ mod tests {
 
     #[test]
     fn envelope_shape() {
-        let env = sentry_envelope(&report(), "0123456789abcdef0123456789abcdef", 1797757260, "mecres-resource-monitor-windows");
+        let env = sentry_envelope(&report(), "0123456789abcdef0123456789abcdef", 1797757260, "mecres-resource-monitor-windows", Origin::Production);
         let lines: Vec<&str> = env.split('\n').collect();
         assert_eq!(lines.len(), 3);
         let h: J = serde_json::from_str(lines[0]).unwrap();
@@ -801,7 +873,7 @@ mod tests {
         r.message = String::new();
         r.code = Some("0xC0000005".into());
         r.offset = Some("0x1f00".into());
-        let env = sentry_envelope(&r, "00000000000000000000000000000000", 0, "p");
+        let env = sentry_envelope(&r, "00000000000000000000000000000000", 0, "p", Origin::Production);
         let e: J = serde_json::from_str(env.split('\n').nth(2).unwrap()).unwrap();
         assert_eq!(e["exception"]["values"][0]["value"], "0xC0000005");
         assert_eq!(e["extra"]["offset"], "0x1f00");

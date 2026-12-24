@@ -15,6 +15,8 @@ use std::time::Instant;
 use windows_sys::Win32::NetworkManagement::IpHelper::*;
 use windows_sys::Win32::Networking::WinSock::{GetNameInfoW, WSAStartup, NI_NAMEREQD, SOCKADDR, WSADATA};
 
+use super::guard::Worker;
+
 const ESTABLISHED: u32 = 5;
 const NAMES_CAP: usize = 1000;
 
@@ -38,12 +40,20 @@ enum Row {
 
 type Names = Arc<Mutex<HashMap<IpAddr, Option<String>>>>;
 
+/// The longest one lookup can take: Windows gives up long before.
+const STUCK_SECS: u64 = 120;
+
+fn lock(n: &Names) -> std::sync::MutexGuard<'_, HashMap<IpAddr, Option<String>>> {
+    n.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 #[derive(Default)]
 pub struct Net {
     before: HashMap<Row, (u64, u64)>,
     at: Option<Instant>,
     names: Names,
     ask: Option<Sender<IpAddr>>,
+    worker: Option<Worker>,
 }
 
 /// (row, pid, remote address) of every open connection.
@@ -175,7 +185,7 @@ impl Net {
     }
 
     fn name(&mut self, ip: IpAddr) -> Option<String> {
-        let mut names = self.names.lock().ok()?;
+        let mut names = lock(&self.names);
         if let Some(known) = names.get(&ip) {
             return known.clone();
         }
@@ -184,30 +194,48 @@ impl Net {
         }
         names.insert(ip, None);
         drop(names);
-        let ask = self.ask.get_or_insert_with(|| resolver(self.names.clone()));
-        let _ = ask.send(ip);
+        if self.ask.is_none() {
+            let worker = self.worker.get_or_insert_with(|| Worker::new("address name", STUCK_SECS));
+            self.ask = resolver(self.names.clone(), worker);
+        }
+        if let Some(ask) = &self.ask {
+            let _ = ask.send(ip);
+        }
         None
+    }
+
+    /// Lets go of a thread that is stuck. The next address starts another.
+    pub fn check(&mut self, passed: std::time::Duration) {
+        if self.worker.as_mut().is_some_and(|w| w.stuck(passed)) {
+            self.ask = None;
+            // Those still waited for may be asked again.
+            lock(&self.names).retain(|_, name| name.is_some());
+        }
     }
 }
 
 /// A thread that turns addresses into names, one at a time (it can be slow).
-fn resolver(names: Names) -> Sender<IpAddr> {
+fn resolver(names: Names, worker: &mut Worker) -> Option<Sender<IpAddr>> {
     let (tx, rx) = channel::<IpAddr>();
-    let _ = std::thread::Builder::new().name("address names".into()).stack_size(128 * 1024).spawn(move || {
+    let started = worker.spawn(128 * 1024, move |pulse| {
         // SAFETY: plain out-struct.
         unsafe {
             let mut data: WSADATA = std::mem::zeroed();
             WSAStartup(0x0202, &mut data);
         }
         for ip in rx {
-            if let Some(name) = lookup(ip) {
-                if let Ok(mut n) = names.lock() {
-                    n.insert(ip, Some(name));
-                }
+            pulse.begin();
+            let name = lookup(ip);
+            if pulse.retired() {
+                return;
             }
+            if let Some(name) = name {
+                lock(&names).insert(ip, Some(name));
+            }
+            pulse.rest();
         }
     });
-    tx
+    started.then_some(tx)
 }
 
 #[repr(C)]
@@ -278,5 +306,27 @@ mod tests {
         v.sort_by_key(nearness);
         assert_eq!(v[0].to_string(), "8.8.8.8");
         assert_eq!(v[2].to_string(), "127.0.0.1");
+    }
+
+    #[test]
+    fn addresses_of_a_stuck_lookup_may_be_asked_again() {
+        let mut n = Net::default();
+        let (hold, wait) = channel::<()>();
+        let mut w = Worker::new("test", STUCK_SECS);
+        w.spawn(64 * 1024, move |p| {
+            p.begin();
+            let _ = wait.recv();
+        });
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        n.worker = Some(w);
+        n.ask = Some(channel().0);
+        let ip = |d| IpAddr::from([192, 0, 2, d]);
+        lock(&n.names).extend([(ip(1), Some("known.example".to_string())), (ip(2), None)]);
+        for _ in 0..2 * STUCK_SECS + 5 {
+            n.check(std::time::Duration::from_secs(1));
+        }
+        assert!(n.ask.is_none());
+        assert_eq!(lock(&n.names).keys().copied().collect::<Vec<_>>(), [ip(1)]);
+        drop(hold);
     }
 }

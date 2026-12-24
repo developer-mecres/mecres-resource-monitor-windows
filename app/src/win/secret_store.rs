@@ -6,7 +6,7 @@
 use windows_sys::Win32::Foundation::LocalFree;
 use windows_sys::Win32::Security::Cryptography::{CryptProtectData, CryptUnprotectData, CRYPT_INTEGER_BLOB};
 
-use super::store;
+use super::{report, store};
 
 const FILE: &str = "support.bin";
 /// Mixed into the key so other programs of this user can't open the file by accident.
@@ -45,13 +45,21 @@ fn crypt(data: &[u8], protect: bool) -> Option<Vec<u8>> {
 /// The saved text, or None when there is none or it can't be decrypted.
 pub fn read() -> Option<String> {
     let raw = std::fs::read(path()?).ok()?;
-    String::from_utf8(crypt(&raw, false)?).ok()
+    let text = crypt(&raw, false).and_then(|b| String::from_utf8(b).ok());
+    if text.is_none() {
+        report::failed("The support tickets couldn't be read", 0);
+    }
+    text
 }
 
 /// Saves the text (temp file, then rename). False when it couldn't be written.
 pub fn write(text: &str) -> bool {
-    let (Some(p), Some(enc)) = (path(), crypt(text.as_bytes(), true)) else { return false };
-    store::write_atomic(&p, &enc)
+    let Some(p) = path() else { return false };
+    let Some(enc) = crypt(text.as_bytes(), true) else {
+        report::failed("The support tickets couldn't be encrypted", 0);
+        return false;
+    };
+    store::write_atomic(&p, &enc, "The support tickets couldn't be saved")
 }
 
 /// Removes the file.

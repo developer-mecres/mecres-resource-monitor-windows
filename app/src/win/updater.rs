@@ -24,6 +24,8 @@ use windows_sys::Win32::Security::Cryptography::{BCryptHash, BCRYPT_SHA256_ALG_H
 use windows_sys::Win32::System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};
 use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
 
+use super::guard::Worker;
+use super::report;
 use super::util::{from_wide, w};
 
 /// Posted to the hidden main window when the worker has a result.
@@ -45,9 +47,13 @@ pub enum Msg {
     Failed { manual: bool, text: String },
 }
 
+/// Every download gives up by itself before this.
+const STUCK_SECS: u64 = update::LIST_DEADLINE_SECS + 2 * update::DOWNLOAD_DEADLINE_SECS + 120;
+
 pub struct Updater {
     hwnd: isize,
     busy: Arc<AtomicBool>,
+    worker: Worker,
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
 }
@@ -55,7 +61,7 @@ pub struct Updater {
 impl Updater {
     pub fn new(hwnd: HWND) -> Updater {
         let (tx, rx) = channel();
-        Updater { hwnd: hwnd as isize, busy: Arc::new(AtomicBool::new(false)), tx, rx }
+        Updater { hwnd: hwnd as isize, busy: Arc::new(AtomicBool::new(false)), worker: Worker::new("update", STUCK_SECS), tx, rx }
     }
 
     pub fn busy(&self) -> bool {
@@ -66,9 +72,19 @@ impl Updater {
         self.rx.try_recv().ok()
     }
 
+    /// Gives up on a check or download that is stuck, so there can be a next one.
+    pub fn check_stuck(&mut self, passed: std::time::Duration) -> bool {
+        let stuck = self.worker.stuck(passed);
+        if stuck {
+            self.busy = Arc::new(AtomicBool::new(false));
+            let _ = self.tx.send(Msg::Failed { manual: false, text: "The update didn't finish. The app will try again later.".into() });
+        }
+        stuck
+    }
+
     /// Checks for an update. With `install`, an update found is also
     /// downloaded and staged. Returns false if a check is already running.
-    pub fn check(&self, manual: bool, beta: bool, install: bool) -> bool {
+    pub fn check(&mut self, manual: bool, beta: bool, install: bool) -> bool {
         let current = current_version();
         self.spawn(move || match find(current, beta) {
             Ok(Some(plan)) if install => stage_msg(manual, &plan),
@@ -77,23 +93,28 @@ impl Updater {
     }
 
     /// Downloads and stages an update the user chose to install.
-    pub fn install(&self, plan: Plan, manual: bool) -> bool {
+    pub fn install(&mut self, plan: Plan, manual: bool) -> bool {
         self.spawn(move || stage_msg(manual, &plan))
     }
 
-    fn spawn(&self, job: impl FnOnce() -> Msg + Send + 'static) -> bool {
+    fn spawn(&mut self, job: impl FnOnce() -> Msg + Send + 'static) -> bool {
         if self.busy.swap(true, Ordering::AcqRel) {
             return false;
         }
         let (tx, busy, hwnd) = (self.tx.clone(), self.busy.clone(), self.hwnd);
-        let started = std::thread::Builder::new().name("updater".into()).spawn(move || {
+        let started = self.worker.spawn(2 * 1024 * 1024, move |pulse| {
+            pulse.begin();
             let msg = job();
+            pulse.rest();
+            if pulse.retired() {
+                return; // Given up on, and said so already.
+            }
             let _ = tx.send(msg);
             busy.store(false, Ordering::Release);
             // SAFETY: posting to our own window; if it is gone the post just fails.
             unsafe { PostMessageW(hwnd as HWND, WM_UPDATE, 0, 0) };
         });
-        if started.is_err() {
+        if !started {
             self.busy.store(false, Ordering::Release);
             return false;
         }
@@ -153,7 +174,8 @@ fn stage(plan: &Plan) -> Result<PathBuf, String> {
         f.write_all(&bytes)?;
         f.sync_all()
     })();
-    if written.is_err() {
+    if let Err(e) = &written {
+        report::io_failed("An update couldn't be saved", e);
         let _ = std::fs::remove_file(&new);
         return Err("The app's folder can't be written, so it can't update itself. Download the new version from GitHub.".into());
     }
@@ -196,7 +218,9 @@ pub fn swap_and_restart(staged: &Path, quiet: bool) -> Result<(), String> {
 /// Run entry and shortcuts wouldn't find).
 fn restore(old: &Path, exe: &Path) {
     if std::fs::rename(old, exe).is_err() && !exe.exists() {
-        let _ = std::fs::copy(old, exe);
+        if let Err(e) = std::fs::copy(old, exe) {
+            report::io_failed("The old version couldn't be put back", &e);
+        }
     }
 }
 
@@ -445,7 +469,7 @@ mod tests {
 
     #[test]
     fn busy_flag_blocks_a_second_job() {
-        let u = Updater::new(std::ptr::null_mut());
+        let mut u = Updater::new(std::ptr::null_mut());
         let (go_tx, go_rx) = channel::<()>();
         assert!(u.spawn(move || {
             let _ = go_rx.recv();
@@ -460,5 +484,32 @@ mod tests {
         }
         assert!(!u.busy());
         assert!(matches!(u.try_recv(), Some(Msg::Failed { .. })));
+    }
+
+    #[test]
+    fn a_stuck_download_is_given_up_and_the_next_one_works() {
+        let mut u = Updater::new(std::ptr::null_mut());
+        let (hold, wait) = channel::<()>();
+        assert!(u.spawn(move || {
+            let _ = wait.recv();
+            Msg::Failed { manual: true, text: "too late".into() }
+        }));
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        let step = std::time::Duration::from_secs(30);
+        let secs = (1..1000).find(|_| u.check_stuck(step)).unwrap() * 30;
+        assert!(secs as u64 >= 2 * STUCK_SECS);
+        assert!(!u.busy());
+        assert!(matches!(u.try_recv(), Some(Msg::Failed { manual: false, .. })));
+        let (tx, rx) = channel();
+        assert!(u.spawn(move || {
+            tx.send(()).unwrap();
+            Msg::Failed { manual: false, text: "second".into() }
+        }));
+        rx.recv().unwrap();
+        // The first one comes back, and is not listened to any more.
+        drop(hold);
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        assert!(matches!(u.try_recv(), Some(Msg::Failed { text, .. }) if text == "second"));
+        assert!(u.try_recv().is_none() && !u.busy());
     }
 }

@@ -19,6 +19,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use monitor_core::folders::{self, Fs, Kind, ListError, Totals};
+use monitor_core::watchdog::Pulse;
 use windows_sys::Win32::Foundation::{GetLastError, ERROR_ACCESS_DENIED, ERROR_FILE_NOT_FOUND, ERROR_NO_MORE_FILES, HWND, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{
     FindClose, FindExInfoBasic, FindExSearchNameMatch, FindFirstFileExW, FindNextFileW, FILE_ATTRIBUTE_DIRECTORY,
@@ -29,6 +30,7 @@ use windows_sys::Win32::System::Diagnostics::Debug::{SetThreadErrorMode, SEM_FAI
 use windows_sys::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN};
 use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
 
+use super::guard::Worker;
 use super::util::w;
 
 pub const WM_FOLDERS: u32 = WM_APP + 6;
@@ -111,17 +113,23 @@ pub(super) struct WinFs {
     pace: Arc<Pace>,
     cancel: Arc<AtomicBool>,
     slice: Cell<Instant>,
+    pulse: Arc<Pulse>,
     /// How many more files to ask for their exact size. A folder's listing
     /// shows a file that's still being written at its old size.
     pub exact: Cell<u32>,
 }
 
 impl WinFs {
-    pub fn new(pace: Arc<Pace>, cancel: Arc<AtomicBool>) -> WinFs {
-        WinFs { pace, cancel, slice: Cell::new(Instant::now()), exact: Cell::new(0) }
+    pub fn new(pace: Arc<Pace>, cancel: Arc<AtomicBool>, pulse: Arc<Pulse>) -> WinFs {
+        WinFs { pace, cancel, pulse, slice: Cell::new(Instant::now()), exact: Cell::new(0) }
     }
 
+    /// Called between files, so a thread that gets this far isn't stuck.
     pub fn breathe(&self) {
+        self.pulse.beat();
+        if self.pulse.retired() {
+            self.cancel.store(true, Ordering::Relaxed);
+        }
         breathe(&self.pace, &self.cancel, &self.slice);
     }
 }
@@ -181,16 +189,22 @@ impl Fs for WinFs {
     }
 }
 
+/// The longest Windows can take for one folder or file.
+pub(super) const STUCK_SECS: u64 = 60;
+
 pub struct Scanner {
     cancel: Option<Arc<AtomicBool>>,
     rx: Option<Receiver<Totals>>,
+    worker: Worker,
+    /// What the scan last said.
+    last: Option<Totals>,
     /// Which scan the posted messages belong to.
     pub gen: usize,
 }
 
 impl Scanner {
     pub fn new() -> Scanner {
-        Scanner { cancel: None, rx: None, gen: 0 }
+        Scanner { cancel: None, rx: None, worker: Worker::new("folder size", STUCK_SECS), last: None, gen: 0 }
     }
 
     /// Starts counting `path`, cancelling any scan already running.
@@ -204,7 +218,9 @@ impl Scanner {
         let c = cancel.clone();
         let root = path.to_string();
         let notify = notify as isize;
-        let spawned = std::thread::Builder::new().name("folder sizes".into()).stack_size(256 * 1024).spawn(move || {
+        self.last = Some(Totals { path: root.clone(), ..Default::default() });
+        let spawned = self.worker.spawn(256 * 1024, move |pulse| {
+            pulse.begin();
             // SAFETY: settings for this thread only.
             unsafe {
                 SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, std::ptr::null_mut());
@@ -223,10 +239,11 @@ impl Scanner {
                     }
                 }
             };
-            let fs = WinFs::new(pace, c.clone());
+            let fs = WinFs::new(pace, c.clone(), pulse.clone());
             folders::scan(&fs, &root, &c, 2000, &mut send);
+            pulse.rest();
         });
-        if spawned.is_ok() {
+        if spawned {
             self.cancel = Some(cancel);
             self.rx = Some(rx);
         }
@@ -254,7 +271,23 @@ impl Scanner {
             self.cancel = None;
             self.rx = None;
         }
+        if newest.is_some() {
+            self.last.clone_from(&newest);
+        }
         newest
+    }
+
+    /// Ends a scan that is stuck for good. Gives back what it had counted. When
+    /// that is nothing, the folder counts as one that can't be read.
+    pub fn check(&mut self, passed: Duration) -> Option<Totals> {
+        if !self.worker.stuck(passed) || !self.running() {
+            return None;
+        }
+        self.stop();
+        let mut t = self.last.take()?;
+        t.finished = true;
+        t.root_failed = t.folders.is_empty();
+        Some(t)
     }
 
     pub fn running(&self) -> bool {
@@ -326,12 +359,41 @@ mod tests {
             let pace = Arc::new(Pace::default());
             pace.limited.store(limited, Ordering::Relaxed);
             let cancel = Arc::new(AtomicBool::new(false));
-            let fs = WinFs::new(pace, cancel.clone());
+            let fs = WinFs::new(pace, cancel.clone(), Arc::default());
             let (start, cpu) = (Instant::now(), thread_cpu());
             let t = folders::scan(&fs, &root, &cancel, 2000, &mut |_| {}).unwrap();
             let (wall, used) = (start.elapsed(), thread_cpu() - cpu);
             let files: u64 = t.folders.iter().map(|f| f.files).sum();
             println!("limited={limited} files={files} wall={wall:?} cpu={used:?} share={:.1}%", used.as_secs_f64() / wall.as_secs_f64() * 100.0);
         }
+    }
+
+    #[test]
+    fn a_replaced_thread_stops_reading() {
+        let (pulse, cancel) = (Arc::new(Pulse::default()), Arc::new(AtomicBool::new(false)));
+        let fs = WinFs::new(Arc::default(), cancel.clone(), pulse.clone());
+        fs.breathe();
+        assert!(!cancel.load(Ordering::Relaxed));
+        pulse.retire();
+        fs.breathe();
+        assert!(cancel.load(Ordering::Relaxed));
+    }
+
+    #[test]
+    fn a_scan_that_hangs_ends_with_what_it_had() {
+        let mut s = Scanner::new();
+        let (hold, wait) = channel::<()>();
+        let (_tx, rx) = channel();
+        s.worker.spawn(64 * 1024, move |p| {
+            p.begin();
+            let _ = wait.recv();
+        });
+        std::thread::sleep(Duration::from_millis(50));
+        s.rx = Some(rx);
+        s.last = Some(Totals { path: "C:\\".into(), loose_bytes: 5, ..Default::default() });
+        let t = (0..1000).find_map(|_| s.check(Duration::from_secs(1))).unwrap();
+        assert!(t.finished && t.root_failed && t.loose_bytes == 5);
+        assert!(!s.running());
+        drop(hold);
     }
 }

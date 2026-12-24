@@ -66,6 +66,7 @@ impl Rating {
 pub struct Versions<'a> {
     pub app: &'a str,
     pub os: &'a str,
+    pub origin: crate::wire::Origin,
 }
 
 /// One `survey sent` event with its answers as (question id, text, answer);
@@ -79,6 +80,8 @@ fn survey(survey_id: &str, answers: &[(&str, &str, Option<&str>)], extra: &[(&st
         "app_version": v.app,
         "os_version": v.os,
         "platform": "windows",
+        "environment": v.origin.name(),
+        "$internal_or_test_user": !v.origin.is_real_user(),
         "$process_person_profile": false,
     });
     for (id, _, a) in answers {
@@ -210,7 +213,7 @@ mod tests {
     use super::*;
     use serde_json::Value;
 
-    const V: Versions = Versions { app: "2026.12.22", os: "Windows 11 26300" };
+    const V: Versions = Versions { app: "2026.12.22", os: "Windows 11 26300", origin: crate::wire::Origin::Internal };
 
     fn check_(message: &str, email: &str) -> Result<Feedback, Problem> {
         check(Kind::Feedback, DEFAULT_CATEGORY, message, email)

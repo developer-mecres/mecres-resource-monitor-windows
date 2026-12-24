@@ -188,7 +188,7 @@ unsafe fn send(hwnd: HWND) {
         }
     };
     let os = super::system::os_name();
-    let versions = Versions { app: env!("CARGO_PKG_VERSION"), os: &os };
+    let versions = Versions { app: super::report::VERSION, os: &os, origin: super::report::origin() };
     let (body, rating) = TAP.with(|t| t.borrow().submit(&fb, (&new_id("fb"), &new_id("rt")), versions));
     STAGE.with(|s| s.set(Stage::Sending));
     ANSWER.store(PENDING, Ordering::SeqCst);
@@ -255,16 +255,23 @@ fn new_id(prefix: &str) -> String {
 /// depend on the "Share usage data" setting. Nothing is retried.
 fn send_rating_alone() {
     let os = super::system::os_name();
-    let versions = Versions { app: env!("CARGO_PKG_VERSION"), os: &os };
+    let versions = Versions { app: super::report::VERSION, os: &os, origin: super::report::origin() };
     let Some(body) = TAP.with(|t| t.borrow_mut().close(&new_id("rt"), versions)) else { return };
-    let _ = std::thread::Builder::new().name("rating".into()).stack_size(128 * 1024).spawn(move || {
+    let started = std::thread::Builder::new().name("rating".into()).stack_size(128 * 1024).spawn(move || {
         post(&body);
     });
+    if started.is_err() {
+        super::report::failed("The rating thread couldn't start", 0);
+    }
 }
 
 /// One HTTPS POST of the JSON body. True when PostHog answers 200.
 fn post(body: &str) -> bool {
-    super::http::post_json(feedback::HOST, feedback::PATH, body, std::time::Duration::from_secs(12)).is_some_and(|(code, _)| code == 200)
+    let code = super::http::post_json(feedback::HOST, feedback::PATH, body, std::time::Duration::from_secs(12)).map_or(0, |(code, _)| code);
+    if code != 200 {
+        super::report::failed("Feedback couldn't be sent", code.into());
+    }
+    code == 200
 }
 
 unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {

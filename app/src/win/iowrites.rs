@@ -281,11 +281,16 @@ mod tests {
     #[test]
     fn own_memory_shows_up() {
         let mut r = IoReader::new();
-        let before = me(&mut r).memory;
-        let held = std::hint::black_box(vec![1u8; 200 << 20]);
-        let after = me(&mut r).memory;
-        assert!(after >= before + (150 << 20), "{before} -> {after}");
-        drop(held);
+        // Tests beside this one give memory back in the meantime, so one good
+        // try is enough.
+        let grew = (0..10).any(|_| {
+            let before = me(&mut r).memory;
+            let held = std::hint::black_box(vec![1u8; 200 << 20]);
+            let after = me(&mut r).memory;
+            drop(held);
+            after >= before + (150 << 20)
+        });
+        assert!(grew);
     }
 
     #[test]

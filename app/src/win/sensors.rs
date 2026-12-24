@@ -12,9 +12,11 @@ use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::time::Duration;
 
 use monitor_core::sensors;
+use monitor_core::watchdog::Pulse;
 use windows_sys::Win32::Foundation::{FreeLibrary, HMODULE};
 use windows_sys::Win32::System::LibraryLoader::GetProcAddress;
 
+use super::guard::Worker;
 use super::util::w;
 
 /// What a sensor shows.
@@ -45,17 +47,21 @@ struct Want {
     every_ms: u64,
 }
 
+/// The longest one reading can take. The first one loads every counter.
+const STUCK_SECS: u64 = 90;
+
 pub struct Sensors {
     tx: Option<Sender<Want>>,
     rx: Option<Receiver<(Sensor, Sensor)>>,
     want: Want,
+    worker: Worker,
     pub gpu: Sensor,
     pub temp: Sensor,
 }
 
 impl Sensors {
     pub fn new() -> Sensors {
-        Sensors { tx: None, rx: None, want: Want { gpu: false, temp: false, every_ms: 3000 }, gpu: Sensor::Off, temp: Sensor::Off }
+        Sensors { tx: None, rx: None, want: Want { gpu: false, temp: false, every_ms: 3000 }, worker: Worker::new("sensor", STUCK_SECS), gpu: Sensor::Off, temp: Sensor::Off }
     }
 
     /// Says what is needed now. Starts the thread on first need, stops it
@@ -92,8 +98,7 @@ impl Sensors {
         if tx.send(want).is_err() {
             return;
         }
-        let ok = std::thread::Builder::new().name("sensors".into()).stack_size(128 * 1024).spawn(move || run(rx_want, tx_read)).is_ok();
-        if ok {
+        if self.worker.spawn(128 * 1024, move |pulse| run(rx_want, tx_read, &pulse)) {
             self.tx = Some(tx);
             self.rx = Some(rx);
         } else {
@@ -114,6 +119,14 @@ impl Sensors {
         self.want = Want { gpu: false, temp: false, every_ms: 0 };
         self.tx = None;
         self.rx = None;
+    }
+
+    /// Lets go of a thread that is stuck. The next `set_wanted` starts another.
+    pub fn check(&mut self, passed: Duration) {
+        if self.worker.stuck(passed) {
+            self.tx = None;
+            self.rx = None;
+        }
     }
 
     /// Takes the newest reading, if one came in.
@@ -290,11 +303,13 @@ impl Drop for Query<'_> {
 const GPU_PATH: &str = "\\GPU Engine(*)\\Utilization Percentage";
 const TEMP_PATH: &str = "\\Thermal Zone Information(*)\\Temperature";
 
-fn run(rx: Receiver<Want>, tx: Sender<(Sensor, Sensor)>) {
+fn run(rx: Receiver<Want>, tx: Sender<(Sensor, Sensor)>, pulse: &Pulse) {
     let Ok(mut want) = rx.recv() else { return };
+    pulse.begin();
     let Some(pdh) = Pdh::load() else {
         // No PDH at all: report both missing, then wait to be stopped.
         let _ = tx.send((Sensor::Missing, Sensor::Missing));
+        pulse.rest();
         while rx.recv().is_ok() {
             let _ = tx.send((Sensor::Missing, Sensor::Missing));
         }
@@ -321,7 +336,10 @@ fn run(rx: Receiver<Want>, tx: Sender<(Sensor, Sensor)>) {
         // after the query opened, then one per refresh.
         let wait = if first { 500 } else { want.every_ms };
         first = false;
-        match rx.recv_timeout(Duration::from_millis(wait)) {
+        pulse.rest();
+        let asked = rx.recv_timeout(Duration::from_millis(wait));
+        pulse.begin();
+        match asked {
             Ok(w_) => {
                 want = w_;
                 continue;
@@ -337,6 +355,7 @@ fn run(rx: Receiver<Want>, tx: Sender<(Sensor, Sensor)>) {
                 None => Sensor::Missing,
             },
         };
+        pulse.beat();
         let t = match &temp {
             None => Sensor::Off,
             Some(None) => Sensor::Missing,

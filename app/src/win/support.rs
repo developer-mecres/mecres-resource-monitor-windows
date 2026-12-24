@@ -212,7 +212,7 @@ unsafe fn send(hwnd: HWND) {
         r.1 = Some(fingerprint);
         r.0.clone()
     });
-    let body = sup::create_body(&message, &email, env!("CARGO_PKG_VERSION"), &super::system::os_name(), &id);
+    let body = sup::create_body(&message, &email, super::report::VERSION, &super::system::os_name(), &id);
     STAGE.with(|s| s.set(Stage::Sending));
     if let Ok(mut r) = RESULT.lock() {
         *r = None;
@@ -229,6 +229,9 @@ unsafe fn send(hwnd: HWND) {
             Some((status, answer)) => sup::classify_create(status, &answer),
             None => Outcome::Failed,
         };
+        if matches!(outcome, Outcome::Failed) {
+            super::report::failed("A support message couldn't be sent", 0);
+        }
         if let Ok(mut r) = RESULT.lock() {
             *r = Some((outcome, message));
         }

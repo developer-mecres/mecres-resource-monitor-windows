@@ -127,6 +127,7 @@ pub fn open_url(url: &str) {
     }
     let verb = w("open");
     let u = w(url);
+    let _away = super::guard::Away::new(); // Windows may ask which browser.
     // SAFETY: valid strings; no parent window needed.
     unsafe {
         ShellExecuteW(std::ptr::null_mut(), verb.as_ptr(), u.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL);

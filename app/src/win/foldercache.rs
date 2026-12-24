@@ -20,6 +20,7 @@ use std::time::{Duration, Instant};
 use monitor_core::foldercache::{self as fc, Gap, Header, Pass, Step, Tree};
 use monitor_core::folders::Totals;
 use monitor_core::growth::{self, Growth};
+use monitor_core::watchdog::Pulse;
 use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::System::Diagnostics::Debug::{SetThreadErrorMode, SEM_FAILCRITICALERRORS, SEM_NOOPENFILEERRORBOX};
 use windows_sys::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
@@ -28,7 +29,8 @@ use windows_sys::Win32::System::Threading::{
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_APP};
 
-use super::folderscan::{Pace, WinFs};
+use super::folderscan::{Pace, WinFs, STUCK_SECS};
+use super::guard::Worker;
 use super::usn::{self, Journal};
 use super::util::now_secs;
 use super::{store, tasks};
@@ -91,8 +93,12 @@ pub struct FolderCache {
     stop: Arc<AtomicBool>,
     battery: Arc<AtomicBool>,
     roots: Vec<String>,
-    viewing: bool,
+    /// The folder on screen.
+    viewing: Option<String>,
     gen: usize,
+    worker: Worker,
+    notify: isize,
+    dir: Option<PathBuf>,
 }
 
 static NEXT_GEN: AtomicUsize = AtomicUsize::new(1);
@@ -103,21 +109,58 @@ impl FolderCache {
     }
 
     fn new_in(notify: HWND, dir: Option<PathBuf>) -> FolderCache {
+        // The channels are replaced by `start`.
+        let mut c = FolderCache {
+            tx: channel().0,
+            rx: channel().1,
+            pace: Arc::default(),
+            stop: Arc::default(),
+            battery: Arc::default(),
+            roots: Vec::new(),
+            viewing: None,
+            gen: 0,
+            worker: Worker::new("folder cache", STUCK_SECS),
+            notify: notify as isize,
+            dir,
+        };
+        c.start();
+        c
+    }
+
+    /// Starts the thread. It shares nothing with one before it but the files,
+    /// and one that was replaced no longer writes those.
+    fn start(&mut self) {
         let (tx, cmds) = channel();
         let (out, rx) = channel();
-        let (pace, stop, battery) = (Arc::new(Pace::default()), Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)));
-        let (p, s, b) = (pace.clone(), stop.clone(), battery.clone());
-        let notify = notify as isize;
-        let _ = std::thread::Builder::new().name("folder cache".into()).stack_size(256 * 1024).spawn(move || {
+        (self.tx, self.rx) = (tx, rx);
+        (self.pace, self.stop, self.battery) = Default::default();
+        let (p, s, b) = (self.pace.clone(), self.stop.clone(), self.battery.clone());
+        let (notify, dir) = (self.notify, self.dir.clone());
+        self.worker.spawn(256 * 1024, move |pulse| {
             let send = move |gen: usize, r: Reply| {
                 if out.send((gen, r)).is_ok() {
                     // SAFETY: posting to the app's own window; it just fails if gone.
                     unsafe { PostMessageW(notify as HWND, WM_FOLDER_CACHE, 0, 0) };
                 }
             };
-            Service::new(cmds, Box::new(send), p, s, b, dir).run();
+            Service::new(cmds, Box::new(send), p, s, b, dir, pulse).run();
         });
-        FolderCache { tx, rx, pace, stop, battery, roots: Vec::new(), viewing: false, gen: 0 }
+    }
+
+    /// Replaces the thread when it is stuck, and asks the new one for the
+    /// same drives and folder.
+    pub fn check(&mut self, passed: Duration) {
+        if self.worker.stuck(passed) {
+            self.restart();
+        }
+    }
+
+    fn restart(&mut self) {
+        self.start();
+        let _ = self.tx.send(Cmd::Drives(self.roots.clone()));
+        if let Some(path) = self.viewing.clone() {
+            let _ = self.tx.send(Cmd::View(path, self.gen));
+        }
     }
 
     /// Called on every reading. `roots` are the fixed drives ("C:\"); `hold`
@@ -140,18 +183,18 @@ impl FolderCache {
             return false;
         }
         self.gen = NEXT_GEN.fetch_add(1, Ordering::Relaxed);
-        self.viewing = true;
+        self.viewing = Some(path.to_string());
         let ok = self.tx.send(Cmd::View(path.to_string(), self.gen)).is_ok();
         self.stop.store(true, Ordering::Relaxed);
         ok
     }
 
     pub fn viewing(&self) -> bool {
-        self.viewing
+        self.viewing.is_some()
     }
 
     pub fn unview(&mut self) {
-        if std::mem::take(&mut self.viewing) {
+        if self.viewing.take().is_some() {
             self.gen = 0;
             let _ = self.tx.send(Cmd::Unview);
             self.stop.store(true, Ordering::Relaxed);
@@ -172,7 +215,7 @@ impl FolderCache {
                 (gen, Reply::View(..)) if gen != self.gen || gen == 0 => continue,
                 (_, r) => {
                     if matches!(r, Reply::View(_, None)) {
-                        self.viewing = false;
+                        self.viewing = None;
                     }
                     return Some(r);
                 }
@@ -238,6 +281,7 @@ struct Service {
     battery: Arc<AtomicBool>,
     dir: Option<PathBuf>,
     fs: WinFs,
+    pulse: Arc<Pulse>,
     drives: Vec<String>,
     /// Drives to bring up to date in this round.
     todo: Vec<String>,
@@ -253,13 +297,14 @@ struct Service {
 }
 
 impl Service {
-    fn new(cmds: Receiver<Cmd>, send: Box<dyn Fn(usize, Reply)>, pace: Arc<Pace>, stop: Arc<AtomicBool>, battery: Arc<AtomicBool>, dir: Option<PathBuf>) -> Service {
+    fn new(cmds: Receiver<Cmd>, send: Box<dyn Fn(usize, Reply)>, pace: Arc<Pace>, stop: Arc<AtomicBool>, battery: Arc<AtomicBool>, dir: Option<PathBuf>, pulse: Arc<Pulse>) -> Service {
         pace.set_limited(true);
         pace.set_gives_up();
         Service {
             cmds,
             send,
-            fs: WinFs::new(pace.clone(), stop.clone()),
+            fs: WinFs::new(pace.clone(), stop.clone(), pulse.clone()),
+            pulse,
             pace,
             stop,
             battery,
@@ -280,7 +325,8 @@ impl Service {
         // SAFETY: a setting for this thread only.
         unsafe { SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, std::ptr::null_mut()) };
         self.go_quiet(true);
-        loop {
+        while !self.pulse.retired() {
+            self.pulse.begin();
             // Cleared before reading the commands, so one that arrives in
             // between is never missed.
             self.stop.store(false, Ordering::Relaxed);
@@ -292,7 +338,10 @@ impl Service {
                 }
             }
             if let Some(wait) = self.step() {
-                match self.cmds.recv_timeout(wait) {
+                self.pulse.rest();
+                let c = self.cmds.recv_timeout(wait);
+                self.pulse.begin();
+                match c {
                     Ok(c) => self.command(c),
                     Err(RecvTimeoutError::Timeout) => {}
                     Err(RecvTimeoutError::Disconnected) => return,
@@ -549,10 +598,13 @@ impl Service {
     }
 
     fn save(&mut self) -> bool {
+        if self.pulse.retired() {
+            return false; // The files belong to another thread now.
+        }
         let Some(path) = self.open.as_ref().and_then(|o| self.file(&o.head.root)) else { return false };
         let Some(o) = self.open.as_mut() else { return false };
         o.saved = Instant::now();
-        let ok = store::write_atomic(&path, &o.tree.encode(&o.head));
+        let ok = store::write_atomic(&path, &o.tree.encode(&o.head), "The folder sizes couldn't be saved");
         o.changed = !ok;
         ok
     }
@@ -578,6 +630,7 @@ impl Service {
         made.clear();
         if o.head.journal == j.id && (j.first..=j.next).contains(&o.head.usn) {
             next = j.read(o.head.usn, &mut |c| {
+                self.pulse.beat();
                 let recent = since.is_some_and(|s| c.at >= s);
                 if folders.len() <= MAX_CHANGED {
                     *folders.entry(c.folder).or_default() |= recent;
@@ -613,6 +666,7 @@ impl Service {
         let busy: HashSet<u64> = writing.values().copied().collect();
         let mut out = HashMap::new();
         for (f, recent) in folders {
+            self.pulse.beat();
             let Some(p) = j.path(f) else { continue };
             let Some((id, _)) = o.tree.find(&p) else { continue };
             let from = o.tree.known_at(id, before);
@@ -721,7 +775,7 @@ mod tests {
         let (tx, rx) = channel();
         let sent = Sent::default();
         let out = sent.clone();
-        let mut s = Service::new(rx, Box::new(move |_, r| out.borrow_mut().push(r)), Arc::default(), Arc::default(), Arc::default(), Some(dir));
+        let mut s = Service::new(rx, Box::new(move |_, r| out.borrow_mut().push(r)), Arc::default(), Arc::default(), Arc::default(), Some(dir), Arc::default());
         s.drives = drives.to_vec();
         (s, tx, sent)
     }
@@ -845,5 +899,47 @@ mod tests {
         });
         drop(open);
         std::fs::remove_dir_all(work).unwrap();
+    }
+
+    #[test]
+    fn a_replaced_thread_never_writes_its_file() {
+        let dir = temp("retired");
+        let (mut s, _tx, _) = service(dir.clone(), &[]);
+        s.load("C:\\");
+        s.open.as_mut().unwrap().changed = true;
+        s.pulse.retire();
+        s.close();
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// A new thread takes over and carries on with the folder on screen.
+    #[test]
+    fn a_new_thread_takes_over_the_folder_on_screen() {
+        let (dir, data) = (temp("again"), temp("again-data"));
+        std::fs::write(dir.join("a.bin"), [0u8; 5000]).unwrap();
+        let path = dir.to_string_lossy().into_owned();
+        let mut c = FolderCache::new_in(std::ptr::null_mut(), Some(data.clone()));
+        c.tick(vec![path[..3].to_string()], 0.0, false);
+        assert!(c.view(&path));
+        let answer = |c: &mut FolderCache| {
+            let end = Instant::now() + Duration::from_secs(30);
+            loop {
+                if let Some(Reply::View(p, _)) = c.poll() {
+                    return p;
+                }
+                assert!(Instant::now() < end, "no answer");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        };
+        assert_eq!(answer(&mut c), path);
+        c.viewing = Some(path.clone()); // Also when it wasn't in the cache.
+        c.gen = c.gen.max(1);
+        c.worker.retire();
+        c.restart();
+        assert_eq!(answer(&mut c), path);
+        drop(c);
+        std::fs::remove_dir_all(dir).unwrap();
+        let _ = std::fs::remove_dir_all(data);
     }
 }

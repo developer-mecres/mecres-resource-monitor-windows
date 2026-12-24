@@ -48,7 +48,7 @@ pub fn post(host: &str, path: &str, headers: &[&str], body: &[u8], timeout: Dura
                     let mut code: u32 = 0;
                     let mut len: u32 = 4;
                     if WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, std::ptr::null(), &mut code as *mut u32 as *mut _, &mut len, std::ptr::null_mut()) != 0 {
-                        answer = read_body(req).map(|text| (code as u16, text));
+                        answer = read_body(req, timeout * 2).map(|text| (code as u16, text));
                     }
                 }
                 WinHttpCloseHandle(req);
@@ -60,13 +60,18 @@ pub fn post(host: &str, path: &str, headers: &[&str], body: &[u8], timeout: Dura
     }
 }
 
-/// Reads the answer up to the cap. None on a read error or an answer over the cap.
+/// Reads the answer up to the cap. None on a read error, an answer over the
+/// cap, or one that trickles in for longer than `longest`.
 ///
 /// # Safety
 /// `req` must be a request handle whose response has been received.
-unsafe fn read_body(req: *mut std::ffi::c_void) -> Option<String> {
+unsafe fn read_body(req: *mut std::ffi::c_void, longest: Duration) -> Option<String> {
+    let started = std::time::Instant::now();
     let mut out: Vec<u8> = Vec::new();
     loop {
+        if started.elapsed() > longest {
+            return None;
+        }
         let mut avail: u32 = 0;
         if WinHttpQueryDataAvailable(req, &mut avail) == 0 {
             return None;

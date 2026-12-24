@@ -113,6 +113,11 @@ impl ProcReader {
         self.signatures.run()
     }
 
+    /// Lets go of a signature check that is stuck.
+    pub fn check(&self, passed: std::time::Duration) {
+        self.signatures.check(passed);
+    }
+
     /// Every process now. `want_paths`: also the exe path (the Memory
     /// screen groups by it; the CPU screen doesn't need it).
     pub fn read(&mut self, want_paths: bool) -> Vec<Proc> {
@@ -487,6 +492,7 @@ pub fn restart_as_admin(owner: HWND) -> Elevate {
     let verb = w("runas");
     let file = w(&exe);
     let args = w(&format!("{} {}", monitor_core::update::AFTER_RESTART_FLAG, std::process::id()));
+    let _away = super::guard::Away::new(); // Windows asks the user first.
     // SAFETY: every string lives until the call returns; SEE_MASK_NOASYNC
     // makes the call finish before it returns.
     unsafe {
