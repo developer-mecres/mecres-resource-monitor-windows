@@ -134,6 +134,38 @@ pub fn shows_drive_picker(f: &str, choices: usize) -> bool {
     f == "storage" && choices > 1
 }
 
+/// The title without the amount, which the list shows in a column of its
+/// own: "Windows page file grew by 9.8 GB in 5 minutes" is "Windows page
+/// file grew" there. A title that isn't ours is shown whole.
+pub fn short_title(e: &Entry) -> String {
+    let t = e.title.as_str();
+    let cut = |at: &str| t.find(at).map(|i| t[..i].to_string());
+    match e.kind {
+        AlertKind::StorageSpike => t.rfind(" grew by ").map(|i| format!("{} grew", &t[..i])),
+        AlertKind::MemorySpike => cut(" by "),
+        AlertKind::Memory => t.find("over your").map(|i| format!("Memory {}", &t[i..])),
+        AlertKind::Storage => t.rfind(" is ").filter(|_| t.ends_with(" full")).map(|i| format!("{} is nearly full", &t[..i])),
+        AlertKind::Cpu => cut(" for "),
+        AlertKind::CpuSpike => cut(" and stayed"),
+    }
+    .unwrap_or_else(|| t.to_string())
+}
+
+/// The line under an alert in the list: what or who was behind it.
+pub fn reason(e: &Entry) -> String {
+    const KEYS: [&str; 8] = ["Because of", "Grew most", "Used most", "Uses most", "Written by", "Likely written by", "Folder", "Cause"];
+    let rows = KEYS.iter().filter_map(|k| e.detail(k)).filter(|v| !v.is_empty() && *v != "Unknown app");
+    match (rows.into_iter().next(), e.kind) {
+        (Some(v), _) => v.to_string(),
+        (None, AlertKind::Storage) => e.detail("Free").map(|f| format!("{f} free")).unwrap_or_default(),
+        (None, AlertKind::Memory | AlertKind::MemorySpike) => {
+            e.detail("Free RAM").or(e.detail("Free RAM now")).map(|f| format!("{f} of memory was free")).unwrap_or_default()
+        }
+        (None, AlertKind::StorageSpike) => "Cause not found".into(),
+        _ => String::new(),
+    }
+}
+
 /// What a suggestion's button does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -177,6 +209,10 @@ pub fn lacks_source(e: &Entry) -> bool {
         // A drive-full alert names neither.
         AlertKind::Storage => true,
         AlertKind::StorageSpike => {
+            // The page file: both what grew and why are known.
+            if e.detail("Because of").is_some() {
+                return false;
+            }
             let folder = e.detail("Grew most").is_some() || e.detail("Folder").is_some_and(|f| !f.is_empty() && !f.starts_with("Couldn't"));
             let app = e
                 .details
@@ -348,6 +384,35 @@ mod tests {
         spike.details = vec![("Folder".into(), "Couldn't name the folder".into()), ("Written by".into(), "x.exe".into())];
         assert!(lacks_source(&spike));
         assert!(suggestion(&spike, false, REPO).actions.contains(&Action::RestartAsAdmin));
+    }
+
+    #[test]
+    fn the_list_has_short_titles() {
+        let t = |kind, title: &str| short_title(&Entry { title: title.into(), ..e(1, kind, 1) });
+        use AlertKind::*;
+        assert_eq!(t(StorageSpike, "Windows page file grew by 9.8 GB in 5 minutes"), "Windows page file grew");
+        assert_eq!(t(MemorySpike, "Free RAM fell by 3.4 GB in 1 minute"), "Free RAM fell");
+        assert_eq!(t(Memory, "Memory use is 84%, over your 80% limit"), "Memory over your 80% limit");
+        assert_eq!(t(Storage, "OS (C:) is 91% full"), "OS (C:) is nearly full");
+        assert_eq!(t(Cpu, "CPU above 90% for 1 minute"), "CPU above 90%");
+        assert_eq!(t(CpuSpike, "CPU jumped by 50 points and stayed up"), "CPU jumped by 50 points");
+        assert_eq!(t(StorageSpike, "edited by hand"), "edited by hand");
+    }
+
+    #[test]
+    fn the_list_says_who_was_behind_an_alert() {
+        let with = |kind, rows: &[(&str, &str)]| {
+            let details = rows.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+            reason(&Entry { kind, details, ..e(1, kind, 1) })
+        };
+        use AlertKind::*;
+        assert_eq!(with(StorageSpike, &[("Cause", "Windows page file"), ("Because of", "Likely a.exe")]), "Likely a.exe");
+        assert_eq!(with(StorageSpike, &[("Folder", "C:\\x"), ("Written by", "Unknown app")]), "C:\\x");
+        assert_eq!(with(StorageSpike, &[]), "Cause not found");
+        assert_eq!(with(MemorySpike, &[("Grew most", "a.exe, +3.0 GB"), ("Free RAM now", "1.0 GB")]), "a.exe, +3.0 GB");
+        assert_eq!(with(Memory, &[("Free RAM", "1.0 GB")]), "1.0 GB of memory was free");
+        assert_eq!(with(Storage, &[("Free", "9.0 GB")]), "9.0 GB free");
+        assert_eq!(with(Cpu, &[("Now", "96%")]), "");
     }
 
     #[test]

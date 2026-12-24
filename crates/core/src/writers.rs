@@ -28,7 +28,16 @@ pub const ALSO_SHARE: f64 = 0.25;
 /// processes, under 100 KB.
 pub const READINGS_PER_WINDOW: u64 = 10;
 
-/// One process's write total at one moment.
+/// Late evidence: a spike's cause is settled this long after it fires. Windows
+/// adds a big write to a process's total only when it ends, and the drop in
+/// free space can be seen before that (24 Dec: a 2 GB installer's app was
+/// "unknown" because its write ended a second after the alert).
+pub const SETTLE_SECS: u64 = 10;
+/// An app is named as the reason the page file grew when its own memory grew
+/// by at least this share of it.
+pub const MEMORY_SHARE: f64 = 0.25;
+
+/// One process's write total and memory at one moment.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IoSample {
     pub pid: u32,
@@ -38,6 +47,8 @@ pub struct IoSample {
     pub name: String,
     /// Bytes written since the process started.
     pub written: u64,
+    /// Private memory it has asked for, in RAM or in the page file.
+    pub memory: u64,
 }
 
 /// The answer for one spike.
@@ -53,11 +64,15 @@ pub struct LikelyWriter {
 }
 
 type Key = (u32, u64);
+/// (process, bytes written, memory)
+type Row = Vec<(Key, u64, u64)>;
+/// Bytes written and memory, per process.
+type Numbers = HashMap<Key, (u64, u64)>;
 
 #[derive(Debug, Default)]
 pub struct WriteTracker {
-    /// (at, write total per process), oldest first.
-    readings: VecDeque<(u64, Vec<(Key, u64)>)>,
+    /// (at, numbers per process), oldest first.
+    readings: VecDeque<(u64, Row)>,
     names: HashMap<Key, String>,
 }
 
@@ -81,21 +96,21 @@ impl WriteTracker {
 
     /// Stores one reading of every process. `window_secs` is the user's
     /// spike window; readings older than it (but the one just before it,
-    /// which is the baseline) are dropped.
+    /// which is the baseline) are dropped, after the time late evidence needs.
     pub fn record(&mut self, at: u64, samples: Vec<IoSample>, window_secs: u64) {
         if matches!(self.readings.back(), Some((t, _)) if at < *t) {
             self.clear(); // Clock went backwards.
         }
-        let mut row: Vec<(Key, u64)> = Vec::with_capacity(samples.len());
+        let mut row: Row = Vec::with_capacity(samples.len());
         for s in samples {
             if is_system(&s.name) {
                 continue;
             }
             let k = (s.pid, s.start);
-            row.push((k, s.written));
+            row.push((k, s.written, s.memory));
             self.names.entry(k).or_insert(s.name);
         }
-        row.sort_unstable_by_key(|(k, _)| *k);
+        row.sort_unstable_by_key(|r| r.0);
         // Space readings out so a long window holds about READINGS_PER_WINDOW.
         let spacing = (window_secs / READINGS_PER_WINDOW).max(1);
         let n = self.readings.len();
@@ -104,39 +119,63 @@ impl WriteTracker {
         } else {
             self.readings.push_back((at, row));
         }
-        let from = at.saturating_sub(window_secs);
+        let from = at.saturating_sub(window_secs + SETTLE_SECS);
         while self.readings.len() >= 2 && self.readings[1].0 <= from {
             self.readings.pop_front();
         }
         if self.names.len() > 4 * self.readings.back().map(|r| r.1.len()).unwrap_or(0) + 64 {
-            let live: HashSet<Key> = self.readings.iter().flat_map(|(_, r)| r.iter().map(|(k, _)| *k)).collect();
+            let live: HashSet<Key> = self.readings.iter().flat_map(|(_, r)| r.iter().map(|r| r.0)).collect();
             self.names.retain(|k, _| live.contains(k));
         }
+    }
+
+    /// The baseline for `from` (the newest reading at or before it, else the
+    /// oldest) and the newest numbers of each process seen after it, so one
+    /// that quit meanwhile still counts. None until there are two readings.
+    fn since(&self, from: u64) -> Option<(Numbers, Numbers)> {
+        let base_idx = self.readings.iter().rposition(|(t, _)| *t <= from).unwrap_or(0);
+        if self.readings.len() < base_idx + 2 {
+            return None;
+        }
+        let base = self.readings[base_idx].1.iter().map(|(k, w, m)| (*k, (*w, *m))).collect();
+        let mut last = HashMap::new();
+        for (_, row) in self.readings.iter().skip(base_idx + 1) {
+            last.extend(row.iter().map(|(k, w, m)| (*k, (*w, *m))));
+        }
+        Some((base, last))
+    }
+
+    /// The app whose memory grew the most since `from`, and by how much, if
+    /// it explains a page file that grew by `swap`.
+    pub fn memory_grew(&self, from: u64, swap: u64) -> Option<(String, u64)> {
+        let (base, last) = self.since(from)?;
+        // (growth of all its processes, shown name, biggest single growth)
+        let mut by_name: HashMap<String, (i64, String, i64)> = HashMap::new();
+        for (k, (_, now)) in last {
+            let was = base.get(&k).map_or(0, |b| b.1);
+            let grew = now as i64 - was as i64;
+            let Some(name) = self.names.get(&k) else { continue };
+            let e = by_name.entry(name.to_lowercase()).or_insert((0, name.clone(), i64::MIN));
+            e.0 = e.0.saturating_add(grew);
+            if grew > e.2 || (grew == e.2 && *name < e.1) {
+                e.1 = name.clone();
+                e.2 = grew;
+            }
+        }
+        let top = by_name.into_values().max_by(|a, b| a.0.cmp(&b.0).then_with(|| b.1.cmp(&a.1)))?;
+        (top.0 as f64 >= (swap as f64 * MEMORY_SHARE).max(1.0)).then_some((top.1, top.0 as u64))
     }
 
     /// The app that wrote the most since `from`, if its writes cover at
     /// least half of `drop` bytes. None when there aren't two readings yet.
     pub fn likely(&self, from: u64, drop: u64) -> Option<LikelyWriter> {
-        // Baseline: the newest reading at or before `from`, else the oldest.
-        let base_idx = self.readings.iter().rposition(|(t, _)| *t <= from).unwrap_or(0);
-        if self.readings.len() < base_idx + 2 {
-            return None;
-        }
-        let base: HashMap<Key, u64> = self.readings[base_idx].1.iter().copied().collect();
-        // Newest total for each process seen after the baseline, so one that
-        // wrote and then quit still counts.
-        let mut last: HashMap<Key, u64> = HashMap::new();
-        for (_, row) in self.readings.iter().skip(base_idx + 1) {
-            for (k, v) in row {
-                last.insert(*k, *v);
-            }
-        }
+        let (base, last) = self.since(from)?;
         // (count, total, shown name, biggest single writer's bytes)
         let mut by_name: HashMap<String, (usize, u64, String, u64)> = HashMap::new();
-        for (k, now) in last {
+        for (k, (now, _)) in last {
             // Not in the baseline: every reading lists every process we can
             // read, so it started since and its total began at zero.
-            let was = base.get(&k).copied().unwrap_or(0);
+            let was = base.get(&k).map_or(0, |b| b.0);
             let wrote = now.saturating_sub(was);
             if wrote == 0 {
                 continue;
@@ -180,7 +219,7 @@ mod tests {
     const GB: u64 = 1024 * 1024 * 1024;
 
     fn s(pid: u32, name: &str, written: u64) -> IoSample {
-        IoSample { pid, start: pid as u64 * 10, name: name.into(), written }
+        IoSample { pid, start: pid as u64 * 10, name: name.into(), written, memory: 0 }
     }
 
     #[test]
@@ -244,8 +283,8 @@ mod tests {
     #[test]
     fn reused_pid_is_a_new_process() {
         let mut t = WriteTracker::new();
-        t.record(0, vec![IoSample { pid: 5, start: 1, name: "old.exe".into(), written: 50 * GB }], 30);
-        t.record(20, vec![IoSample { pid: 5, start: 2, name: "new.exe".into(), written: 2 * GB }], 30);
+        t.record(0, vec![IoSample { pid: 5, start: 1, name: "old.exe".into(), written: 50 * GB, memory: 0 }], 30);
+        t.record(20, vec![IoSample { pid: 5, start: 2, name: "new.exe".into(), written: 2 * GB, memory: 0 }], 30);
         let w = t.likely(0, 2 * GB).unwrap();
         assert_eq!((w.name.as_str(), w.written), ("new.exe", 2 * GB));
     }
@@ -312,5 +351,17 @@ mod tests {
             t.record(i as u64 * 3, vec![s(1000 + i, "short.exe", 1)], 30);
         }
         assert!(t.names.len() < 200, "{}", t.names.len());
+    }
+
+    #[test]
+    fn the_app_behind_a_growing_page_file() {
+        let m = |pid: u32, name: &str, memory: u64| IoSample { memory, ..s(pid, name, 0) };
+        let mut t = WriteTracker::new();
+        t.record(0, vec![m(1, "chrome.exe", 4 * GB), m(4, "System", 0)], 30);
+        // A model loads in two processes; the browser shrinks.
+        t.record(20, vec![m(1, "chrome.exe", 3 * GB), m(4, "System", 90 * GB), m(7, "llama.exe", 6 * GB), m(8, "Llama.exe", 3 * GB)], 30);
+        assert_eq!(t.memory_grew(0, 10 * GB), Some(("llama.exe".into(), 9 * GB)));
+        assert_eq!(t.memory_grew(0, 40 * GB), None, "too little to be the reason");
+        assert_eq!(t.memory_grew(20, GB), None);
     }
 }

@@ -60,9 +60,9 @@ const MAX_MADE: usize = 20_000;
 const GROWTH_LIMIT: Duration = Duration::from_secs(10);
 const MAX_FILE: u64 = 64 << 20;
 
-/// A storage alert that wants to know which folders grew.
+/// A storage spike that wants to know which folders grew.
 pub struct Ask {
-    pub entry: u64,
+    pub spike: u64,
     /// "C:\"
     pub root: String,
     pub grew: u64,
@@ -80,7 +80,7 @@ enum Cmd {
 pub enum Reply {
     /// None: this folder isn't in the cache; count it directly.
     View(String, Option<Totals>),
-    Growth { entry: u64, grew: u64, found: Option<Growth> },
+    Growth { spike: u64, found: Option<Growth> },
 }
 
 /// The UI thread's side.
@@ -336,7 +336,7 @@ impl Service {
             }
             Cmd::Growth(a) => {
                 let found = self.growth(&a);
-                (self.send)(0, Reply::Growth { entry: a.entry, grew: a.grew, found });
+                (self.send)(0, Reply::Growth { spike: a.spike, found });
             }
         }
     }
@@ -838,7 +838,7 @@ mod tests {
         let mut open = std::fs::File::create(work.join("new").join("open.bin")).unwrap();
         open.write_all(&vec![2u8; 40 << 20]).unwrap();
         lap("what grew", &mut s, &mut |s| {
-            let g = s.growth(&Ask { entry: 1, root: root.clone(), grew: 100 << 20, since }).unwrap();
+            let g = s.growth(&Ask { spike: 1, root: root.clone(), grew: 100 << 20, since }).unwrap();
             let ours = |p: &str| p.contains("mrm-grow");
             println!("named {} (ours {}), other {} unexplained {} older_by {} partial {}", g.top.len(), g.top.iter().filter(|(p, _)| ours(p)).map(|(_, b)| b >> 20).sum::<u64>(), g.other >> 20, g.unexplained >> 20, g.older_by, g.partial);
             assert!(g.top.iter().any(|(p, _)| ours(p)));

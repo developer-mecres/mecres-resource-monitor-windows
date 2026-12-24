@@ -7,6 +7,7 @@
 //! again from inside some API calls) is skipped or re-posted instead of
 //! panicking. Message boxes and menus run with no borrow held.
 
+mod activitypage;
 mod foldercache;
 mod hoverinfo;
 mod netinfo;
@@ -44,12 +45,16 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::time::SystemTime;
 
 use monitor_core::activity::{self, Entry};
+use monitor_core::chart;
+use monitor_core::usage::{self, History};
 use monitor_core::feedback::Rating;
 use monitor_core::folders::Totals;
 use monitor_core::tasks::{KillAction, OsPaths, Proc, Target};
 use monitor_core::alerts::{self, AlertEngine, AlertKind};
 use monitor_core::settings::{Consent, DisplayMode, Edge, Metric, Settings, TrayShows, REFRESH_CHOICES};
-use monitor_core::spike::SpikeDetector;
+use monitor_core::episode::Episode;
+use monitor_core::spike::{SpikeDetector, SpikeInfo};
+use monitor_core::writers::SETTLE_SECS;
 use monitor_core::update;
 use monitor_core::{consent, format, picks, sensors as sensor_logic, Snapshot};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
@@ -85,6 +90,10 @@ const WATCH_RETRY_SECS: u64 = 60;
 /// Readings kept for the graphs (2 minutes at the default 3 seconds... and
 /// 10 minutes at 5 seconds); small enough to never matter for memory.
 const HISTORY: usize = 120;
+/// Storage alerts that can still get more spikes or findings.
+const MAX_EPISODES: usize = 16;
+/// What each app used is written to disk this often, and when the app quits.
+const USAGE_SAVE_SECS: u64 = 3600;
 const ID_OPEN_MAIN: u16 = 2;
 const REPO: &str = "https://github.com/developer-mecres/mecres-resource-monitor-windows";
 
@@ -105,6 +114,13 @@ struct App {
     alerts: AlertEngine,
     spikes: SpikeDetector,
     io: iowrites::IoReader,
+    /// What each app used over the last week, for the Activity graphs.
+    usage: History,
+    usage_saved: u64,
+    /// Saving it failed; said once per run.
+    usage_unsaved: bool,
+    /// Which app has which colour in those graphs.
+    colors: chart::Colors,
     last: Option<Snapshot>,
     /// Every drive found, turned-off ones included, for the Settings list.
     all_volumes: Vec<monitor_core::Volume>,
@@ -135,9 +151,12 @@ struct App {
     scanner: folderscan::Scanner,
     /// Folder sizes kept up to date in the background (docs/FOLDER-CACHE.md).
     cache: foldercache::FolderCache,
-    /// A storage spike's notification, waiting a moment for the folders that
-    /// grew: the alert, title, text and when to stop waiting.
-    spike_note: Option<(u64, String, String, std::time::Instant)>,
+    /// Recent storage spikes by alert, so later findings and further spikes
+    /// go into the alert they belong to.
+    episodes: Vec<Episode>,
+    /// A storage spike's notification, waiting a moment for its cause: the
+    /// alert, how many others came with it and when to stop waiting.
+    spike_note: Option<(u64, usize, std::time::Instant)>,
     folder_now: Option<Totals>,
     /// `folder_now` was counted directly and is complete: nothing updates it.
     folder_counted: bool,
@@ -271,6 +290,10 @@ pub fn run() {
     let now = now_secs();
     let entries = store::load_activity(now);
     let next_id = activity::next_id(&entries);
+    let (usage, damaged) = store::load_usage(now);
+    if damaged {
+        report::log("warn", "The usage history was damaged and starts again");
+    }
     let app = App {
         inst,
         hwnd,
@@ -281,6 +304,10 @@ pub fn run() {
         alerts: AlertEngine::new(),
         spikes: SpikeDetector::new(),
         io: iowrites::IoReader::new(),
+        usage,
+        usage_saved: now,
+        usage_unsaved: false,
+        colors: Default::default(),
         last: None,
         all_volumes: Vec::new(),
         paused_until: None,
@@ -303,6 +330,7 @@ pub fn run() {
         open_groups: HashSet::new(),
         scanner: folderscan::Scanner::new(),
         cache: foldercache::FolderCache::new(hwnd),
+        episodes: Vec::new(),
         spike_note: None,
         folder_now: None,
         folder_counted: false,
@@ -489,6 +517,16 @@ fn settings_mtime() -> Option<SystemTime> {
     store::data_dir().and_then(|d| std::fs::metadata(d.join("settings.json")).ok()).and_then(|m| m.modified().ok())
 }
 
+/// The text under a notification's title.
+fn note_text(why: Option<String>, more: usize) -> String {
+    let why = why.map(|w| format!("{w} ")).unwrap_or_default();
+    if more > 0 {
+        format!("{why}And {more} more. Click to see details.")
+    } else {
+        format!("{why}Click to see details.")
+    }
+}
+
 impl App {
     fn save(&mut self) {
         let ok = store::save_settings(&self.cfg);
@@ -561,32 +599,47 @@ impl App {
             self.sync_main();
         }
 
+        let new_minute = self.record_usage(&snap);
         let mut fired = self.alerts.evaluate(&snap, &self.cfg);
         if self.cfg.storage_spike {
             // Write totals, to name the app that most likely caused a spike.
             // Skipped while spike alerts are off, so they cost nothing then.
             let io = self.io.read();
             self.spikes.record_writes(snap.at, io, &self.cfg);
+            self.spikes.record_swap(snap.at, iowrites::page_files(), &self.cfg);
         }
         let spikes = self.spikes.check(&snap, &self.cfg);
-        let app_line = spikes.last().and_then(|(_, i)| i.app_line());
-        let grew: Vec<(String, u64, u32)> = spikes.iter().map(|(_, i)| (i.volume.clone(), i.grew, i.window_secs)).collect();
-        let mut asked = None;
-        fired.extend(spikes.into_iter().map(|(a, _)| a));
+        let mut infos = Vec::new();
+        for (a, i) in spikes {
+            // It goes on from an alert already in the list: no new one.
+            if i.continues && self.spike_goes_on(&i, snap.at) {
+                continue;
+            }
+            fired.push(a);
+            infos.push(i);
+        }
         let notify = alerts::should_notify(&self.cfg, snap.at, self.paused_until);
         let mut last_id = None;
+        let mut why = None;
         if !fired.is_empty() {
             // A drive that stays full alerts once a day, not at every sign-in.
             fired.retain(|a| !activity::is_repeat(&self.entries, a));
             for a in &fired {
                 report::track("alert_shown", &[("kind", report::kind_name(a.kind))]);
-                let e = Entry::from_alert(self.next_id, a);
+                let mut e = Entry::from_alert(self.next_id, a);
+                // Memory and CPU alerts name the app behind them.
+                if !matches!(a.kind, AlertKind::Storage | AlertKind::StorageSpike) {
+                    let memory = matches!(a.kind, AlertKind::Memory | AlertKind::MemorySpike);
+                    if let Some((what, who)) = self.usage.cause(memory, tasks::cores()) {
+                        why = Some(format!("{what}: {who}."));
+                        e.details.insert(0, (what.into(), who));
+                    }
+                }
                 self.next_id += 1;
-                // Ask the folder cache where a storage spike went.
-                if let Some((v, by, secs)) = grew.iter().find(|(v, ..)| e.kind == AlertKind::StorageSpike && e.drive.as_ref() == Some(v)) {
-                    let ask = foldercache::Ask { entry: e.id, root: format!("{v}\\"), grew: *by, since: snap.at.saturating_sub(*secs as u64) };
-                    if self.cache.ask_growth(ask) {
-                        asked = Some(e.id);
+                if let Some(i) = infos.iter().find(|i| e.kind == AlertKind::StorageSpike && e.drive.as_ref() == Some(&i.volume)) {
+                    self.episodes.push(Episode::new(e.id, i.clone()));
+                    if self.episodes.len() > MAX_EPISODES {
+                        self.episodes.remove(0);
                     }
                 }
                 store::append_activity(&e);
@@ -603,32 +656,20 @@ impl App {
         }
         if !fired.is_empty() {
             if notify {
-                let newest = fired.last().map(|a| a.title.clone()).unwrap_or_default();
                 let more = fired.len() - 1;
-                // The newest alert is a storage spike: say which app did it.
-                let who = match (fired.last().map(|a| a.kind), &app_line) {
-                    (Some(AlertKind::StorageSpike), Some(l)) => format!("{l} "),
-                    _ => String::new(),
-                };
-                let body = if more > 0 {
-                    format!("{who}And {more} more. Click to see details.")
-                } else {
-                    format!("{who}Click to see details.")
-                };
-                match asked.filter(|_| asked == last_id) {
-                    // Its folders are named within a few seconds.
-                    Some(id) => {
-                        self.flush_spike_note(true);
-                        self.spike_note = Some((id, newest, body, std::time::Instant::now() + std::time::Duration::from_secs(12)));
-                    }
-                    None => {
+                match (fired.last(), last_id) {
+                    // Its cause is known within a few seconds.
+                    (Some(a), Some(id)) if a.kind == AlertKind::StorageSpike => self.note_spike(id, more),
+                    (Some(a), _) => {
                         self.balloon_entry = last_id;
-                        self.tray.balloon(&newest, &body);
+                        self.tray.balloon(&a.title, &note_text(why, more));
                     }
+                    _ => {}
                 }
             }
             self.refill_activity(None);
         }
+        self.settle_spikes();
         self.hist.push_back(mainwin::Point {
             cpu: snap.cpu_percent,
             mem: snap.mem_percent(),
@@ -641,13 +682,18 @@ impl App {
             self.hist.pop_front();
         }
         self.last = Some(snap);
+        if new_minute {
+            self.refresh_chart();
+        }
         if let Some(ui) = self.act.as_mut().filter(|u| u.page == mainwin::P_DISKS) {
             // Free space changes: keep the drive list's numbers fresh.
             ui.refresh_drives(&self.cfg, &self.all_volumes);
         }
         self.show_first_drive();
         self.refresh_procs();
-        self.flush_spike_note(false);
+        if let Some(n) = self.spike_note.as_ref().filter(|n| std::time::Instant::now() >= n.2) {
+            self.show_spike_note(n.0);
+        }
         self.cache_step();
         self.sync_pause();
         self.update_sensor_wants();
@@ -896,11 +942,13 @@ impl App {
         ui.sync(&self.cfg, n, &self.all_volumes);
         ui.set_paused(self.paused_until.is_some_and(|p| p > now_secs()));
         if let Some(id) = select {
-            // An alert hidden by the current filters: switch to All.
-            let drive = ui.drive_key();
-            let visible = activity::filter_drive(&self.entries, ui.filter_key(), drive.as_deref()).iter().any(|e| e.id == id);
-            if !visible {
-                ui.set_filter("all");
+            // Go to the tab the alert is on, and to its drive if another one
+            // is picked.
+            if let Some(e) = self.entries.iter().find(|e| e.id == id) {
+                ui.set_tab(chart::Metric::of(e.kind));
+                if ui.drive_key() != activity::drive_of(e) {
+                    ui.clear_drive();
+                }
             }
         }
         if !alive && ui.page == page {
@@ -1019,6 +1067,7 @@ impl App {
         if page == Some(mainwin::P_HELP) && now_secs().saturating_sub(self.tickets_last) >= TICKETS_MIN_GAP_SECS {
             self.refresh_tickets();
         }
+        self.refresh_chart();
         if page != Some(mainwin::P_DISKS) {
             // A folder is counted for the user only while the Disks screen shows.
             self.scanner.stop();
@@ -1333,39 +1382,93 @@ impl App {
                 }
                 // A small folder deep down, or a USB drive: count it now.
                 foldercache::Reply::View(path, None) => self.scanner.start(self.hwnd, &path),
-                foldercache::Reply::Growth { entry, grew, found } => {
+                foldercache::Reply::Growth { spike, found } => {
+                    let Some(i) = self.episodes.iter().position(|e| e.has(spike)) else { continue };
                     if let Some(g) = found {
-                        if let Some(e) = self.entries.iter_mut().find(|e| e.id == entry) {
-                            g.add_to(e, grew);
-                            let title = e.title.clone();
-                            store::rewrite_activity(&self.entries);
-                            self.appended = 0;
-                            if let Some((_, t, body, _)) = self.spike_note.as_mut().filter(|n| n.0 == entry) {
-                                *t = title;
-                                if let Some(l) = g.line() {
-                                    *body = format!("{l} {body}");
-                                }
-                            }
-                            self.refill_activity(None);
-                        }
+                        self.episodes[i].set_growth(spike, g);
+                        self.save_episode(i);
                     }
-                    if self.spike_note.as_ref().is_some_and(|n| n.0 == entry) {
-                        self.flush_spike_note(true);
-                    }
+                    self.show_spike_note(self.episodes[i].entry);
                 }
             }
         }
     }
 
-    /// Shows a storage spike's notification once its folders are known, or
-    /// after waiting long enough.
-    fn flush_spike_note(&mut self, now: bool) {
-        if self.spike_note.as_ref().is_some_and(|n| now || std::time::Instant::now() >= n.3) {
-            if let Some((id, title, body, _)) = self.spike_note.take() {
-                self.balloon_entry = Some(id);
-                self.tray.balloon(&title, &body);
+    /// Adds a spike to the alert it goes on from. False when that alert is
+    /// gone from the list.
+    fn spike_goes_on(&mut self, info: &SpikeInfo, now: u64) -> bool {
+        let Some(i) = self.episodes.iter().rposition(|e| e.volume() == info.volume) else { return false };
+        let id = self.episodes[i].entry;
+        if !self.entries.iter().any(|e| e.id == id) {
+            return false;
+        }
+        let again = self.episodes[i].add(info.clone());
+        self.save_episode(i);
+        if again && alerts::should_notify(&self.cfg, now, self.paused_until) {
+            self.note_spike(id, 0);
+        }
+        true
+    }
+
+    /// Writes what is known now into the alert's entry.
+    fn save_episode(&mut self, i: usize) {
+        let ep = &self.episodes[i];
+        let Some(e) = self.entries.iter_mut().find(|e| e.id == ep.entry) else { return };
+        let (title, details) = ep.text();
+        if e.title == title && e.details == details {
+            return;
+        }
+        (e.title, e.details) = (title, details);
+        store::rewrite_activity(&self.entries);
+        self.appended = 0;
+        self.refill_activity(None);
+    }
+
+    /// Storage spikes whose late evidence is in: correct their alerts, then
+    /// ask the folder cache which folders grew.
+    fn settle_spikes(&mut self) {
+        for info in self.spikes.take_settled() {
+            let Some(i) = self.episodes.iter().position(|e| e.has(info.id)) else { continue };
+            let id = self.episodes[i].entry;
+            if info.ignored {
+                if self.episodes[i].remove(info.id) {
+                    self.episodes.remove(i);
+                    self.entries.retain(|e| e.id != id);
+                    self.spike_note.take_if(|n| n.0 == id);
+                    store::rewrite_activity(&self.entries);
+                    self.appended = 0;
+                    self.refill_activity(None);
+                } else {
+                    self.save_episode(i);
+                }
+                continue;
+            }
+            let ask = foldercache::Ask { spike: info.id, root: format!("{}\\", info.volume), grew: info.grew, since: info.from };
+            self.episodes[i].settle(info);
+            self.save_episode(i);
+            if !self.cache.ask_growth(ask) {
+                self.show_spike_note(id);
             }
         }
+    }
+
+    /// Notifies about a storage spike once its cause is known, or after
+    /// waiting long enough. One already waiting for another alert goes first.
+    fn note_spike(&mut self, id: u64, more: usize) {
+        if let Some(n) = self.spike_note.as_ref().filter(|n| n.0 != id) {
+            self.show_spike_note(n.0);
+        }
+        let wait = std::time::Duration::from_secs(SETTLE_SECS + 12);
+        self.spike_note.get_or_insert((id, more, std::time::Instant::now() + wait));
+    }
+
+    /// Shows the notification waiting for this alert, if there is one.
+    fn show_spike_note(&mut self, id: u64) {
+        let Some((_, more, _)) = self.spike_note.take_if(|n| n.0 == id) else { return };
+        let Some(e) = self.entries.iter().find(|e| e.id == id) else { return };
+        let why = self.episodes.iter().find(|e| e.entry == id).and_then(|e| e.line());
+        self.balloon_entry = Some(id);
+        self.tray.balloon(&e.title, &note_text(why, more));
     }
 
     /// Newer folder totals from the scan thread.
@@ -1394,8 +1497,18 @@ impl App {
                 self.sync_kill_buttons();
                 return None;
             }
-            (ID_FILTER, CBN_SELCHANGE) | (ID_DRIVE_FILTER, CBN_SELCHANGE) => {
+            (ID_DRIVE_FILTER, CBN_SELCHANGE) => {
                 self.refill_activity(None);
+                return None;
+            }
+            (id, BN_CLICKED) if (activitypage::ID_TAB..activitypage::ID_TAB + 3).contains(&id) => {
+                let screen = ["activity_disk", "activity_memory", "activity_cpu"][(id - activitypage::ID_TAB) as usize];
+                report::track("screen_viewed", &[("screen", monitor_core::telemetry::Value::Text(screen.into()))]);
+                self.refill_activity(None);
+                return None;
+            }
+            (id, BN_CLICKED) if (activitypage::ID_RANGE..activitypage::ID_RANGE + 3).contains(&id) => {
+                self.refresh_chart();
                 return None;
             }
             (ID_LIST, LBN_SELCHANGE) => {
@@ -1404,6 +1517,8 @@ impl App {
                 let empty = self.act_ids.is_empty();
                 if let Some(ui) = self.act.as_mut() {
                     ui.show_details(entry, empty, sug.as_ref());
+                    activitypage::pick(entry.map(|e| e.id));
+                    ui.invalidate();
                 }
                 return None;
             }
@@ -1583,13 +1698,59 @@ impl App {
         ui.set_drive_choices(choices);
         let keep = select.or_else(|| ui.selected_index().and_then(|i| self.act_ids.get(i).copied()));
         let drive = ui.drive_key();
-        let shown = activity::filter_drive(&self.entries, ui.filter_key(), drive.as_deref());
+        let shown = activity::filter_drive(&self.entries, ui.tab().filter(), drive.as_deref());
         self.act_ids = shown.iter().map(|e| e.id).collect();
-        let idx = keep.and_then(|id| self.act_ids.iter().position(|x| *x == id));
+        // The newest is picked at first, so there is always something to do.
+        let idx = keep.and_then(|id| self.act_ids.iter().position(|x| *x == id)).or((!shown.is_empty()).then_some(0));
         ui.fill(&shown, idx);
         let entry = idx.and_then(|i| shown.get(i).copied());
         let sug = entry.map(|e| activity::suggestion(e, self.elevated, REPO));
         ui.show_details(entry, shown.is_empty(), sug.as_ref());
+        self.refresh_chart();
+    }
+
+    /// Adds what each app used to the history, every ten seconds. True when
+    /// the graphs have something new to show.
+    fn record_usage(&mut self, snap: &Snapshot) -> bool {
+        self.usage.cpu(snap.cpu_percent);
+        if !self.usage.due(snap.at) {
+            return false;
+        }
+        let page_files = iowrites::page_files();
+        let size = |id: &str| page_files.iter().filter(|p| p.0.eq_ignore_ascii_case(id)).map(|p| p.1).sum();
+        let drives: Vec<usage::DriveNow> =
+            snap.volumes.iter().map(|v| usage::DriveNow { id: v.id.clone(), free: v.free, page_file: size(&v.id) }).collect();
+        let new = self.usage.record(snap.at, snap.mem_used, tasks::cores(), &drives, &self.io.usage());
+        if snap.at.abs_diff(self.usage_saved) >= USAGE_SAVE_SECS {
+            self.usage_saved = snap.at;
+            self.save_usage();
+        }
+        new
+    }
+
+    fn save_usage(&mut self) {
+        if !store::save_usage(&mut self.usage) && !self.usage_unsaved {
+            self.usage_unsaved = true;
+            report::log("warn", "The usage history can't be saved");
+        }
+    }
+
+    /// Works out the Activity graph again. Only while that screen shows.
+    fn refresh_chart(&mut self) {
+        let Some(ui) = self.act.as_ref().filter(|u| u.page == mainwin::P_ACTIVITY) else { return };
+        let (tab, range, now) = (ui.tab(), ui.range(), now_secs());
+        let drive = ui.drive_key().or_else(|| chart::busiest_drive(&self.usage, range, now)).unwrap_or_default();
+        let mut c = chart::chart(&self.usage, &mut self.colors, tab, range, &drive, now);
+        if let Some(c) = &mut c {
+            c.mark(&activity::filter_drive(&self.entries, tab.filter(), Some(&drive)));
+        }
+        activitypage::show(activitypage::Shown {
+            chart: c,
+            mem_total: self.last.as_ref().map_or(0, |s| s.mem_total),
+            cpu_limit: self.cfg.cpu_alert.then_some(self.cfg.cpu_limit),
+            picked: ui.selected_index().and_then(|i| self.act_ids.get(i).copied()),
+        });
+        ui.invalidate();
     }
 
     /// Shows another screen of the main window.
@@ -1793,6 +1954,7 @@ impl App {
     }
 
     fn cleanup(&mut self) {
+        self.save_usage();
         report::shutdown();
         let p = self.panel;
         self.panel = std::ptr::null_mut();

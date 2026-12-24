@@ -8,9 +8,11 @@
 
 pub mod activity;
 pub mod alerts;
+pub mod chart;
 pub mod consent;
 pub mod foldercache;
 pub mod folders;
+pub mod episode;
 pub mod feedback;
 pub mod format;
 pub mod growth;
@@ -26,6 +28,7 @@ pub mod support;
 pub mod tasks;
 pub mod telemetry;
 pub mod update;
+pub mod usage;
 pub mod version;
 pub mod wire;
 pub mod writers;
