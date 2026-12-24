@@ -148,8 +148,7 @@ fn make_icon(text: &str) -> Option<HICON> {
         let old_font = SelectObject(dc, font);
         SetBkMode(dc, TRANSPARENT as i32);
         SetTextColor(dc, 0x00FF_FFFF);
-        let mut wl: Vec<u16> = label.encode_utf16().collect();
-        DrawTextW(dc, wl.as_mut_ptr(), wl.len() as i32, &mut r, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+        super::style::put_text(dc, &label, &mut r, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
         SelectObject(dc, old_font);
         DeleteObject(font);
         GdiFlush();

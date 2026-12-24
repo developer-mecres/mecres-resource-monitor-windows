@@ -552,15 +552,14 @@ unsafe fn font(px: i32, weight: i32) -> HFONT {
 }
 
 unsafe fn draw(dc: HDC, text: &str, r: RECT, flags: u32) {
-    if text.is_empty() {
-        return; // See `style::Canvas::text`: an empty string can crash.
-    }
-    let mut t: Vec<u16> = text.encode_utf16().collect();
     let mut r = r;
-    DrawTextW(dc, t.as_mut_ptr(), t.len() as i32, &mut r, flags | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    super::style::put_text(dc, text, &mut r, flags | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 }
 
 unsafe fn width_of(dc: HDC, text: &str) -> i32 {
+    if text.is_empty() {
+        return 0;
+    }
     let t: Vec<u16> = text.encode_utf16().collect();
     let mut sz = windows_sys::Win32::Foundation::SIZE { cx: 0, cy: 0 };
     GetTextExtentPoint32W(dc, t.as_ptr(), t.len() as i32, &mut sz);

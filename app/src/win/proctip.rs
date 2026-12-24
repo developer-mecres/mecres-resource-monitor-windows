@@ -176,8 +176,7 @@ unsafe fn heights(hwnd: HWND, lines: &[String], width: i32, d: i32) -> Vec<i32> 
             let f = line_font(i, d);
             let of = SelectObject(dc, f);
             let mut r = RECT { left: 0, top: 0, right: width, bottom: 0 };
-            let mut t: Vec<u16> = l.encode_utf16().collect();
-            DrawTextW(dc, t.as_mut_ptr(), t.len() as i32, &mut r, DT_CALCRECT | WRAP);
+            super::style::put_text(dc, l, &mut r, DT_CALCRECT | WRAP);
             SelectObject(dc, of);
             DeleteObject(f);
             r.bottom

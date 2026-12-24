@@ -197,29 +197,19 @@ impl Canvas {
 
     /// Text in a box. `flags` 0 means one line, cut with "..." if too long.
     pub unsafe fn text(&self, font: HFONT, color: u32, r: RECT, t: &str, flags: u32) {
-        // Never hand DrawTextW an empty string: it has no buffer, and with
-        // "..." turned on Windows reads it anyway and the app crashes.
-        if t.is_empty() {
-            return;
-        }
         let of = SelectObject(self.dc, font);
         SetTextColor(self.dc, color);
         let mut rr = r;
-        let mut v: Vec<u16> = t.encode_utf16().collect();
         let f = if flags == 0 { DT_LEFT | DT_TOP | DT_SINGLELINE | DT_END_ELLIPSIS } else { flags };
-        DrawTextW(self.dc, v.as_mut_ptr(), v.len() as i32, &mut rr, f | DT_NOPREFIX);
+        put_text(self.dc, t, &mut rr, f | DT_NOPREFIX);
         SelectObject(self.dc, of);
     }
 
     /// Width of a line of text in this font.
     pub unsafe fn measure(&self, font: HFONT, t: &str) -> i32 {
-        if t.is_empty() {
-            return 0;
-        }
         let of = SelectObject(self.dc, font);
         let mut r = RECT { left: 0, top: 0, right: 10_000, bottom: 100 };
-        let mut v: Vec<u16> = t.encode_utf16().collect();
-        DrawTextW(self.dc, v.as_mut_ptr(), v.len() as i32, &mut r, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+        put_text(self.dc, t, &mut r, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
         SelectObject(self.dc, of);
         r.right - r.left
     }
@@ -546,6 +536,23 @@ pub fn round_corners(hwnd: windows_sys::Win32::Foundation::HWND, radius: i32, dw
     true
 }
 
+/// Draws a text. All of the app's own texts go through here: an empty one has
+/// no memory of its own, and with "..." turned on Windows reads its address
+/// anyway and the app crashes.
+///
+/// # Safety
+/// `dc` is a device context that can be drawn on.
+pub unsafe fn put_text(dc: HDC, text: &str, r: &mut RECT, flags: u32) {
+    if text.is_empty() {
+        if flags & DT_CALCRECT != 0 {
+            (r.right, r.bottom) = (r.left, r.top);
+        }
+        return;
+    }
+    let mut v: Vec<u16> = text.encode_utf16().collect();
+    DrawTextW(dc, v.as_mut_ptr(), v.len() as i32, r, flags);
+}
+
 // ---- Forms ----
 
 /// The scale for a form of `size` (at 100%) in `room` pixels: the screen's
@@ -608,6 +615,27 @@ mod tests {
             c.text(c.body, TEXT, rc, "", 0);
             assert_eq!(c.measure(c.body, ""), 0);
             c.end(dc);
+            DeleteDC(dc);
+        }
+    }
+
+    /// Ends the program, not just the test, when it goes wrong: Windows reads
+    /// an empty text's address when there's no room for it.
+    #[test]
+    fn empty_text_is_never_handed_to_windows() {
+        // SAFETY: a memory DC of our own, deleted at the end.
+        unsafe {
+            let dc = CreateCompatibleDC(std::ptr::null_mut());
+            for right in [-50, 0, 1, 500] {
+                for flags in [DT_LEFT, DT_CENTER, DT_CALCRECT] {
+                    let mut r = RECT { left: 0, top: 0, right, bottom: 20 };
+                    put_text(dc, "", &mut r, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+                    put_text(dc, "abc", &mut r, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+                }
+            }
+            let mut r = RECT { left: 0, top: 0, right: 100, bottom: 100 };
+            put_text(dc, "", &mut r, DT_CALCRECT);
+            assert_eq!((r.right, r.bottom), (0, 0), "nothing takes no room");
             DeleteDC(dc);
         }
     }

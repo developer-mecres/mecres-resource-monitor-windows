@@ -225,16 +225,14 @@ pub(super) fn fill_list(h: HWND, rows: &[(String, isize)], select: Option<usize>
 pub(super) unsafe fn draw_text(dc: HDC, f: HFONT, color: u32, r: RECT, t: &str, flags: u32) {
     SelectObject(dc, f);
     SetTextColor(dc, color);
-    let mut v: Vec<u16> = t.encode_utf16().collect();
     let mut rr = r;
-    DrawTextW(dc, v.as_mut_ptr(), v.len() as i32, &mut rr, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+    put_text(dc, t, &mut rr, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
 }
 
 pub(super) unsafe fn text_width(dc: HDC, f: HFONT, t: &str) -> i32 {
     SelectObject(dc, f);
-    let mut v: Vec<u16> = t.encode_utf16().collect();
     let mut rr = RECT { left: 0, top: 0, right: 10_000, bottom: 100 };
-    DrawTextW(dc, v.as_mut_ptr(), v.len() as i32, &mut rr, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+    put_text(dc, t, &mut rr, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
     rr.right
 }
 

@@ -185,8 +185,7 @@ unsafe fn wrapped_height(hwnd: HWND, text: &str, width: i32, d: i32) -> i32 {
     let f = ui_font(d, 14, 400);
     let of = SelectObject(dc, f);
     let mut r = RECT { left: 0, top: 0, right: width.max(1), bottom: 0 };
-    let mut t: Vec<u16> = text.encode_utf16().collect();
-    DrawTextW(dc, t.as_mut_ptr(), t.len() as i32, &mut r, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX);
+    super::style::put_text(dc, text, &mut r, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX);
     SelectObject(dc, of);
     DeleteObject(f);
     ReleaseDC(hwnd, dc);
