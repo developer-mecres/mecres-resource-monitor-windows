@@ -81,7 +81,10 @@ bottom), and white cards on a light panel on the right.
   its graph shows the data moved, per app when run as administrator.
 - Memory: every app by memory, biggest first, in a list under the number. A browser's many processes are one row; an app's
   service and its user part (TeamViewer, LogMeIn, GoToMyPC) are one row,
-  grouped by install folder; everything Windows runs for itself (Explorer
+  grouped by install folder. A background program (a build tool, a script)
+  goes under the app that started it, even after a command in between has
+  closed; one with its own window keeps its row and says who started it.
+  Everything Windows runs for itself (Explorer
   and Windows Defender included) is one "Windows operating system" row. A
   program counts as Windows only if it's in one of Windows' folders and
   carries Microsoft's signature, so drivers' services (AMD, Realtek) get
@@ -209,7 +212,8 @@ exe and the data folder.
   widget/taskbar/sidebar windows, main window, process lists and ending
   (`tasks.rs`), folder sizes (`folderscan.rs`), GPU and temperature
   (`sensors.rs`)). The logic behind them is in `crates/core`: `tasks.rs`
-  (grouping, CPU list, what to end and in which order), `folders.rs`,
+  (grouping, CPU list, what to end and in which order), `starters.rs` (who
+  started what), `folders.rs`,
   `sensors.rs`, `activity.rs` (drive filter, suggestions), `usage.rs` and
   `chart.rs` (the Activity graphs), `picks.rs`
   (taskbar text).

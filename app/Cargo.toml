@@ -52,4 +52,5 @@ features = [
   "Win32_UI_WindowsAndMessaging",
   "Win32_System_WindowsProgramming",
   "Wdk_System_SystemInformation",
+  "Wdk_System_Threading",
 ]

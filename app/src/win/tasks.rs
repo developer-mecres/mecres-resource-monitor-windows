@@ -8,10 +8,12 @@
 
 use std::collections::{HashMap, HashSet};
 
+use monitor_core::starters::{is_runtime, program_of};
 use monitor_core::tasks::{OsPaths, Proc, Step, Target};
 use windows_sys::Wdk::System::SystemInformation::NtQuerySystemInformation;
+use windows_sys::Wdk::System::Threading::{NtQueryInformationProcess, ProcessCommandLineInformation};
 use windows_sys::Win32::Foundation::{
-    CloseHandle, GetLastError, BOOL, ERROR_ACCESS_DENIED, ERROR_CANCELLED, FILETIME, HANDLE, HWND, LPARAM, UNICODE_STRING,
+    CloseHandle, GetLastError, BOOL, ERROR_ACCESS_DENIED, ERROR_CANCELLED, FILETIME, HANDLE, HWND, LPARAM, RECT, UNICODE_STRING,
 };
 use windows_sys::Win32::Security::{GetTokenInformation, TokenElevation, TokenElevationType, TokenElevationTypeLimited, TOKEN_ELEVATION, TOKEN_QUERY};
 use windows_sys::Win32::Storage::FileSystem::QueryDosDeviceW;
@@ -26,7 +28,7 @@ use windows_sys::Win32::System::Threading::{
 };
 use windows_sys::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOASYNC, SHELLEXECUTEINFOW};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetWindow, GetWindowTextW, GetWindowThreadProcessId, IsWindow, IsWindowVisible,
+    EnumWindows, GetWindow, GetWindowRect, GetWindowTextW, GetWindowThreadProcessId, IsWindow, IsWindowVisible,
     PostMessageW, GW_OWNER, SW_SHOWNORMAL, WM_CLOSE,
 };
 
@@ -87,6 +89,8 @@ pub fn cores() -> usize {
 /// still gives their numbers and paths another way.
 pub struct ProcReader {
     paths: HashMap<(u32, u64), Option<String>>,
+    /// What each java, node or python runs.
+    runs: HashMap<(u32, u64), Option<String>>,
     os: OsPaths,
     /// Each drive's kernel name and letter, read once one is needed.
     drives: Vec<(String, String)>,
@@ -97,13 +101,14 @@ pub struct ProcReader {
 
 impl ProcReader {
     pub fn new() -> ProcReader {
-        ProcReader { paths: HashMap::new(), os: os_paths(), drives: Vec::new(), numbers: IoReader::new(), signatures: Signatures::default(), users: Default::default() }
+        ProcReader { paths: HashMap::new(), runs: HashMap::new(), os: os_paths(), drives: Vec::new(), numbers: IoReader::new(), signatures: Signatures::default(), users: Default::default() }
     }
 
     /// Forgets the processes (when the screens close). Only who made each
     /// file stays, in memory, so opening the screen again costs nothing.
     pub fn clear(&mut self) {
         self.paths = HashMap::new();
+        self.runs = HashMap::new();
         self.drives = Vec::new();
         self.numbers = IoReader::new();
     }
@@ -157,6 +162,9 @@ impl ProcReader {
                                 }
                                 None => image_path(h),
                             };
+                            if let Some(t) = p.created.filter(|_| is_runtime(&p.name)) {
+                                p.runs = self.runs.entry((pid, t)).or_insert_with(|| command_line(h).and_then(|c| program_of(&p.name, &c))).clone();
+                            }
                         }
                         CloseHandle(h);
                     }
@@ -172,6 +180,7 @@ impl ProcReader {
             self.add_facts(&mut out);
             // Ended processes leave the cache.
             self.paths.retain(|k, _| keep.contains(k));
+            self.runs.retain(|k, _| keep.contains(k));
         }
         out
     }
@@ -247,6 +256,29 @@ fn kernel_path(pid: u32) -> Option<String> {
         }
     }
     None
+}
+
+/// A process's command line. It can hold secrets: only the name of the
+/// program in it is kept (see `program_of`).
+fn command_line(h: HANDLE) -> Option<String> {
+    // Windows writes a UNICODE_STRING followed by its text. u64 words keep
+    // it aligned; 80 KB holds the longest command line there can be.
+    let mut buf = vec![0u64; 10 * 1024];
+    let bytes = buf.len() * 8;
+    let mut len = 0u32;
+    // SAFETY: the buffer and its size in bytes match.
+    let status = unsafe { NtQueryInformationProcess(h, ProcessCommandLineInformation, buf.as_mut_ptr() as *mut _, bytes as u32, &mut len) };
+    if status < 0 {
+        return None;
+    }
+    // SAFETY: the buffer is aligned for, and longer than, a UNICODE_STRING.
+    let s = unsafe { &*(buf.as_ptr() as *const UNICODE_STRING) };
+    let (lo, at, n) = (buf.as_ptr() as usize, s.Buffer as usize, s.Length as usize / 2);
+    if n == 0 || at < lo || !at.is_multiple_of(2) || at + n * 2 > lo + bytes {
+        return None;
+    }
+    // SAFETY: checked above that the text lies inside our buffer.
+    Some(String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(at as *const u16, n) }))
 }
 
 /// Each drive letter with its kernel name: ("\Device\HarddiskVolume3", "C:").
@@ -342,6 +374,30 @@ pub fn windows_of(pids: &HashSet<u32>) -> Vec<Win> {
     // SAFETY: the callback runs only during the call and writes into `d`.
     unsafe { EnumWindows(Some(cb), &mut d as *mut Data as LPARAM) };
     d.out
+}
+
+/// The processes with a window someone can see: visible, top-level, with a
+/// title and a size. This app always counts, so it's never listed under what
+/// started it. Never waits on another process (see `windows_of`).
+pub fn windowed() -> HashSet<u32> {
+    unsafe extern "system" fn cb(hwnd: HWND, lp: LPARAM) -> BOOL {
+        let found = &mut *(lp as *mut HashSet<u32>);
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hwnd, &mut pid);
+        if found.contains(&pid) || IsWindowVisible(hwnd) == 0 || !GetWindow(hwnd, GW_OWNER).is_null() {
+            return 1;
+        }
+        let mut r: RECT = std::mem::zeroed();
+        let mut title = [0u16; 2];
+        if GetWindowRect(hwnd, &mut r) != 0 && r.right > r.left && r.bottom > r.top && GetWindowTextW(hwnd, title.as_mut_ptr(), 2) > 0 {
+            found.insert(pid);
+        }
+        1
+    }
+    let mut found = HashSet::from([std::process::id()]);
+    // SAFETY: the callback runs only during the call and writes into `found`.
+    unsafe { EnumWindows(Some(cb), &mut found as *mut HashSet<u32> as LPARAM) };
+    found
 }
 
 /// How End task / Kill went.
@@ -557,6 +613,48 @@ mod tests {
         assert!(!os.members.iter().any(|m| m.pid == std::process::id()));
     }
 
+    /// A real script host: what it runs is read from its command line, and
+    /// this program is known as its starter after a command between them ends.
+    #[test]
+    fn a_real_starter_is_remembered() {
+        use monitor_core::starters::Starters;
+        let now = || super::super::signing::filetime(std::time::SystemTime::now());
+        let mut io = IoReader::new();
+        let mut st = Starters::default();
+        // cmd waits a second, starts ping in the background and ends.
+        let mut cmd = std::process::Command::new("cmd")
+            .args(["/c", "ping -n 2 127.0.0.1 >nul & start /b ping -n 20 127.0.0.2 >nul"])
+            .stdout(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        st.note(now(), &io.seen_now());
+        cmd.wait().unwrap();
+        let seen = io.seen_now();
+        st.note(now(), &seen);
+        let ping = seen.iter().find(|s| s.ppid == cmd.id() && s.name.eq_ignore_ascii_case("ping.exe")).expect("ping goes on");
+        let mut v = ProcReader::new().read(false);
+        st.fill(&mut v);
+        let p = v.iter().find(|p| p.pid == ping.pid).unwrap();
+        assert_eq!(p.closed_starter.as_deref().map(str::to_lowercase).as_deref(), Some("cmd.exe"));
+        assert_eq!(p.starter.map(|s| s.0), Some(std::process::id()));
+        // SAFETY: a child of ours, checked by its start time just above.
+        unsafe {
+            let h = OpenProcess(PROCESS_TERMINATE, 0, ping.pid);
+            TerminateProcess(h, 0);
+            CloseHandle(h);
+        }
+    }
+
+    #[test]
+    fn our_own_command_line_and_window() {
+        // SAFETY: this process.
+        let line = command_line(unsafe { GetCurrentProcess() }).expect("a command line");
+        assert!(line.contains(std::env::current_exe().unwrap().file_stem().unwrap().to_str().unwrap()), "{line}");
+        let t = std::time::Instant::now();
+        assert!(windowed().contains(&std::process::id()));
+        assert!(t.elapsed().as_millis() < 500, "{:?}", t.elapsed());
+    }
+
     /// Prints the rows for this PC: cargo test real_rows -- --ignored --nocapture
     #[test]
     #[ignore = "prints this PC's processes, for checking by eye"]
@@ -576,8 +674,20 @@ mod tests {
         }
         println!("all checked after {:?}", t.elapsed());
         let t = std::time::Instant::now();
-        let v = r.read(true);
+        let mut v = r.read(true);
         println!("later read {:?}", t.elapsed());
+        let mut st = monitor_core::starters::Starters::default();
+        let mut io = IoReader::new();
+        let t = std::time::Instant::now();
+        let seen = io.seen_now();
+        println!("starters read {:?}", t.elapsed());
+        let t = std::time::Instant::now();
+        st.note(super::super::signing::filetime(std::time::SystemTime::now()), &seen);
+        println!("starters noted {:?}", t.elapsed());
+        let t = std::time::Instant::now();
+        st.windows(&windowed());
+        println!("windows {:?}", t.elapsed());
+        st.fill(&mut v);
         let t = std::time::Instant::now();
         r.numbers.numbers();
         println!("numbers read {:?}", t.elapsed());
@@ -592,7 +702,8 @@ mod tests {
             let mut names: Vec<&str> = x.members.iter().map(|m| m.name.as_str()).collect();
             names.sort();
             names.dedup();
-            println!("[{}] {} ({}, {} MB): {}", x.key, x.label, x.members.len(), x.mem >> 20, names.join(", "));
+            let start = x.start.as_ref().map(|s| format!(" [{s}]")).unwrap_or_default();
+            println!("[{}] {}{start} ({}, {} MB): {}", x.key, x.label, x.members.len(), x.mem >> 20, names.join(", "));
         }
         for p in v.iter().filter(|p| p.path.as_ref().is_some_and(|x| os_paths().claims_os(x))) {
             let s = p.facts.as_ref().and_then(|f| f.signer.clone());

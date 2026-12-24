@@ -129,6 +129,8 @@ struct App {
     alerts: AlertEngine,
     spikes: SpikeDetector,
     io: iowrites::IoReader,
+    /// Who started each program, kept after the starter closes.
+    starters: monitor_core::starters::Starters,
     /// What each app used over the last week, for the Activity graphs.
     usage: History,
     usage_saved: u64,
@@ -322,6 +324,7 @@ pub fn run() {
         alerts: AlertEngine::new(),
         spikes: SpikeDetector::new(),
         io: iowrites::IoReader::new(),
+        starters: Default::default(),
         usage,
         usage_saved: now,
         usage_unsaved: false,
@@ -535,6 +538,7 @@ impl App {
             // Skipped while spike alerts are off, so they cost nothing then.
             let io = self.io.read();
             self.spikes.record_writes(snap.at, io, &self.cfg);
+            self.note_starters();
             self.spikes.record_swap(snap.at, iowrites::page_files(), &self.cfg);
         }
         let spikes = self.spikes.check(&disks, &self.cfg);

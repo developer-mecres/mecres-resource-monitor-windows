@@ -1,5 +1,6 @@
 //! The box that appears when the pointer rests on a process in the Memory or
-//! CPU list: its publisher (from its signature) and the path of its exe.
+//! CPU list: its publisher (from its signature), the path of its exe, and
+//! what started it.
 //!
 //! Nothing is checked until the pointer rests on a row. Signatures are read
 //! by `signing` on its own below-normal thread, and remembered (bounded) in
@@ -7,6 +8,7 @@
 //! on screen; they are never logged or sent.
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::*;
@@ -15,6 +17,7 @@ use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 use monitor_core::origin;
+use monitor_core::tasks::Proc;
 
 use super::signing::Signatures;
 use super::style::*;
@@ -34,6 +37,18 @@ thread_local! {
     /// The list and row the box is about.
     static AT: Cell<(HWND, usize)> = const { Cell::new((std::ptr::null_mut(), 0)) };
     static LINES: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    /// What each process runs and what started it, from the last reading.
+    static STARTERS: RefCell<HashMap<u32, Vec<String>>> = RefCell::new(HashMap::new());
+}
+
+/// Takes in a new reading of the processes (none when the lists close).
+pub fn set_starters(procs: &[Proc]) {
+    let names = monitor_core::tasks::starter_names(procs);
+    let lines = procs.iter().map(|p| {
+        let runs = p.runs.as_ref().map(|r| format!("Runs: {r}"));
+        (p.pid, runs.into_iter().chain(names.get(&p.pid).map(|n| format!("Started by: {n}"))).collect())
+    });
+    STARTERS.with(|s| *s.borrow_mut() = lines.collect());
 }
 
 pub struct About {
@@ -100,7 +115,11 @@ fn describe(name: &str, pids: &[u32]) -> Vec<String> {
     }
     let Some(a) = found else { return Vec::new() };
     let head = if pids.len() > 1 { format!("{name} ({} processes)", pids.len()) } else { name.to_string() };
-    vec![head, format!("Publisher: {}", a.publisher), a.path.map_or_else(|| NO_PATH.to_string(), |p| format!("Path: {p}"))]
+    let mut lines = vec![head, format!("Publisher: {}", a.publisher), a.path.map_or_else(|| NO_PATH.to_string(), |p| format!("Path: {p}"))];
+    if let [pid] = pids {
+        STARTERS.with(|s| lines.extend(s.borrow().get(pid).into_iter().flatten().cloned()));
+    }
+    lines
 }
 
 /// The pointer has rested on a list: show the box for the row under it.

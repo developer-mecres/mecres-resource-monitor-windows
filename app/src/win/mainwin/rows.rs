@@ -94,20 +94,21 @@ impl Ui {
             };
             let os = if g.os { ROW_OS } else { 0 };
             let pids: Vec<u32> = g.members.iter().map(|m| m.pid).collect();
+            let start = g.start.as_ref().map(|s| s.to_string()).unwrap_or_default();
             if g.members.len() > 1 {
                 let is_open = open.contains(&g.key);
-                rows.push((format!("{}\t{} processes\t{}\t{whole}", g.label, g.members.len(), format::bytes(g.mem)), ROW_GROUP | os | if is_open { ROW_OPEN } else { 0 }));
+                rows.push((format!("{}\t{} processes\t{}\t{whole}\t{start}", g.label, g.members.len(), format::bytes(g.mem)), ROW_GROUP | os | if is_open { ROW_OPEN } else { 0 }));
                 map.push(Some(MemRow { key: g.key.clone(), pid: None, pids: pids.clone(), group: true }));
                 if is_open {
                     for m in &g.members {
                         let mem = m.mem.map(format::bytes).unwrap_or_else(|| "-".into());
-                        rows.push((format!("{}\tPID {}\t{}\t{}", m.name, m.pid, mem, owner(&m.user)), ROW_CHILD | os));
+                        rows.push((format!("{}\tPID {}\t{}\t{}", tasks::titled(&m.name, m.runs.as_deref()), m.pid, mem, owner(&m.user)), ROW_CHILD | os));
                         map.push(Some(MemRow { key: g.key.clone(), pid: Some(m.pid), pids: vec![m.pid], group: false }));
                     }
                 }
             } else if let Some(m) = g.members.first() {
                 let mem = m.mem.map(format::bytes).unwrap_or_else(|| "-".into());
-                rows.push((format!("{}\tPID {}\t{}\t{whole}", g.label, m.pid, mem), os));
+                rows.push((format!("{}\tPID {}\t{}\t{whole}\t{start}", g.label, m.pid, mem), os));
                 map.push(Some(MemRow { key: g.key.clone(), pid: Some(m.pid), pids, group: false }));
             }
         }
@@ -335,7 +336,13 @@ pub(super) unsafe fn draw_row(di: &DRAWITEMSTRUCT) {
                     mid_r.left = user_r.left;
                 }
                 let name_font = if flags & (ROW_GROUP | ROW_OS) != 0 && !child { bold } else { font };
-                draw_text(dc, name_font, TEXT, RECT { left, right: mid_r.left - s(8), ..inner }, col(0), DT_LEFT);
+                let name_r = RECT { left, right: mid_r.left - s(8), ..inner };
+                draw_text(dc, name_font, TEXT, name_r, col(0), DT_LEFT);
+                // Who started it, in what room the name leaves.
+                let after = left + text_width(dc, name_font, col(0)) + s(10);
+                if !col(4).is_empty() && after + s(60) < name_r.right {
+                    draw_text(dc, small, MUTED, RECT { left: after, ..name_r }, col(4), DT_LEFT);
+                }
             }
             ID_DRIVES => {
                 let on = flags & ROW_ON != 0;

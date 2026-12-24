@@ -1373,6 +1373,7 @@ impl Ui {
         self.mem_rows.clear();
         self.cpu_rows.clear();
         PROC_ROWS.with(|p| *p.borrow_mut() = Default::default());
+        proctip::set_starters(&[]);
         proctip::hide();
     }
 

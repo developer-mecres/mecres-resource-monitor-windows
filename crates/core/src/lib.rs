@@ -24,6 +24,7 @@ pub mod rates;
 pub mod settings;
 pub mod sensors;
 pub mod spike;
+pub mod starters;
 pub mod support;
 pub mod tasks;
 pub mod telemetry;

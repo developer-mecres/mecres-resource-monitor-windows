@@ -110,6 +110,16 @@ impl App {
         }
     }
 
+    /// Every process now, with who started it.
+    fn read_procs(&mut self) -> Vec<Proc> {
+        let mut now = self.procs.read(true);
+        self.io.seen_now();
+        self.note_starters();
+        self.starters.windows(&tasks::windowed());
+        self.starters.fill(&mut now);
+        now
+    }
+
     /// Reads processes for the Memory or CPU screen, only while one shows.
     pub(super) fn refresh_procs(&mut self) {
         // SAFETY: our window.
@@ -128,7 +138,8 @@ impl App {
             }
             return;
         }
-        let now = self.procs.read(true);
+        let now = self.read_procs();
+        proctip::set_starters(&now);
         let at = std::time::Instant::now();
         let unreadable = now.iter().filter(|p| p.pid != 0 && p.mem.is_none() && p.cpu_secs.is_none()).count();
         let count = now.iter().filter(|p| p.pid != 0).count();
@@ -325,7 +336,7 @@ impl App {
 
     /// The five apps using most memory, Windows itself left out.
     pub(super) fn memory_card(&mut self) -> String {
-        let now = self.procs.read(true);
+        let now = self.read_procs();
         let rows: Vec<_> = monitor_core::tasks::group_memory(&now, &self.os_paths)
             .into_iter()
             .filter(|g| !g.os)
@@ -342,7 +353,7 @@ impl App {
     /// The three apps moving the most data, or without the rights to measure
     /// that, holding the most connections.
     pub(super) fn network_card(&mut self) -> String {
-        let now = self.procs.read(true);
+        let now = self.read_procs();
         let open = self.net.read(self.elevated);
         let mut apps: Vec<(u64, u32, String)> = monitor_core::tasks::group_memory(&now, &self.os_paths)
             .into_iter()

@@ -118,6 +118,8 @@ impl App {
         let drives: Vec<usage::DriveNow> =
             snap.volumes.iter().map(|v| usage::DriveNow { id: v.id.clone(), free: v.free, page_file: size(&v.id) }).collect();
         let mut procs = self.io.usage();
+        self.note_starters();
+        self.starters.windows(&tasks::windowed());
         // Windows lets only administrators measure this.
         if self.elevated {
             let moved = self.net_moved.read();
@@ -129,6 +131,11 @@ impl App {
             self.save_usage();
         }
         new
+    }
+
+    /// Remembers who started what, from the process records just read.
+    pub(super) fn note_starters(&mut self) {
+        self.starters.note(signing::filetime(std::time::SystemTime::now()), &self.io.seen());
     }
 
     pub(super) fn save_usage(&mut self) {

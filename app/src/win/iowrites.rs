@@ -14,10 +14,12 @@
 //!
 //! Each record also has the memory the process has asked for (its private
 //! bytes), which tells who made the page file grow; and `page_files` reads
-//! how big that file is now.
+//! how big that file is now. The process that started each one is in its
+//! record too (see `starters` in monitor-core).
 
 use std::collections::HashMap;
 
+use monitor_core::starters::Seen;
 use monitor_core::usage::Reading;
 use monitor_core::writers::IoSample;
 use windows_sys::Wdk::System::SystemInformation::{NtQuerySystemInformation, SystemProcessInformation};
@@ -91,11 +93,13 @@ fn drive_in(name: &str) -> Option<String> {
 pub struct IoReader {
     // u64 words keep the buffer 8-byte aligned, as the records need.
     buf: Vec<u64>,
+    /// Bytes of it the last reading filled.
+    used: usize,
 }
 
 impl IoReader {
     pub fn new() -> Self {
-        IoReader { buf: Vec::new() }
+        IoReader { buf: Vec::new(), used: 0 }
     }
 
     /// Every process's write total now. Empty if Windows refuses.
@@ -141,8 +145,30 @@ impl IoReader {
         out
     }
 
+    /// Every process and what started it, from a fresh reading.
+    pub fn seen_now(&mut self) -> Vec<Seen> {
+        self.records();
+        self.seen()
+    }
+
+    /// The same from the last reading, so it costs no call to Windows.
+    pub fn seen(&self) -> Vec<Seen> {
+        let bytes = self.filled();
+        let mut out = Vec::with_capacity(400);
+        walk(bytes, |p| {
+            let pid = p.UniqueProcessId as usize as u32;
+            if pid != 0 {
+                // Reserved2 is InheritedFromUniqueProcessId.
+                let created = u64::from_le_bytes(p.Reserved1[CREATE_TIME].try_into().unwrap_or([0; 8]));
+                out.push(Seen { pid, ppid: p.Reserved2 as usize as u32, created, name: image_name(p, bytes) });
+            }
+        });
+        out
+    }
+
     /// One fresh reading of Windows' process records.
     fn records(&mut self) -> &[u8] {
+        self.used = 0;
         if self.buf.is_empty() {
             self.buf = vec![0u64; 256 * 1024 / 8];
         }
@@ -167,9 +193,14 @@ impl IoReader {
             }
             break;
         }
-        let used = (len as usize).min(self.buf.len() * 8);
-        // SAFETY: Windows wrote `used` bytes of records into our buffer.
-        unsafe { std::slice::from_raw_parts(self.buf.as_ptr() as *const u8, used) }
+        self.used = (len as usize).min(self.buf.len() * 8);
+        self.filled()
+    }
+
+    fn filled(&self) -> &[u8] {
+        // SAFETY: Windows wrote `used` bytes of records into our buffer,
+        // which is never shorter.
+        unsafe { std::slice::from_raw_parts(self.buf.as_ptr() as *const u8, self.used) }
     }
 }
 
@@ -258,6 +289,22 @@ mod tests {
         let list = IoReader::new().read();
         assert!(list.len() > 10, "{}", list.len());
         assert!(list.iter().all(|s| !s.name.is_empty() && s.pid != 0));
+    }
+
+    /// A program we start is listed with us as its starter.
+    #[test]
+    fn a_child_names_its_starter() {
+        let mut r = IoReader::new();
+        assert!(r.seen().is_empty(), "nothing read yet");
+        let mut child = std::process::Command::new("ping").args(["-n", "30", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
+        let list = r.seen_now();
+        let _ = child.kill();
+        let _ = child.wait();
+        let c = list.iter().find(|s| s.pid == child.id()).expect("the child");
+        assert_eq!((c.ppid, c.name.to_lowercase().as_str()), (std::process::id(), "ping.exe"));
+        let us = list.iter().find(|s| s.pid == std::process::id()).expect("this program");
+        assert!(us.created > 0 && us.created <= c.created);
+        assert_eq!(r.seen(), list);
     }
 
     #[test]

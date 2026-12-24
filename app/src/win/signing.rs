@@ -98,7 +98,7 @@ fn now() -> u64 {
     filetime(SystemTime::now())
 }
 
-fn filetime(t: SystemTime) -> u64 {
+pub(super) fn filetime(t: SystemTime) -> u64 {
     t.duration_since(UNIX_EPOCH).map(|d| d.as_nanos() as u64 / 100 + 116_444_736_000_000_000).unwrap_or(0)
 }
 

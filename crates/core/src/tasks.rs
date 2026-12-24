@@ -7,6 +7,8 @@
 //! one "Windows operating system" row. CPU lists every process on its own.
 //! What counts as Windows is decided by signature and folder (see `origin`),
 //! so other companies' services and drivers get rows of their own.
+//! A background program (one with no window) goes under the app that started
+//! it, even when what started it has closed since (see `starters`).
 //!
 //! Everything here is pure; the Windows layer reads the processes and does
 //! the ending. Process names and paths are shown on screen only: they are
@@ -42,6 +44,51 @@ pub struct Proc {
     pub mem: Option<u64>,
     /// The account it runs as ("System" for Windows' own).
     pub user: Option<String>,
+    /// It has, or had, a window of its own: an app someone uses, not a
+    /// background program.
+    pub windowed: bool,
+    /// The nearest program it comes from that still runs, as (pid, start
+    /// time), when `starters` remembers it.
+    pub starter: Option<(u32, u64)>,
+    /// The name of what started it, when that has closed.
+    pub closed_starter: Option<String>,
+    /// What started it closed before this app could see it.
+    pub starter_unknown: bool,
+    /// What a java, node or python runs: "Gradle".
+    pub runs: Option<String>,
+}
+
+impl Proc {
+    /// "java (Gradle)".
+    fn title(&self) -> String {
+        titled(exe_stem(&self.name), self.runs.as_deref())
+    }
+}
+
+/// A program's name, and what it runs when that's known.
+pub fn titled(name: &str, runs: Option<&str>) -> String {
+    runs.map_or_else(|| name.to_string(), |r| format!("{name} ({r})"))
+}
+
+/// Where a program came from, when that isn't Windows or its own app.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Start {
+    /// Another app, by its row's name.
+    By(String),
+    /// Something that has closed.
+    Closed(String),
+    /// Something that closed before this app could see it.
+    Unknown,
+}
+
+impl std::fmt::Display for Start {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Start::By(a) => write!(f, "started by {a}"),
+            Start::Closed(n) => write!(f, "started by {n}, now closed"),
+            Start::Unknown => write!(f, "started by a program that has closed"),
+        }
+    }
 }
 
 /// A service's file (its DLL) that a svchost.exe runs.
@@ -260,6 +307,37 @@ fn parents(procs: &[Proc]) -> Vec<Option<usize>> {
         .collect()
 }
 
+/// Like `parents`, and where the parent has closed, the nearest program
+/// before it that still runs.
+fn sources(procs: &[Proc]) -> Vec<Option<usize>> {
+    let mut up = parents(procs);
+    if procs.iter().any(|p| p.starter.is_some()) {
+        let by_id: HashMap<(u32, u64), usize> = procs.iter().enumerate().filter_map(|(i, p)| Some(((p.pid, p.created?), i))).collect();
+        for (i, p) in procs.iter().enumerate() {
+            up[i] = up[i].or_else(|| p.starter.and_then(|s| by_id.get(&s).copied()).filter(|j| *j != i));
+        }
+    }
+    up
+}
+
+/// What started each process, by pid, for the box over a row.
+pub fn starter_names(procs: &[Proc]) -> HashMap<u32, String> {
+    let parent = parents(procs);
+    procs
+        .iter()
+        .zip(&parent)
+        .filter_map(|(p, up)| {
+            let text = match (up, &p.closed_starter) {
+                (Some(j), _) => exe_stem(&procs[*j].name).to_string(),
+                (None, Some(n)) => format!("{}, now closed", exe_stem(n)),
+                (None, None) if p.starter_unknown => "a program that has closed".to_string(),
+                _ => return None,
+            };
+            Some((p.pid, text))
+        })
+        .collect()
+}
+
 /// Whose a process is by its own file, before looking at what started it.
 enum Own {
     Os,
@@ -351,12 +429,26 @@ fn hosted_app(p: &Proc, paths: &OsPaths) -> Option<(String, String)> {
 ///   an app's SYSTEM service and its user part share a row.
 /// - A Windows helper started by an app (conhost, cmd) and a process with no
 ///   readable path join the app that started them.
+/// - So does an app's own process when neither it nor the rest of its app
+///   around it has a window: a build tool or script host works for the app
+///   that started it. With a window it keeps its row.
 pub fn classify(procs: &[Proc], paths: &OsPaths) -> Vec<Owner> {
-    resolve(procs, paths).0
+    resolve(procs, paths).owners
 }
 
-/// `classify`, and each app's name by its key.
-fn resolve(procs: &[Proc], paths: &OsPaths) -> (Vec<Owner>, HashMap<String, String>) {
+struct Resolved {
+    owners: Vec<Owner>,
+    /// Each app's name by its key.
+    names: HashMap<String, String>,
+    /// Whether the process is another app's by its file, and only here
+    /// because this app started it.
+    joined: Vec<bool>,
+    /// For the first process of an app in its row: where it came from (with
+    /// the other app's key). None for those the app started itself.
+    starts: Vec<Option<Option<Start>>>,
+}
+
+fn resolve(procs: &[Proc], paths: &OsPaths) -> Resolved {
     let mut base: Vec<Own> = procs.iter().map(|p| own(p, paths)).collect();
 
     // A maker's lone services join its app, when only one app is its.
@@ -380,33 +472,50 @@ fn resolve(procs: &[Proc], paths: &OsPaths) -> (Vec<Owner>, HashMap<String, Stri
     }
 
     let mut names: HashMap<String, String> = HashMap::new();
-    let parent = parents(procs);
-    let owners = (0..procs.len())
+    let up = sources(procs);
+    let key = |i: usize| match &base[i] {
+        Own::App(k, _) => Some(k.as_str()),
+        _ => None,
+    };
+    // An app with a window keeps the parts of it that lead to that window.
+    let mut stays: Vec<bool> = procs.iter().map(|p| p.windowed || is_doubtful(p, paths)).collect();
+    for start in (0..procs.len()).filter(|i| procs[*i].windowed) {
+        let mut i = start;
+        while let Some(j) = up[i].filter(|j| key(*j).is_some() && key(*j) == key(start) && !stays[*j]) {
+            stays[j] = true;
+            i = j;
+        }
+    }
+    let mut joined = vec![false; procs.len()];
+    let owners: Vec<Owner> = (0..procs.len())
         .map(|start| {
-            // Walk up to the first app; Windows, a missing parent or a loop
-            // (pid reuse can make one) ends the walk.
+            // Walk up through background programs to the app they work for.
+            // Windows, a missing parent or a loop (pid reuse can make one)
+            // ends the walk.
             let mut seen = HashSet::new();
             let mut i = start;
-            let app = loop {
+            let mut app: Option<(&String, &String)> = None;
+            while seen.insert(i) {
                 match &base[i] {
-                    Own::App(k, n) => break Some((k, n)),
-                    Own::Os => break None,
+                    Own::App(k, n) => {
+                        app = Some((k, n));
+                        if stays[i] {
+                            break;
+                        }
+                    }
+                    Own::Os => break,
                     Own::Follow(_) => {}
                 }
-                if !seen.insert(i) {
-                    break None;
-                }
-                match parent[i] {
-                    Some(j) => i = j,
-                    None => break None,
-                }
-            };
+                let Some(j) = up[i] else { break };
+                i = j;
+            }
             let app = app.or(match &base[start] {
                 Own::Follow(Some((k, n))) => Some((k, n)),
                 _ => None,
             });
             match app {
                 Some((k, n)) => {
+                    joined[start] = key(start).is_some_and(|own| own != k);
                     names.entry(k.clone()).or_insert_with(|| n.clone());
                     Owner::App(k.clone())
                 }
@@ -414,7 +523,33 @@ fn resolve(procs: &[Proc], paths: &OsPaths) -> (Vec<Owner>, HashMap<String, Stri
             }
         })
         .collect();
-    (owners, names)
+    let starts = (0..procs.len()).map(|i| start_of(i, procs, &base, &owners, &up)).collect();
+    Resolved { owners, names, joined, starts }
+}
+
+/// See `Resolved::starts`.
+fn start_of(start: usize, procs: &[Proc], base: &[Own], owners: &[Owner], up: &[Option<usize>]) -> Option<Option<Start>> {
+    // Windows' own starters (Explorer, for what the user opens) say nothing.
+    let closed = |i: usize| match &procs[i].closed_starter {
+        Some(n) if origin::never_an_apps(n) || n.eq_ignore_ascii_case(&procs[start].name) => None,
+        Some(n) => Some(Start::Closed(exe_stem(n).to_string())),
+        None => (up[i].is_none() && procs[i].starter_unknown).then_some(Start::Unknown),
+    };
+    if owners[start] == Owner::Os {
+        return Some(None);
+    }
+    let mut seen = HashSet::new();
+    let mut i = start;
+    while seen.insert(i) {
+        let Some(j) = up[i] else { return Some(closed(i)) };
+        match &owners[j] {
+            o if *o == owners[start] => return None,
+            Owner::App(k) => return Some(Some(Start::By(k.clone()))),
+            Owner::Os if matches!(base[j], Own::Os) => return Some(closed(i)),
+            Owner::Os => i = j, // A command window: who opened it?
+        }
+    }
+    Some(None)
 }
 
 /// One process in a group.
@@ -425,6 +560,10 @@ pub struct Member {
     pub created: Option<u64>,
     pub mem: Option<u64>,
     pub user: Option<String>,
+    /// What a java, node or python runs.
+    pub runs: Option<String>,
+    /// Another app's program that this app started.
+    pub joined: bool,
 }
 
 /// One row of the Memory list.
@@ -438,14 +577,17 @@ pub struct Group {
     pub members: Vec<Member>,
     /// Bytes, of the members Windows let us read.
     pub mem: u64,
+    /// Where the app came from, when that's worth telling.
+    pub start: Option<Start>,
 }
 
 /// The Memory list: apps by memory, biggest first.
 pub fn group_memory(procs: &[Proc], paths: &OsPaths) -> Vec<Group> {
-    let (owners, names) = resolve(procs, paths);
+    let Resolved { owners, names, joined, starts } = resolve(procs, paths);
     let mut groups: Vec<Group> = Vec::new();
+    let mut from: Vec<Vec<&Option<Start>>> = Vec::new();
     let mut at: HashMap<String, usize> = HashMap::new();
-    for (p, o) in procs.iter().zip(&owners) {
+    for (n, (p, o)) in procs.iter().zip(&owners).enumerate() {
         if p.pid == 0 {
             continue; // Idle time, not a program.
         }
@@ -454,26 +596,40 @@ pub fn group_memory(procs: &[Proc], paths: &OsPaths) -> Vec<Group> {
             Owner::App(k) => (format!("app:{k}"), false),
         };
         let i = *at.entry(key.clone()).or_insert_with(|| {
-            groups.push(Group { key: key.clone(), label: String::new(), os, members: Vec::new(), mem: 0 });
+            groups.push(Group { key: key.clone(), label: String::new(), os, members: Vec::new(), mem: 0, start: None });
+            from.push(Vec::new());
             groups.len() - 1
         });
         let g = &mut groups[i];
         g.mem += p.mem.unwrap_or(0);
-        g.members.push(Member { pid: p.pid, name: p.name.clone(), created: p.created, mem: p.mem, user: p.user.clone() });
+        g.members.push(Member { pid: p.pid, name: p.name.clone(), created: p.created, mem: p.mem, user: p.user.clone(), runs: p.runs.clone(), joined: joined[n] });
+        from[i].extend(starts[n].as_ref());
     }
     for g in &mut groups {
         g.members.sort_by(|a, b| b.mem.unwrap_or(0).cmp(&a.mem.unwrap_or(0)).then(a.pid.cmp(&b.pid)));
         g.label = if g.os {
             OS_LABEL.to_string()
         } else {
-            let first = g.members.first().map(|m| m.name.as_str()).unwrap_or("");
-            let same = g.members.iter().all(|m| m.name.eq_ignore_ascii_case(first));
+            // What the app started doesn't change its name.
+            let mut own = g.members.iter().filter(|m| !m.joined);
+            let first = own.next().or(g.members.first());
+            let (name, runs) = first.map_or(("", None), |m| (m.name.as_str(), m.runs.as_deref()));
+            let same = own.clone().all(|m| m.name.eq_ignore_ascii_case(name));
+            let runs = runs.filter(|r| own.all(|m| m.runs.as_deref() == Some(r)));
             let key = g.key.strip_prefix("app:").unwrap_or(&g.key);
             match names.get(key) {
                 // A maker's row is always named after the maker: "RtkAudUService64" says little.
                 Some(f) if !f.is_empty() && (!same || key.starts_with(MAKER)) => f.clone(),
-                _ => exe_stem(first).to_string(),
+                _ => titled(exe_stem(name), runs),
             }
+        };
+    }
+    for (i, from) in from.iter().enumerate() {
+        // Told only when it's true of the whole row.
+        let Some(first) = from.first().filter(|f| from.iter().all(|x| x == *f)) else { continue };
+        groups[i].start = match first {
+            Some(Start::By(k)) => at.get(&format!("app:{k}")).map(|j| Start::By(groups[*j].label.clone())),
+            other => (*other).clone(),
         };
     }
     groups.sort_by(|a, b| b.mem.cmp(&a.mem).then_with(|| a.label.to_lowercase().cmp(&b.label.to_lowercase())));
@@ -589,11 +745,13 @@ pub fn shortcut(delete: bool, shift: bool, ctrl_or_alt: bool) -> Option<KillActi
 }
 
 /// A process to end, with its start time so a reused pid is never hit.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Target {
     pub pid: u32,
     pub name: String,
     pub created: Option<u64>,
+    /// Another program ("java (Gradle)") that the app being ended started.
+    pub background: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -620,7 +778,7 @@ pub fn refusal_text(r: &Refusal) -> String {
 /// selected row (one process, or a group's processes). Refuses the whole
 /// action when any of it is Windows or this app.
 pub fn plan(action: KillAction, roots: &[u32], procs: &[Proc], paths: &OsPaths, self_pid: u32) -> Result<Vec<Target>, Refusal> {
-    let owners = classify(procs, paths);
+    let Resolved { owners, joined, .. } = resolve(procs, paths);
     let by_pid: HashMap<u32, usize> = procs.iter().enumerate().map(|(i, p)| (p.pid, i)).collect();
     let mut start: Vec<usize> = Vec::new();
     for pid in roots {
@@ -675,7 +833,11 @@ pub fn plan(action: KillAction, roots: &[u32], procs: &[Proc], paths: &OsPaths, 
             return Err(Refusal::Windows(p.name.clone()));
         }
     }
-    Ok(order.into_iter().map(|i| Target { pid: procs[i].pid, name: procs[i].name.clone(), created: procs[i].created }).collect())
+    let target = |i: usize| {
+        let p = &procs[i];
+        Target { pid: p.pid, name: p.name.clone(), created: p.created, background: joined[i].then(|| p.title()) }
+    };
+    Ok(order.into_iter().map(target).collect())
 }
 
 /// One step of End task.
@@ -729,10 +891,35 @@ pub fn warning(action: KillAction, targets: &[Target], windows: &[(String, Strin
             body.push_str(&format!("and {} more windows\n", lines.len() - MAX_LINES));
         }
     }
+    // End task only closes the windows, when there are any.
+    let ends_all = action != KillAction::EndTask || windows.is_empty();
+    let background = counted(targets.iter().filter_map(|t| t.background.as_deref()));
+    if ends_all && !background.is_empty() && targets.iter().any(|t| t.background.is_none()) {
+        body.push_str("\n\nThis also ends the programs it started:\n");
+        for l in background.iter().take(MAX_LINES) {
+            body.push_str(l);
+            body.push('\n');
+        }
+        if background.len() > MAX_LINES {
+            body.push_str(&format!("and {} more\n", background.len() - MAX_LINES));
+        }
+    }
     if action == KillAction::KillTree && targets.len() > 1 {
         body.push_str(&format!("\nThis ends {} processes.", targets.len()));
     }
     (main, body.trim_end().to_string())
+}
+
+/// Each name once, with how often it's there: "node (3)".
+fn counted<'a>(names: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut out: Vec<(&str, usize)> = Vec::new();
+    for n in names {
+        match out.iter_mut().find(|x| x.0 == n) {
+            Some(x) => x.1 += 1,
+            None => out.push((n, 1)),
+        }
+    }
+    out.into_iter().map(|(n, c)| if c > 1 { format!("{n}, {c} processes") } else { n.to_string() }).collect()
 }
 
 /// A window title on one line, at most 80 characters.
@@ -830,7 +1017,7 @@ mod tests {
         // Edge is under Microsoft too, but is its own app.
         let mut v2 = v.clone();
         v2.push(p(3000, 1000, "msedge.exe", Some("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"), 50));
-        v2.push(p(3001, 3000, "msedgewebview2.exe", Some("C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\x.exe"), 5));
+        v2.push(p(3001, 1000, "msedgewebview2.exe", Some("C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\x.exe"), 5));
         let g2 = group_memory(&v2, &paths());
         assert_eq!(label_of(&g2, 3000), "msedge");
         assert_eq!(label_of(&g2, 3001), "msedgewebview2");
@@ -1217,11 +1404,159 @@ mod tests {
         assert!(refusal_text(&Refusal::Windows("lsass.exe".into())).contains("lsass.exe"));
     }
 
+    // ---- Background programs and who started them ----
+
+    const CLAUDE: &str = "C:\\Program Files\\WindowsApps\\Claude_1.0.0.0_x64__pzs8sxrjxfjjc\\app\\Claude.exe";
+    const JAVA: &str = "C:\\Program Files\\Java\\jdk\\bin\\java.exe";
+
+    fn windowed(mut p: Proc) -> Proc {
+        p.windowed = true;
+        p
+    }
+
+    /// Claude (with a window) runs a command that starts node; another
+    /// command started Gradle and has closed.
+    fn started_by_claude() -> Vec<Proc> {
+        let mut v = os_base();
+        v.push(windowed(p(3000, 1000, "Claude.exe", Some(CLAUDE), 500)));
+        v.push(p(3001, 3000, "Claude.exe", Some(CLAUDE), 100));
+        v.push(p(3010, 3001, "cmd.exe", Some("C:\\Windows\\System32\\cmd.exe"), 5));
+        v.push(p(3011, 3010, "node.exe", Some("C:\\Program Files\\nodejs\\node.exe"), 50));
+        let mut java = p(3021, 3020, "java.exe", Some(JAVA), 900);
+        java.starter = Some((3001, 3001));
+        java.closed_starter = Some("cmd.exe".into());
+        java.runs = Some("Gradle".into());
+        v.push(java);
+        v
+    }
+
+    #[test]
+    fn background_programs_join_the_app_that_started_them() {
+        let v = started_by_claude();
+        let g = group_memory(&v, &paths());
+        for pid in [3000, 3001, 3010, 3011, 3021] {
+            assert_eq!(label_of(&g, pid), "Claude", "{pid}");
+        }
+        let row = g.iter().find(|x| x.label == "Claude").unwrap();
+        assert_eq!(row.start, None, "opened from Explorer");
+        let joined: Vec<u32> = row.members.iter().filter(|m| m.joined).map(|m| m.pid).collect();
+        assert_eq!(joined, [3021, 3011]);
+        let names = starter_names(&v);
+        assert_eq!(names[&3021], "cmd, now closed");
+        assert_eq!(names[&3011], "cmd");
+        assert_eq!(names.get(&0), None);
+    }
+
+    #[test]
+    fn programs_with_a_window_keep_their_row() {
+        let mut v = started_by_claude();
+        // An emulator: its launcher has no window, the program it runs has,
+        // and a helper of its own has none.
+        let dir = |n: &str| format!("C:\\Android\\sdk\\emulator\\{n}");
+        v.push(p(3030, 3001, "emulator.exe", Some(&dir("emulator.exe")), 5));
+        v.push(windowed(p(3031, 3030, "qemu.exe", Some(&dir("qemu.exe")), 2000)));
+        v.push(p(3032, 3030, "netsim.exe", Some(&dir("netsim.exe")), 5));
+        v.push(p(3033, 3031, "adb.exe", Some("C:\\Android\\sdk\\platform-tools\\adb.exe"), 5));
+        // A browser opened from Claude.
+        let chrome = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+        v.push(windowed(p(3040, 3000, "chrome.exe", Some(chrome), 300)));
+        v.push(p(3041, 3040, "chrome.exe", Some(chrome), 300));
+        let g = group_memory(&v, &paths());
+        let emulator = g.iter().find(|x| x.members.iter().any(|m| m.pid == 3031)).unwrap();
+        let mut pids: Vec<u32> = emulator.members.iter().map(|m| m.pid).collect();
+        pids.sort();
+        assert_eq!(pids, [3030, 3031, 3032, 3033]);
+        assert_eq!(emulator.start, Some(Start::By("Claude".into())));
+        let browser = g.iter().find(|x| x.label == "chrome").unwrap();
+        assert_eq!((browser.members.len(), browser.start.clone()), (2, Some(Start::By("Claude".into()))));
+        assert_eq!(browser.start.as_ref().unwrap().to_string(), "started by Claude");
+    }
+
+    #[test]
+    fn a_closed_starter_is_told_and_never_guessed() {
+        let mut v = os_base();
+        let mut a = p(4000, 3999, "java.exe", Some(JAVA), 9);
+        a.runs = Some("Gradle".into());
+        a.starter_unknown = true;
+        v.push(a.clone());
+        let row = |v: &[Proc]| group_memory(v, &paths()).into_iter().find(|x| x.members.iter().any(|m| m.pid == 4000)).unwrap();
+        let g = row(&v);
+        assert_eq!((g.label.as_str(), g.start), ("java (Gradle)", Some(Start::Unknown)));
+        assert_eq!(starter_names(&v)[&4000], "a program that has closed");
+        // A command opened from Explorer started it and closed.
+        a.starter_unknown = false;
+        a.closed_starter = Some("cmd.exe".into());
+        a.starter = Some((1000, 1000));
+        *v.last_mut().unwrap() = a.clone();
+        assert_eq!(row(&v).start.unwrap().to_string(), "started by cmd, now closed");
+        // Explorer itself, or the program starting itself again: nothing to tell.
+        for n in ["explorer.exe", "java.exe"] {
+            a.closed_starter = Some(n.into());
+            *v.last_mut().unwrap() = a.clone();
+            assert_eq!(row(&v).start, None, "{n}");
+        }
+        // Two of them that came from different places: the row says neither.
+        let mut b = p(4001, 3998, "java.exe", Some(JAVA), 9);
+        b.starter_unknown = true;
+        v.push(b);
+        let g = row(&v);
+        assert_eq!((g.label.as_str(), g.start), ("java", None));
+    }
+
+    /// Services and what Windows starts are nobody's background programs,
+    /// and Windows' own processes never go under an app this way.
+    #[test]
+    fn windows_ends_the_way_up() {
+        let mut v = os_base();
+        v.push(p(5000, 800, "AcmeSvc.exe", Some("C:\\Program Files\\Acme\\AcmeSvc.exe"), 9));
+        v.push(p(5001, 5000, "node.exe", Some("C:\\Program Files\\nodejs\\node.exe"), 9));
+        v.push(p(5002, 5000, "svchost.exe", Some("C:\\Windows\\System32\\svchost.exe"), 9));
+        let g = group_memory(&v, &paths());
+        assert_eq!(label_of(&g, 5000), "AcmeSvc");
+        assert_eq!(label_of(&g, 5001), "AcmeSvc");
+        assert_eq!(label_of(&g, 5002), OS_LABEL);
+        assert!(g.iter().all(|x| x.start.is_none()));
+    }
+
+    #[test]
+    fn starter_loops_end() {
+        let mut a = p(6000, 6001, "a.exe", Some("D:\\a\\a.exe"), 1);
+        let mut b = p(6001, 6000, "b.exe", Some("D:\\b\\b.exe"), 1);
+        (a.created, b.created) = (Some(5), Some(5));
+        a.starter = Some((6001, 5));
+        b.starter = Some((6000, 5));
+        let mut c = p(6002, 0, "c.exe", Some("D:\\c\\c.exe"), 1);
+        c.starter = Some((6002, 6002));
+        let g = group_memory(&[a, b, c], &paths());
+        assert_eq!(g.iter().map(|x| x.members.len()).sum::<usize>(), 3);
+    }
+
+    #[test]
+    fn ending_an_app_names_the_programs_that_go_with_it() {
+        let mut v = started_by_claude();
+        v.push(p(3012, 3010, "node.exe", Some("C:\\Program Files\\nodejs\\node.exe"), 50));
+        let row = group_memory(&v, &paths()).into_iter().find(|x| x.label == "Claude").unwrap();
+        let pids: Vec<u32> = row.members.iter().map(|m| m.pid).collect();
+        let t = plan(KillAction::Kill, &pids, &v, &paths(), 1).unwrap();
+        assert_eq!(t.len(), pids.len());
+        let win = [("Chat".to_string(), "Claude.exe".to_string())];
+        let (_, body) = warning(KillAction::Kill, &t, &win);
+        assert!(body.contains("also ends the programs it started:\njava (Gradle)\nnode, 2 processes"), "{body}");
+        // End task only closes the window; with no window it ends them all.
+        assert!(!warning(KillAction::EndTask, &t, &win).1.contains("also ends"));
+        assert!(warning(KillAction::EndTask, &t, &[]).1.contains("java (Gradle)"));
+        // Picked on its own there's nothing more to warn about.
+        let one = plan(KillAction::Kill, &[3021], &v, &paths(), 1).unwrap();
+        assert!(!warning(KillAction::Kill, &one, &[]).1.contains("also ends"));
+        // This app is never ended as part of another one's row.
+        assert_eq!(plan(KillAction::Kill, &pids, &v, &paths(), 3011), Err(Refusal::Itself));
+    }
+
     #[test]
     fn end_task_closes_windows_first() {
         let t = vec![
-            Target { pid: 1, name: "a".into(), created: None },
-            Target { pid: 2, name: "a".into(), created: None },
+            Target { pid: 1, name: "a".into(), ..Default::default() },
+            Target { pid: 2, name: "a".into(), ..Default::default() },
         ];
         let w: HashSet<u32> = [2].into_iter().collect();
         assert_eq!(steps(KillAction::EndTask, &t, &w), vec![Step::Close(2)]);
@@ -1232,7 +1567,7 @@ mod tests {
 
     #[test]
     fn warning_lists_windows() {
-        let t = vec![Target { pid: 1, name: "WINWORD.EXE".into(), created: None }];
+        let t = vec![Target { pid: 1, name: "WINWORD.EXE".into(), created: None, background: None }];
         let w = vec![
             ("Report.docx - Word".to_string(), "WINWORD.EXE".to_string()),
             ("Report.docx - Word".to_string(), "WINWORD.EXE".to_string()),
@@ -1247,7 +1582,7 @@ mod tests {
         let (_, none) = warning(KillAction::EndTask, &t, &[]);
         assert!(none.contains("may be lost"));
         let many: Vec<(String, String)> = (0..20).map(|i| (format!("Doc {i}"), "x.exe".to_string())).collect();
-        let t3: Vec<Target> = (0..3).map(|i| Target { pid: i, name: "x".into(), created: None }).collect();
+        let t3: Vec<Target> = (0..3).map(|i| Target { pid: i, name: "x".into(), ..Default::default() }).collect();
         let (main, body) = warning(KillAction::KillTree, &t3, &many);
         assert_eq!(main, "Kill process tree 3 processes?");
         assert!(body.contains("and 8 more windows"));
