@@ -134,6 +134,13 @@ looks right. See "Edge cases not verified" at the end.
 | 82 | Memory (folder watcher) | The path of up to 200,000 changed files was kept. | **Fixed**: 16 bytes a file instead of its path; growth is added up per folder, and room a burst needed is given back. |
 | 83 | Efficiency (drives) | Free space, name and kind of every letter were asked every 3 s on the window's thread, also for a cloud drive and drives turned off: 25 of the 33 ms of a reading. | **Fixed**: a real, watched disk every time; the others every 30 s; names every minute or when the drive changes (`drives.rs`, tested). |
 | 84 | Efficiency (other) | Noting processes copied every name on each reading; the readout and tray icon were updated when nothing had changed; freed memory stayed with the app. | **Fixed**: one look-up per known process; nothing is redrawn without a change; after a folder round, closing the window or turning sensors off, memory goes back to Windows. |
+| 85 | Offline (quit) | Unsent usage events and log lines were only in memory, so quitting offline lost them. | **Fixed**: `unsent.json`, capped and filtered again when read, deleted when sharing is turned off. Tested. |
+| 86 | Offline (log lines) | Log lines were retried every 15 s while offline. | **Fixed**: 1 min, 2, 4 ... up to an hour. Tested. |
+| 87 | Offline (feedback) | Feedback sent offline only showed an error, and a rating was lost. | **Fixed**: kept encrypted, sent by itself later, at most 5 for 7 days, with an id against duplicates. Tested; not yet tried by hand. |
+| 88 | Offline (support) | Closing the support form after a failed send lost the text, and a new try got a new request id. | **Fixed**: text and request id come back until the app quits. Not sent by itself on Windows: the relay recognises a repeat for 24 hours only. The Mac app sends it again by itself for 20 hours. **Open**: do the same here. |
+| 89 | Recovery (settings) | A damaged `settings.json` reset everything, including the sharing switch, and was overwritten. | **Fixed**: put aside as `settings.bad.json`, last good copy used, sharing off if there is none. Tested. |
+| 90 | Recovery (disk) | Can a full disk or read-only folder crash the app or make it spin? | **Checked** with a folder that can't be written: each kind of failure is reported once per run and not tried over and over. Tested. |
+| 91 | Recovery (clock) | A clock set back could hold up retries until the old time came round again. | **Fixed**: a wait longer than the longest one is ignored. Tested. |
 
 ## Edge cases covered by tests
 
