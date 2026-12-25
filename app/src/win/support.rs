@@ -51,6 +51,14 @@ thread_local! {
     static CTLS: Cell<[HWND; 4]> = const { Cell::new([std::ptr::null_mut(); 4]) }; // message, email, send, cancel
     /// The request id, and the text it was first used with.
     static RID: RefCell<(String, Option<String>)> = const { RefCell::new((String::new(), None)) };
+    /// The message and email of a form closed before they were sent, put back
+    /// when it opens again. In memory only, never written or logged.
+    static DRAFT: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
+}
+
+/// "Clear my support data" forgets this too.
+pub fn forget_draft() {
+    DRAFT.with(|d| d.borrow_mut().take());
 }
 
 pub fn register_class(inst: HINSTANCE) {
@@ -94,10 +102,15 @@ pub fn ask(inst: HINSTANCE, owner: HWND) {
     if let Ok(mut r) = RESULT.lock() {
         *r = None;
     }
-    // The id is made when the form opens and kept across retries.
-    RID.with(|r| *r.borrow_mut() = (new_request_id(), None));
+    // The id is made when the form opens and kept across retries, also when
+    // the form was closed in between: the relay then answers with the first
+    // ticket instead of making a second one.
+    let draft = DRAFT.with(|d| d.borrow_mut().take());
+    if draft.is_none() {
+        RID.with(|r| *r.borrow_mut() = (new_request_id(), None));
+    }
     set_status("", MUTED);
-    let remembered = tickets::load().email;
+    let (typed, remembered) = draft.unwrap_or_else(|| (String::new(), tickets::load().email));
     let class = w(CLASS);
     let caption = w("Contact support");
     // SAFETY: standard window creation and a local modal loop.
@@ -118,7 +131,7 @@ pub fn ask(inst: HINSTANCE, owner: HWND) {
             SendMessageW(h, WM_SETFONT, font as WPARAM, 1);
             h
         };
-        let msg = make("EDIT", "", WS_TABSTOP | WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32, WS_EX_CLIENTEDGE, ID_MESSAGE, 24, 92, 472, 150);
+        let msg = make("EDIT", &typed, WS_TABSTOP | WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32, WS_EX_CLIENTEDGE, ID_MESSAGE, 24, 92, 472, 150);
         let mail = make("EDIT", &remembered, WS_TABSTOP | ES_AUTOHSCROLL as u32, WS_EX_CLIENTEDGE, ID_EMAIL, 24, 282, 472, 28);
         let send = make("BUTTON", "Send", WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_SEND, 296, 448, 96, 32);
         let cancel = make("BUTTON", "Cancel", WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 400, 448, 96, 32);
@@ -151,6 +164,12 @@ pub fn ask(inst: HINSTANCE, owner: HWND) {
             EnableWindow(owner, 1);
         }
         if IsWindow(hwnd) != 0 {
+            if STAGE.with(|s| s.get()) != Stage::Sent {
+                let (text, email) = (text_of(msg), text_of(mail));
+                if !text.trim().is_empty() {
+                    DRAFT.with(|d| *d.borrow_mut() = Some((text, email)));
+                }
+            }
             DestroyWindow(hwnd);
         }
         DeleteObject(font);

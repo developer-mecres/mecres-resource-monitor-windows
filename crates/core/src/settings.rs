@@ -174,10 +174,30 @@ impl Settings {
     /// Fields are taken one at a time, so one bad value (a typo in a hand
     /// edited file, or a value from a newer version) only resets that field.
     pub fn from_json(text: &str) -> Settings {
+        Settings::parse(text).unwrap_or_else(|| {
+            let mut s = merge_fields("");
+            s.migrate();
+            s.sanitize();
+            s
+        })
+    }
+
+    /// The same, but None when the text as a whole is damaged (cut off,
+    /// zeroes after a power cut), so the caller can use a good copy.
+    pub fn parse(text: &str) -> Option<Settings> {
+        // Some editors put a mark at the start of the file.
+        let text = text.trim_start_matches('\u{feff}');
+        serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(text).ok()?;
         let mut s = merge_fields(text);
         s.migrate();
         s.sanitize();
-        s
+        Some(s)
+    }
+
+    /// Used when the file was damaged and there is no good copy. What the
+    /// user had chosen about sharing is unknown, so nothing is shared.
+    pub fn after_damage() -> Settings {
+        Settings { share_data: false, ..Settings::default() }
     }
 
     pub fn to_json(&self) -> String {
@@ -418,6 +438,16 @@ mod tests {
     fn corrupt_json_gives_defaults() {
         assert_eq!(Settings::from_json("{not json"), Settings::default());
         assert_eq!(Settings::from_json(""), Settings::default());
+    }
+
+    #[test]
+    fn damaged_text_is_told_apart_from_a_bad_field() {
+        for bad in ["", "{not json", "[1]", "null", "\0\0\0", r#"{"refresh_secs":5"#] {
+            assert_eq!(Settings::parse(bad), None, "{bad:?}");
+        }
+        assert_eq!(Settings::parse("\u{feff}{\"refresh_secs\":5}").unwrap().refresh_secs, 5);
+        assert_eq!(Settings::parse(r#"{"refresh_secs":"x"}"#).unwrap().refresh_secs, 3);
+        assert!(!Settings::after_damage().may_send_data(false));
     }
 
     #[test]

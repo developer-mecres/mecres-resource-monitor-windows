@@ -258,6 +258,7 @@ unsafe fn clear(hwnd: HWND) {
         return;
     }
     secret_store::delete();
+    super::support::forget_draft();
     refill(hwnd);
 }
 

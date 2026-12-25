@@ -440,9 +440,10 @@ impl Backoff {
     pub fn failures(&self) -> u32 {
         self.failures
     }
-    /// True when no failure is waiting out its time.
+    /// True when no failure is waiting out its time. A wait longer than the
+    /// longest one means the PC's clock was set back: don't sit it out.
     pub fn ready(&self, now: u64) -> bool {
-        now >= self.next
+        now >= self.next || self.next - now > self.max
     }
     pub fn next_at(&self) -> u64 {
         self.next
@@ -465,7 +466,8 @@ impl Backoff {
     }
 }
 
-/// Events waiting to be sent: in memory only, oldest dropped when full.
+/// Events waiting to be sent, oldest dropped when full. What is left when the
+/// app quits goes to a file (see `unsent`).
 /// While offline the queue keeps the newest 200 events (a few KB) and
 /// retries with backoff instead of every minute.
 #[derive(Debug)]
@@ -520,6 +522,11 @@ impl Queue {
         self.items.is_empty()
     }
 
+    /// Everything that waits, oldest first.
+    pub fn waiting(&self) -> Vec<Queued> {
+        self.items.iter().cloned().collect()
+    }
+
     /// Adds an event that passed the filter; others are dropped here.
     pub fn push(&mut self, ev: &Event, at: u64) {
         let Some(e) = telemetry::filter(ev) else { return };
@@ -532,7 +539,8 @@ impl Queue {
     pub fn due(&self, now: u64) -> bool {
         !self.items.is_empty()
             && self.retry.ready(now)
-            && (now.saturating_sub(self.last_send) >= SEND_EVERY_SECS || self.items.len() >= BATCH_MAX)
+            // A last send in the future: the clock was set back.
+            && (now < self.last_send || now - self.last_send >= SEND_EVERY_SECS || self.items.len() >= BATCH_MAX)
     }
 
     /// Takes up to 50 of the oldest events.
@@ -1023,6 +1031,9 @@ mod tests {
         }
         assert_eq!(waits, vec![5, 10, 20, 40, 80, 160, 320, 360, 360]);
         assert!(!b.ready(1000));
+        let mut back = b;
+        back.next = 1000 + CRASH_RETRY_MAX_SECS;
+        assert!(back.ready(500), "the clock was set back: no endless wait");
         b.soon(2000);
         assert_eq!(b.next_at(), 2000 + RETRY_SOON_SECS);
         b.soon(1500); // Never pushed later.

@@ -12,6 +12,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::time::Duration;
 
 use monitor_core::telemetry::{Event, Value};
+use monitor_core::unsent::Unsent;
 use monitor_core::watchdog::Pulse;
 use monitor_core::wire::{self, Backoff, CrashReport, Keys, Origin, Outcome, Queue};
 use windows_sys::Win32::Foundation::FILETIME;
@@ -20,6 +21,7 @@ use windows_sys::Win32::System::SystemInformation::{GetSystemInfo, SYSTEM_INFO};
 use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
 
 use super::crashlog::os_version;
+use super::unsentfile::UnsentFile;
 use super::util::now_secs;
 
 const LIB: &str = "mecres-rm-windows";
@@ -77,9 +79,17 @@ impl Outbox {
             }
         };
         let mut logs: Vec<wire::LogLine> = Vec::new();
+        let mut log_retry = Backoff::new(wire::SEND_RETRY_FIRST_SECS, wire::SEND_RETRY_MAX_SECS);
+        let mut file = UnsentFile::new(self.dir.as_ref());
         pulse.begin();
         if on {
+            // What the last run couldn't send any more.
+            let left = file.take(now_secs());
+            q.put_back(left.events);
+            logs = left.logs;
             try_crashes(&mut crashes, &mut crashes_waiting);
+        } else {
+            file.delete();
         }
         loop {
             if pulse.retired() {
@@ -108,6 +118,8 @@ impl Outbox {
                     }
                     if !now_on {
                         self.forget(&mut q);
+                        file.delete();
+                        log_retry.succeeded();
                         crashes_waiting = false;
                         crashes.succeeded();
                         logs.clear();
@@ -118,13 +130,23 @@ impl Outbox {
                     let now = now_secs();
                     q.retry_soon(now);
                     crashes.soon(now);
+                    log_retry.soon(now);
                 }
                 Ok(Msg::Quit(ack)) => {
-                    // One last send, only if sending was working: quitting while
-                    // offline doesn't wait on a send that will fail.
-                    if on && q.send_at_quit() {
-                        self.send_batch(&mut q, QUIT_WAIT);
-                        self.send_logs(&mut logs, QUIT_WAIT);
+                    if on && !pulse.retired() {
+                        // Saved first: the app doesn't wait for a slow send.
+                        let now = now_secs();
+                        file.save(Unsent { events: q.waiting(), logs: logs.clone() }, now);
+                        // One last send, only if sending was working: quitting
+                        // while offline doesn't wait on one that will fail.
+                        if q.send_at_quit() && log_retry.failures() == 0 {
+                            self.send_batch(&mut q, QUIT_WAIT);
+                            if q.failures() == 0 {
+                                file.save(Unsent { events: q.waiting(), logs: logs.clone() }, now);
+                                self.send_logs(&mut logs, &mut log_retry, QUIT_WAIT);
+                                file.save(Unsent { events: q.waiting(), logs }, now);
+                            }
+                        }
                     }
                     let _ = ack.send(());
                     return;
@@ -140,18 +162,31 @@ impl Outbox {
             }
             if on && q.due(now) {
                 self.send_batch(&mut q, SEND_WAIT);
+                if q.failures() == 0 && !pulse.retired() {
+                    file.sent_some();
+                }
             }
             if on && crashes_waiting && crashes.ready(now) {
                 try_crashes(&mut crashes, &mut crashes_waiting);
             }
-            if on && !logs.is_empty() && (logs.len() >= 20 || now.saturating_sub(logs[0].at) >= wire::SEND_EVERY_SECS) {
-                self.send_logs(&mut logs, SEND_WAIT);
+            let logs_due = logs.len() >= 20 || logs.first().is_some_and(|l| now.abs_diff(l.at) >= wire::SEND_EVERY_SECS);
+            if on && logs_due && log_retry.ready(now) {
+                pulse.beat();
+                self.send_logs(&mut logs, &mut log_retry, SEND_WAIT);
+                if log_retry.failures() == 0 && !pulse.retired() {
+                    file.sent_some();
+                }
+            }
+            // Offline: a power cut then loses at most ten minutes.
+            if on && q.failures() + log_retry.failures() > 0 && file.due(now) && !pulse.retired() {
+                file.save(Unsent { events: q.waiting(), logs: logs.clone() }, now);
             }
         }
     }
 
-    /// Sends queued log lines to Sentry; keeps them for a retry when offline.
-    fn send_logs(&self, logs: &mut Vec<wire::LogLine>, timeout: Duration) {
+    /// Sends queued log lines to Sentry. When offline they are kept and the
+    /// next try waits 1 minute, then 2, 4 ... like the events.
+    fn send_logs(&self, logs: &mut Vec<wire::LogLine>, retry: &mut Backoff, timeout: Duration) {
         let Some(dsn) = self.keys.sentry.as_ref() else {
             logs.clear();
             return;
@@ -163,7 +198,10 @@ impl Outbox {
         let env = wire::sentry_log_envelope(logs, &wire::event_id(random16()), now, PRODUCT, self.version, self.origin);
         let auth = format!("X-Sentry-Auth: {}", dsn.auth_header(self.version));
         let status = (self.post)(&dsn.host, &dsn.envelope_path(), &["Content-Type: application/x-sentry-envelope", &auth], env.as_bytes(), timeout);
-        if wire::outcome(status) != Outcome::Retry {
+        if wire::outcome(status) == Outcome::Retry {
+            retry.failed(now_secs());
+        } else {
+            retry.succeeded();
             logs.clear();
         }
     }
@@ -449,6 +487,87 @@ mod tests {
         live(o, true, vec![opened(), warned(), Msg::Enabled(false)]);
         assert!(!f.exists() && !dir.join("telemetry_id").exists());
         assert!(log.lock().unwrap().iter().all(|s| !s.body.contains("app_opened")));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn quitting_offline_keeps_what_waits_for_the_next_start() {
+        let dir = temp("unsent");
+        let file = dir.join("unsent.json");
+        let (o, _) = outbox(&dir, None);
+        live(o, true, vec![opened(), warned()]);
+        assert!(file.exists());
+        let (o, log) = outbox(&dir, Some(200));
+        live(o, true, vec![]);
+        let sent: String = log.lock().unwrap().iter().map(|s| s.body.clone()).collect();
+        assert!(sent.contains("app_opened") && sent.contains("The usage history can't be saved"));
+        assert!(!file.exists(), "sent, so gone");
+        let (o, log) = outbox(&dir, Some(200));
+        live(o, true, vec![]);
+        assert!(log.lock().unwrap().is_empty(), "never twice");
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn sharing_off_deletes_what_waited() {
+        for (on, msgs) in [(false, vec![]), (true, vec![Msg::Enabled(false)])] {
+            let dir = temp("unsent-off");
+            let (o, _) = outbox(&dir, None);
+            live(o, true, vec![opened(), warned()]);
+            let (o, log) = outbox(&dir, Some(200));
+            live(o, on, msgs);
+            assert!(!dir.join("unsent.json").exists() && log.lock().unwrap().is_empty());
+            fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_damaged_unsent_file_is_deleted_and_the_rest_goes_on() {
+        let big = vec![b' '; monitor_core::unsent::FILE_MAX_BYTES + 1];
+        for bad in [&b""[..], b"{", b"\xff\xfe", b"{\"format\":2,\"events\":[],\"logs\":[]}", &big] {
+            let dir = temp("unsent-bad");
+            fs::write(dir.join("unsent.json"), bad).unwrap();
+            let (o, log) = outbox(&dir, Some(200));
+            live(o, true, vec![opened()]);
+            assert_eq!(log.lock().unwrap().len(), 1);
+            assert!(!dir.join("unsent.json").exists());
+            fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn the_unsent_file_is_written_rarely_and_only_when_changed() {
+        let dir = temp("unsent-rate");
+        let u = |at| Unsent { events: vec![], logs: vec![wire::clean_log("info", "app opened", at).unwrap()] };
+        let mut f = UnsentFile::new(Some(&dir));
+        assert!(f.due(1000));
+        f.save(u(1000), 1000);
+        assert!(!f.due(1599) && f.due(1600) && f.due(10), "ten minutes, or the clock went back");
+        fs::remove_file(dir.join("unsent.json")).unwrap();
+        f.save(u(1000), 1600);
+        assert!(!dir.join("unsent.json").exists(), "the same again isn't written");
+        f.save(u(1001), 1600);
+        assert!(dir.join("unsent.json").exists());
+        // A folder that can't be written: waits its ten minutes too.
+        let mut f = UnsentFile::new(Some(&dir.join("no")));
+        f.save(u(1000), 1000);
+        assert!(!f.due(1001));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn log_lines_wait_longer_after_each_failure() {
+        let dir = temp("log-retry");
+        let (o, log) = outbox(&dir, None);
+        let mut retry = Backoff::new(wire::SEND_RETRY_FIRST_SECS, wire::SEND_RETRY_MAX_SECS);
+        let mut logs = vec![wire::clean_log("warn", "x", 1).unwrap()];
+        o.send_logs(&mut logs, &mut retry, SEND_WAIT);
+        assert_eq!((logs.len(), retry.failures()), (1, 1));
+        assert!(!retry.ready(now_secs() + 30) && retry.ready(now_secs() + 61));
+        // Through the thread: 25 waiting lines are tried once, not 25 times.
+        let (o, log2) = outbox(&dir, None);
+        live(o, true, (0..45).map(|_| warned()).collect());
+        assert_eq!((log.lock().unwrap().len(), log2.lock().unwrap().len()), (1, 1));
         fs::remove_dir_all(dir).unwrap();
     }
 

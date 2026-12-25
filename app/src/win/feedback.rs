@@ -1,11 +1,12 @@
 //! The feedback form: a category, a message, an optional email, Send (support
 //! has its own form, `support`). Opened from "Send feedback" or by tapping
 //! Happy or Angry. Posts go to PostHog (EU) on a worker thread, so the window
-//! never freezes. Like the display choice it runs its own modal loop with no app
+//! never freezes. Without an answer (offline) it is kept and sent later
+//! (`sendlater`). Like the display choice it runs its own modal loop with no app
 //! state borrowed.
 
 use std::cell::{Cell, RefCell};
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::Mutex;
 
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::*;
@@ -14,9 +15,12 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 use monitor_core::feedback::{self, Kind, Rating, Tap, Versions, CATEGORIES, DEFAULT_CATEGORY};
+use monitor_core::outtray::Item;
+use monitor_core::wire::Outcome;
 
 use super::style::*;
-use super::util::w;
+use super::util::{now_secs, w};
+use super::sendlater;
 
 const CLASS: &str = "MecresResourceMonitorFeedback";
 const ID_MESSAGE: i32 = 100;
@@ -33,11 +37,13 @@ const TIMER: usize = 1;
 const EM_SETLIMITTEXT: u32 = 0x00C5;
 const EM_SETREADONLY: u32 = 0x00CF;
 
-// The worker thread's answer.
-const PENDING: u8 = 0;
-const SENT: u8 = 1;
-const FAILED: u8 = 2;
-static ANSWER: AtomicU8 = AtomicU8::new(PENDING);
+/// The worker thread's answer and what is still to be sent, taken by the
+/// timer. Locked only to put it in or take it out.
+static ANSWER: Mutex<Option<(Outcome, Item)>> = Mutex::new(None);
+
+fn put_answer(a: Option<(Outcome, Item)>) {
+    *ANSWER.lock().unwrap_or_else(|e| e.into_inner()) = a;
+}
 
 #[derive(Clone, Copy, PartialEq)]
 enum Stage {
@@ -81,7 +87,7 @@ pub fn ask(inst: HINSTANCE, owner: HWND, rating: Option<Rating>) {
     PICKED_MOOD.with(|m| m.set(rating));
     STAGE.with(|s| s.set(Stage::Editing));
     DONE.with(|d| d.set(false));
-    ANSWER.store(PENDING, Ordering::SeqCst);
+    put_answer(None);
     set_status("", MUTED);
     let class = w(CLASS);
     let caption = w("Send feedback");
@@ -181,9 +187,10 @@ unsafe fn send(hwnd: HWND) {
     };
     let os = super::system::os_name();
     let versions = Versions { app: super::report::VERSION, os: &os, origin: super::report::origin() };
-    let (body, rating) = TAP.with(|t| t.borrow().submit(&fb, (&new_id("fb"), &new_id("rt")), versions));
+    let item = TAP.with(|t| t.borrow().submit(fb, (new_id("fb"), new_id("rt")), now_secs(), versions));
+    let unsent = item.clone();
     STAGE.with(|s| s.set(Stage::Sending));
-    ANSWER.store(PENDING, Ordering::SeqCst);
+    put_answer(None);
     set_status("Sending...", MUTED);
     EnableWindow(send_btn, 0);
     for h in [msg, mail] {
@@ -198,29 +205,37 @@ unsafe fn send(hwnd: HWND) {
         .name("feedback".into())
         .stack_size(128 * 1024)
         .spawn(move || {
-            let sent = post(&body);
             // The rating goes only after the feedback was accepted; until
             // then closing the form still sends it on its own.
-            if let (true, Some(r)) = (sent, &rating) {
-                post(r);
-            }
-            ANSWER.store(if sent { SENT } else { FAILED }, Ordering::SeqCst);
+            let mut item = item;
+            let outcome = item.send(super::report::origin(), &sendlater::post);
+            put_answer(Some((outcome, item)));
         });
     if started.is_err() {
-        ANSWER.store(FAILED, Ordering::SeqCst);
+        put_answer(Some((Outcome::Retry, unsent)));
     }
     SetTimer(hwnd, TIMER, 150, None);
     InvalidateRect(hwnd, std::ptr::null(), 0);
 }
 
 /// The worker thread finished (called from the timer).
-unsafe fn finished(hwnd: HWND, answer: u8) {
+unsafe fn finished(hwnd: HWND, answer: Outcome, item: Item) {
     KillTimer(hwnd, TIMER);
     let [msg, mail, send_btn, cancel] = CTLS.with(|c| c.get());
-    if answer == SENT {
+    let done = match answer {
+        Outcome::Sent => {
+            if !item.done() {
+                sendlater::keep(item); // Only its rating is left.
+            }
+            Some("Sent. Thank you, it helps us a lot.")
+        }
+        Outcome::Retry if sendlater::keep(item) => Some("Saved. It will be sent by itself when you're online."),
+        _ => None,
+    };
+    if let Some(text) = done {
         STAGE.with(|s| s.set(Stage::Sent));
         TAP.with(|t| t.borrow_mut().submitted());
-        set_status("Sent. Thank you, it helps us a lot.", DISK_GREEN);
+        set_status(text, DISK_GREEN);
         let t = w("Close");
         SetWindowTextW(send_btn, t.as_ptr());
         ShowWindow(cancel, SW_HIDE);
@@ -244,26 +259,19 @@ fn new_id(prefix: &str) -> String {
 
 /// The form closed after a Happy or Angry tap without sending: the rating goes
 /// alone. Tapping is the person's own choice, so like the form it does not
-/// depend on the "Share usage data" setting. Nothing is retried.
+/// depend on the "Share usage data" setting. Without an answer it goes later.
 fn send_rating_alone() {
     let os = super::system::os_name();
     let versions = Versions { app: super::report::VERSION, os: &os, origin: super::report::origin() };
-    let Some(body) = TAP.with(|t| t.borrow_mut().close(&new_id("rt"), versions)) else { return };
+    let Some(mut item) = TAP.with(|t| t.borrow_mut().close(new_id("rt"), now_secs(), versions)) else { return };
     let started = std::thread::Builder::new().name("rating".into()).stack_size(128 * 1024).spawn(move || {
-        post(&body);
+        if item.send(super::report::origin(), &sendlater::post) == Outcome::Retry {
+            sendlater::keep_from_thread(item);
+        }
     });
     if started.is_err() {
         super::report::failed("The rating thread couldn't start", 0);
     }
-}
-
-/// One HTTPS POST of the JSON body. True when PostHog answers 200.
-fn post(body: &str) -> bool {
-    let code = super::http::post_json(feedback::HOST, feedback::PATH, body, std::time::Duration::from_secs(12)).map_or(0, |(code, _)| code);
-    if code != 200 {
-        super::report::failed("Feedback couldn't be sent", code.into());
-    }
-    code == 200
 }
 
 unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
@@ -274,9 +282,9 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         }
         WM_ERASEBKGND => 1,
         WM_TIMER if wp == TIMER => {
-            let a = ANSWER.load(Ordering::SeqCst);
-            if a != PENDING {
-                finished(hwnd, a);
+            let answer = ANSWER.lock().unwrap_or_else(|e| e.into_inner()).take();
+            if let Some((outcome, item)) = answer {
+                finished(hwnd, outcome, item);
             }
             0
         }

@@ -10,6 +10,8 @@
 
 use serde_json::json;
 
+use crate::outtray::Item;
+
 /// Which form the text came from. Only feedback goes to PostHog now.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Kind {
@@ -59,6 +61,10 @@ impl Rating {
             Rating::Down => "Angry",
         }
     }
+
+    pub fn parse(s: &str) -> Option<Rating> {
+        [Rating::Up, Rating::Down].into_iter().find(|r| r.answer() == s)
+    }
 }
 
 /// The app and OS versions that go with every response.
@@ -92,7 +98,25 @@ fn survey(survey_id: &str, answers: &[(&str, &str, Option<&str>)], extra: &[(&st
     for (k, val) in extra {
         props[*k] = json!(val);
     }
-    json!({ "api_key": TOKEN, "event": "survey sent", "distinct_id": distinct_id, "properties": props }).to_string()
+    let mut event = json!({ "api_key": TOKEN, "event": "survey sent", "distinct_id": distinct_id, "properties": props });
+    // Our ids are a prefix and a UUID. PostHog keeps one event per UUID, so
+    // one that arrived although its answer was lost doesn't count twice.
+    if let Some(id) = distinct_id.get(3..).filter(|id| crate::wire::valid_install_id(id)) {
+        event["uuid"] = json!(id);
+    }
+    event.to_string()
+}
+
+/// Puts the time the person sent it on a body, so one that is sent later (or
+/// twice) counts for the right day.
+pub fn stamp(body: &str, at: u64) -> String {
+    match serde_json::from_str::<serde_json::Value>(body) {
+        Ok(mut v) if v.is_object() => {
+            v["timestamp"] = json!(crate::wire::iso8601(at));
+            v.to_string()
+        }
+        _ => body.to_string(),
+    }
 }
 
 const ASK_CATEGORY: &str = "What is your feedback about?";
@@ -121,19 +145,20 @@ impl Tap {
 
     /// What Send posts: the feedback response and, after a tap, the rating
     /// response to post once the first was accepted.
-    pub fn submit(&self, fb: &Feedback, ids: (&str, &str), v: Versions) -> (String, Option<String>) {
-        let rating = self.0.map(|r| rating_body(r, Some((fb.category, &fb.message)), ids.1, v));
-        (body(Kind::Feedback, fb, ids.0, v), rating)
+    pub fn submit(&self, fb: Feedback, ids: (String, String), at: u64, v: Versions) -> Item {
+        let rating = self.0.map(|r| (r, ids.1));
+        Item { at, app: v.app.into(), os: v.os.into(), feedback: Some(fb), feedback_id: Some(ids.0), rating }
     }
 
-    /// The feedback was accepted, so the rating went with it.
+    /// The feedback was accepted or is kept, and the rating goes with it.
     pub fn submitted(&mut self) {
         self.0 = None;
     }
 
     /// The form closed: the rating alone, if it hasn't gone yet.
-    pub fn close(&mut self, distinct_id: &str, v: Versions) -> Option<String> {
-        self.0.take().map(|r| rating_body(r, None, distinct_id, v))
+    pub fn close(&mut self, id: String, at: u64, v: Versions) -> Option<Item> {
+        let rating = Some((self.0.take()?, id));
+        Some(Item { at, app: v.app.into(), os: v.os.into(), feedback: None, feedback_id: None, rating })
     }
 }
 
@@ -219,6 +244,10 @@ mod tests {
         check(Kind::Feedback, DEFAULT_CATEGORY, message, email)
     }
 
+    fn ids() -> (String, String) {
+        ("f".into(), "r".into())
+    }
+
     fn props(body: &str) -> Value {
         let v: Value = serde_json::from_str(body).unwrap();
         assert_eq!(v["event"], "survey sent");
@@ -290,8 +319,9 @@ mod tests {
     fn a_tap_then_send_gives_one_of_each_and_no_email_in_the_rating() {
         let mut tap = Tap::new(Some(Rating::Down));
         let fb = check(Kind::Feedback, 1, "slow", "me@example.com").unwrap();
-        let (_, rating) = tap.submit(&fb, ("f", "r"), V);
-        let rating = rating.unwrap();
+        let mut item = tap.submit(fb, ids(), 1, V);
+        assert!(item.answered(crate::wire::Outcome::Sent));
+        let rating = item.body(V.origin).unwrap();
         assert!(!rating.contains("me@example.com") && !rating.contains(Q_EMAIL));
         let p = props(&rating);
         assert_eq!(p["$survey_id"], RATING_SURVEY_ID);
@@ -300,30 +330,30 @@ mod tests {
         assert_eq!(answer(&p, Q_CATEGORY), Some("Speed or battery"));
         assert_eq!(answer(&p, Q_MESSAGE), Some("slow"));
         tap.submitted();
-        assert!(tap.close("c", V).is_none(), "never a second rating response");
+        assert!(tap.close("c".into(), 1, V).is_none(), "never a second rating response");
     }
 
     #[test]
     fn closing_without_sending_gives_the_rating_alone_once() {
         let mut tap = Tap::new(Some(Rating::Up));
-        let p = props(&tap.close("c", V).unwrap());
+        let p = props(&tap.close("c".into(), 1, V).unwrap().body(V.origin).unwrap());
         assert_eq!(answer(&p, Q_RATING), Some("Happy"));
         assert!(answer(&p, Q_CATEGORY).is_none() && answer(&p, Q_MESSAGE).is_none());
-        assert!(tap.close("c", V).is_none());
+        assert!(tap.close("c".into(), 1, V).is_none());
     }
 
     #[test]
     fn a_failed_send_still_counts_the_rating_on_close() {
         let mut tap = Tap::new(Some(Rating::Up));
-        let _ = tap.submit(&check_("x", "").unwrap(), ("f", "r"), V);
-        assert!(tap.close("c", V).is_some());
+        let _ = tap.submit(check_("x", "").unwrap(), ids(), 1, V);
+        assert!(tap.close("c".into(), 1, V).is_some());
     }
 
     #[test]
     fn without_a_tap_only_feedback_is_sent() {
         let mut tap = Tap::new(None);
-        assert!(tap.submit(&check_("x", "").unwrap(), ("f", "r"), V).1.is_none());
-        assert!(tap.close("c", V).is_none());
+        assert!(tap.submit(check_("x", "").unwrap(), ids(), 1, V).rating.is_none());
+        assert!(tap.close("c".into(), 1, V).is_none());
     }
 
     #[test]

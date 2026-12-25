@@ -189,7 +189,8 @@ Windows SmartScreen warns on first run (updates aren't affected by that).
 
 - `settings.json`: every setting (the same ones as the Settings and
   Display screens). **Open the settings file** opens it in Notepad; the app picks up your changes within one refresh. A value
-  it can't read is reset to its default; the rest are kept.
+  it can't read is reset to its default; the rest are kept. The last good copy
+  is `settings.json.bak`; a damaged file is put aside as `settings.bad.json`.
 - `activity.jsonl`: the alert history (newest 2,000 alerts, at most 90 days).
 - `usage.json`: what each app used over the last 7 days, for the Activity
   graphs. App names in it never leave the PC.

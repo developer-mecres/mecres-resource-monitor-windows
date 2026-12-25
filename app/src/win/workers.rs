@@ -48,6 +48,7 @@ impl App {
     pub(super) fn check_workers(&mut self) {
         let passed = self.guard.passed();
         report::check(passed);
+        sendlater::check(passed);
         self.sensors.check(passed);
         self.procs.check(passed);
         self.net.check(passed);

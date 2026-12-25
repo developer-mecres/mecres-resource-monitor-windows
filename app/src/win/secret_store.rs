@@ -42,10 +42,20 @@ fn crypt(data: &[u8], protect: bool) -> Option<Vec<u8>> {
     }
 }
 
+/// Encrypts text for the signed-in Windows user. None when Windows can't.
+pub(super) fn protect(text: &str) -> Option<Vec<u8>> {
+    crypt(text.as_bytes(), true)
+}
+
+/// The text again; None when it is damaged or another user's.
+pub(super) fn unprotect(raw: &[u8]) -> Option<String> {
+    crypt(raw, false).and_then(|b| String::from_utf8(b).ok())
+}
+
 /// The saved text, or None when there is none or it can't be decrypted.
 pub fn read() -> Option<String> {
     let raw = std::fs::read(path()?).ok()?;
-    let text = crypt(&raw, false).and_then(|b| String::from_utf8(b).ok());
+    let text = unprotect(&raw);
     if text.is_none() {
         report::failed("The support tickets couldn't be read", 0);
     }
@@ -55,7 +65,7 @@ pub fn read() -> Option<String> {
 /// Saves the text (temp file, then rename). False when it couldn't be written.
 pub fn write(text: &str) -> bool {
     let Some(p) = path() else { return false };
-    let Some(enc) = crypt(text.as_bytes(), true) else {
+    let Some(enc) = protect(text) else {
         report::failed("The support tickets couldn't be encrypted", 0);
         return false;
     };

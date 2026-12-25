@@ -23,7 +23,7 @@ use super::guard::Worker;
 pub use super::outbox::random16;
 use super::outbox::{Msg, Outbox, QUIT_WAIT};
 use super::util::now_secs;
-use super::{crashlog, store};
+use super::{crashlog, sendlater, store};
 
 /// Set by the release workflow (the tag) and the Store build.
 const RELEASE: Option<&str> = option_env!("MRM_VERSION");
@@ -99,8 +99,8 @@ pub fn start(cfg: &Settings, needs_consent: bool) {
     }
 }
 
-/// Starts the sender again if it is stuck. What it had queued is lost; crash
-/// files are kept. Call on every reading.
+/// Starts the sender again if it is stuck. What it had queued is lost, except
+/// for what `unsent.json` holds; crash files are kept. Call on every reading.
 pub fn check(passed: Duration) {
     // Taken out first: starting a thread and logging both use the line.
     let Some(mut l) = line().take() else { return };
@@ -236,16 +236,18 @@ pub fn settings_changed(cfg: &Settings, needs_consent: bool) {
     }
 }
 
-/// The network came back (or the PC woke from sleep): waiting events and
-/// crash reports are retried within half a minute instead of at the end of
-/// their backoff.
+/// The network came back (or the PC woke from sleep): waiting events, crash
+/// reports and feedback are retried within half a minute instead of at the
+/// end of their backoff. UI thread only.
 pub fn network_back() {
+    sendlater::network_back(); // The person pressed Send: not tied to sharing.
     if crashlog::enabled() {
         send(Msg::NetworkBack);
     }
 }
 
-/// Sends what is queued, waiting at most 2 seconds. Safe to call twice.
+/// Saves what is queued and sends it if sending was working, waiting at most
+/// 2 seconds. Safe to call twice.
 pub fn shutdown() {
     track("session_ended", &[]);
     let l = line().take();

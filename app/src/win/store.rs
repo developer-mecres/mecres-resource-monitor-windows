@@ -11,7 +11,7 @@ use monitor_core::activity::{self, Entry};
 use monitor_core::settings::Settings;
 use monitor_core::usage::{self, History};
 
-use super::report;
+use super::{report, settingsfile};
 
 const LOG_UNSAVED: &str = "The activity log couldn't be saved";
 
@@ -28,9 +28,11 @@ pub fn data_dir() -> Option<PathBuf> {
 }
 
 /// The file's text; None when there is none. Any other reason is reported.
+/// Bytes that aren't text are replaced, so one damaged line in the activity
+/// log costs that line and not the whole log.
 fn read(path: &Path, what: &'static str) -> Option<String> {
-    match fs::read_to_string(path) {
-        Ok(t) => Some(t),
+    match fs::read(path) {
+        Ok(b) => Some(String::from_utf8_lossy(&b).into_owned()),
         Err(e) => {
             if e.kind() != std::io::ErrorKind::NotFound {
                 report::io_failed(what, &e);
@@ -41,17 +43,19 @@ fn read(path: &Path, what: &'static str) -> Option<String> {
 }
 
 pub fn load_settings() -> Settings {
-    data_dir()
-        .and_then(|d| read(&d.join("settings.json"), "The settings couldn't be read"))
-        .map(|t| Settings::from_json(&t))
-        .unwrap_or_default()
+    data_dir().map(|d| settingsfile::load(&d)).unwrap_or_default()
+}
+
+/// After an edit by hand; None while the file can't be used.
+pub fn edited_settings() -> Option<Settings> {
+    settingsfile::edited(&data_dir()?)
 }
 
 /// Returns false when the file couldn't be written (read-only folder, disk
 /// full). The app keeps running with the settings in memory.
 pub fn save_settings(s: &Settings) -> bool {
     let Some(d) = data_dir() else { return false };
-    write_atomic(&d.join("settings.json"), s.to_json().as_bytes(), "The settings couldn't be saved")
+    settingsfile::save(&d, s)
 }
 
 /// `what`: the words for Sentry when it fails.
@@ -135,6 +139,8 @@ mod tests {
         // In a folder that isn't there: false, no crash, and it is reported.
         assert!(!write_atomic(&dir.join("no").join("a.json"), b"x", "A test couldn't write"));
         assert_eq!(read(&dir.join("no.json"), "A test couldn't read"), None);
+        fs::write(&f, b"one\n\xff\xfe\ntwo").unwrap();
+        assert_eq!(read(&f, "A test couldn't read").unwrap().lines().count(), 3, "a damaged line costs only itself");
         fs::remove_dir_all(dir).unwrap();
     }
 }

@@ -31,7 +31,9 @@ mod readout;
 mod report;
 mod sampler;
 mod secret_store;
+mod sendlater;
 mod sensors;
+mod settingsfile;
 mod signing;
 mod store;
 mod style;
@@ -40,6 +42,7 @@ mod system;
 mod tasks;
 mod tickets;
 mod tray;
+mod unsentfile;
 mod updater;
 mod usn;
 mod util;
@@ -649,15 +652,15 @@ impl App {
     }
 
     /// Picks up changes made by hand in settings.json (Settings > Settings
-    /// file). A file that doesn't parse only resets the bad fields.
+    /// file). A bad field is only reset; a file that is damaged as a whole
+    /// changes nothing.
     fn reload_if_edited(&mut self) {
         let m = settings_mtime();
         if m.is_none() || m == self.settings_mtime {
             return;
         }
         self.settings_mtime = m;
-        let Some(text) = store::data_dir().and_then(|d| std::fs::read_to_string(d.join("settings.json")).ok()) else { return };
-        let new = Settings::from_json(&text);
+        let Some(new) = store::edited_settings() else { return };
         if new != self.cfg {
             let old = std::mem::replace(&mut self.cfg, new);
             self.apply(&old);

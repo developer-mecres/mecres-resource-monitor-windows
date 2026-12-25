@@ -19,8 +19,8 @@ which keeps the download tiny and memory low.
 | User turned the switch off in Settings or the menu | No, from that moment |
 | No key built in (see "What Arif supplies") | No, and the app runs normally |
 
-Turning the switch off at once drops every queued event, deletes waiting
-crash reports and deletes the random install id. Turning it back on makes a
+Turning the switch off at once drops every queued event, deletes
+`unsent.json` and waiting crash reports, and deletes the random install id. Turning it back on makes a
 new id, so the two periods can't be linked.
 
 EU/UK detection reads only the OS region and time zone. No network call.
@@ -44,7 +44,8 @@ Dashboards should show only `environment = production`.
 
 Failures the app can go on without (a file that can't be saved, a request
 that's refused) are Sentry log lines, each kind once per run, with fixed words
-and Windows' or the server's error number.
+and Windows' or the server's error number. At most 100 wait; a failed send
+waits 1 minute, then 2, 4 ... up to an hour, like the usage events.
 
 ## What is never sent
 
@@ -81,18 +82,61 @@ Every event also carries `$lib` (`mecres-rm-windows` / `mecres-rm-mac`),
 `$lib_version` (app version), `$os` (`Windows` / `Mac OS X`),
 `$os_version`, `$process_person_profile: false`, `$geoip_disable: true`.
 
-Queue: in memory only, at most 200 events (oldest dropped). Sent in batches
+Queue: at most 200 events (oldest dropped). Sent in batches
 of at most 50, every 60 seconds, and once more when the app quits (waits at
 most 2 seconds; skipped while sends are failing, so quitting offline is
 instant). A failed send (no answer, 408, 429, 5xx) keeps the batch and waits
 1 minute, then 2, 4 ... up to an hour; other 4xx answers drop it. When the
 network comes back or the PC wakes, a waiting retry runs within 30 seconds.
 
+### What waits over a restart: `unsent.json`
+
+Events and log lines that couldn't be sent are saved in the app's data folder
+when the app quits, and while offline at most every 10 minutes if something
+changed. The next start reads the file, deletes it and sends what was in it.
+At most 200 events, 100 log lines, 7 days and 256 KB. Everything read back
+passes the same allow-list and scrubbing as something new. A file that is
+damaged, too big or of another format is deleted; one that can't be deleted
+isn't used, so nothing is sent at every start.
+
+```json
+{"format":1,"events":[{"name":"app_opened","at":1797757200,"props":{"mode":"widget"}}],"logs":[{"level":"warn","message":"The settings couldn't be saved (code 112)","at":1797757200}]}
+```
+
 Wire format: `POST {host}/batch/`, `Content-Type: application/json`:
 
 ```json
 {"api_key":"phc_...","batch":[{"event":"app_opened","timestamp":"2026-12-20T09:00:00Z","properties":{"distinct_id":"...","mode":"widget","$lib":"mecres-rm-windows","$lib_version":"2026.12.19","$os":"Windows","$os_version":"10.0.22631","$process_person_profile":false,"$geoip_disable":true,"environment":"production","$internal_or_test_user":false}}]}
 ```
+
+## Feedback and ratings
+
+Feedback is sent because the person pressed Send, and a rating because they
+tapped Happy or Angry, so neither depends on the sharing switch. When there is
+no answer, or the server says to try later (408, 429, 5xx), it is kept in
+`feedback.bin` in the app's data folder and the form says so. It is sent by
+itself at the next start, within 30 seconds of the network coming back or the
+PC waking, and otherwise after 1 minute, 2, 4 ... up to an hour.
+
+- At most 5, for at most 7 days. When full, a rating without text makes room;
+  otherwise the form says it couldn't be sent and keeps the text.
+- Deleted once the server accepted it or refused it for good.
+- Encrypted for the signed-in Windows user (DPAPI), as it may hold an email
+  address. The text is never logged.
+- Each carries a `uuid` and the time it was written, so PostHog counts one
+  that arrived twice once.
+
+Inside the encryption:
+
+```json
+{"format":1,"items":[{"at":1797757200,"app":"2026.12.25","os":"Windows 11 26300","category":"Feature request","message":"...","email":"","feedback_id":"fb-<uuid>","rating":"Happy","rating_id":"rt-<uuid>"}]}
+```
+
+`feedback_id` is null once the feedback itself has gone and only its rating is
+left. Support messages are not queued: the relay recognises a repeated request
+for 24 hours only, so a later one could make a second ticket. A message that
+couldn't be sent, or whose form was closed, is there again when the form is
+opened (in memory, until the app quits), with the same request id.
 
 ## Crash reports
 

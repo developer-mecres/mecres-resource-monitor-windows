@@ -34,10 +34,28 @@ Each step is a Sentry log line with the module's name and nothing else.
 | Address names | 120 s | Names still waited for are asked again |
 | Support tickets | 90 s | Asked again at the next check |
 | Updates | all its time limits together | "The update didn't finish", tried again later |
-| Sender for Sentry and PostHog | 300 s | Queued events are lost, crash files are kept |
+| Sender for Sentry and PostHog | 300 s | Queued events are lost, except those in `unsent.json`; crash files are kept |
+| Feedback sent later | 120 s | Nothing is lost; tried again after the usual wait |
 
-Sending feedback, a support message or a rating, and opening a ticket, are
+Pressing Send for feedback or support, a rating, and opening a ticket, are
 single requests that WinHTTP ends by itself.
+
+## Damaged files
+
+Files are written to a temporary file first and then renamed, so a power cut
+or a full disk leaves the old one. A file that can't be written is reported
+once per run, and the app goes on with what it has in memory.
+
+| File | When it is damaged |
+|---|---|
+| `settings.json` | Put aside as `settings.bad.json` (one copy). The last good copy, `settings.json.bak`, is used; it is written after each successful save, and nothing is written when nothing changed. Without a good copy the defaults are used with sharing off, as the user's choice isn't known |
+| `settings.json`, edited while the app runs | The app keeps the settings it has; the damaged file is put aside at the next save |
+| `activity.jsonl` | Only the damaged lines are lost |
+| `usage.json` | Starts again |
+| `unsent.json`, `feedback.bin` | Deleted |
+
+No `settings.json` at all means a fresh start: the good copy isn't used.
+A clock that was set back doesn't hold up what waits to be sent.
 
 ## The window
 
