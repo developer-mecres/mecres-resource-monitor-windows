@@ -6,9 +6,9 @@
 use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
-use std::time::Duration;
 
 use monitor_core::support::{self as sup, Outcome};
+use monitor_core::supportwait::{self, Waiting};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
@@ -17,7 +17,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::*;
 use super::feedback::text_of;
 use super::style::*;
 use super::util::{now_secs, w};
-use super::{http, report, tickets};
+use super::{report, supportlater, tickets};
 
 const CLASS: &str = "MecresResourceMonitorSupport";
 const ID_MESSAGE: i32 = 100;
@@ -29,10 +29,10 @@ const TIMER_POLL: usize = 1;
 const TIMER_WAIT: usize = 2;
 const EM_SETLIMITTEXT: u32 = 0x00C5;
 const EM_SETREADONLY: u32 = 0x00CF;
-const SEND_TIMEOUT: Duration = Duration::from_secs(15);
 
-/// The worker thread's answer, taken by the timer.
-static RESULT: Mutex<Option<(Outcome, String)>> = Mutex::new(None);
+/// The worker thread's answer, taken by the timer, with the request it is for
+/// when that is worth sending again later.
+static RESULT: Mutex<Option<(Outcome, String, Option<Waiting>)>> = Mutex::new(None);
 /// When the last request was sent (0 = none), and the end of a wait the relay asked for.
 static LAST_SENT: AtomicU64 = AtomicU64::new(0);
 static WAIT_UNTIL: AtomicU64 = AtomicU64::new(0);
@@ -49,8 +49,8 @@ thread_local! {
     static DONE: Cell<bool> = const { Cell::new(false) };
     static STATUS: RefCell<(String, u32)> = const { RefCell::new((String::new(), 0)) };
     static CTLS: Cell<[HWND; 4]> = const { Cell::new([std::ptr::null_mut(); 4]) }; // message, email, send, cancel
-    /// The request id, and the text it was first used with.
-    static RID: RefCell<(String, Option<String>)> = const { RefCell::new((String::new(), None)) };
+    /// The request id, and the text and time it was first used with.
+    static RID: RefCell<(String, Option<(String, u64)>)> = const { RefCell::new((String::new(), None)) };
     /// The message and email of a form closed before they were sent, put back
     /// when it opens again. In memory only, never written or logged.
     static DRAFT: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
@@ -110,6 +110,8 @@ pub fn ask(inst: HINSTANCE, owner: HWND) {
         RID.with(|r| *r.borrow_mut() = (new_request_id(), None));
     }
     set_status("", MUTED);
+    // Text that waited and didn't get through comes back too.
+    let draft = draft.or_else(supportlater::take_held);
     let (typed, remembered) = draft.unwrap_or_else(|| (String::new(), tickets::load().email));
     let class = w(CLASS);
     let caption = w("Contact support");
@@ -215,15 +217,15 @@ unsafe fn send(hwnd: HWND) {
     };
     // A retry of the same text keeps its id; changed text is a new request.
     let fingerprint = format!("{message}\u{0}{email}");
-    let id = RID.with(|r| {
+    let (id, at) = RID.with(|r| {
         let mut r = r.borrow_mut();
-        if r.1.as_ref().is_some_and(|f| *f != fingerprint) {
-            r.0 = new_request_id();
+        if r.1.as_ref().is_some_and(|f| f.0 != fingerprint) {
+            *r = (new_request_id(), None);
         }
-        r.1 = Some(fingerprint);
-        r.0.clone()
+        let at = r.1.get_or_insert_with(|| (fingerprint, now_secs())).1;
+        (r.0.clone(), at)
     });
-    let body = sup::create_body(&message, &email, super::report::VERSION, &super::system::os_name(), &id);
+    let request = Waiting { at, id, message, email, app: super::report::VERSION.into(), os: super::system::os_name(), held: false };
     STAGE.with(|s| s.set(Stage::Sending));
     if let Ok(mut r) = RESULT.lock() {
         *r = None;
@@ -236,45 +238,64 @@ unsafe fn send(hwnd: HWND) {
     // std::thread::spawn would panic (and, with panic = abort, end the app)
     // if Windows can't make a thread; then the send just fails.
     let started = std::thread::Builder::new().name("support".into()).stack_size(256 * 1024).spawn(move || {
-        let outcome = match http::post_json(sup::RELAY_BASE.trim_start_matches("https://"), "/v1/support", &body, SEND_TIMEOUT) {
-            Some((status, answer)) => sup::classify_create(status, &answer),
-            None => Outcome::Failed,
-        };
+        let answer = supportlater::post(&request.body());
+        let later = supportwait::worth_waiting(answer.as_ref().map(|a| a.0));
+        let outcome = answer.map_or(Outcome::Failed, |(status, text)| sup::classify_create(status, &text));
         if matches!(outcome, Outcome::Failed) {
             super::report::failed("A support message couldn't be sent", 0);
         }
         if let Ok(mut r) = RESULT.lock() {
-            *r = Some((outcome, message));
+            *r = Some((outcome, request.message.clone(), later.then_some(request)));
         }
     });
     if started.is_err() {
         if let Ok(mut r) = RESULT.lock() {
-            *r = Some((Outcome::Failed, String::new()));
+            *r = Some((Outcome::Failed, String::new(), None));
         }
     }
     SetTimer(hwnd, TIMER_POLL, 150, None);
     InvalidateRect(hwnd, std::ptr::null(), 0);
 }
 
+/// Saves the ticket and the email, so replies show up in My tickets.
+pub fn arrived(c: &sup::Created, message: &str, email: &str) {
+    let mut store = tickets::load();
+    store.email = email.trim().to_string();
+    store.add(c, message);
+    tickets::save(&store);
+    LAST_SENT.store(now_secs().max(1), Ordering::SeqCst);
+}
+
+/// The message is dealt with: only Close is left.
+unsafe fn close_only(text: &str) {
+    let [msg, _, send_btn, cancel] = CTLS.with(|c| c.get());
+    STAGE.with(|s| s.set(Stage::Sent));
+    // A new message needs a new id.
+    RID.with(|r| *r.borrow_mut() = (new_request_id(), None));
+    set_status(text, DISK_GREEN);
+    SetWindowTextW(msg, w("").as_ptr());
+    SetWindowTextW(send_btn, w("Close").as_ptr());
+    ShowWindow(cancel, SW_HIDE);
+}
+
 /// The worker thread finished (called from the timer).
-unsafe fn finished(hwnd: HWND, outcome: Outcome, message: String) {
+unsafe fn finished(hwnd: HWND, outcome: Outcome, message: String, request: Option<Waiting>) {
     KillTimer(hwnd, TIMER_POLL);
-    let [msg, mail, send_btn, cancel] = CTLS.with(|c| c.get());
+    let [msg, mail, send_btn, _] = CTLS.with(|c| c.get());
     match outcome {
         Outcome::Created(c) => {
-            // Save the ticket and the email, so replies show up in My tickets.
-            let mut store = tickets::load();
-            store.email = text_of(mail).trim().to_string();
-            store.add(&c, &message);
-            tickets::save(&store);
-            LAST_SENT.store(now_secs().max(1), Ordering::SeqCst);
-            STAGE.with(|s| s.set(Stage::Sent));
-            // A new message needs a new id.
-            RID.with(|r| *r.borrow_mut() = (new_request_id(), None));
-            set_status(&sup::sent_text(c.number), DISK_GREEN);
-            SetWindowTextW(msg, w("").as_ptr());
-            SetWindowTextW(send_btn, w("Close").as_ptr());
-            ShowWindow(cancel, SW_HIDE);
+            arrived(&c, &message, &text_of(mail));
+            close_only(&sup::sent_text(c.number));
+        }
+        // It goes by itself when the service answers again.
+        Outcome::Failed if request.is_some_and(supportlater::keep) => close_only(supportwait::SAVED),
+        Outcome::Failed => {
+            // The typed text stays, so pressing Send tries again.
+            STAGE.with(|s| s.set(Stage::Editing));
+            set_status(sup::FAILED, RED);
+            for h in [msg, mail] {
+                SendMessageW(h, EM_SETREADONLY, 0, 0);
+            }
         }
         Outcome::Wait(secs) => {
             STAGE.with(|s| s.set(Stage::Editing));
@@ -284,14 +305,6 @@ unsafe fn finished(hwnd: HWND, outcome: Outcome, message: String) {
             }
             sync_wait(hwnd);
             return;
-        }
-        Outcome::Failed => {
-            // The typed text stays, so pressing Send tries again.
-            STAGE.with(|s| s.set(Stage::Editing));
-            set_status(sup::FAILED, RED);
-            for h in [msg, mail] {
-                SendMessageW(h, EM_SETREADONLY, 0, 0);
-            }
         }
     }
     EnableWindow(send_btn, 1);
@@ -307,8 +320,8 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
         WM_ERASEBKGND => 1,
         WM_TIMER if wp == TIMER_POLL => {
             let answer = RESULT.lock().ok().and_then(|mut r| r.take());
-            if let Some((outcome, message)) = answer {
-                finished(hwnd, outcome, message);
+            if let Some((outcome, message, request)) = answer {
+                finished(hwnd, outcome, message, request);
             }
             0
         }

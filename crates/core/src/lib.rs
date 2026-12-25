@@ -29,6 +29,7 @@ pub mod sensors;
 pub mod spike;
 pub mod starters;
 pub mod support;
+pub mod supportwait;
 pub mod tasks;
 pub mod telemetry;
 pub mod unsent;

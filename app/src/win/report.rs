@@ -23,7 +23,7 @@ use super::guard::Worker;
 pub use super::outbox::random16;
 use super::outbox::{Msg, Outbox, QUIT_WAIT};
 use super::util::now_secs;
-use super::{crashlog, sendlater, store};
+use super::{crashlog, sendlater, store, supportlater};
 
 /// Set by the release workflow (the tag) and the Store build.
 const RELEASE: Option<&str> = option_env!("MRM_VERSION");
@@ -240,6 +240,7 @@ pub fn settings_changed(cfg: &Settings, needs_consent: bool) {
 /// reports and feedback are retried within half a minute instead of at the
 /// end of their backoff. UI thread only.
 pub fn network_back() {
+    supportlater::network_back();
     sendlater::network_back(); // The person pressed Send: not tied to sharing.
     if crashlog::enabled() {
         send(Msg::NetworkBack);

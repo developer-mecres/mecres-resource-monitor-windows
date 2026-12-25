@@ -36,6 +36,7 @@ Each step is a Sentry log line with the module's name and nothing else.
 | Updates | all its time limits together | "The update didn't finish", tried again later |
 | Sender for Sentry and PostHog | 300 s | Queued events are lost, except those in `unsent.json`; crash files are kept |
 | Feedback sent later | 120 s | Nothing is lost; tried again after the usual wait |
+| Support message sent later | 90 s | The same |
 
 Pressing Send for feedback or support, a rating, and opening a ticket, are
 single requests that WinHTTP ends by itself.

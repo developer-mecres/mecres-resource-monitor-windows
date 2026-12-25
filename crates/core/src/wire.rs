@@ -457,6 +457,10 @@ impl Backoff {
         self.failures = 0;
         self.next = 0;
     }
+    /// The server asked to wait until `at`. Never longer than the longest wait.
+    pub fn not_before(&mut self, at: u64, now: u64) {
+        self.next = self.next.max(at.min(now.saturating_add(self.max)));
+    }
     /// The network came back: a waiting retry runs within half a minute.
     /// Failures are kept, so if it fails again the wait keeps growing.
     pub fn soon(&mut self, now: u64) {

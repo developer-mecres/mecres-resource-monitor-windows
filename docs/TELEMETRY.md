@@ -133,10 +133,17 @@ Inside the encryption:
 ```
 
 `feedback_id` is null once the feedback itself has gone and only its rating is
-left. Support messages are not queued: the relay recognises a repeated request
-for 24 hours only, so a later one could make a second ticket. A message that
-couldn't be sent, or whose form was closed, is there again when the form is
-opened (in memory, until the app quits), with the same request id.
+left.
+
+### Support messages
+
+One support message that got no answer waits in `support-waiting.bin`, encrypted
+the same way, and is sent again by itself with the same request id. The relay
+recognises a repeated request for 24 hours, so that is only done for 20 hours:
+a later one could make a second ticket. After that, or when it is refused, a
+notification says so and the text is back in Contact support (kept up to 30
+days). A form closed before Send has its text again when it is opened (in
+memory, until the app quits). "Clear my support data" deletes all of it.
 
 ## Crash reports
 

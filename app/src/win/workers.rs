@@ -49,6 +49,19 @@ impl App {
         let passed = self.guard.passed();
         report::check(passed);
         sendlater::check(passed);
+        match supportlater::check(passed) {
+            Some(supportlater::News::Sent(c, message, email)) => {
+                support::arrived(&c, &message, &email);
+                self.sync_tickets_badge();
+                self.balloon_entry = None;
+                self.tray.balloon("Support message sent", &monitor_core::support::sent_text(c.number));
+            }
+            Some(supportlater::News::Held) => {
+                self.balloon_entry = None;
+                self.tray.balloon("Support message not sent", monitor_core::supportwait::HELD);
+            }
+            None => {}
+        }
         self.sensors.check(passed);
         self.procs.check(passed);
         self.net.check(passed);
