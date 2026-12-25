@@ -47,7 +47,7 @@ pub enum Kind {
     Sub,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Line {
     pub text: String,
     /// Drawn right-aligned; the left text is the part that gets cut short.

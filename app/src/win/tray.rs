@@ -16,6 +16,7 @@ pub struct Tray {
     hwnd: HWND,
     icon: HICON,
     shown_text: String,
+    shown_tip: String,
 }
 
 fn base(hwnd: HWND) -> NOTIFYICONDATAW {
@@ -29,7 +30,7 @@ fn base(hwnd: HWND) -> NOTIFYICONDATAW {
 
 impl Tray {
     pub fn new(hwnd: HWND) -> Tray {
-        let mut t = Tray { hwnd, icon: std::ptr::null_mut(), shown_text: String::new() };
+        let mut t = Tray { hwnd, icon: std::ptr::null_mut(), shown_text: String::new(), shown_tip: String::new() };
         t.add();
         t
     }
@@ -59,9 +60,13 @@ impl Tray {
             self.swap_icon(i);
         }
         self.shown_text.clear();
+        self.shown_tip.clear();
     }
 
     pub fn update(&mut self, icon_text: &str, tip: &str) {
+        if icon_text == self.shown_text && tip == self.shown_tip {
+            return; // Each update wakes Explorer.
+        }
         let mut d = base(self.hwnd);
         d.uFlags = NIF_TIP;
         copy_wide(&mut d.szTip, tip);
@@ -71,7 +76,9 @@ impl Tray {
             d.hIcon = i;
         }
         // SAFETY: valid struct.
-        unsafe { Shell_NotifyIconW(NIM_MODIFY, &d) };
+        if unsafe { Shell_NotifyIconW(NIM_MODIFY, &d) } != 0 {
+            self.shown_tip = tip.to_string();
+        }
         if let Some(i) = new_icon {
             self.swap_icon(i);
             self.shown_text = icon_text.to_string();

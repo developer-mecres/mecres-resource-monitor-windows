@@ -4,6 +4,7 @@
 
 use std::time::Instant;
 
+use monitor_core::drives::{Drives, Facts, Source};
 use monitor_core::net::{self, NetIf, NetMeter};
 use monitor_core::{rates, Snapshot, Volume};
 use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, INVALID_HANDLE_VALUE};
@@ -35,6 +36,7 @@ pub struct Sampler {
     /// position), so an adapter that appears, disappears or resets between
     /// ticks never shows as a spike. See monitor_core::net.
     net: NetMeter,
+    drives: Drives,
     started: Instant,
 }
 
@@ -44,7 +46,7 @@ fn ft(f: FILETIME) -> u64 {
 
 impl Sampler {
     pub fn new() -> Self {
-        Sampler { cpu_prev: None, net: NetMeter::new(), started: Instant::now() }
+        Sampler { cpu_prev: None, net: NetMeter::new(), drives: Drives::default(), started: Instant::now() }
     }
 
     /// After sleep: start network rates fresh, so counting done while the
@@ -53,7 +55,9 @@ impl Sampler {
         self.net.reset();
     }
 
-    pub fn sample(&mut self) -> Snapshot {
+    /// `watched` says whether the user watches a drive; the others are read
+    /// less often.
+    pub fn sample(&mut self, watched: impl Fn(&str) -> bool) -> Snapshot {
         let (mem_used, mem_total) = memory();
         let n = self.network();
         Snapshot {
@@ -64,10 +68,26 @@ impl Sampler {
             net_down_bps: n.down_bps,
             net_up_bps: n.up_bps,
             net_connected: n.connected,
-            volumes: volumes(),
+            volumes: self.volumes(watched),
             gpu_percent: None,
             temp_c: None,
         }
+    }
+
+    fn volumes(&mut self, watched: impl Fn(&str) -> bool) -> Vec<Volume> {
+        // Stop Windows from showing "There is no disk in the drive" for an empty
+        // card reader. SAFETY: thread-local setting, restored below.
+        let mut old = 0u32;
+        unsafe { SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &mut old) };
+        let out = self.drives.read(&mut Windows, self.started.elapsed().as_secs(), watched);
+        // SAFETY: restore the previous mode.
+        unsafe { SetThreadErrorMode(old, std::ptr::null_mut()) };
+        out
+    }
+
+    /// False for a cloud drive's letter: see `has_disk` below.
+    pub fn has_disk(&self, id: &str) -> bool {
+        self.drives.has_disk(id)
     }
 
     fn cpu(&mut self) -> f64 {
@@ -132,35 +152,23 @@ fn memory() -> (u64, u64) {
     }
 }
 
-/// Fixed and removable drives with a disk in them. Network drives are left
-/// out: they can hang for seconds when the server is away.
-pub fn volumes() -> Vec<Volume> {
-    let mut out = Vec::new();
-    // Stop Windows from showing "There is no disk in the drive" for an empty
-    // card reader. SAFETY: thread-local setting, restored below.
-    let mut old = 0u32;
-    unsafe { SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &mut old) };
-    // SAFETY: no arguments.
-    let mask = unsafe { GetLogicalDrives() };
-    for i in 0..26u32 {
-        if mask & (1 << i) == 0 {
-            continue;
-        }
-        let letter = (b'A' + i as u8) as char;
-        let root = w(&format!("{letter}:\\"));
+/// Asks Windows about the drives. Fixed and removable ones only: a network
+/// drive can hang for seconds when the server is away.
+struct Windows;
+
+impl Source for Windows {
+    fn letters(&mut self) -> u32 {
+        // SAFETY: no arguments.
+        unsafe { GetLogicalDrives() }
+    }
+
+    fn facts(&mut self, id: &str) -> Option<Facts> {
+        let root = w(&format!("{id}\\"));
         // SAFETY: root is a null-terminated wide string.
         let kind = unsafe { GetDriveTypeW(root.as_ptr()) };
-        if kind != DRIVE_FIXED && kind != DRIVE_REMOVABLE {
-            continue;
-        }
-        if is_subst(letter) {
-            continue; // A SUBST drive is a folder on another drive: counting it would double up.
-        }
-        let (mut free, mut total) = (0u64, 0u64);
-        // SAFETY: valid out-pointers; the third may be null.
-        let ok = unsafe { GetDiskFreeSpaceExW(root.as_ptr(), &mut free, &mut total, std::ptr::null_mut()) };
-        if ok == 0 || total == 0 {
-            continue; // No media, locked by BitLocker, or unreadable.
+        // A SUBST drive is a folder on another drive: counting it would double up.
+        if (kind != DRIVE_FIXED && kind != DRIVE_REMOVABLE) || is_subst(id) {
+            return None;
         }
         let mut name = [0u16; 261];
         // SAFETY: buffer length passed matches the buffer.
@@ -177,21 +185,26 @@ pub fn volumes() -> Vec<Volume> {
             )
         } != 0;
         let label = if named { from_wide(&name) } else { String::new() };
-        let label = if label.trim().is_empty() {
-            if kind == DRIVE_FIXED { format!("Local Disk ({letter}:)") } else { format!("Removable ({letter}:)") }
-        } else {
-            format!("{} ({letter}:)", label.trim())
+        let label = match label.trim() {
+            "" if kind == DRIVE_FIXED => format!("Local Disk ({id})"),
+            "" => format!("Removable ({id})"),
+            l => format!("{l} ({id})"),
         };
-        out.push(Volume { id: format!("{letter}:"), label, free, total });
+        Some(Facts { label, disk: has_disk(id) })
     }
-    // SAFETY: restore the previous mode.
-    unsafe { SetThreadErrorMode(old, std::ptr::null_mut()) };
-    out
+
+    fn space(&mut self, id: &str) -> Option<(u64, u64)> {
+        let root = w(&format!("{id}\\"));
+        let (mut free, mut total) = (0u64, 0u64);
+        // SAFETY: valid out-pointers; the third may be null.
+        let ok = unsafe { GetDiskFreeSpaceExW(root.as_ptr(), &mut free, &mut total, std::ptr::null_mut()) };
+        (ok != 0).then_some((free, total)) // Else no media, locked by BitLocker, or unreadable.
+    }
 }
 
 /// A drive letter made with SUBST maps to a path like \??\C:\folder.
-fn is_subst(letter: char) -> bool {
-    let name = w(&format!("{letter}:"));
+fn is_subst(id: &str) -> bool {
+    let name = w(id);
     let mut buf = [0u16; 512];
     // SAFETY: buffer length passed matches.
     let n = unsafe { QueryDosDeviceW(name.as_ptr(), buf.as_mut_ptr(), buf.len() as u32) };
@@ -213,7 +226,7 @@ pub fn is_fixed(id: &str) -> bool {
 ///
 /// A drive that doesn't answer counts as a real one: a repeated alert is
 /// better than a missed one.
-pub fn has_disk(id: &str) -> bool {
+fn has_disk(id: &str) -> bool {
     if !is_fixed(id) {
         return true; // A USB stick; don't open it.
     }
