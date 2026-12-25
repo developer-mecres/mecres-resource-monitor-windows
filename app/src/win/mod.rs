@@ -398,7 +398,8 @@ pub fn run() {
         a.make_panel();
         // Take a first reading now so the first shown numbers are real
         // (CPU and network need two readings), then tick in half a second.
-        a.sampler.sample();
+        let cfg = &a.cfg;
+        a.sampler.sample(|id| cfg.monitors_volume(id));
         // SAFETY: our window.
         unsafe {
             SetTimer(a.hwnd, TIMER_ID, 500, None);
@@ -512,7 +513,9 @@ impl App {
         }
         self.maybe_check_updates();
         self.sensors.poll();
-        let mut snap = self.sampler.sample();
+        util::give_back_memory_if_asked();
+        let cfg = &self.cfg;
+        let mut snap = self.sampler.sample(|id| cfg.monitors_volume(id));
         if self.last.as_ref().is_some_and(|p| !p.net_connected) && snap.net_connected {
             // The network is back: don't sit out a long backoff.
             self.upd_sched.network_back(snap.at);
@@ -528,7 +531,7 @@ impl App {
         // Spikes, folder watching and the graphs are for real disks only: a
         // cloud drive's letter repeats what happens on C:.
         let mut disks = snap.clone();
-        disks.volumes.retain(|v| sampler::has_disk(&v.id));
+        disks.volumes.retain(|v| self.sampler.has_disk(&v.id));
         self.start_watchers(&disks);
         if list_changed {
             self.sync_main();
@@ -637,7 +640,7 @@ impl App {
         self.update_tray();
         let height = || panel::content_height(&panel_lines(), 96);
         let before = height();
-        self.refresh_lines();
+        let changed = self.refresh_lines();
         // The widget is created before the first reading, so it has to grow
         // when its rows change. Only then, so a drag isn't interrupted.
         if self.panel_mode == DisplayMode::Taskbar
@@ -645,7 +648,7 @@ impl App {
         {
             self.place_panel();
         }
-        if !self.panel.is_null() {
+        if changed && !self.panel.is_null() {
             // SAFETY: our window; repaint later from the message loop.
             unsafe { windows_sys::Win32::Graphics::Gdi::InvalidateRect(self.panel, std::ptr::null(), 0) };
         }

@@ -375,4 +375,5 @@ fn run(rx: Receiver<Want>, tx: Sender<(Sensor, Sensor)>, pulse: &Pulse) {
     drop(gpu);
     drop(temp);
     drop(pdh);
+    super::util::freed_a_lot();
 }

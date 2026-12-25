@@ -594,7 +594,9 @@ impl Service {
             self.next_round = Instant::now() + Duration::from_secs(6 * 3600);
             self.todo.clear();
         }
-        self.open = None;
+        if self.open.take().is_some() {
+            super::util::freed_a_lot();
+        }
     }
 
     fn save(&mut self) -> bool {

@@ -217,6 +217,10 @@ impl SpikeDetector {
         while matches!(self.growth.front(), Some(g) if g.at < needed) {
             self.growth.pop_front();
         }
+        // Don't hold on to the room a burst of writes needed.
+        if self.growth.capacity() > 1024 && self.growth.capacity() / 4 > self.growth.len() {
+            self.growth.shrink_to(self.growth.len() * 2);
+        }
 
         let mut out = Vec::new();
         let limit = (cfg.spike_gb * GB as f64) as u64;

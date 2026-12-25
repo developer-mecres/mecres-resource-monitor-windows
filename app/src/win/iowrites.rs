@@ -372,4 +372,26 @@ mod tests {
         assert!(parse(&[]).is_empty());
         assert!(parse(&[0u8; 7]).is_empty());
     }
+
+    /// What one refresh costs, part by part. Prints, so it only runs when
+    /// asked for: `cargo test --release tick_costs -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn tick_costs() {
+        fn time<T>(what: &str, mut f: impl FnMut() -> T) {
+            f(); // The first one loads things.
+            let t = std::time::Instant::now();
+            for _ in 0..20 {
+                f();
+            }
+            println!("{what}: {:.2} ms", t.elapsed().as_secs_f64() * 1000.0 / 20.0);
+        }
+        use super::super::sampler;
+        let (mut io, mut s, mut st) = (IoReader::new(), sampler::Sampler::new(), monitor_core::starters::Starters::default());
+        time("sample", || s.sample(|_| true));
+        time("processes", || io.read());
+        time("starters", || st.note(1, &io.seen()));
+        time("usage", || io.usage());
+        time("page files", page_files);
+    }
 }

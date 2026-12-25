@@ -10,13 +10,18 @@
 //!
 //! Waiting for the next change is resting; only looking at the files that
 //! changed is work that can get stuck (docs/WATCHDOG.md).
+//!
+//! Between two reads the thread rests a moment, so changes arrive in batches
+//! and a file written a hundred times is looked at once (see
+//! monitor_core::filechanges). Windows collects them meanwhile. When many
+//! come at once it doesn't rest, so that room can't run out.
 
-use std::collections::HashMap;
-use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc::Sender;
+use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
+use monitor_core::filechanges::{Change, Changes};
 use monitor_core::spike::Growth;
 use monitor_core::watchdog::Pulse;
 use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
@@ -34,12 +39,13 @@ use windows_sys::Win32::System::IO::CancelIoEx;
 use super::guard::Worker;
 use super::util::{now_secs, w};
 
-/// Most files tracked per drive. Past this the map is cleared; the cost is
-/// that the next write to each file counts from zero once.
-const MAX_TRACKED: usize = 200_000;
-/// 64 KB is the largest buffer Windows accepts for network-safe use and
-/// holds a few thousand events between reads.
-const BUF_WORDS: usize = 16 * 1024;
+/// 128 KB holds about a thousand changes between two reads. Only fixed
+/// drives are watched; on a network drive Windows allows 64 KB at most.
+const BUF_WORDS: usize = 32 * 1024;
+/// The rest between two reads.
+const GATHER: Duration = Duration::from_millis(250);
+/// No rest after a read that filled more of the buffer than this.
+const BUSY: usize = BUF_WORDS; // Bytes, so a quarter of it.
 
 pub enum WatchMsg {
     Growth(Growth),
@@ -58,6 +64,8 @@ pub struct Watch {
     pub id: u64,
     handle: Arc<Mutex<Option<isize>>>,
     stop: Arc<AtomicBool>,
+    /// Ends the thread's rest at once.
+    wake: Sender<()>,
     worker: Option<Worker>,
 }
 
@@ -81,6 +89,7 @@ impl Watch {
     pub fn cancel(&self) {
         // For a thread that is just between two waits.
         self.stop.store(true, Ordering::Release);
+        let _ = self.wake.send(());
         let g = self.handle.lock().unwrap_or_else(|p| p.into_inner());
         if let Some(h) = *g {
             // SAFETY: the handle is still open because the watcher only
@@ -124,7 +133,8 @@ pub fn start(volume: &str, tx: Sender<WatchMsg>, mut worker: Worker) -> Option<W
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
     let stop = Arc::new(AtomicBool::new(false));
     let s = stop.clone();
-    if !worker.spawn(256 * 1024, move |pulse| run(id, vol, root, shared, tx, &s, &pulse)) {
+    let (wake, woken) = channel();
+    if !worker.spawn(256 * 1024, move |pulse| run(id, vol, root, shared, tx, (&s, &woken), &pulse)) {
         let mut g = handle.lock().unwrap_or_else(|p| p.into_inner());
         if let Some(h) = g.take() {
             // SAFETY: we opened it and no thread uses it.
@@ -132,19 +142,22 @@ pub fn start(volume: &str, tx: Sender<WatchMsg>, mut worker: Worker) -> Option<W
         }
         return None;
     }
-    Some(Watch { volume: volume.to_string(), id, handle, stop, worker: Some(worker) })
+    Some(Watch { volume: volume.to_string(), id, handle, stop, wake, worker: Some(worker) })
 }
 
-fn run(id: u64, volume: String, root: String, handle: Arc<Mutex<Option<isize>>>, tx: Sender<WatchMsg>, stop: &AtomicBool, pulse: &Pulse) {
+fn run(id: u64, volume: String, root: String, handle: Arc<Mutex<Option<isize>>>, tx: Sender<WatchMsg>, (stop, woken): (&AtomicBool, &Receiver<()>), pulse: &Pulse) {
     let mut buf = vec![0u32; BUF_WORDS];
-    let mut sizes: HashMap<String, u64> = HashMap::new();
-    let mut renamed_from: Option<u64> = None;
+    let mut changes = Changes::new();
+    let mut busy = true; // The first read tells Windows to start collecting.
     let h = match *handle.lock().unwrap_or_else(|p| p.into_inner()) {
         Some(h) => h as HANDLE,
         None => return,
     };
     while !stop.load(Ordering::Acquire) {
         pulse.rest();
+        if !busy && woken.recv_timeout(GATHER) != Err(RecvTimeoutError::Timeout) {
+            break; // Told to stop, or nobody holds this watch any more.
+        }
         let mut got = 0u32;
         // SAFETY: buffer is DWORD aligned (Vec<u32>) and its byte length is
         // passed. Synchronous call: no OVERLAPPED.
@@ -167,9 +180,11 @@ fn run(id: u64, volume: String, root: String, handle: Arc<Mutex<Option<isize>>>,
         if got == 0 {
             // Windows dropped events because they came too fast. Sizes we
             // knew may now be stale, so start over rather than miscount.
-            sizes.clear();
+            changes.lost_some();
+            busy = true;
             continue;
         }
+        busy = got as usize > BUSY;
         let bytes = unsafe { std::slice::from_raw_parts(buf.as_ptr() as *const u8, got as usize) };
         let now = now_secs();
         let mut off = 0usize;
@@ -189,16 +204,18 @@ fn run(id: u64, volume: String, root: String, handle: Arc<Mutex<Option<isize>>>,
             if pulse.retired() {
                 break; // Another watch counts these files now.
             }
-            let rel = String::from_utf16_lossy(name);
-            let full = format!("{root}{rel}");
-            handle_event(rec.Action, &full, &volume, now, &mut sizes, &mut renamed_from, &tx);
+            if let Some(change) = change(rec.Action) {
+                changes.note(change, name, || file_size(&format!("{root}{}", String::from_utf16_lossy(name))));
+            }
             if rec.NextEntryOffset == 0 {
                 break;
             }
             off += rec.NextEntryOffset as usize;
         }
-        if sizes.len() > MAX_TRACKED {
-            sizes.clear();
+        for (folder, bytes) in changes.end_batch() {
+            let folder = format!("{root}{}", String::from_utf16_lossy(&folder));
+            // App: naming it for certain needs admin mode (not built yet).
+            let _ = tx.send(WatchMsg::Growth(Growth { at: now, volume: volume.clone(), folder, bytes, app: None }));
         }
     }
     let mut g = handle.lock().unwrap_or_else(|p| p.into_inner());
@@ -210,58 +227,15 @@ fn run(id: u64, volume: String, root: String, handle: Arc<Mutex<Option<isize>>>,
     let _ = tx.send(WatchMsg::Stopped(id));
 }
 
-fn handle_event(
-    action: u32,
-    full: &str,
-    volume: &str,
-    now: u64,
-    sizes: &mut HashMap<String, u64>,
-    renamed_from: &mut Option<u64>,
-    tx: &Sender<WatchMsg>,
-) {
-    let key = full.to_lowercase();
-    match action {
-        FILE_ACTION_REMOVED => {
-            sizes.remove(&key);
-        }
-        FILE_ACTION_RENAMED_OLD_NAME => {
-            *renamed_from = sizes.remove(&key);
-        }
-        FILE_ACTION_RENAMED_NEW_NAME => {
-            // A rename moves bytes, it doesn't add them (for example a
-            // browser renaming .crdownload to the final name).
-            if let Some(s) = renamed_from.take() {
-                sizes.insert(key, s);
-            } else if let Some(s) = file_size(full) {
-                sizes.insert(key, s);
-            }
-        }
-        FILE_ACTION_ADDED | FILE_ACTION_MODIFIED => {
-            let Some(size) = file_size(full) else { return };
-            // A file seen for the first time on MODIFIED: we don't know its
-            // old size, so we only start counting from now.
-            let before = match sizes.get(&key) {
-                Some(b) => *b,
-                None if action == FILE_ACTION_ADDED => 0,
-                None => size,
-            };
-            sizes.insert(key, size);
-            if size > before {
-                let folder = Path::new(full)
-                    .parent()
-                    .map(|p| p.to_string_lossy().into_owned())
-                    .unwrap_or_else(|| format!("{volume}\\"));
-                let _ = tx.send(WatchMsg::Growth(Growth {
-                    at: now,
-                    volume: volume.to_string(),
-                    folder,
-                    bytes: size - before,
-                    app: None, // Naming the app needs admin mode (not built yet).
-                }));
-            }
-        }
-        _ => {}
-    }
+fn change(action: u32) -> Option<Change> {
+    Some(match action {
+        FILE_ACTION_ADDED => Change::Added,
+        FILE_ACTION_MODIFIED => Change::Modified,
+        FILE_ACTION_REMOVED => Change::Removed,
+        FILE_ACTION_RENAMED_OLD_NAME => Change::RenamedFrom,
+        FILE_ACTION_RENAMED_NEW_NAME => Change::RenamedTo,
+        _ => return None,
+    })
 }
 
 /// Size of a regular file, or None for folders, links and files we can't read.
@@ -275,4 +249,43 @@ pub(super) fn file_size(path: &str) -> Option<u64> {
         return None;
     }
     Some(((d.nFileSizeHigh as u64) << 32) | d.nFileSizeLow as u64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use std::time::Instant;
+
+    /// Watches this PC's real temp drive: a file written in many small pieces
+    /// is counted right, and ending the watch doesn't wait for its rest.
+    #[test]
+    fn counts_a_file_written_in_pieces_and_stops_at_once() {
+        let dir = std::env::temp_dir().join(format!("mrm-watch-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let drive = dir.to_string_lossy()[..2].to_string();
+        let (tx, rx) = channel();
+        let w = start(&drive, tx, worker()).expect("watching");
+        std::thread::sleep(Duration::from_millis(300));
+        let mut f = std::fs::File::create(dir.join("pieces.bin")).unwrap();
+        for _ in 0..200 {
+            f.write_all(&[1u8; 10_000]).unwrap();
+            f.flush().unwrap();
+        }
+        f.sync_all().unwrap();
+        drop(f);
+        let mine = dir.file_name().unwrap().to_string_lossy().to_string();
+        let (mut sum, from) = (0, Instant::now());
+        while sum < 2_000_000 && from.elapsed() < Duration::from_secs(10) {
+            if let Ok(WatchMsg::Growth(g)) = rx.recv_timeout(Duration::from_millis(200)) {
+                sum += if g.folder.ends_with(&mine) { g.bytes } else { 0 };
+            }
+        }
+        assert_eq!(sum, 2_000_000);
+        let from = Instant::now();
+        w.cancel();
+        while !matches!(rx.recv_timeout(Duration::from_secs(5)).expect("it ends"), WatchMsg::Stopped(_)) {}
+        assert!(from.elapsed() < Duration::from_secs(2), "{:?}", from.elapsed());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

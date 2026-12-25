@@ -10,6 +10,8 @@ pub mod activity;
 pub mod alerts;
 pub mod chart;
 pub mod consent;
+pub mod drives;
+pub mod filechanges;
 pub mod foldercache;
 pub mod folders;
 pub mod episode;

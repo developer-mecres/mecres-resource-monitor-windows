@@ -35,7 +35,8 @@ impl App {
         self.tray.update(&icon, &tip);
     }
 
-    pub(super) fn refresh_lines(&self) {
+    /// Works out what the readout shows. True when that changed.
+    pub(super) fn refresh_lines(&self) -> bool {
         let lines = match &self.last {
             None => {
                 let mut out = vec![Line::text("Reading...", 0)];
@@ -80,7 +81,11 @@ impl App {
                 out
             }
         };
-        LINES.with(|l| *l.borrow_mut() = lines);
+        LINES.with(|l| {
+            let changed = *l.borrow() != lines;
+            *l.borrow_mut() = lines;
+            changed
+        })
     }
 }
 

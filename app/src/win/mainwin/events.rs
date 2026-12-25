@@ -209,6 +209,7 @@ pub(super) unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp:
             0
         }
         WM_DESTROY => {
+            super::super::util::freed_a_lot();
             proctip::hide();
             PROC_ROWS.with(|p| *p.borrow_mut() = Default::default());
             HOVERED.with(|h| h.set(None));

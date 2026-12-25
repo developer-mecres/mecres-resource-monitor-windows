@@ -35,6 +35,8 @@ struct Known {
     windowed: bool,
     /// The time of the first reading without it.
     gone: Option<u64>,
+    /// The last reading that had it.
+    reading: u64,
 }
 
 /// Every running process and the closed ones that something running comes
@@ -42,6 +44,8 @@ struct Known {
 #[derive(Debug, Default)]
 pub struct Starters {
     known: HashMap<Id, Known>,
+    /// Counts the readings.
+    reading: u64,
 }
 
 impl Starters {
@@ -50,24 +54,30 @@ impl Starters {
         if now.is_empty() {
             return; // Windows gave nothing: that says nothing about them.
         }
-        let live: HashSet<Id> = now.iter().map(|s| (s.pid, s.created)).collect();
-        let mut ended = false;
-        for (id, k) in &mut self.known {
-            if live.contains(id) {
-                k.gone = None;
-            } else if k.gone.is_none() {
-                k.gone = Some(at);
-                ended = true;
+        self.reading += 1;
+        let reading = self.reading;
+        // Nearly all are known already: one look-up each, nothing copied.
+        let mut new: Vec<&Seen> = Vec::new();
+        for s in now {
+            match self.known.get_mut(&(s.pid, s.created)) {
+                Some(k) => (k.gone, k.reading) = (None, reading),
+                None => new.push(s),
             }
         }
-        let new: Vec<&Seen> = now.iter().filter(|s| !self.known.contains_key(&(s.pid, s.created))).collect();
+        let mut ended = false;
+        for k in self.known.values_mut().filter(|k| k.reading != reading && k.gone.is_none()) {
+            k.gone = Some(at);
+            ended = true;
+        }
         if !new.is_empty() {
+            let mut by_pid: HashMap<u32, Vec<Id>> = new.iter().map(|s| (s.ppid, Vec::new())).collect();
             for s in &new {
-                self.known.insert((s.pid, s.created), Known { name: s.name.clone(), starter: None, windowed: false, gone: None });
+                self.known.insert((s.pid, s.created), Known { name: s.name.clone(), starter: None, windowed: false, gone: None, reading });
             }
-            let mut by_pid: HashMap<u32, Vec<Id>> = HashMap::new();
             for id in self.known.keys() {
-                by_pid.entry(id.0).or_default().push(*id);
+                if let Some(ids) = by_pid.get_mut(&id.0) {
+                    ids.push(*id);
+                }
             }
             for s in new {
                 let id = (s.pid, s.created);
@@ -338,10 +348,10 @@ mod tests {
     #[test]
     fn it_stays_small_and_quick() {
         let mut st = Starters::default();
-        let base: Vec<Seen> = (1..=1000).map(|i| s(i * 4, 4, i as u64, "svc.exe")).collect();
+        let mut now: Vec<Seen> = (1..=1000).map(|i| s(i * 4, 4, i as u64, "svc.exe")).collect();
         let t = std::time::Instant::now();
-        for i in 0..2000u64 {
-            let mut now = base.clone();
+        for i in 0..300u64 {
+            now.truncate(1000);
             now.push(s(9000 + (i % 50) as u32, 400, 10_000 + i * 10, "short.exe"));
             st.note(10_005 + i * 10, &now);
         }

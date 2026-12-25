@@ -109,6 +109,29 @@ fn month(m: u16) -> &'static str {
         .unwrap_or("")
 }
 
+static FREED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Something big was let go: give the memory back to Windows soon.
+pub fn freed_a_lot() {
+    FREED.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Freed memory stays with the app, for its next use, unless Windows is asked
+/// to take it. Called on every reading; does nothing unless `freed_a_lot`.
+pub fn give_back_memory_if_asked() {
+    use windows_sys::Win32::System::Memory::{HeapOptimizeResources, HeapSetInformation};
+    if !FREED.swap(false, std::sync::atomic::Ordering::Relaxed) {
+        return;
+    }
+    // HEAP_OPTIMIZE_RESOURCES_INFORMATION: version 1, no flags.
+    let info = [1u32, 0];
+    // SAFETY: a null heap means all of this process's; the struct and its
+    // size are the documented ones. Failing changes nothing.
+    unsafe {
+        HeapSetInformation(std::ptr::null_mut(), HeapOptimizeResources, (&raw const info).cast(), std::mem::size_of_val(&info));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
