@@ -112,7 +112,7 @@ const HISTORY: usize = 120;
 /// Storage alerts that can still get more spikes or findings.
 const MAX_EPISODES: usize = 16;
 /// What each app used is written to disk this often, and when the app quits.
-const USAGE_SAVE_SECS: u64 = 3600;
+const USAGE_SAVE_SECS: u64 = 900;
 const ID_OPEN_MAIN: u16 = 2;
 const REPO: &str = "https://github.com/developer-mecres/mecres-resource-monitor-windows";
 
@@ -140,6 +140,8 @@ struct App {
     usage_saved: u64,
     /// Saving it failed; said once per run.
     usage_unsaved: bool,
+    /// `cleanup` ran: the app is quitting.
+    cleaned: bool,
     /// Which app has which colour in those graphs.
     colors: chart::Colors,
     last: Option<Snapshot>,
@@ -332,6 +334,7 @@ pub fn run() {
         usage,
         usage_saved: now,
         usage_unsaved: false,
+        cleaned: false,
         colors: Default::default(),
         last: None,
         all_volumes: Vec::new(),
@@ -1090,7 +1093,12 @@ impl App {
         }
     }
 
+    /// Saves everything and lets go of what Windows holds for the app. Runs
+    /// once, whichever way the app is closed.
     fn cleanup(&mut self) {
+        if std::mem::replace(&mut self.cleaned, true) {
+            return;
+        }
         self.save_usage();
         report::shutdown();
         let p = self.panel;
@@ -1401,6 +1409,9 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             0
         }
         WM_DESTROY => {
+            // Closed by another program (taskkill, an installer): the app's own
+            // Exit has already done this.
+            with(|a| a.cleanup());
             PostQuitMessage(0);
             0
         }

@@ -141,6 +141,7 @@ looks right. See "Edge cases not verified" at the end.
 | 89 | Recovery (settings) | A damaged `settings.json` reset everything, including the sharing switch, and was overwritten. | **Fixed**: put aside as `settings.bad.json`, last good copy used, sharing off if there is none. Tested. |
 | 90 | Recovery (disk) | Can a full disk or read-only folder crash the app or make it spin? | **Checked** with a folder that can't be written: each kind of failure is reported once per run and not tried over and over. Tested. |
 | 91 | Recovery (clock) | A clock set back could hold up retries until the old time came round again. | **Fixed**: a wait longer than the longest one is ignored. Tested. |
+| 92 | Recovery (closed from outside) | Closed by another program (`taskkill`, an installer), the app quit without saving the Activity history or unsent reports, and a power cut lost up to an hour of history. | **Fixed**: every way of closing saves first, once; the history is saved every 15 minutes. Tried on a real PC. |
 
 ## Edge cases covered by tests
 

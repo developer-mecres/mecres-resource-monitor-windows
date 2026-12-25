@@ -35,7 +35,7 @@ add up to the change in the title. An app keeps its colour on every tab.
 
 ## The file
 
-`usage.json` in the data folder, written every hour and at quit. A damaged
+`usage.json` in the data folder, written every 15 minutes and at quit. A damaged
 file is dropped and the history starts again. App names in it are never
 logged or sent.
 
