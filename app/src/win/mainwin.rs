@@ -165,6 +165,7 @@ pub const ID_BETA: i32 = 451;
 pub const ID_CHECK_UPDATES: i32 = 452;
 pub const ID_UPDATE_STATUS: i32 = 456;
 pub const ID_SOURCE: i32 = 453;
+pub const ID_POLICY: i32 = 459;
 const ID_ABOUT_VERSION: i32 = 454;
 const ID_ABOUT_SCAN: i32 = 455;
 pub const ID_SUPPORT: i32 = 460;
@@ -473,19 +474,26 @@ fn layout_table(mode: DisplayMode) -> Layout {
     b.sp(Kind::Sub, ID_ABOUT_VERSION, "", 94, y + 50, -1, 20);
     b.y += 96;
     b.head("Updates");
-    b.check(ID_AUTO_UPDATE, "Install updates automatically", "New versions come from GitHub Releases");
-    b.check(ID_BETA, "Get beta versions", "Try new features before everyone else");
-    b.card(60);
-    b.sp(Kind::Label, 0, "Check for updates", 16, b.y + 10, 0, 22);
-    b.sp(Kind::Sub, ID_UPDATE_STATUS, "Checks GitHub for a new version", 16, b.y + 32, 0, 18);
-    b.sp(Kind::Button, ID_CHECK_UPDATES, "Check now", -(120 + 16), b.y + 14, 120, 32);
-    b.y += 64;
+    if super::system::packaged() {
+        b.card(48);
+        b.sp(Kind::Label, 0, "Updates arrive through the Microsoft Store", 16, b.y + 13, -1, 22);
+        b.y += 52;
+    } else {
+        b.check(ID_AUTO_UPDATE, "Install updates automatically", "New versions come from GitHub Releases");
+        b.check(ID_BETA, "Get beta versions", "Try new features before everyone else");
+        b.card(60);
+        b.sp(Kind::Label, 0, "Check for updates", 16, b.y + 10, 0, 22);
+        b.sp(Kind::Sub, ID_UPDATE_STATUS, "Checks GitHub for a new version", 16, b.y + 32, 0, 18);
+        b.sp(Kind::Button, ID_CHECK_UPDATES, "Check now", -(120 + 16), b.y + 14, 120, 32);
+        b.y += 64;
+    }
     b.head("Security");
     b.card(60);
     b.sp(Kind::Label, ID_ABOUT_SCAN, "", 16, b.y + 10, -1, 42);
     b.y += 64;
     b.head("Open source");
     b.button(ID_SOURCE, "View code", "The full code is public", "GNU AGPL 3.0, so anyone can check what the app does", 120);
+    b.button(ID_POLICY, "Privacy policy", "How your data is handled", "Opens mecres.com in your browser", 120);
     b.sp(Kind::Sub, 0, "\u{a9} 2026 Mecres LLC", 0, b.y + 8, -1, 18);
     b.y += 30;
     for p in 0..N_PAGES {

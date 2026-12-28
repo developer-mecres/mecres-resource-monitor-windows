@@ -116,6 +116,7 @@ const MAX_EPISODES: usize = 16;
 const USAGE_SAVE_SECS: u64 = 900;
 const ID_OPEN_MAIN: u16 = 2;
 const REPO: &str = "https://github.com/developer-mecres/mecres-resource-monitor-windows";
+const PRIVACY_POLICY_URL: &str = "https://mecres.com/privacy-resource-monitor";
 
 // Menu command ids.
 const ID_HELP: u16 = 4;
@@ -261,6 +262,10 @@ pub fn run() {
     let inst = unsafe { GetModuleHandleW(std::ptr::null()) } as HINSTANCE;
 
     let mut cfg = store::load_settings();
+    // The Store package starts at every sign-in; honour the setting here.
+    if system::packaged() && !cfg.start_with_os && std::env::args().any(|x| x == "--autostart") {
+        return;
+    }
     let needs_consent = consent::needs_consent(system::region().as_deref(), system::time_zone().as_deref());
     if needs_consent && cfg.consent == Consent::Unknown {
         let yes = ask_consent();
@@ -930,6 +935,7 @@ impl App {
                 return None;
             }
             (ID_SOURCE, BN_CLICKED) => return Some(Deferred::Url(REPO.to_string())),
+            (ID_POLICY, BN_CLICKED) => return Some(Deferred::Url(PRIVACY_POLICY_URL.to_string())),
             (ID_PAUSE_ALERTS, BN_CLICKED) => {
                 self.toggle_pause();
                 return None;
@@ -1090,7 +1096,8 @@ impl App {
     fn maybe_check_updates(&mut self) {
         let now = now_secs();
         self.upd_sched.clock_moved(now);
-        if self.upd_offer.is_none() && self.upd_sched.due(now) && !self.upd.busy() {
+        // A Store install is updated by the Store, never by the app.
+        if !system::packaged() && self.upd_offer.is_none() && self.upd_sched.due(now) && !self.upd.busy() {
             let install = update::action(self.cfg.auto_update) == update::Action::Install;
             self.upd.check(false, self.cfg.beta, install);
         }

@@ -43,3 +43,7 @@
 Optional secrets for crash reports and usage data (Settings > Secrets and
 variables > Actions): `SENTRY_DSN`, `POSTHOG_KEY`, `POSTHOG_HOST`. Without
 them a release sends nothing.
+
+## Microsoft Store
+
+Set the three `MECRES_*` variables, then run `packaging\build-msix.ps1` with the Partner Center identity and the version. The listing text is in `docs/STORE-LISTING.md`. A Store install turns the app's own updater off.

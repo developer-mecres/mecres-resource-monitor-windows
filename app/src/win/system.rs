@@ -7,6 +7,8 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleFileNameW;
 use windows_sys::Win32::System::Registry::{
     RegDeleteKeyValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ,
 };
+use windows_sys::Win32::Foundation::ERROR_INSUFFICIENT_BUFFER;
+use windows_sys::Win32::Storage::Packaging::Appx::GetCurrentPackagePath;
 use windows_sys::Win32::System::Threading::CreateMutexW;
 use windows_sys::Win32::System::Time::{GetDynamicTimeZoneInformation, DYNAMIC_TIME_ZONE_INFORMATION};
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
@@ -68,9 +70,42 @@ pub fn wait_after_restart() {
     }
 }
 
+/// True when installed from the Microsoft Store (an MSIX package). The Store
+/// then handles updates, and the manifest's startup task handles sign-in.
+///
+/// Having a package isn't enough: a program that a Store app starts gets that
+/// app's package. So this exe must be inside the package's own folder, or a
+/// downloaded copy started that way would stop updating itself.
+pub fn packaged() -> bool {
+    static PACKAGED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *PACKAGED.get_or_init(|| in_package(exe_path().as_deref(), package_folder().as_deref()))
+}
+
+fn in_package(exe: Option<&str>, folder: Option<&str>) -> bool {
+    matches!((exe, folder), (Some(e), Some(f)) if monitor_core::tasks::is_under(e, f))
+}
+
+/// The folder of the package this process runs in, if any.
+fn package_folder() -> Option<String> {
+    let mut len = 0u32;
+    // SAFETY: a null buffer with zero length only asks for the length.
+    if unsafe { GetCurrentPackagePath(&mut len, std::ptr::null_mut()) } != ERROR_INSUFFICIENT_BUFFER {
+        return None;
+    }
+    let mut buf = vec![0u16; len as usize];
+    // SAFETY: the buffer has the length that was asked for.
+    let r = unsafe { GetCurrentPackagePath(&mut len, buf.as_mut_ptr()) };
+    (r == 0).then(|| from_wide(&buf))
+}
+
 /// Writes or removes the Run entry. Rewriting it each start heals the entry
 /// if the user moved the exe.
 pub fn set_start_with_windows(on: bool) -> bool {
+    // A packaged app's Run entry would be ignored. Its startup task stays
+    // registered and the app quits at sign-in when this is off.
+    if packaged() {
+        return true;
+    }
     let key = w(RUN_KEY);
     let value = w(RUN_VALUE);
     if !on {
@@ -150,5 +185,23 @@ pub fn os_name() -> String {
             return "Windows".to_string();
         }
         monitor_core::feedback::os_label(v.dwBuildNumber)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_copy_inside_its_own_package_is_a_store_install() {
+        let store = r"C:\Program Files\WindowsApps\Mecres.ResourceMonitor_2026.12.29.0_x64__abc";
+        let exe = format!(r"{store}\mecres.resource.monitor.exe");
+        assert!(in_package(Some(&exe), Some(store)));
+        // Downloaded, and started by another Store app.
+        assert!(!in_package(Some(r"D:\Tools\mecres.resource.monitor.exe"), Some(store)));
+        assert!(!in_package(Some(&exe), None));
+        assert!(!in_package(None, Some(store)));
+        // The tests are never a Store install, whatever started them.
+        assert!(!packaged());
     }
 }
