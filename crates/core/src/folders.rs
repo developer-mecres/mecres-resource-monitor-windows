@@ -1,5 +1,5 @@
 //! Folder sizes for the Disks screen: click a drive to see its folders,
-//! largest first (Arif, 21 Dec).
+//! largest first (owner, 21 Dec).
 //!
 //! The scan is written against a small `Fs` trait so it can be tested on a
 //! fake tree; the Windows layer walks the real disk on a background thread.

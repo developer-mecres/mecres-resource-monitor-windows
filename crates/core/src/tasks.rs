@@ -1,7 +1,7 @@
 //! The process lists on the Memory and CPU screens, and End task / Kill
 //! process / Kill process tree.
 //!
-//! Memory groups processes into apps (Arif, 21 Dec): a browser's many
+//! Memory groups processes into apps (owner, 21 Dec): a browser's many
 //! helpers become one row, an app's service (running as SYSTEM) and its
 //! user part become one row, and everything Windows runs for itself becomes
 //! one "Windows operating system" row. CPU lists every process on its own.
@@ -733,7 +733,7 @@ pub fn visible_cpu(rows: Vec<CpuRow>, show_all: bool) -> Vec<CpuRow> {
     rows.into_iter().filter(|r| r.pct.is_some_and(|v| v > CPU_MIN_PCT)).collect()
 }
 
-/// CPU on that screen is shown in whole numbers (Arif, 21 Dec).
+/// CPU on that screen is shown in whole numbers (owner, 21 Dec).
 pub fn cpu_text(pct: Option<f64>) -> String {
     match pct {
         Some(v) => format!("{:.0}%", v.clamp(0.0, 100.0)),
@@ -892,7 +892,7 @@ pub fn steps(action: KillAction, targets: &[Target], with_windows: &HashSet<u32>
 }
 
 /// The warning shown before ending: which windows may lose unsaved work,
-/// as "Window title - process name" lines (Arif, 21 Dec).
+/// as "Window title - process name" lines (owner, 21 Dec).
 pub fn warning(action: KillAction, targets: &[Target], windows: &[(String, String)]) -> (String, String) {
     const MAX_LINES: usize = 12;
     let what = match targets {
@@ -972,8 +972,8 @@ mod tests {
             programs: vec![
                 "C:\\Program Files".into(),
                 "C:\\Program Files (x86)".into(),
-                "C:\\Users\\arif\\AppData\\Local".into(),
-                "C:\\Users\\arif\\AppData\\Local\\Programs".into(),
+                "C:\\Users\\alex\\AppData\\Local".into(),
+                "C:\\Users\\alex\\AppData\\Local\\Programs".into(),
             ],
             os_dirs: vec!["C:\\ProgramData\\Microsoft\\Windows Defender".into()],
         }
@@ -1119,9 +1119,9 @@ mod tests {
     #[test]
     fn local_app_data_programs_and_odd_places() {
         let mut v = os_base();
-        v.push(p(5000, 1000, "Code.exe", Some("C:\\Users\\arif\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"), 90));
-        v.push(p(5001, 5000, "Code.exe", Some("C:\\Users\\arif\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"), 90));
-        v.push(p(5100, 1000, "Teams.exe", Some("C:\\Users\\arif\\AppData\\Local\\Microsoft\\Teams\\current\\Teams.exe"), 50));
+        v.push(p(5000, 1000, "Code.exe", Some("C:\\Users\\alex\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"), 90));
+        v.push(p(5001, 5000, "Code.exe", Some("C:\\Users\\alex\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe"), 90));
+        v.push(p(5100, 1000, "Teams.exe", Some("C:\\Users\\alex\\AppData\\Local\\Microsoft\\Teams\\current\\Teams.exe"), 50));
         v.push(p(5200, 1000, "tool.exe", Some("D:\\Tools\\tool.exe"), 5));
         v.push(p(5300, 1000, "setup.exe", Some("C:\\setup.exe"), 5));
         v.push(p(5400, 1000, "loose.exe", Some("C:\\Program Files\\loose.exe"), 5));
@@ -1199,7 +1199,7 @@ mod tests {
     fn a_windows_name_is_not_enough() {
         let mut v = os_base();
         // The right name in the wrong place.
-        v.push(p(3000, 1000, "svchost.exe", Some("C:\\Users\\arif\\AppData\\Roaming\\x\\svchost.exe"), 5));
+        v.push(p(3000, 1000, "svchost.exe", Some("C:\\Users\\alex\\AppData\\Roaming\\x\\svchost.exe"), 5));
         v.push(p(3001, 1000, "lsass.exe", Some("D:\\x\\lsass.exe"), 5));
         // The right name and folder, without Windows' signature.
         v.push(signed(p(3002, 800, "svchost.exe", Some("C:\\Windows\\System32\\svchost.exe"), 5), Some(Signer::Unsigned), "Microsoft Corporation"));
@@ -1264,7 +1264,7 @@ mod tests {
         let store = "C:\\Program Files\\WindowsApps\\Claude_19.3_x64__pzs8sxrjxfjjc\\app";
         v.push(p(3100, 1000, "claude.exe", Some(&format!("{store}\\claude.exe")), 50));
         v.push(p(3101, 800, "cowork-svc.exe", Some(&format!("{store}\\resources\\cowork-svc.exe")), 5));
-        v.push(p(3102, 1000, "host.exe", Some("C:\\Users\\arif\\AppData\\Local\\Packages\\Claude_pzs8sxrjxfjjc\\LocalCache\\host.exe"), 5));
+        v.push(p(3102, 1000, "host.exe", Some("C:\\Users\\alex\\AppData\\Local\\Packages\\Claude_pzs8sxrjxfjjc\\LocalCache\\host.exe"), 5));
         // A Windows package counts as Windows only with Windows' signature.
         let widgets = "C:\\Program Files\\WindowsApps\\MicrosoftWindows.Client.WebExperience_5_x64__cw5n1h2txyewy\\WidgetBoard.exe";
         v.push(signed(p(3200, 800, "WidgetBoard.exe", Some(widgets), 5), Some(Signer::Windows), "Microsoft Corporation"));
@@ -1345,8 +1345,8 @@ mod tests {
     #[test]
     fn same_name_label_and_mixed_label() {
         let v = vec![
-            p(10, 1, "Slack.exe", Some("C:\\Users\\arif\\AppData\\Local\\slack\\app-4.1\\slack.exe"), 5),
-            p(11, 10, "slack.exe", Some("C:\\Users\\arif\\AppData\\Local\\slack\\app-4.1\\slack.exe"), 5),
+            p(10, 1, "Slack.exe", Some("C:\\Users\\alex\\AppData\\Local\\slack\\app-4.1\\slack.exe"), 5),
+            p(11, 10, "slack.exe", Some("C:\\Users\\alex\\AppData\\Local\\slack\\app-4.1\\slack.exe"), 5),
         ];
         let g = group_memory(&v, &paths());
         assert_eq!(g.len(), 1);

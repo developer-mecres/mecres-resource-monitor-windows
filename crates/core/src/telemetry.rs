@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-/// The only event names that may be sent (pending Arif's final list).
+/// The only event names that may be sent (pending the owner's final list).
 pub const ALLOWED_EVENTS: [&str; 16] = [
     "app_opened",
     "session_ended",
@@ -115,7 +115,7 @@ mod tests {
         let bad = [
             r"C:\Users\you\Downloads",
             "/Users/you/Downloads",
-            "arif@example.com",
+            "alex@example.com",
             "4111111111111111",
             "chrome.exe running now",
             "a very long piece of free text that goes on and on and on",

@@ -1,6 +1,6 @@
 //! GPU use and temperature from Windows' performance counters (PDH), read on
 //! a background thread only while something on screen shows them. Both are
-//! off by default (Arif, 21 Dec), and then no thread runs and pdh.dll isn't
+//! off by default (owner, 21 Dec), and then no thread runs and pdh.dll isn't
 //! even loaded.
 //!
 //! pdh.dll is loaded from System32 at run time, not linked, so the exe's

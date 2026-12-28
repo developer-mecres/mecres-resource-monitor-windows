@@ -72,7 +72,7 @@ folders above it.
   skipped. Network, removable, USB and memory-card drives are not read in the
   background.
 
-Measured on Arif's laptop (Ryzen 7 7730U, C: with 428,000 folders and 1.24
+Measured on the owner's laptop (Ryzen 7 7730U, C: with 428,000 folders and 1.24
 million files, release build):
 
 | | Time | CPU |

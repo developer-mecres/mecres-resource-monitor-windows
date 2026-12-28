@@ -196,7 +196,7 @@ pub struct Suggestion {
     pub actions: Vec<Action>,
 }
 
-/// Arif's words (21 Dec), with the repository link filled in.
+/// The owner's words (21 Dec), with the repository link filled in.
 pub fn admin_text(repo: &str) -> String {
     format!(
         "If you want to see which folder grew, or which app caused it, run this app as administrator. \

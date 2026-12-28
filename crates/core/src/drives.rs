@@ -2,7 +2,7 @@
 //! possible.
 //!
 //! Asking is cheap for a real disk and slow for a cloud drive's letter: each
-//! question goes to the cloud app and back (25 ms for three letters on Arif's
+//! question goes to the cloud app and back (25 ms for three letters on the owner's
 //! PC, on the window's thread, every 3 seconds). So:
 //!
 //! - a real disk the user watches: its free space is read every time;

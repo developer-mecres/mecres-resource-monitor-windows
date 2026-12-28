@@ -156,7 +156,7 @@ pub fn show(inst: HINSTANCE, at: POINT, above: bool, topic: Topic) {
                 return;
             }
             HWND_.with(|h| h.set(hwnd));
-            // Rounded like the main window (Arif, 21 Dec).
+            // Rounded like the main window (owner, 21 Dec).
             let d = text_dpi(hwnd);
             REGION.with(|r| r.set(round_corners(hwnd, 8 * d / 96, true)));
         }

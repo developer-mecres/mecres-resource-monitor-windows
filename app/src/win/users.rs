@@ -109,7 +109,7 @@ mod tests {
         for n in ["SYSTEM", "LOCAL SERVICE", "DWM-1", "UMFD-0", ""] {
             assert_eq!(tidy(n.to_string()), "System");
         }
-        assert_eq!(tidy("Arif".to_string()), "Arif");
+        assert_eq!(tidy("Alex".to_string()), "Alex");
     }
 
     #[test]

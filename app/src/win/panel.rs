@@ -305,7 +305,7 @@ fn on_some_screen(mons: &[(HMONITOR, RECT, RECT)], x: i32, y: i32, w_: i32, h: i
 }
 
 /// True when the taskbar is docked to the left or right of the screen, where
-/// there's room only for the numbers (Arif, 21 Dec).
+/// there's room only for the numbers (owner, 21 Dec).
 pub fn taskbar_vertical() -> bool {
     let tray_class = w("Shell_TrayWnd");
     // SAFETY: read-only queries on Explorer's window.

@@ -32,7 +32,7 @@ pub enum Reading<'a> {
 }
 
 /// The text of one taskbar row. On a taskbar docked to the left or right
-/// (Arif, 21 Dec) there is room only for the number: no "CPU" or "RAM".
+/// (owner, 21 Dec) there is room only for the number: no "CPU" or "RAM".
 pub fn taskbar_text(m: Metric, r: Reading, vertical: bool) -> String {
     let pct = |v: f64| crate::format::percent(v);
     match (r, vertical) {

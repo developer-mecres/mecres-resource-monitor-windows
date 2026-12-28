@@ -51,7 +51,7 @@ impl App {
                     DisplayMode::Sidebar => (&self.cfg.sidebar_metrics, false),
                     DisplayMode::Taskbar => (&self.cfg.taskbar_metrics, true),
                 };
-                // A taskbar at the left or right: numbers only (Arif, 21 Dec).
+                // A taskbar at the left or right: numbers only (owner, 21 Dec).
                 let vertical = compact && panel::taskbar_vertical();
                 let mut out = Vec::new();
                 for m in metrics.iter() {

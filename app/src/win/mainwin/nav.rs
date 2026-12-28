@@ -107,7 +107,7 @@ pub(super) unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
 }
 
 /// The duotone icons (Mecres purple outline, lilac fill), drawn with
-/// GDI. No emoji or symbol characters are used as icons anywhere (Arif,
+/// GDI. No emoji or symbol characters are used as icons anywhere (owner,
 /// 21 Dec). Help is the headset used by Battery Doctor and Family Den.
 pub unsafe fn draw_icon(dc: HDC, page: usize, x: i32, y: i32, size: i32) {
     let u = |v: f64| (v * size as f64 / 16.0).round() as i32;

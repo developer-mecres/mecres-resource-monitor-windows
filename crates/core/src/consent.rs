@@ -1,6 +1,6 @@
 //! Decide whether to ask for data-sharing consent on first launch.
 //!
-//! Arif's rule: ask once in the EU and UK; elsewhere sharing starts on.
+//! The owner's rule: ask once in the EU and UK; elsewhere sharing starts on.
 //! Detection uses only the OS region setting and the time zone. No network
 //! call, so no IP lookup. If either one points to the EU or the UK, ask.
 

@@ -17,7 +17,7 @@ which keeps the download tiny and memory low.
 | EU/UK (OS region or time zone), user picked "Share data" on the first-launch question | Yes |
 | EU/UK, user picked "Don't share", or hasn't answered | No |
 | User turned the switch off in Settings or the menu | No, from that moment |
-| No key built in (see "What Arif supplies") | No, and the app runs normally |
+| No key built in (see "What the owner supplies") | No, and the app runs normally |
 
 Turning the switch off at once drops every queued event, deletes
 `unsent.json` and waiting crash reports, and deletes the random install id. Turning it back on makes a
@@ -190,7 +190,7 @@ real servers, marked `test`. It runs only when asked for, with the keys in the
 environment:
 `cargo test -p mecres-resource-monitor live_ -- --ignored`.
 
-## What Arif supplies
+## What the owner supplies
 
 The keys are not in the code. Builds read them at build time; a build
 without them sends nothing.

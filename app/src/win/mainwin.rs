@@ -48,7 +48,7 @@ use pages::*;
 use rows::*;
 
 // ---- Sizes at 96 DPI: the left list and the title bar, half again as large
-// as Windows' own (Arif, 23 Dec) ----
+// as Windows' own (owner, 23 Dec) ----
 const NAV_W: i32 = 272;
 /// A row of the left list; shorter only when the window can't hold them all.
 const NAV_ITEM: i32 = 52;
@@ -94,7 +94,7 @@ pub const P_SETTINGS: usize = 10;
 
 /// The screens in the left list. Help, About and Settings sit at the
 /// bottom, as in the mockup: a blank item (None) pushes them down. GPU is
-/// listed only while "Show GPU" is on (Arif, 21 Dec).
+/// listed only while "Show GPU" is on (owner, 21 Dec).
 fn nav_items(gpu: bool) -> Vec<Option<usize>> {
     let mut v: Vec<Option<usize>> = (0..P_HELP).filter(|p| gpu || *p != P_GPU).map(Some).collect();
     v.push(None);
@@ -449,7 +449,7 @@ fn layout_table(mode: DisplayMode) -> Layout {
     b.sp(Kind::Sub, 0, "There are no network alerts.", 0, b.y + 2, -1, 18);
     b.y += 24;
     // The drive switches moved to the Disks screen, where people look for
-    // them (Arif, 21 Dec). This points there.
+    // them (owner, 21 Dec). This points there.
     b.head("Drives to monitor");
     b.button(ID_OPEN_DISKS, "Open Disks", "Turn drives on or off", "Each drive has its own check box on the Disks screen.", 120);
     b.head("Privacy");

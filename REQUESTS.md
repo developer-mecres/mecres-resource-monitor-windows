@@ -1,4 +1,4 @@
-# Every change Arif asked for
+# Every change the owner asked for
 
 Checked against the code before every push. Each report goes item by item
 through this list and names anything that isn't done. Status is for this
@@ -25,7 +25,7 @@ Summary: 59 done, 8 partly, 1 not applicable.
 | 15 | Auto update from GitHub Releases; "Install updates automatically" ON, user can turn off | 19 Dec | Partly | built: daily check of GitHub Releases, SHA-256 check, swap the exe, restart; switch on = installs by itself, off = offers it (tray menu, Settings > Updates). Left: repo must be public (private repo answers 404), first real release, not yet tried on a real PC, exe not code-signed |
 | 16 | Beta versions opt-in, OFF by default | 19 Dec | Partly | built: beta on also installs GitHub pre-releases; off never goes back to an older version. Left: same as row 15 |
 | 17 | Help and support: open a support ticket and submit feedback | 19 Dec | Done | both open GitHub issues until a support address is chosen |
-| 18 | "Liking it so far?" thumbs up / down; down offers feedback, up asks for a TrustRadius or Capterra review | 19 Dec | Partly | review links missing: needs Arif's TrustRadius and Capterra pages |
+| 18 | "Liking it so far?" thumbs up / down; down offers feedback, up asks for a TrustRadius or Capterra review | 19 Dec | Partly | review links missing: needs the owner's TrustRadius and Capterra pages |
 | 19 | Sentry crash reports and PostHog usage data | 19 Dec | Partly | built and tested offline (docs/TELEMETRY.md); sends nothing until the SENTRY_DSN and POSTHOG_KEY secrets are added; real delivery not yet checked |
 | 20 | Usage data ON by default, except EU/UK: one-time consent from OS region and time zone, no network calls, "Share data" highlighted, nothing pre-ticked | 19 Dec | Done |  |
 | 21 | Never-sent list includes file, folder and app names, anything typed, and any personal or financial information | 19 Dec | Done |  |
@@ -33,14 +33,14 @@ Summary: 59 done, 8 partly, 1 not applicable.
 | 23 | Code review: edge cases, screen sizes, thread safety, security, efficiency | 19 Dec | Done | REVIEW.md; real-screen checks still open |
 | 24 | Mecres logo as the app icon | 20 Dec | Done | PR #1 |
 | 25 | One file, no installer | 20 Dec | Done | CI checks the exe needs only Windows' own DLLs |
-| 26 | First-run choice of display, as a bigger window with a preview and explanation of each and a Next button | 20 Dec | Done | 767b70b; shown once more after updating, a521090 |
-| 27 | Main window matches the mockup: left side and margins, spacing, fonts, colours, cards, graphs | 20 Dec | Done | 767b70b; not yet seen on a real screen |
-| 28 | Network off by default in the widget and strip, can be turned back on | 20 Dec | Done | 767b70b |
-| 29 | Pick which drives are monitored; all on, new ones on; off drives leave screens, readouts, alerts and spike tracking | 20 Dec | Done | 767b70b |
-| 30 | Strip at 180 px and long Google Drive names cut off numbers | 20 Dec | Done | 767b70b |
-| 31 | Heading with an icon and separator lines in the widget and strip; taskbar shows only numbers | 20 Dec | Done | 767b70b |
-| 32 | Tray / menu bar icon is the Mecres icon | 20 Dec | Done | 767b70b |
-| 33 | Hover on widget, strip or tray icon shows top 3 processes by CPU and top 5 by memory | 20 Dec | Done | 08add47; protected system processes can't be read without admin |
+| 26 | First-run choice of display, as a bigger window with a preview and explanation of each and a Next button | 20 Dec | Done | 9f9ee8a; shown once more after updating, cc51d4f |
+| 27 | Main window matches the mockup: left side and margins, spacing, fonts, colours, cards, graphs | 20 Dec | Done | 9f9ee8a; not yet seen on a real screen |
+| 28 | Network off by default in the widget and strip, can be turned back on | 20 Dec | Done | 9f9ee8a |
+| 29 | Pick which drives are monitored; all on, new ones on; off drives leave screens, readouts, alerts and spike tracking | 20 Dec | Done | 9f9ee8a |
+| 30 | Strip at 180 px and long Google Drive names cut off numbers | 20 Dec | Done | 9f9ee8a |
+| 31 | Heading with an icon and separator lines in the widget and strip; taskbar shows only numbers | 20 Dec | Done | 9f9ee8a |
+| 32 | Tray / menu bar icon is the Mecres icon | 20 Dec | Done | 9f9ee8a |
+| 33 | Hover on widget, strip or tray icon shows top 3 processes by CPU and top 5 by memory | 20 Dec | Done | 8f51d69; protected system processes can't be read without admin |
 | 34 | Bug (laptop check): welcome screen's last line of explanation cut off just above Next | 20 Dec | Done | text measured first, preview shrinks to fit |
 | 35 | Bug (laptop check): Overview alert titles cut off ("over your 80...") | 20 Dec | Done | short title, limit on its own line |
 | 36 | Bug (laptop check): repeated "Google Drive grew by" storage alerts | 20 Dec | Done | a drive re-alerts within 10 min only after losing another full limit |
@@ -70,9 +70,9 @@ Summary: 59 done, 8 partly, 1 not applicable.
 | 60 | Offline review: network numbers when adapters are down or removed | 21 Dec | Done | Rates now in core (tested): adapters matched by LUID, new adapter starts fresh, removed one drops out, reset or wrap counts 0, readings under 0.2 s apart keep the last rate, a gap over 2 min (sleep) starts fresh, absurd values count 0; loopback and filter layers excluded (a VM with no hardware adapter counts what's up). "No network" in the widget and strip, tray tip, Overview and Network screens (REVIEW 65). Not yet tried with a real VPN or USB tether |
 | 61 | Offline review: no hangs or crashes in the UI while offline | 21 Dec | Done | No unwrap or expect outside tests; worker threads parse network data without panics; the feedback thread can't abort the app if Windows can't start it; no join on a network thread; quitting waits at most 2.5 s (REVIEW 66) |
 | 62 | Offline review: everything resumes correctly when the network comes back | 21 Dec | Done | A long gap between ticks counts as wake from sleep: network rates restart, an overdue update check waits a minute for Wi-Fi (no burst), waiting telemetry and crash reports retry within 30 s; when an adapter comes back after failed checks the next one runs within a minute, once per run of failures (REVIEW 67). Uses the adapter list already read each tick, no extra listener. Sleep not yet tried on a real PC |
-| 63 | Feedback and mood (Happy or Angry) sent to PostHog surveys; Sentry log lines without personal info, cleared when diagnostics are turned off | 22 Dec | Done | Built on your laptop, commit 2ae3c4d; GitHub's checks pass on main. Not reviewed in the cloud; never run against real PostHog or Sentry (keys not set) |
-| 64 | Support ticket and feedback forms in the app (with a ticket list), OS processes grouped by signature, disk preload, themed menus, widget branding | 22 Dec | Done | Built on your laptop, commit 1e7b0a4; GitHub's checks pass on main. Not reviewed in the cloud; not yet tried on a real PC here |
-| 65 | Folder-size cache with growth attribution, process publisher and path on hover, larger navigation and title bar, settings previews, larger About icon, sidebar brand, no end-process buttons for Windows' own processes | 22 Dec | Done | Built on your laptop, commits d0c4e06 and 5771bd5; GitHub's checks pass on main. Not reviewed in the cloud; not yet tried on a real PC here |
+| 63 | Feedback and mood (Happy or Angry) sent to PostHog surveys; Sentry log lines without personal info, cleared when diagnostics are turned off | 22 Dec | Done | Built on your laptop, commit 8e13136; GitHub's checks pass on main. Not reviewed in the cloud; never run against real PostHog or Sentry (keys not set) |
+| 64 | Support ticket and feedback forms in the app (with a ticket list), OS processes grouped by signature, disk preload, themed menus, widget branding | 22 Dec | Done | Built on your laptop, commit e212505; GitHub's checks pass on main. Not reviewed in the cloud; not yet tried on a real PC here |
+| 65 | Folder-size cache with growth attribution, process publisher and path on hover, larger navigation and title bar, settings previews, larger About icon, sidebar brand, no end-process buttons for Windows' own processes | 22 Dec | Done | Built on your laptop, commits b043bfc and 8e4c3e4; GitHub's checks pass on main. Not reviewed in the cloud; not yet tried on a real PC here |
 | 66 | Run-as-admin hint on CPU and Network, User column, network program list with speeds and addresses, - / + steppers with arrow and + - keys (spike in 0.5 GB), no settings-file button, larger and consistent text, section hover cards in sidebar mode, smaller logo and About, nav hover | 23 Dec | Done | Orange Run as admin bar for administrators; per-program speeds only when run as admin; hover cards and admin speeds not yet tried with a real pointer or elevated; Mac has the same (without the admin hint) |
 | 67 | After a storage spike on 24 Dec without a clear cause: name what caused it, and stop repeating the same thing | 24 Dec | Partly | The Windows page file is named with the app whose memory grew; each spike is looked at again after 10 s, so writes that end late count; spikes in a row (30 min) share one alert with a running total; repeated detail lines removed (REVIEW 69). Tests, clippy and release build pass here; not yet seen on a real spike. Restore points still show as "Not explained" |
 | 68 | Activity screen: a tab each for Disk, Memory and CPU, with a graph on top of growing layers in one colour per app (how much free space shrank, how memory and CPU are used) | 24 Dec | Done | Last hour, 24 hours or 7 days; alerts marked on the graph; memory and CPU alerts name the app behind them; the main button is always visible (REVIEW 70, docs/ACTIVITY-GRAPH.md). Tests, clippy and release build pass here and the real window was drawn with made-up apps at the smallest and usual size; not yet used by hand. The history starts when this version is installed |

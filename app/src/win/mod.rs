@@ -722,7 +722,7 @@ impl App {
                 panel::set_click_through(self.panel, c.widget_click_through);
             }
             // Every change shows at once: new lines, new size, and a repaint
-            // now rather than at the next reading (Arif, 21 Dec: picking what
+            // now rather than at the next reading (owner, 21 Dec: picking what
             // the taskbar readout shows used to wait for the next refresh).
             self.refresh_lines();
             self.place_panel();

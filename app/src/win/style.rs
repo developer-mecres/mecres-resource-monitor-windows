@@ -503,7 +503,7 @@ pub fn is_windows_11() -> bool {
     })
 }
 
-/// Rounded corners like the main window's (Arif, 21 Dec).
+/// Rounded corners like the main window's (owner, 21 Dec).
 ///
 /// Windows 11 rounds the window itself (DWMWCP_ROUND, with its smooth edge
 /// and thin border) when `dwm` is true. Otherwise, and on Windows 10, the

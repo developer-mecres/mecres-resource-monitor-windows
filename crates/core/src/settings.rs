@@ -1,11 +1,11 @@
-//! User settings with the defaults Arif decided on, schema versioning and
+//! User settings with the defaults the owner decided on, schema versioning and
 //! clamping of every user-editable number.
 
 use serde::{Deserialize, Serialize};
 
-/// 2: network is off by default in the widget and strip (Arif, 20 Dec).
+/// 2: network is off by default in the widget and strip (owner, 20 Dec).
 /// 3: the welcome window with previews is shown once more.
-/// 4: GPU, temperature, the process lists and End task (Arif, 21 Dec).
+/// 4: GPU, temperature, the process lists and End task (owner, 21 Dec).
 pub const SCHEMA_VERSION: u32 = 4;
 
 /// Refresh choices offered in Settings (seconds).
@@ -219,7 +219,7 @@ impl Settings {
                     *list = vec![Metric::Cpu, Metric::Ram, Metric::Disk];
                 }
             }
-            // The tray icon is the Mecres icon from version 2 (Arif, 20 Dec).
+            // The tray icon is the Mecres icon from version 2 (owner, 20 Dec).
             // The live number is still one setting away.
             if self.tray_shows == TrayShows::Cpu {
                 self.tray_shows = TrayShows::IconOnly;

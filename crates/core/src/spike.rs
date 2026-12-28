@@ -39,7 +39,7 @@ pub const MIN_COVERAGE: f64 = 0.50;
 /// After a spike on a drive, the same drive alerts again within this time
 /// only if it lost another full limit beyond where it was at the alert.
 /// Cloud drives (Google Drive, OneDrive) fill and empty their cache in
-/// waves, and each wave looked like a new spike (Arif's laptop, 20 Dec).
+/// waves, and each wave looked like a new spike (the owner's laptop, 20 Dec).
 pub const REPEAT_SECS: u64 = 10 * 60;
 /// A spike this soon after the last one on the same drive belongs to it,
 /// unless the space had come back in between.

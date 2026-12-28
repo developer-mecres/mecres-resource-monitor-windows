@@ -740,10 +740,10 @@ mod tests {
     #[test]
     fn scrub_removes_personal_text() {
         let cases = [
-            r"failed to open C:\Users\arif\Documents\bank.xlsx",
-            "failed to open /Users/arif/Documents",
+            r"failed to open C:\Users\alex\Documents\bank.xlsx",
+            "failed to open /Users/alex/Documents",
             "see ~/Library/Logs",
-            "mail arif@example.com now",
+            "mail alex@example.com now",
             "visit https://example.com/?q=1",
             "card 4111111111111111",
             "chrome.exe crashed",
@@ -752,7 +752,7 @@ mod tests {
         for c in cases {
             let s = scrub(c);
             assert!(s.contains("<removed>"), "{c} -> {s}");
-            for bad in ["arif", "4111", "chrome", "example", "Library"] {
+            for bad in ["alex", "4111", "chrome", "example", "Library"] {
                 assert!(!s.contains(bad), "{c} -> {s}");
             }
         }
@@ -783,9 +783,9 @@ mod tests {
 
     #[test]
     fn log_text_is_scrubbed_and_cut() {
-        let l = clean_log("WARN", r"cannot open C:\Users\arif\x.txt for arif@example.com", 5).unwrap();
+        let l = clean_log("WARN", r"cannot open C:\Users\alex\x.txt for alex@example.com", 5).unwrap();
         assert_eq!(l.level, "warn");
-        for bad in ["arif", "Users", "example", "x.txt"] {
+        for bad in ["alex", "Users", "example", "x.txt"] {
             assert!(!l.message.contains(bad), "{}", l.message);
         }
         assert!(clean_log("info", &"a ".repeat(400), 0).unwrap().message.len() <= LOG_TEXT_MAX);
@@ -819,7 +819,7 @@ mod tests {
 
     #[test]
     fn crash_file_is_cleaned_when_read() {
-        let text = r#"{"kind":"exception","message":"read C:\\Users\\arif\\x.txt","location":"C:\\Users\\arif\\x.rs:1","code":"0xC0000005","offset":"zzz","frames":["0x10","/etc/passwd","other"],"release":"2026.12.19","os_version":"arif-pc","at":5}"#;
+        let text = r#"{"kind":"exception","message":"read C:\\Users\\alex\\x.txt","location":"C:\\Users\\alex\\x.rs:1","code":"0xC0000005","offset":"zzz","frames":["0x10","/etc/passwd","other"],"release":"2026.12.19","os_version":"alex-pc","at":5}"#;
         let r = CrashReport::from_json(text).unwrap();
         assert_eq!(r.message, "read <removed>");
         assert_eq!(r.location, None);
@@ -1085,7 +1085,7 @@ mod tests {
         assert_eq!(u, "ffffffff-ffff-4fff-bfff-ffffffffffff");
         assert!(valid_install_id(&u));
         assert!(valid_install_id(&uuid_v4([0; 16])));
-        assert!(!valid_install_id("arif"));
+        assert!(!valid_install_id("alex"));
         assert!(!valid_install_id(""));
         assert_eq!(event_id([0xab; 16]).len(), 32);
     }
