@@ -225,7 +225,7 @@ impl ProcReader {
             let Some(path) = &p.path else { continue };
             let created = p.created.unwrap_or(0);
             let claims = self.os.claims_os(path);
-            p.facts = self.signatures.facts(path, created, claims);
+            p.facts = self.signatures.facts(path, created, claims || self.os.claims_web_view(path));
             if claims && p.name.eq_ignore_ascii_case("svchost.exe") {
                 p.hosted = self.signatures.hosted(p.pid, created, |d| self.os.claims_os(d));
             }

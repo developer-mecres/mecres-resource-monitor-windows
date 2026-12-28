@@ -120,6 +120,15 @@ impl OsPaths {
             || self.package_of(path).is_some_and(|folder| folder.to_lowercase().ends_with(origin::WINDOWS_PACKAGES))
     }
 
+    /// Whether this is where Microsoft installs WebView2, the part of Edge
+    /// that shows web pages inside other programs. Only administrators can
+    /// put files there. Its signature is worth checking too.
+    pub fn claims_web_view(&self, path: &str) -> bool {
+        let installed = |b: &&String| segs(b).last().is_some_and(|l| l.to_lowercase().starts_with("program files"));
+        parts(path).last().is_some_and(|n| n.eq_ignore_ascii_case("msedgewebview2.exe"))
+            && self.programs.iter().filter(installed).any(|b| is_under(path, &format!("{b}\\Microsoft\\EdgeWebView\\Application")))
+    }
+
     /// The Store package folder an exe under Program Files\WindowsApps is in.
     /// Users can't write there.
     fn package_of<'a>(&self, path: &'a str) -> Option<&'a str> {
@@ -279,6 +288,14 @@ fn real_path(p: &Proc) -> Option<&str> {
     p.path.as_deref().filter(|x| parts(x).next().is_some())
 }
 
+/// Microsoft's own WebView2, proven by its place and signature. It never
+/// runs for itself, so it belongs to whatever started it, Windows included
+/// (the search box). A program that only has the name keeps its own row.
+fn is_web_view(p: &Proc, paths: &OsPaths) -> bool {
+    let signer = p.facts.as_deref().and_then(|f| f.signer.as_ref());
+    matches!(signer, Some(Signer::Windows | Signer::Microsoft)) && real_path(p).is_some_and(|x| paths.claims_web_view(x))
+}
+
 /// A file with a Windows name in a Windows folder that couldn't be proven to
 /// be Windows' (say, a damaged signature catalogue). It isn't shown as
 /// Windows, but this app won't end it either.
@@ -433,6 +450,7 @@ fn hosted_app(p: &Proc, paths: &OsPaths) -> Option<(String, String)> {
 ///   an app's SYSTEM service and its user part share a row.
 /// - A Windows helper started by an app (conhost, cmd) and a process with no
 ///   readable path join the app that started them.
+/// - Microsoft's WebView2 joins what started it, Windows' own programs too.
 /// - So does an app's own process when neither it nor the rest of its app
 ///   around it has a window: a build tool or script host works for the app
 ///   that started it. With a window it keeps its row.
@@ -482,8 +500,11 @@ fn resolve(procs: &[Proc], paths: &OsPaths) -> Resolved {
         _ => None,
     };
     // An app with a window keeps the parts of it that lead to that window.
-    let mut stays: Vec<bool> = procs.iter().map(|p| p.windowed || is_doubtful(p, paths)).collect();
-    for start in (0..procs.len()).filter(|i| procs[*i].windowed) {
+    let web: Vec<bool> = procs.iter().map(|p| is_web_view(p, paths)).collect();
+    // A WebView2's window is a part of the other program's.
+    let shows = |i: usize| procs[i].windowed && !web[i];
+    let mut stays: Vec<bool> = procs.iter().enumerate().map(|(i, p)| shows(i) || is_doubtful(p, paths)).collect();
+    for start in (0..procs.len()).filter(|i| shows(*i)) {
         let mut i = start;
         while let Some(j) = up[i].filter(|j| key(*j).is_some() && key(*j) == key(start) && !stays[*j]) {
             stays[j] = true;
@@ -499,6 +520,7 @@ fn resolve(procs: &[Proc], paths: &OsPaths) -> Resolved {
             let mut seen = HashSet::new();
             let mut i = start;
             let mut app: Option<(&String, &String)> = None;
+            let mut from_web = false;
             while seen.insert(i) {
                 match &base[i] {
                     Own::App(k, n) => {
@@ -507,9 +529,11 @@ fn resolve(procs: &[Proc], paths: &OsPaths) -> Resolved {
                             break;
                         }
                     }
+                    Own::Os if from_web => return Owner::Os,
                     Own::Os => break,
                     Own::Follow(_) => {}
                 }
+                from_web = web[i];
                 let Some(j) = up[i] else { break };
                 i = j;
             }
@@ -987,6 +1011,51 @@ mod tests {
 
     fn label_of(g: &[Group], pid: u32) -> &str {
         &g.iter().find(|x| x.members.iter().any(|m| m.pid == pid)).unwrap().label
+    }
+
+    #[test]
+    fn a_web_view_goes_under_what_started_it() {
+        const WEB: &str = "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\159.0\\msedgewebview2.exe";
+        let web = |pid: u32, ppid: u32, path: &str, signer: Option<Signer>| {
+            let mut x = p(pid, ppid, "msedgewebview2.exe", Some(path), 50);
+            x.facts = Some(Arc::new(Facts { signer, company: "Microsoft Corporation".into() }));
+            x
+        };
+        let ms = || Some(Signer::Microsoft);
+        let mut v = os_base();
+        v.push(p(3000, 900, "SearchHost.exe", Some("C:\\Windows\\SystemApps\\Search\\SearchHost.exe"), 5));
+        v.push(web(3001, 3000, WEB, ms()));
+        v.push(web(3002, 3001, WEB, ms()));
+        v.push(p(3010, 1000, "google.exe", Some("C:\\Program Files\\Google\\Google\\google.exe"), 5));
+        v.push(web(3011, 3010, WEB, ms()));
+        // Its window is Google's.
+        v.last_mut().unwrap().windowed = true;
+        v.push(web(3012, 3011, WEB, ms()));
+        // Started by something that has closed.
+        v.push(web(3020, 77, WEB, ms()));
+        // Not proven: not checked yet, not signed, someone else's, another folder.
+        v.push(web(3030, 3000, WEB, None));
+        v.push(web(3031, 3000, WEB, Some(Signer::Unsigned)));
+        v.push(web(3032, 3000, WEB, Some(Signer::Other("Evil Ltd".into()))));
+        for (pid, dir) in [(3033, "D:\\x"), (3034, "C:\\Users\\me\\AppData\\Local\\Microsoft\\EdgeWebView\\Application\\1")] {
+            v.push(web(pid, 3000, &format!("{dir}\\msedgewebview2.exe"), ms()));
+        }
+        // Another program of Microsoft's that Windows started keeps its row.
+        let mut edge = p(3040, 3000, "msedge.exe", Some("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"), 5);
+        edge.facts = Some(Arc::new(Facts { signer: ms(), company: "Microsoft Corporation".into() }));
+        v.push(edge);
+        let o = classify(&v, &paths());
+        let of = |pid: u32| &o[v.iter().position(|x| x.pid == pid).unwrap()];
+        for pid in [3000, 3001, 3002] {
+            assert_eq!(*of(pid), Owner::Os, "{pid}");
+        }
+        for pid in [3011, 3012] {
+            assert_eq!(of(pid), of(3010), "{pid}");
+        }
+        for pid in [3020, 3030, 3031, 3032, 3033, 3034, 3040] {
+            assert_ne!(*of(pid), Owner::Os, "{pid}");
+        }
+        assert_eq!(starter_names(&v)[&3001], "SearchHost");
     }
 
     #[test]
