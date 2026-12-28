@@ -436,9 +436,9 @@ mod tests {
 
     #[test]
     fn leftover_names_sit_next_to_the_exe() {
-        let exe = Path::new(r"C:\Apps\MecresResourceMonitor.exe");
-        assert_eq!(sibling(exe, ".new"), PathBuf::from(r"C:\Apps\MecresResourceMonitor.exe.new"));
-        assert_eq!(sibling(exe, ".old"), PathBuf::from(r"C:\Apps\MecresResourceMonitor.exe.old"));
+        let exe = Path::new(r"C:\Apps\mecres.resource.monitor.exe");
+        assert_eq!(sibling(exe, ".new"), PathBuf::from(r"C:\Apps\mecres.resource.monitor.exe.new"));
+        assert_eq!(sibling(exe, ".old"), PathBuf::from(r"C:\Apps\mecres.resource.monitor.exe.old"));
     }
 
     #[test]

@@ -29,7 +29,7 @@
    the tag, so it must have that form.
 3. The Release workflow runs Semgrep (it stops on any high-risk finding),
    the tests, builds the exe with the scan date stamped into About, and
-   creates a **draft** release with `MecresResourceMonitor.exe` and
+   creates a **draft** release with `mecres.resource.monitor.exe` and
    `SHA256SUMS.txt`. Nobody gets a draft.
 4. On GitHub, open Releases, edit the draft, and:
    - **Production:** leave "Set as a pre-release" unticked, Publish. Every

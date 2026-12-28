@@ -9,7 +9,7 @@ use crate::version::{choose_update, Release, Version};
 /// The GitHub repository releases come from. Nothing else is trusted.
 pub const REPO: &str = "developer-mecres/mecres-resource-monitor-windows";
 /// The release asset that is the app itself.
-pub const EXE_ASSET: &str = "MecresResourceMonitor.exe";
+pub const EXE_ASSET: &str = "mecres.resource.monitor.exe";
 /// The release asset with "<sha256>  <file name>" lines.
 pub const SUMS_ASSET: &str = "SHA256SUMS.txt";
 /// A larger download is refused (the exe is under 1 MB today).
