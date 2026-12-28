@@ -35,7 +35,7 @@ You need Windows 10 (version 1709 or later) or Windows 11.
    cd mecres-resource-monitor-windows
    cargo test --workspace
    powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
-   .\target\release\mecres.resource.monitor.exe
+   .\target\release\Mecres.Resource.Monitor.exe
    ```
 
 On first run a welcome window asks how you want to see your numbers:
@@ -126,12 +126,12 @@ notification opens Activity on that alert. Windows 11 hides new icons, so if
 you don't see it, click the **^** arrow next to the clock (you can drag the
 icon onto the taskbar to keep it in view).
 
-To run it again later, use `target\release\mecres.resource.monitor.exe`, or
+To run it again later, use `target\release\Mecres.Resource.Monitor.exe`, or
 leave **Start with Windows** on (it is on by default).
 
 ### One file, no installer
 
-The release build is a single `mecres.resource.monitor.exe` (about 500 KB).
+The release build is a single `Mecres.Resource.Monitor.exe` (about 1.5 MB).
 It needs no DLLs, no Visual C++ Redistributable and no other files: the C
 runtime is linked in, and the Mecres icon, the manifest and all text are
 inside the exe as resources.
@@ -167,21 +167,20 @@ The app updates itself from this repo's GitHub Releases, and from nowhere else.
   over HTTPS (TLS 1.2+), is under 32 MB, has the size GitHub lists, starts
   like a Windows program, and its SHA-256 matches the release's
   `SHA256SUMS.txt` and GitHub's own digest (they must agree when both exist).
-- How it swaps: the new exe is saved as `mecres.resource.monitor.exe.new`
+- How it swaps: the new exe is saved as `Mecres.Resource.Monitor.exe.new`
   next to the running one, the running exe is renamed to `.old` (Windows
   allows renaming a running exe), the new one takes its name, it starts with
   `--after-update <old pid>` and waits for the old copy to quit. Both
   leftovers are deleted at the next start. If any step fails, the old exe is
   put back. A download that was cut off or doesn't match is never written to
   disk. The two renames take a moment; if power fails exactly between them,
-  `mecres.resource.monitor.exe` is missing and `mecres.resource.monitor.exe.old`
+  `Mecres.Resource.Monitor.exe` is missing and `Mecres.Resource.Monitor.exe.old`
   is the app: rename it back.
 - If the exe's folder can't be written (for example `C:\Program Files`), the
   app can't update itself and says so; keep it in a folder of your own, such
   as `%LOCALAPPDATA%\Programs\Mecres\`.
 
-While this repo is **private**, GitHub answers 404 to the app, so updates
-can't work until the repo is public. Releases aren't code-signed yet, so
+Releases aren't code-signed yet, so
 Windows SmartScreen warns on first run (updates aren't affected by that).
 
 ### Where it keeps data

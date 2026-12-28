@@ -9,7 +9,7 @@ use crate::version::{choose_update, Release, Version};
 /// The GitHub repository releases come from. Nothing else is trusted.
 pub const REPO: &str = "developer-mecres/mecres-resource-monitor-windows";
 /// The release asset that is the app itself.
-pub const EXE_ASSET: &str = "mecres.resource.monitor.exe";
+pub const EXE_ASSET: &str = "Mecres.Resource.Monitor.exe";
 /// The release asset with "<sha256>  <file name>" lines.
 pub const SUMS_ASSET: &str = "SHA256SUMS.txt";
 /// A larger download is refused (the exe is under 1 MB today).
@@ -131,7 +131,8 @@ pub fn plan(current: Version, releases: &[ReleaseInfo], beta: bool) -> Result<Op
     let exe = r
         .assets
         .iter()
-        .find(|a| a.name == EXE_ASSET && is_release_download(&a.url, &r.tag, EXE_ASSET))
+        // The first release had the name in small letters.
+        .find(|a| a.name.eq_ignore_ascii_case(EXE_ASSET) && is_release_download(&a.url, &r.tag, &a.name))
         .ok_or_else(|| PlanError::NoExe(r.tag.clone()))?;
     if exe.size == 0 || exe.size > MAX_EXE_BYTES {
         return Err(PlanError::BadSize(r.tag.clone()));
@@ -196,7 +197,7 @@ pub fn parse_sums(text: &str, file: &str) -> Option<[u8; 32]> {
         let line = line.trim();
         let Some((hex, rest)) = line.split_once(char::is_whitespace) else { continue };
         let name = rest.trim_start().trim_start_matches('*');
-        if name != file {
+        if !name.eq_ignore_ascii_case(file) {
             continue;
         }
         let h = parse_hex32(hex)?;
@@ -612,6 +613,11 @@ mod tests {
         let t = format!("{HEX}  {EXE_ASSET}\r\n{}  other.txt\n", "0".repeat(64));
         assert_eq!(parse_sums(&t, EXE_ASSET).map(|h| to_hex(&h)), Some(HEX.into()));
         assert_eq!(parse_sums(&format!("{HEX} *{EXE_ASSET}"), EXE_ASSET).map(|h| to_hex(&h)), Some(HEX.into()));
+        // As the first release spelled it, and both spellings in one file.
+        let small = EXE_ASSET.to_lowercase();
+        assert_eq!(parse_sums(&format!("{HEX}  {small}"), EXE_ASSET).map(|h| to_hex(&h)), Some(HEX.into()));
+        assert!(parse_sums(&format!("{HEX}  {EXE_ASSET}\n{HEX}  {small}\n"), EXE_ASSET).is_some());
+        assert_eq!(parse_sums(&format!("{HEX}  {EXE_ASSET}\n{}  {small}\n", "0".repeat(64)), EXE_ASSET), None);
         assert_eq!(parse_sums("", EXE_ASSET), None);
         assert_eq!(parse_sums(&format!("{HEX}  {EXE_ASSET}.bak"), EXE_ASSET), None);
         let twice = format!("{HEX}  {EXE_ASSET}\n{}  {EXE_ASSET}\n", "0".repeat(64));

@@ -48,7 +48,7 @@ pub enum Msg {
 }
 
 /// Every download gives up by itself before this.
-const STUCK_SECS: u64 = update::LIST_DEADLINE_SECS + 2 * update::DOWNLOAD_DEADLINE_SECS + 120;
+const STUCK_SECS: u64 = update::LIST_DEADLINE_SECS + 2 * update::DOWNLOAD_DEADLINE_SECS + 120 + 3 * (CONNECT_MS as u64 / 1000);
 
 pub struct Updater {
     hwnd: isize,
@@ -275,6 +275,12 @@ impl Drop for H {
     }
 }
 
+/// How long connecting may take. GitHub's downloads come from four addresses,
+/// and one may not be reachable from here. Windows gives up on an address
+/// after about 21 s and then takes the next, but only within this time: with
+/// 15 s it never got to the second one.
+const CONNECT_MS: i32 = 90_000;
+
 /// HTTPS GET of a github.com address, at most `max` bytes. Redirects are
 /// followed only to HTTPS addresses (WinHTTP's default) and the answer is
 /// used only if it ends on one of GitHub's own hosts. Every step has a
@@ -312,7 +318,7 @@ fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
             return Err(failed());
         }
         // Name lookup, connect, send, and each wait for data.
-        WinHttpSetTimeouts(session.0, 15_000, 15_000, 30_000, 60_000);
+        WinHttpSetTimeouts(session.0, 15_000, CONNECT_MS, 30_000, 60_000);
         for protocols in [WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2 | WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_3, WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2] {
             let p: u32 = protocols;
             if WinHttpSetOption(session.0, WINHTTP_OPTION_SECURE_PROTOCOLS, &p as *const u32 as *const _, 4) != 0 {
@@ -436,9 +442,9 @@ mod tests {
 
     #[test]
     fn leftover_names_sit_next_to_the_exe() {
-        let exe = Path::new(r"C:\Apps\mecres.resource.monitor.exe");
-        assert_eq!(sibling(exe, ".new"), PathBuf::from(r"C:\Apps\mecres.resource.monitor.exe.new"));
-        assert_eq!(sibling(exe, ".old"), PathBuf::from(r"C:\Apps\mecres.resource.monitor.exe.old"));
+        let exe = Path::new(r"C:\Apps\Mecres.Resource.Monitor.exe");
+        assert_eq!(sibling(exe, ".new"), PathBuf::from(r"C:\Apps\Mecres.Resource.Monitor.exe.new"));
+        assert_eq!(sibling(exe, ".old"), PathBuf::from(r"C:\Apps\Mecres.Resource.Monitor.exe.old"));
     }
 
     #[test]
@@ -446,6 +452,27 @@ mod tests {
         assert!(get("http://github.com/x", 10, false).is_err());
         assert!(get("https://example.com/x", 10, false).unwrap_err().contains("only from GitHub"));
         assert!(get("https://github.com.evil.com/x", 10, false).is_err());
+    }
+
+    /// Against the real newest release: found, downloaded, checked and saved
+    /// next to this test's exe, as an older copy would do it. Run by hand
+    /// after publishing a release:
+    /// cargo test -p mecres-resource-monitor newest_release -- --ignored --nocapture
+    #[test]
+    #[ignore = "downloads the newest release from GitHub"]
+    fn newest_release_can_be_installed() {
+        let old = Version::parse("2026.12.19").unwrap();
+        let plan = find(old, false).unwrap().expect("a release newer than the first version");
+        println!("newest: {}, {} bytes", plan.version, plan.exe_size);
+        let new = stage(&plan).unwrap();
+        let bytes = std::fs::read(&new).unwrap();
+        std::fs::remove_file(&new).unwrap();
+        assert_eq!(bytes.len() as u64, plan.exe_size);
+        assert_eq!(sha256(&bytes), plan.digest, "GitHub's own digest");
+        // The version it calls itself, or it would update again and again.
+        let name = plan.version.to_string().trim_end_matches(".0").to_string();
+        assert!(bytes.windows(name.len()).any(|w| w == name.as_bytes()), "{name} is in the exe");
+        assert!(find(plan.version, false).unwrap().is_none(), "nothing newer than the newest");
     }
 
     #[test]

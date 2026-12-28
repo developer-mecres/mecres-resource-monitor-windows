@@ -29,7 +29,7 @@ try {
 $layout = Join-Path $root 'target\store\layout'
 if (Test-Path $layout) { Remove-Item $layout -Recurse -Force }
 New-Item -ItemType Directory -Force "$layout\Assets" | Out-Null
-Copy-Item "$root\target\release\mecres.resource.monitor.exe" $layout
+Copy-Item "$root\target\release\Mecres.Resource.Monitor.exe" $layout
 Copy-Item "$root\LICENSE" $layout
 
 Add-Type -AssemblyName System.Drawing
@@ -60,7 +60,7 @@ foreach ($k in $values.Keys) { $xml = $xml.Replace("{$k}", (& $esc $values[$k]))
 $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" |
     Sort-Object FullName | Select-Object -Last 1
 if (-not $makeappx) { throw 'makeappx.exe not found: install the Windows SDK.' }
-$out = Join-Path $root "target\store\mecres.resource.monitor_$Version.0_x64.msix"
+$out = Join-Path $root "target\store\Mecres.Resource.Monitor_$Version.0_x64.msix"
 & $makeappx.FullName pack /o /d $layout /p $out
 if ($LASTEXITCODE) { throw 'makeappx failed' }
 "Built $out"

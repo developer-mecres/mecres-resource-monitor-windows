@@ -2,7 +2,7 @@
 # day) to build a draft release. Publish the draft on GitHub to ship it to
 # everyone with "Install updates automatically" on; tick "Set as a
 # pre-release" first to ship it to beta users only. The app installs only
-# mecres.resource.monitor.exe whose SHA-256 matches SHA256SUMS.txt (and
+# Mecres.Resource.Monitor.exe whose SHA-256 matches SHA256SUMS.txt (and
 # GitHub's own digest), both attached here. The scan date shown on the
 # About screen is stamped here, after the security scan passes.
 name: Release
@@ -46,8 +46,8 @@ jobs:
       - name: Checksum file
         shell: pwsh
         run: |
-          $h = (Get-FileHash target/release/mecres.resource.monitor.exe -Algorithm SHA256).Hash.ToLower()
-          "$h  mecres.resource.monitor.exe" | Out-File -Encoding ascii -NoNewline target/release/SHA256SUMS.txt
+          $h = (Get-FileHash target/release/Mecres.Resource.Monitor.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  Mecres.Resource.Monitor.exe" | Out-File -Encoding ascii -NoNewline target/release/SHA256SUMS.txt
           Get-Content target/release/SHA256SUMS.txt
       - name: Draft release with the exe
         env:
@@ -55,4 +55,4 @@ jobs:
           TAG: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
         shell: pwsh
-        run: gh release create "$env:TAG" target/release/mecres.resource.monitor.exe target/release/SHA256SUMS.txt --draft --title "$env:TAG" --notes "Built from $env:SHA."
+        run: gh release create "$env:TAG" target/release/Mecres.Resource.Monitor.exe target/release/SHA256SUMS.txt --draft --title "$env:TAG" --notes "Built from $env:SHA."

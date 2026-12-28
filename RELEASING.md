@@ -15,8 +15,6 @@
 - **Get beta versions** (off by default): pre-releases count too. Off: only
   full releases count. Turning beta off never installs an older version; the
   user stays on the beta until a newer full release comes out.
-- While the repo is private, GitHub answers 404 to the app, so no copy can
-  update until the repo is public.
 
 ## What you do to release
 
@@ -29,7 +27,7 @@
    the tag, so it must have that form.
 3. The Release workflow runs Semgrep (it stops on any high-risk finding),
    the tests, builds the exe with the scan date stamped into About, and
-   creates a **draft** release with `mecres.resource.monitor.exe` and
+   creates a **draft** release with `Mecres.Resource.Monitor.exe` and
    `SHA256SUMS.txt`. Nobody gets a draft.
 4. On GitHub, open Releases, edit the draft, and:
    - **Production:** leave "Set as a pre-release" unticked, Publish. Every

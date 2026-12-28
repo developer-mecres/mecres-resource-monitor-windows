@@ -195,10 +195,10 @@ mod tests {
     #[test]
     fn only_a_copy_inside_its_own_package_is_a_store_install() {
         let store = r"C:\Program Files\WindowsApps\Mecres.ResourceMonitor_2026.12.29.0_x64__abc";
-        let exe = format!(r"{store}\mecres.resource.monitor.exe");
+        let exe = format!(r"{store}\Mecres.Resource.Monitor.exe");
         assert!(in_package(Some(&exe), Some(store)));
         // Downloaded, and started by another Store app.
-        assert!(!in_package(Some(r"D:\Tools\mecres.resource.monitor.exe"), Some(store)));
+        assert!(!in_package(Some(r"D:\Tools\Mecres.Resource.Monitor.exe"), Some(store)));
         assert!(!in_package(Some(&exe), None));
         assert!(!in_package(None, Some(store)));
         // The tests are never a Store install, whatever started them.
