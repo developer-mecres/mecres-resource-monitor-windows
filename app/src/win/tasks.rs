@@ -687,6 +687,8 @@ mod tests {
         let t = std::time::Instant::now();
         st.windows(&windowed());
         println!("windows {:?}", t.elapsed());
+        let mut of = super::super::settingsof::SettingsOf::default();
+        (0..20).for_each(|_| of.find(&mut st));
         st.fill(&mut v);
         let t = std::time::Instant::now();
         r.numbers.numbers();

@@ -6,11 +6,16 @@
 //! program and closes. So the app notes every process on each reading, and
 //! keeps a closed one as long as something it started still runs.
 //!
+//! One that lives only a few milliseconds is never in a reading. What it
+//! started is `lost`; `inherited` then finds the app it came from by the
+//! settings it got from it, and `join` keeps that.
+//!
 //! Everything here is pure: the Windows layer reads the processes. All of it
 //! stays in memory; names are shown on screen only, never logged or sent.
 
 use std::collections::{HashMap, HashSet};
 
+use crate::origin::never_an_apps;
 use crate::tasks::Proc;
 
 /// One process for good: its pid, and when it started (pids are reused).
@@ -31,6 +36,8 @@ pub struct Seen {
 struct Known {
     name: String,
     starter: Option<Id>,
+    /// Its starter closed before any reading had it.
+    lost: bool,
     /// It has, or once had, a window of its own.
     windowed: bool,
     /// The time of the first reading without it.
@@ -46,6 +53,8 @@ pub struct Starters {
     known: HashMap<Id, Known>,
     /// Counts the readings.
     reading: u64,
+    /// A reading had something new in it.
+    new: bool,
 }
 
 impl Starters {
@@ -70,9 +79,10 @@ impl Starters {
             ended = true;
         }
         if !new.is_empty() {
+            self.new = true;
             let mut by_pid: HashMap<u32, Vec<Id>> = new.iter().map(|s| (s.ppid, Vec::new())).collect();
             for s in &new {
-                self.known.insert((s.pid, s.created), Known { name: s.name.clone(), starter: None, windowed: false, gone: None, reading });
+                self.known.insert((s.pid, s.created), Known { name: s.name.clone(), starter: None, lost: false, windowed: false, gone: None, reading });
             }
             for id in self.known.keys() {
                 if let Some(ids) = by_pid.get_mut(&id.0) {
@@ -89,6 +99,7 @@ impl Starters {
                 let starter = starter.max_by_key(|p| p.1).copied();
                 if let Some(k) = self.known.get_mut(&id) {
                     k.starter = starter;
+                    k.lost = starter.is_none() && s.ppid != 0;
                 }
             }
         }
@@ -115,6 +126,86 @@ impl Starters {
         for (_, k) in self.known.iter_mut().filter(|(id, k)| k.gone.is_none() && pids.contains(&id.0)) {
             k.windowed = true;
         }
+    }
+
+    /// The first program on the way up from `id` whose starter was never
+    /// seen, when everything before `id` has closed.
+    fn break_of(&self, id: Id) -> Option<Id> {
+        let (mut at, mut seen) = (id, HashSet::new());
+        while seen.insert(at) {
+            let k = self.known.get(&at)?;
+            // Windows' own programs start what the user opens.
+            if never_an_apps(&k.name) || (at != id && k.gone.is_none()) {
+                return None;
+            }
+            match k.starter {
+                Some(s) => at = s,
+                None => return k.lost.then_some(at),
+            }
+        }
+        None
+    }
+
+    /// The running programs nobody running is known to have started.
+    pub fn lost(&self) -> Vec<Id> {
+        self.known.iter().filter(|(_, k)| k.gone.is_none()).filter_map(|(id, _)| self.break_of(*id).map(|_| *id)).collect()
+    }
+
+    /// Every running app: the program Windows started (or one that is lost),
+    /// with everything running that came from it.
+    pub fn trees(&self) -> Vec<(Id, Vec<Id>)> {
+        let mut out: HashMap<Id, Vec<Id>> = HashMap::new();
+        for (id, k) in &self.known {
+            if k.gone.is_some() || never_an_apps(&k.name) {
+                continue;
+            }
+            // The highest one still running.
+            let (mut root, mut at, mut seen) = (*id, k.starter, HashSet::from([*id]));
+            while let Some(i) = at.filter(|i| seen.insert(*i)) {
+                let Some(s) = self.known.get(&i).filter(|s| !never_an_apps(&s.name)) else { break };
+                if s.gone.is_none() {
+                    root = i;
+                }
+                at = s.starter;
+            }
+            out.entry(root).or_default().push(*id);
+        }
+        out.into_iter().collect()
+    }
+
+    /// `lost` comes from `app`, which was running before it. False, and
+    /// nothing changes, when that can't be.
+    pub fn join(&mut self, lost: Id, app: Id) -> bool {
+        let Some(at) = self.break_of(lost) else { return false };
+        if app.1 > at.1 || !self.known.get(&app).is_some_and(|k| k.gone.is_none()) {
+            return false;
+        }
+        // Never in a circle.
+        let (mut up, mut seen) = (Some(app), HashSet::new());
+        while let Some(i) = up.filter(|i| seen.insert(*i)) {
+            if i == at {
+                return false;
+            }
+            up = self.known.get(&i).and_then(|k| k.starter);
+        }
+        if let Some(k) = self.known.get_mut(&at) {
+            (k.starter, k.lost) = (Some(app), false);
+        }
+        true
+    }
+
+    /// Whether anything started since this was last asked.
+    pub fn take_new(&mut self) -> bool {
+        std::mem::take(&mut self.new)
+    }
+
+    /// The first running program with this exe name.
+    pub fn running(&self, name: &str) -> Option<Id> {
+        self.known.iter().filter(|(_, k)| k.gone.is_none() && k.name.eq_ignore_ascii_case(name)).map(|(id, _)| *id).min_by_key(|id| id.1)
+    }
+
+    pub fn name(&self, id: Id) -> Option<&str> {
+        self.known.get(&id).map(|k| k.name.as_str())
     }
 
     /// Tells each process who started it.
@@ -342,6 +433,42 @@ mod tests {
         let p = told(&st, &v[0]);
         assert_eq!(p.starter, None);
         assert!(!told(&st, &v[3]).starter_unknown);
+    }
+
+    /// Git Bash's helper lives 30 ms: java's client is seen, its starter not.
+    #[test]
+    fn a_lost_one_joins_its_app_for_good() {
+        let (shell, claude, bash) = (s(5, 4, 1, "explorer.exe"), s(10, 5, 5, "claude.exe"), s(11, 10, 6, "bash.exe"));
+        let (client, java, kid) = (s(20, 19, 50, "java.exe"), s(30, 20, 60, "java.exe"), s(31, 30, 61, "conhost.exe"));
+        let mut st = Starters::default();
+        st.note(55, &[shell.clone(), claude.clone(), bash.clone(), client.clone()]);
+        assert_eq!(st.lost(), [(20, 50)]);
+        assert!(st.take_new() && !st.take_new());
+        assert_eq!((st.running("CLAUDE.exe"), st.running("x.exe")), (Some((10, 5)), None));
+        let all = [shell.clone(), claude.clone(), bash.clone(), java.clone(), kid.clone()];
+        st.note(70, &all);
+        assert_eq!(st.lost(), [(30, 60)], "its child has a starter that runs, Explorer is Windows");
+        let mut trees = st.trees();
+        trees.iter_mut().for_each(|t| t.1.sort());
+        trees.sort();
+        assert_eq!(trees, [((10, 5), vec![(10, 5), (11, 6)]), ((30, 60), vec![(30, 60), (31, 61)])]);
+        // Not from what started later, isn't there, or came from it.
+        for no in [(99, 1), (31, 61), (30, 60)] {
+            assert!(!st.join((30, 60), no), "{no:?}");
+        }
+        assert!(st.join((30, 60), (10, 5)));
+        assert!(!st.join((30, 60), (10, 5)), "known now");
+        st.note(80, &all);
+        let p = told(&st, &java);
+        assert_eq!((p.starter, p.closed_starter.as_deref(), p.starter_unknown), (Some((10, 5)), Some("java.exe"), false));
+        assert_eq!(st.trees().len(), 1);
+        assert!(st.lost().is_empty());
+        // The app closes: that is told, and it isn't lost again.
+        st.note(90, &[shell, java.clone(), kid]);
+        assert_eq!(told(&st, &java).starter, Some((5, 1)), "Explorer, which opened the app");
+        assert!(st.lost().is_empty());
+        st.note(100, &[s(99, 0, 95, "x.exe")]);
+        assert_eq!(st.len(), 1);
     }
 
     /// Days of short commands: memory stays with what runs.

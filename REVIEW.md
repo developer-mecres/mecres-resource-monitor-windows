@@ -142,6 +142,7 @@ looks right. See "Edge cases not verified" at the end.
 | 90 | Recovery (disk) | Can a full disk or read-only folder crash the app or make it spin? | **Checked** with a folder that can't be written: each kind of failure is reported once per run and not tried over and over. Tested. |
 | 91 | Recovery (clock) | A clock set back could hold up retries until the old time came round again. | **Fixed**: a wait longer than the longest one is ignored. Tested. |
 | 92 | Recovery (closed from outside) | Closed by another program (`taskkill`, an installer), the app quit without saving the Activity history or unsent reports, and a power cut lost up to an hour of history. | **Fixed**: every way of closing saves first, once; the history is saved every 15 minutes. Tried on a real PC. |
+| 93 | Wrong row (starters) | A script run by Git Bash starts through a helper that lives about 30 ms, and the app reads processes every 3 s, so the way from java back to Claude was broken though the app ran all along. | **Fixed**: A program keeps a copy of the settings (environment variables) of what started it. One that is lost joins the running app whose other programs have the same ones; with no clear match it stays unknown. Only keyed fingerprints are kept, in memory; no administrator rights. `inherited.rs`, `settingsof.rs`. Tried on a real PC: Gradle, adb and the emulator go to Claude; Teams, Edge and others stay as they were. At most 4 ms per reading. |
 
 ## Edge cases covered by tests
 

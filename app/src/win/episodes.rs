@@ -136,6 +136,7 @@ impl App {
     /// Remembers who started what, from the process records just read.
     pub(super) fn note_starters(&mut self) {
         self.starters.note(signing::filetime(std::time::SystemTime::now()), &self.io.seen());
+        self.settings_of.find(&mut self.starters);
     }
 
     pub(super) fn save_usage(&mut self) {

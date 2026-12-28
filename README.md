@@ -83,7 +83,8 @@ bottom), and white cards on a light panel on the right.
   service and its user part (TeamViewer, LogMeIn, GoToMyPC) are one row,
   grouped by install folder. A background program (a build tool, a script)
   goes under the app that started it, even after a command in between has
-  closed; one with its own window keeps its row and says who started it.
+  closed or was too quick to be seen; one with its own window keeps its row and
+  says who started it.
   Everything Windows runs for itself (Explorer
   and Windows Defender included) is one "Windows operating system" row. A
   program counts as Windows only if it's in one of Windows' folders and

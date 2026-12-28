@@ -34,6 +34,7 @@ mod secret_store;
 mod sendlater;
 mod sensors;
 mod settingsfile;
+mod settingsof;
 mod signing;
 mod store;
 mod style;
@@ -135,6 +136,7 @@ struct App {
     io: iowrites::IoReader,
     /// Who started each program, kept after the starter closes.
     starters: monitor_core::starters::Starters,
+    settings_of: settingsof::SettingsOf,
     /// What each app used over the last week, for the Activity graphs.
     usage: History,
     usage_saved: u64,
@@ -331,6 +333,7 @@ pub fn run() {
         spikes: SpikeDetector::new(),
         io: iowrites::IoReader::new(),
         starters: Default::default(),
+        settings_of: Default::default(),
         usage,
         usage_saved: now,
         usage_unsaved: false,

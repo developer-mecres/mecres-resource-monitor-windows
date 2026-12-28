@@ -331,7 +331,11 @@ pub fn starter_names(procs: &[Proc]) -> HashMap<u32, String> {
                 (Some(j), _) => exe_stem(&procs[*j].name).to_string(),
                 (None, Some(n)) => format!("{}, now closed", exe_stem(n)),
                 (None, None) if p.starter_unknown => "a program that has closed".to_string(),
-                _ => return None,
+                // Known by its settings only (see `inherited`).
+                (None, None) => {
+                    let app = p.starter.and_then(|s| procs.iter().find(|q| q.pid == s.0 && q.created == Some(s.1)))?;
+                    format!("{}, through a program that has closed", exe_stem(&app.name))
+                }
             };
             Some((p.pid, text))
         })
@@ -1489,6 +1493,9 @@ mod tests {
         a.starter = Some((1000, 1000));
         *v.last_mut().unwrap() = a.clone();
         assert_eq!(row(&v).start.unwrap().to_string(), "started by cmd, now closed");
+        a.closed_starter = None;
+        *v.last_mut().unwrap() = a.clone();
+        assert_eq!(starter_names(&v)[&4000], "explorer, through a program that has closed");
         // Explorer itself, or the program starting itself again: nothing to tell.
         for n in ["explorer.exe", "java.exe"] {
             a.closed_starter = Some(n.into());
