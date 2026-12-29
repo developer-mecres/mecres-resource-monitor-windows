@@ -5,6 +5,7 @@
 //! the file swap, and asks this module every question that has a rule.
 
 use crate::version::{choose_update, Release, Version};
+use crate::i18n::{tr, trf};
 
 /// The GitHub repository releases come from. Nothing else is trusted.
 pub const REPO: &str = "developer-mecres/mecres-resource-monitor-windows";
@@ -222,13 +223,13 @@ pub fn expected_hash(digest: Option<[u8; 32]>, sums: Option<[u8; 32]>) -> Option
 /// Checks a downloaded exe before it can replace the running one.
 pub fn verify_download(bytes_len: u64, expected_len: u64, actual: &[u8; 32], expected: &[u8; 32], starts_with_mz: bool) -> Result<(), &'static str> {
     if bytes_len != expected_len {
-        return Err("The download is the wrong size.");
+        return Err(tr("The download is the wrong size."));
     }
     if actual != expected {
-        return Err("The download doesn't match its checksum.");
+        return Err(tr("The download doesn't match its checksum."));
     }
     if !starts_with_mz {
-        return Err("The download isn't a Windows program.");
+        return Err(tr("The download isn't a Windows program."));
     }
     Ok(())
 }
@@ -254,12 +255,12 @@ pub enum Refusal {
 impl Refusal {
     pub fn text(self) -> &'static str {
         match self {
-            Refusal::Empty => "The download was empty. The app will try again later.",
-            Refusal::TooBig => "The download is bigger than expected, so it was stopped.",
-            Refusal::WrongSize => "The download is the wrong size (it may have been cut off). The app will try again later.",
-            Refusal::NoAgreedChecksum => "The release's checksums don't agree, so it isn't installed.",
-            Refusal::HashMismatch => "The download doesn't match its checksum.",
-            Refusal::NotAProgram => "The download isn't a Windows program.",
+            Refusal::Empty => tr("The download was empty. The app will try again later."),
+            Refusal::TooBig => tr("The download is bigger than expected, so it was stopped."),
+            Refusal::WrongSize => tr("The download is the wrong size (it may have been cut off). The app will try again later."),
+            Refusal::NoAgreedChecksum => tr("The release's checksums don't agree, so it isn't installed."),
+            Refusal::HashMismatch => tr("The download doesn't match its checksum."),
+            Refusal::NotAProgram => tr("The download isn't a Windows program."),
         }
     }
 }
@@ -306,7 +307,7 @@ pub fn looks_like_html(body: &[u8]) -> bool {
 /// What to say about a release list that couldn't be used.
 pub fn list_body_error(body: &[u8]) -> String {
     if looks_like_html(body) {
-        "The network answered with a web page instead of GitHub. If this Wi-Fi needs you to sign in, open a browser first.".into()
+        tr("The network answered with a web page instead of GitHub. If this Wi-Fi needs you to sign in, open a browser first.").into()
     } else {
         plan_error_text(&PlanError::BadList)
     }
@@ -345,15 +346,15 @@ pub fn https_host(url: &str) -> Option<&str> {
 /// carries on and tries again later.
 pub fn net_error_text(code: u32) -> String {
     let s = match code {
-        12007 => "Couldn't find GitHub. The computer may be offline.",
-        12002 => "GitHub didn't answer in time. The app will try again later.",
-        12029 => "Couldn't connect to GitHub. Check the internet connection.",
-        12030 | 12031 | 12152 => "The connection to GitHub was lost. The app will try again later.",
+        12007 => tr("Couldn't find GitHub. The computer may be offline."),
+        12002 => tr("GitHub didn't answer in time. The app will try again later."),
+        12029 => tr("Couldn't connect to GitHub. Check the internet connection."),
+        12030 | 12031 | 12152 => tr("The connection to GitHub was lost. The app will try again later."),
         12175 | 12045 | 12037 | 12038 | 12044 | 12057 | 12169 | 12179 => {
-            "A secure connection to GitHub couldn't be made. A network filter or proxy may be in the way."
+            tr("A secure connection to GitHub couldn't be made. A network filter or proxy may be in the way.")
         }
-        12166 | 12167 | 12178 | 12180 => "The proxy settings couldn't be used to reach GitHub.",
-        _ => "Couldn't reach GitHub. Check the internet connection.",
+        12166 | 12167 | 12178 | 12180 => tr("The proxy settings couldn't be used to reach GitHub."),
+        _ => tr("Couldn't reach GitHub. Check the internet connection."),
     };
     s.into()
 }
@@ -471,10 +472,10 @@ pub fn pid_after(args: &[String], flag: &str) -> Option<u32> {
 /// The words for an error, shown in Settings > Updates.
 pub fn plan_error_text(e: &PlanError) -> String {
     match e {
-        PlanError::BadList => "Couldn't read the list of releases.".into(),
-        PlanError::NoExe(t) => format!("Release {t} has no Windows app to download."),
-        PlanError::BadSize(t) => format!("Release {t} has a download of the wrong size."),
-        PlanError::NoChecksum(t) => format!("Release {t} has no checksum, so it isn't installed."),
+        PlanError::BadList => tr("Couldn't read the list of releases.").into(),
+        PlanError::NoExe(t) => trf("Release {0} has no Windows app to download.", &[t]),
+        PlanError::BadSize(t) => trf("Release {0} has a download of the wrong size.", &[t]),
+        PlanError::NoChecksum(t) => trf("Release {0} has no checksum, so it isn't installed.", &[t]),
     }
 }
 

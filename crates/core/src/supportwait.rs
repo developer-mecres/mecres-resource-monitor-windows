@@ -16,8 +16,9 @@ pub const RESEND_SECS: u64 = 20 * 3600;
 pub const KEEP_SECS: u64 = 30 * 24 * 3600;
 pub const FILE_MAX_BYTES: u64 = 64 * 1024;
 
-pub const SAVED: &str = "Saved. It will be sent by itself when you're online, and then appears in My tickets.";
-pub const HELD: &str = "Your support message couldn't be sent. Open Contact support: the text is still there.";
+/// Shown with `i18n::tr`.
+pub const SAVED: &str = crate::i18n::n_("Saved. It will be sent by itself when you're online, and then appears in My tickets.");
+pub const HELD: &str = crate::i18n::n_("Your support message couldn't be sent. Open Contact support: the text is still there.");
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Waiting {

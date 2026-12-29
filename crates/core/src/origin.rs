@@ -79,15 +79,16 @@ pub fn signer(c: &Cert) -> Signer {
 /// signature is still being checked. A signature names the publisher; the
 /// company in a file's own details is only a claim, so it is never enough.
 pub fn publisher_text(facts: Option<&Facts>) -> String {
-    let Some(f) = facts else { return "Checking...".into() };
+    use crate::i18n::{tr, trf};
+    let Some(f) = facts else { return tr("Checking...").into() };
     match &f.signer {
         Some(Signer::Windows) => "Microsoft Windows".into(),
         Some(Signer::Microsoft) => "Microsoft Corporation".into(),
         Some(Signer::Other(n)) if !n.trim().is_empty() => n.trim().into(),
-        Some(Signer::Hardware) if !f.company.trim().is_empty() => format!("{} (driver tested by Microsoft)", f.company.trim()),
-        Some(Signer::Unsigned) => "Unknown publisher (not signed)".into(),
-        Some(Signer::Unknown) | None => "Unknown publisher (couldn't be checked)".into(),
-        _ => "Unknown publisher".into(),
+        Some(Signer::Hardware) if !f.company.trim().is_empty() => trf("{0} (driver tested by Microsoft)", &[&f.company.trim()]),
+        Some(Signer::Unsigned) => tr("Unknown publisher (not signed)").into(),
+        Some(Signer::Unknown) | None => tr("Unknown publisher (couldn't be checked)").into(),
+        _ => tr("Unknown publisher").into(),
     }
 }
 

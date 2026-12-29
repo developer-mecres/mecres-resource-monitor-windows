@@ -9,6 +9,7 @@
 //! same files twice or download them.
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use crate::i18n::{tr, trf, trn};
 
 /// What one directory entry is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -175,46 +176,49 @@ pub fn sorted(t: &Totals) -> Vec<&Folder> {
 
 /// "5 minutes ago", "3 hours ago", "2 days ago".
 fn ago(secs: u64) -> String {
-    let (n, unit) = match secs {
-        s if s < 3600 => (s / 60, "minute"),
-        s if s < 86_400 => (s / 3600, "hour"),
-        s => (s / 86_400, "day"),
-    };
-    format!("{n} {unit}{} ago", if n == 1 { "" } else { "s" })
+    match secs {
+        s if s < 3600 => trn("{0} minute ago", "{0} minutes ago", s / 60),
+        s if s < 86_400 => trn("{0} hour ago", "{0} hours ago", s / 3600),
+        s => trn("{0} day ago", "{0} days ago", s / 86_400),
+    }
 }
 
 /// The line above the list: progress while counting, then what was missed.
 pub fn status(t: &Totals) -> String {
     if t.root_denied {
-        return "This folder can't be read without administrator rights.".to_string();
+        return tr("This folder can't be read without administrator rights.").to_string();
     }
     if t.root_failed {
-        return "This folder can't be read right now. If it's on a removable drive, check that the drive is plugged in.".to_string();
+        return tr("This folder can't be read right now. If it's on a removable drive, check that the drive is plugged in.").to_string();
     }
     let done = t.folders.iter().filter(|f| f.done).count();
     let missed = t.folders.iter().filter(|f| f.denied || f.unreadable > 0).count();
     let mut s = if t.finished {
         match t.folders.len() {
-            0 => "No folders here.".to_string(),
-            1 => "1 folder, largest first.".to_string(),
-            n => format!("{n} folders, largest first."),
+            0 => tr("No folders here.").to_string(),
+            n => trn("{0} folder, largest first.", "{0} folders, largest first.", n as u64),
         }
     } else {
-        format!("Counting... {done} of {} folders done.", t.folders.len())
+        trf("Counting... {0} of {1} folders done.", &[&done, &t.folders.len()])
+    };
+    // Each further sentence is whole on its own, after a space.
+    let mut add = |sentence: &str| {
+        s.push(' ');
+        s.push_str(sentence);
     };
     if let (true, Some(age)) = (t.finished, t.age_secs) {
-        s.push_str(&match (t.updating, age) {
-            (true, a) if a < 60 => " Updating...".to_string(),
-            (true, a) => format!(" Sizes from {}, updating...", ago(a)),
-            (false, a) if a < 60 => " Up to date.".to_string(),
-            (false, a) => format!(" Sizes from {}.", ago(a)),
+        add(&match (t.updating, age) {
+            (true, a) if a < 60 => tr("Updating...").to_string(),
+            (true, a) => trf("Sizes from {0}, updating...", &[&ago(a)]),
+            (false, a) if a < 60 => tr("Up to date.").to_string(),
+            (false, a) => trf("Sizes from {0}.", &[&ago(a)]),
         });
     }
     if missed > 0 {
-        s.push_str(&format!(" {missed} couldn't be fully read without administrator rights."));
+        add(&trn("{0} couldn't be fully read without administrator rights.", "{0} couldn't be fully read without administrator rights.", missed as u64));
     }
     if t.links_skipped > 0 {
-        s.push_str(" Links to other places aren't counted.");
+        add(tr("Links to other places aren't counted."));
     }
     s
 }

@@ -82,6 +82,22 @@ pub fn top_cpu(before: &[ProcSample], now: &[ProcSample], elapsed_secs: f64, cor
     v
 }
 
+/// The hover cards' headings. A card's text marks nothing, so a line is a
+/// heading when it is one of these, in the language in use.
+pub const HEADINGS: &[&str] = &[
+    crate::i18n::n_("Top CPU"),
+    crate::i18n::n_("Top memory"),
+    crate::i18n::n_("Top memory, apps"),
+    crate::i18n::n_("Top network"),
+    crate::i18n::n_("Top installed software"),
+    crate::i18n::n_("Top folders of yours"),
+];
+
+/// Whether a hover card's line is a heading.
+pub fn is_heading(line: &str) -> bool {
+    HEADINGS.iter().any(|h| crate::i18n::tr(h) == line)
+}
+
 /// The tooltip text: top 3 by CPU and top 5 by memory. `detail` gives the
 /// lines shown under a process (its publisher and path); each is marked with
 /// a leading tab.
@@ -91,10 +107,11 @@ pub fn tooltip(cpu: Option<&[Top]>, mem: &[Top], hidden: usize, detail: impl Fn(
             s.push_str(&format!("\t{line}\n"));
         }
     };
-    let mut s = String::from("Top CPU\n");
+    use crate::i18n::{tr, trn};
+    let mut s = format!("{}\n", tr("Top CPU"));
     match cpu {
-        None => s.push_str("  Measuring...\n"),
-        Some([]) => s.push_str("  Nothing busy\n"),
+        None => s.push_str(&format!("  {}\n", tr("Measuring..."))),
+        Some([]) => s.push_str(&format!("  {}\n", tr("Nothing busy"))),
         Some(list) => {
             for t in list {
                 s.push_str(&format!("  {}  {}\n", label(t), crate::format::percent(t.value)));
@@ -102,16 +119,21 @@ pub fn tooltip(cpu: Option<&[Top]>, mem: &[Top], hidden: usize, detail: impl Fn(
             }
         }
     }
-    s.push_str("\nTop memory\n");
+    s.push_str(&format!("\n{}\n", tr("Top memory")));
     if mem.is_empty() {
-        s.push_str("  Not available\n");
+        s.push_str(&format!("  {}\n", tr("Not available")));
     }
     for t in mem {
         s.push_str(&format!("  {}  {}\n", label(t), crate::format::bytes(t.value as u64)));
         under(&mut s, t.pid);
     }
     if hidden > 0 {
-        s.push_str(&format!("\n{hidden} system processes can't be read without admin rights."));
+        s.push('\n');
+        s.push_str(&trn(
+            "{0} system process can't be read without admin rights.",
+            "{0} system processes can't be read without admin rights.",
+            hidden as u64,
+        ));
     }
     s.trim_end().to_string()
 }

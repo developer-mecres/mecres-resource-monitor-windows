@@ -43,6 +43,38 @@ pub fn window(secs: u32) -> String {
     window_in(i18n::catalog(), secs)
 }
 
+/// Month abbreviations, for dates the app writes itself. Each has a
+/// context, so translators know "May" is the month.
+const MONTHS: [&str; 12] = [
+    i18n::n_("month\u{4}Jan"),
+    i18n::n_("month\u{4}Feb"),
+    i18n::n_("month\u{4}Mar"),
+    i18n::n_("month\u{4}Apr"),
+    i18n::n_("month\u{4}May"),
+    i18n::n_("month\u{4}Jun"),
+    i18n::n_("month\u{4}Jul"),
+    i18n::n_("month\u{4}Aug"),
+    i18n::n_("month\u{4}Sep"),
+    i18n::n_("month\u{4}Oct"),
+    i18n::n_("month\u{4}Nov"),
+    i18n::n_("month\u{4}Dec"),
+];
+
+/// "Dec" for 12; "" outside 1 to 12.
+pub fn month(m: usize) -> &'static str {
+    m.checked_sub(1).and_then(|i| MONTHS.get(i)).map_or("", |k| i18n::tr(k))
+}
+
+/// "29 Dec": the day as given (the caller pads it or not), then the month.
+pub fn day_month(day: &str, m: usize) -> String {
+    i18n::trf("date\u{4}{0} {1}", &[&day, &month(m)])
+}
+
+/// "29 Dec 2026".
+pub fn day_month_year(day: &str, m: usize, year: &str) -> String {
+    i18n::trf("date\u{4}{0} {1} {2}", &[&day, &month(m), &year])
+}
+
 /// The same texts, always in English, for the Activity log.
 pub mod en {
     use super::*;
