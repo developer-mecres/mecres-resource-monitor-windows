@@ -4,9 +4,11 @@ and Mac repos). Translations are gettext PO files, one per language, with
 English as the source; Weblate reads and writes them (see WEBLATE.md).
 
   python3 scripts/i18n.py extract        # code -> messages.pot; every <tag>.po brought in line with it
-  python3 scripts/i18n.py check          # every <tag>.po against messages.pot; exit 1 on any problem
+  python3 scripts/i18n.py check          # every <tag>.po against messages.pot; exit 1 on a broken entry
+  python3 scripts/i18n.py check --strict # the same, and untranslated strings count as problems too
   python3 scripts/i18n.py overflow       # short labels whose translation is much wider than the English
-  python3 scripts/i18n.py json OUTDIR    # each <tag>.po -> OUTDIR/<tag>.json (the Mac app's runtime format)
+  python3 scripts/i18n.py json OUTDIR    # each <tag>.po -> OUTDIR/<tag>.json (the Mac app's runtime format);
+                                         # MRM_I18N_REVIEWED_ONLY=1 leaves out fuzzy (unreviewed) ones
   python3 scripts/i18n.py import DIR     # DIR/<tag>.json (key -> translation) -> <tag>.po, marked fuzzy
   python3 scripts/i18n.py plural-table   # plural category of 0..200 per language, for the app tests
 
@@ -434,8 +436,9 @@ def placeholders(s):
     return sorted(set(int(x) for x in PH.findall(s.replace("{{", "").replace("}}", ""))))
 
 
-def check_entries(tag, pot, entries):
+def check_entries(tag, pot, entries, strict=True):
     problems = []
+    untranslated = 0
     cats = categories(tag)
     have = {entry_key(e): e for e in entries}
     pot_keys = set()
@@ -451,9 +454,14 @@ def check_entries(tag, pot, entries):
             if not isinstance(e["str"], list) or len(e["str"]) != len(cats):
                 problems.append(f"needs {len(cats)} plural forms ({' '.join(cats)}): {k!r}")
                 continue
+            if not any(f.strip() for f in e["str"]):
+                untranslated += 1
+                if strict:
+                    problems.append(f"untranslated: {k!r}")
+                continue
             for cat, form in zip(cats, e["str"]):
                 if not form.strip():
-                    problems.append(f"untranslated {cat} form: {k!r}")
+                    problems.append(f"untranslated {cat} form (the others are translated): {k!r}")
                     continue
                 got = placeholders(form)
                 extra = [x for x in got if x not in want]
@@ -461,8 +469,13 @@ def check_entries(tag, pot, entries):
                 if extra or lost:
                     problems.append(f"{cat} placeholders {got} != {want}: {k!r} -> {form!r}")
         else:
-            if not isinstance(e["str"], str) or not e["str"].strip():
-                problems.append(f"untranslated: {k!r}")
+            if not isinstance(e["str"], str):
+                problems.append(f"should be one text, not plural forms: {k!r}")
+                continue
+            if not e["str"].strip():
+                untranslated += 1
+                if strict:
+                    problems.append(f"untranslated: {k!r}")
                 continue
             if placeholders(e["str"]) != want:
                 problems.append(f"placeholders {placeholders(e['str'])} != {want}: {k!r} -> {e['str']!r}")
@@ -471,10 +484,10 @@ def check_entries(tag, pot, entries):
     for k in have:
         if k not in pot_keys:
             problems.append(f"extra string (not in messages.pot): {k!r}")
-    return problems
+    return problems, untranslated
 
 
-def check():
+def check(strict=False):
     d = i18n_dir()
     _, pot = read_po(os.path.join(d, "messages.pot"))
     code = set(scan())
@@ -483,6 +496,7 @@ def check():
         sys.exit(1)
     bad = 0
     fuzzy = 0
+    missing = 0
     for tag, *_ in languages()[1:]:
         p = os.path.join(d, f"{tag}.po")
         if not os.path.exists(p):
@@ -493,7 +507,10 @@ def check():
         if f"plural={PLURALS[rule_of(tag)][1]};" not in (header or ""):
             print(f"{tag}: Plural-Forms header differs from the apps' rule ({rule_of(tag)})")
             bad += 1
-        probs = check_entries(tag, pot, entries)
+        probs, untranslated = check_entries(tag, pot, entries, strict)
+        missing += untranslated
+        if untranslated and not strict:
+            print(f"{tag}: {untranslated} strings not translated yet (English is shown)")
         for x in probs[:20]:
             print(f"{tag}: {x}")
         if len(probs) > 20:
@@ -501,15 +518,17 @@ def check():
         bad += len(probs)
         fuzzy += sum(1 for e in entries if e["fuzzy"])
     print(f"{len(pot)} strings x {len(languages()) - 1} languages: {bad} problems; "
-          f"{fuzzy} translations not reviewed yet (fuzzy)")
+          f"{missing} not translated; {fuzzy} translations not reviewed yet (fuzzy)")
     sys.exit(1 if bad else 0)
 
 
-def catalog(tag):
+def catalog(tag, reviewed_only=False):
     """The app's runtime map for one language: key -> text, or {category: text}."""
     cats = categories(tag)
     out = {}
     for e in read_po(os.path.join(i18n_dir(), f"{tag}.po"))[1]:
+        if reviewed_only and e["fuzzy"]:
+            continue
         k = entry_key(e)
         if e["plural"] is not None:
             if isinstance(e["str"], list) and len(e["str"]) == len(cats) and all(s.strip() for s in e["str"]):
@@ -520,12 +539,17 @@ def catalog(tag):
 
 
 def to_json(outdir):
+    """Also writes OUTDIR/_source.json, {key: {"plural": bool}}, for the Mac tests."""
     os.makedirs(outdir, exist_ok=True)
+    _, pot = read_po(os.path.join(i18n_dir(), "messages.pot"))
+    with open(os.path.join(outdir, "_source.json"), "w", encoding="utf-8") as fh:
+        json.dump({entry_key(e): {"plural": e["plural"] is not None} for e in pot}, fh, ensure_ascii=False, sort_keys=True)
     n = 0
     for tag, *_ in languages()[1:]:
         if os.path.exists(os.path.join(i18n_dir(), f"{tag}.po")):
             with open(os.path.join(outdir, f"{tag}.json"), "w", encoding="utf-8") as fh:
-                json.dump(catalog(tag), fh, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+                json.dump(catalog(tag, os.environ.get("MRM_I18N_REVIEWED_ONLY") == "1"), fh,
+                          ensure_ascii=False, separators=(",", ":"), sort_keys=True)
             n += 1
     print(f"{n} languages -> {outdir}")
 
@@ -594,7 +618,7 @@ if __name__ == "__main__":
     if cmd == "extract":
         extract()
     elif cmd == "check":
-        check()
+        check(strict="--strict" in sys.argv[2:])
     elif cmd == "overflow":
         overflow()
     elif cmd == "json" and len(sys.argv) == 3:

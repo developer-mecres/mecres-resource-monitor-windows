@@ -1,962 +1,122 @@
 [
-[
-"en",
-"English",
-"English",
-false,
-"one1",
-"."
-],
-[
-"es",
-"Spanish (Spain)",
-"Español (España)",
-false,
-"one1",
-","
-],
-[
-"es-419",
-"Spanish (Latin America)",
-"Español (Latinoamérica)",
-false,
-"one1",
-"."
-],
-[
-"pt-BR",
-"Portuguese (Brazil)",
-"Português (Brasil)",
-false,
-"one01",
-","
-],
-[
-"pt-PT",
-"Portuguese (Portugal)",
-"Português (Portugal)",
-false,
-"one1",
-","
-],
-[
-"fr",
-"French (France)",
-"Français (France)",
-false,
-"one01",
-","
-],
-[
-"fr-CA",
-"French (Canada)",
-"Français (Canada)",
-false,
-"one01",
-","
-],
-[
-"en-GB",
-"English (UK)",
-"English (UK)",
-false,
-"one1",
-"."
-],
-[
-"de",
-"German",
-"Deutsch",
-false,
-"one1",
-","
-],
-[
-"it",
-"Italian",
-"Italiano",
-false,
-"one1",
-","
-],
-[
-"nl",
-"Dutch",
-"Nederlands",
-false,
-"one1",
-","
-],
-[
-"pl",
-"Polish",
-"Polski",
-false,
-"pl",
-","
-],
-[
-"uk",
-"Ukrainian",
-"Українська",
-false,
-"ru",
-","
-],
-[
-"ru",
-"Russian",
-"Русский",
-false,
-"ru",
-","
-],
-[
-"be",
-"Belarusian",
-"Беларуская",
-false,
-"ru",
-","
-],
-[
-"ro",
-"Romanian",
-"Română",
-false,
-"ro",
-","
-],
-[
-"el",
-"Greek",
-"Ελληνικά",
-false,
-"one1",
-","
-],
-[
-"cs",
-"Czech",
-"Čeština",
-false,
-"cs",
-","
-],
-[
-"sk",
-"Slovak",
-"Slovenčina",
-false,
-"cs",
-","
-],
-[
-"hu",
-"Hungarian",
-"Magyar",
-false,
-"one1",
-","
-],
-[
-"sv",
-"Swedish",
-"Svenska",
-false,
-"one1",
-","
-],
-[
-"da",
-"Danish",
-"Dansk",
-false,
-"one1",
-","
-],
-[
-"nb",
-"Norwegian (Bokmål)",
-"Norsk bokmål",
-false,
-"one1",
-","
-],
-[
-"fi",
-"Finnish",
-"Suomi",
-false,
-"one1",
-","
-],
-[
-"is",
-"Icelandic",
-"Íslenska",
-false,
-"mk",
-","
-],
-[
-"et",
-"Estonian",
-"Eesti",
-false,
-"one1",
-","
-],
-[
-"lv",
-"Latvian",
-"Latviešu",
-false,
-"lv",
-","
-],
-[
-"lt",
-"Lithuanian",
-"Lietuvių",
-false,
-"lt",
-","
-],
-[
-"sl",
-"Slovenian",
-"Slovenščina",
-false,
-"sl",
-","
-],
-[
-"hr",
-"Croatian",
-"Hrvatski",
-false,
-"bcs",
-","
-],
-[
-"bs",
-"Bosnian",
-"Bosanski",
-false,
-"bcs",
-","
-],
-[
-"sr-Latn",
-"Serbian (Latin)",
-"Srpski (latinica)",
-false,
-"bcs",
-","
-],
-[
-"sr-Cyrl",
-"Serbian (Cyrillic)",
-"Српски (ћирилица)",
-false,
-"bcs",
-","
-],
-[
-"mk",
-"Macedonian",
-"Македонски",
-false,
-"mk",
-","
-],
-[
-"bg",
-"Bulgarian",
-"Български",
-false,
-"one1",
-","
-],
-[
-"sq",
-"Albanian",
-"Shqip",
-false,
-"one1",
-","
-],
-[
-"ca",
-"Catalan",
-"Català",
-false,
-"one1",
-","
-],
-[
-"eu",
-"Basque",
-"Euskara",
-false,
-"one1",
-","
-],
-[
-"gl",
-"Galician",
-"Galego",
-false,
-"one1",
-","
-],
-[
-"ga",
-"Irish",
-"Gaeilge",
-false,
-"ga",
-"."
-],
-[
-"cy",
-"Welsh",
-"Cymraeg",
-false,
-"cy",
-"."
-],
-[
-"gd",
-"Scottish Gaelic",
-"Gàidhlig",
-false,
-"gd",
-"."
-],
-[
-"br",
-"Breton",
-"Brezhoneg",
-false,
-"br",
-","
-],
-[
-"mt",
-"Maltese",
-"Malti",
-false,
-"mt",
-"."
-],
-[
-"lb",
-"Luxembourgish",
-"Lëtzebuergesch",
-false,
-"one1",
-","
-],
-[
-"fy",
-"Western Frisian",
-"Frysk",
-false,
-"one1",
-","
-],
-[
-"tr",
-"Turkish",
-"Türkçe",
-false,
-"one1",
-","
-],
-[
-"az",
-"Azerbaijani",
-"Azərbaycan dili",
-false,
-"one1",
-","
-],
-[
-"kk",
-"Kazakh",
-"Қазақ тілі",
-false,
-"one1",
-","
-],
-[
-"uz",
-"Uzbek",
-"Oʻzbekcha",
-false,
-"one1",
-","
-],
-[
-"ky",
-"Kyrgyz",
-"Кыргызча",
-false,
-"one1",
-","
-],
-[
-"tk",
-"Turkmen",
-"Türkmençe",
-false,
-"one1",
-","
-],
-[
-"tg",
-"Tajik",
-"Тоҷикӣ",
-false,
-"one1",
-","
-],
-[
-"tt",
-"Tatar",
-"Татарча",
-false,
-"other",
-","
-],
-[
-"mn",
-"Mongolian",
-"Монгол",
-false,
-"one1",
-"."
-],
-[
-"hy",
-"Armenian",
-"Հայերեն",
-false,
-"one01",
-","
-],
-[
-"ka",
-"Georgian",
-"ქართული",
-false,
-"one1",
-","
-],
-[
-"ar",
-"Arabic",
-"العربية",
-true,
-"ar",
-"."
-],
-[
-"he",
-"Hebrew",
-"עברית",
-true,
-"he",
-"."
-],
-[
-"fa",
-"Persian",
-"فارسی",
-true,
-"one01",
-"."
-],
-[
-"ur",
-"Urdu",
-"اردو",
-true,
-"one1",
-"."
-],
-[
-"ps",
-"Pashto",
-"پښتو",
-true,
-"one1",
-"."
-],
-[
-"sd",
-"Sindhi",
-"سنڌي",
-true,
-"one1",
-"."
-],
-[
-"ckb",
-"Central Kurdish",
-"کوردیی ناوەندی",
-true,
-"one1",
-"."
-],
-[
-"ug",
-"Uyghur",
-"ئۇيغۇرچە",
-true,
-"one1",
-"."
-],
-[
-"kmr",
-"Kurdish (Kurmanji)",
-"Kurdî (Kurmancî)",
-false,
-"one1",
-","
-],
-[
-"hi",
-"Hindi",
-"हिन्दी",
-false,
-"one01",
-"."
-],
-[
-"bn",
-"Bengali",
-"বাংলা",
-false,
-"one01",
-"."
-],
-[
-"pa",
-"Punjabi (Gurmukhi)",
-"ਪੰਜਾਬੀ",
-false,
-"one01",
-"."
-],
-[
-"mr",
-"Marathi",
-"मराठी",
-false,
-"one1",
-"."
-],
-[
-"gu",
-"Gujarati",
-"ગુજરાતી",
-false,
-"one01",
-"."
-],
-[
-"ta",
-"Tamil",
-"தமிழ்",
-false,
-"one1",
-"."
-],
-[
-"te",
-"Telugu",
-"తెలుగు",
-false,
-"one1",
-"."
-],
-[
-"kn",
-"Kannada",
-"ಕನ್ನಡ",
-false,
-"one01",
-"."
-],
-[
-"ml",
-"Malayalam",
-"മലയാളം",
-false,
-"one1",
-"."
-],
-[
-"or",
-"Odia",
-"ଓଡ଼ିଆ",
-false,
-"one1",
-"."
-],
-[
-"as",
-"Assamese",
-"অসমীয়া",
-false,
-"one01",
-"."
-],
-[
-"ne",
-"Nepali",
-"नेपाली",
-false,
-"one1",
-"."
-],
-[
-"si",
-"Sinhala",
-"සිංහල",
-false,
-"one01",
-"."
-],
-[
-"kok",
-"Konkani",
-"कोंकणी",
-false,
-"one1",
-"."
-],
-[
-"mai",
-"Maithili",
-"मैथिली",
-false,
-"one1",
-"."
-],
-[
-"id",
-"Indonesian",
-"Bahasa Indonesia",
-false,
-"other",
-","
-],
-[
-"ms",
-"Malay",
-"Bahasa Melayu",
-false,
-"other",
-"."
-],
-[
-"jv",
-"Javanese",
-"Basa Jawa",
-false,
-"other",
-"."
-],
-[
-"su",
-"Sundanese",
-"Basa Sunda",
-false,
-"other",
-"."
-],
-[
-"vi",
-"Vietnamese",
-"Tiếng Việt",
-false,
-"other",
-","
-],
-[
-"th",
-"Thai",
-"ไทย",
-false,
-"other",
-"."
-],
-[
-"lo",
-"Lao",
-"ລາວ",
-false,
-"other",
-","
-],
-[
-"km",
-"Khmer",
-"ខ្មែរ",
-false,
-"other",
-","
-],
-[
-"my",
-"Burmese",
-"မြန်မာ",
-false,
-"other",
-"."
-],
-[
-"fil",
-"Filipino",
-"Filipino",
-false,
-"fil",
-"."
-],
-[
-"ceb",
-"Cebuano",
-"Cebuano",
-false,
-"fil",
-"."
-],
-[
-"ja",
-"Japanese",
-"日本語",
-false,
-"other",
-"."
-],
-[
-"ko",
-"Korean",
-"한국어",
-false,
-"other",
-"."
-],
-[
-"zh-Hans",
-"Chinese (Simplified)",
-"简体中文",
-false,
-"other",
-"."
-],
-[
-"zh-Hant",
-"Chinese (Traditional)",
-"繁體中文",
-false,
-"other",
-"."
-],
-[
-"mi",
-"Māori",
-"Te Reo Māori",
-false,
-"one1",
-"."
-],
-[
-"sw",
-"Swahili",
-"Kiswahili",
-false,
-"one1",
-"."
-],
-[
-"am",
-"Amharic",
-"አማርኛ",
-false,
-"one01",
-"."
-],
-[
-"ti",
-"Tigrinya",
-"ትግርኛ",
-false,
-"one01",
-"."
-],
-[
-"om",
-"Oromo",
-"Afaan Oromoo",
-false,
-"one1",
-"."
-],
-[
-"so",
-"Somali",
-"Soomaali",
-false,
-"one1",
-"."
-],
-[
-"ha",
-"Hausa",
-"Hausa",
-false,
-"one1",
-"."
-],
-[
-"yo",
-"Yoruba",
-"Yorùbá",
-false,
-"other",
-"."
-],
-[
-"ig",
-"Igbo",
-"Igbo",
-false,
-"other",
-"."
-],
-[
-"zu",
-"Zulu",
-"isiZulu",
-false,
-"one01",
-"."
-],
-[
-"xh",
-"Xhosa",
-"isiXhosa",
-false,
-"one1",
-"."
-],
-[
-"af",
-"Afrikaans",
-"Afrikaans",
-false,
-"one1",
-","
-],
-[
-"st",
-"Southern Sotho",
-"Sesotho",
-false,
-"one1",
-","
-],
-[
-"tn",
-"Setswana",
-"Setswana",
-false,
-"one1",
-"."
-],
-[
-"nso",
-"Northern Sotho",
-"Sesotho sa Leboa",
-false,
-"one01",
-","
-],
-[
-"rw",
-"Kinyarwanda",
-"Ikinyarwanda",
-false,
-"one1",
-","
-],
-[
-"sn",
-"Shona",
-"chiShona",
-false,
-"one1",
-"."
-],
-[
-"ny",
-"Chichewa",
-"Chichewa",
-false,
-"one1",
-"."
-],
-[
-"mg",
-"Malagasy",
-"Malagasy",
-false,
-"one01",
-","
-],
-[
-"ln",
-"Lingala",
-"Lingála",
-false,
-"one01",
-","
-],
-[
-"wo",
-"Wolof",
-"Wolof",
-false,
-"other",
-","
-],
-[
-"qu",
-"Quechua",
-"Runasimi",
-false,
-"one1",
-"."
-],
-[
-"gn",
-"Guarani",
-"Avañe'ẽ",
-false,
-"one1",
-","
-],
-[
-"ht",
-"Haitian Creole",
-"Kreyòl ayisyen",
-false,
-"one1",
-"."
-]
+ ["en", "English", "English", false, "one1", "."],
+ ["es", "Spanish (Spain)", "Español (España)", false, "one1", ","],
+ ["es-419", "Spanish (Latin America)", "Español (Latinoamérica)", false, "one1", "."],
+ ["pt-BR", "Portuguese (Brazil)", "Português (Brasil)", false, "one01", ","],
+ ["pt-PT", "Portuguese (Portugal)", "Português (Portugal)", false, "one1", ","],
+ ["fr", "French (France)", "Français (France)", false, "one01", ","],
+ ["fr-CA", "French (Canada)", "Français (Canada)", false, "one01", ","],
+ ["en-GB", "English (UK)", "English (UK)", false, "one1", "."],
+ ["de", "German", "Deutsch", false, "one1", ","],
+ ["it", "Italian", "Italiano", false, "one1", ","],
+ ["nl", "Dutch", "Nederlands", false, "one1", ","],
+ ["pl", "Polish", "Polski", false, "pl", ","],
+ ["uk", "Ukrainian", "Українська", false, "ru", ","],
+ ["ru", "Russian", "Русский", false, "ru", ","],
+ ["be", "Belarusian", "Беларуская", false, "ru", ","],
+ ["ro", "Romanian", "Română", false, "ro", ","],
+ ["el", "Greek", "Ελληνικά", false, "one1", ","],
+ ["cs", "Czech", "Čeština", false, "cs", ","],
+ ["sk", "Slovak", "Slovenčina", false, "cs", ","],
+ ["hu", "Hungarian", "Magyar", false, "one1", ","],
+ ["sv", "Swedish", "Svenska", false, "one1", ","],
+ ["da", "Danish", "Dansk", false, "one1", ","],
+ ["nb", "Norwegian (Bokmål)", "Norsk bokmål", false, "one1", ","],
+ ["fi", "Finnish", "Suomi", false, "one1", ","],
+ ["is", "Icelandic", "Íslenska", false, "mk", ","],
+ ["et", "Estonian", "Eesti", false, "one1", ","],
+ ["lv", "Latvian", "Latviešu", false, "lv", ","],
+ ["lt", "Lithuanian", "Lietuvių", false, "lt", ","],
+ ["sl", "Slovenian", "Slovenščina", false, "sl", ","],
+ ["hr", "Croatian", "Hrvatski", false, "bcs", ","],
+ ["bs", "Bosnian", "Bosanski", false, "bcs", ","],
+ ["sr-Latn", "Serbian (Latin)", "Srpski (latinica)", false, "bcs", ","],
+ ["sr-Cyrl", "Serbian (Cyrillic)", "Српски (ћирилица)", false, "bcs", ","],
+ ["mk", "Macedonian", "Македонски", false, "mk", ","],
+ ["bg", "Bulgarian", "Български", false, "one1", ","],
+ ["sq", "Albanian", "Shqip", false, "one1", ","],
+ ["ca", "Catalan", "Català", false, "one1", ","],
+ ["eu", "Basque", "Euskara", false, "one1", ","],
+ ["gl", "Galician", "Galego", false, "one1", ","],
+ ["ga", "Irish", "Gaeilge", false, "ga", "."],
+ ["cy", "Welsh", "Cymraeg", false, "cy", "."],
+ ["gd", "Scottish Gaelic", "Gàidhlig", false, "gd", "."],
+ ["br", "Breton", "Brezhoneg", false, "br", ","],
+ ["mt", "Maltese", "Malti", false, "mt", "."],
+ ["lb", "Luxembourgish", "Lëtzebuergesch", false, "one1", ","],
+ ["fy", "Western Frisian", "Frysk", false, "one1", ","],
+ ["tr", "Turkish", "Türkçe", false, "one1", ","],
+ ["az", "Azerbaijani", "Azərbaycan dili", false, "one1", ","],
+ ["kk", "Kazakh", "Қазақ тілі", false, "one1", ","],
+ ["uz", "Uzbek", "Oʻzbekcha", false, "one1", ","],
+ ["ky", "Kyrgyz", "Кыргызча", false, "one1", ","],
+ ["tk", "Turkmen", "Türkmençe", false, "one1", ","],
+ ["tg", "Tajik", "Тоҷикӣ", false, "one1", ","],
+ ["tt", "Tatar", "Татарча", false, "other", ","],
+ ["mn", "Mongolian", "Монгол", false, "one1", "."],
+ ["hy", "Armenian", "Հայերեն", false, "one01", ","],
+ ["ka", "Georgian", "ქართული", false, "one1", ","],
+ ["ar", "Arabic", "العربية", true, "ar", "."],
+ ["he", "Hebrew", "עברית", true, "he", "."],
+ ["fa", "Persian", "فارسی", true, "one01", "."],
+ ["ur", "Urdu", "اردو", true, "one1", "."],
+ ["ps", "Pashto", "پښتو", true, "one1", "."],
+ ["sd", "Sindhi", "سنڌي", true, "one1", "."],
+ ["ckb", "Central Kurdish", "کوردیی ناوەندی", true, "one1", "."],
+ ["ug", "Uyghur", "ئۇيغۇرچە", true, "one1", "."],
+ ["kmr", "Kurdish (Kurmanji)", "Kurdî (Kurmancî)", false, "one1", ","],
+ ["hi", "Hindi", "हिन्दी", false, "one01", "."],
+ ["bn", "Bengali", "বাংলা", false, "one01", "."],
+ ["pa", "Punjabi (Gurmukhi)", "ਪੰਜਾਬੀ", false, "one01", "."],
+ ["mr", "Marathi", "मराठी", false, "one1", "."],
+ ["gu", "Gujarati", "ગુજરાતી", false, "one01", "."],
+ ["ta", "Tamil", "தமிழ்", false, "one1", "."],
+ ["te", "Telugu", "తెలుగు", false, "one1", "."],
+ ["kn", "Kannada", "ಕನ್ನಡ", false, "one01", "."],
+ ["ml", "Malayalam", "മലയാളം", false, "one1", "."],
+ ["or", "Odia", "ଓଡ଼ିଆ", false, "one1", "."],
+ ["as", "Assamese", "অসমীয়া", false, "one01", "."],
+ ["ne", "Nepali", "नेपाली", false, "one1", "."],
+ ["si", "Sinhala", "සිංහල", false, "one01", "."],
+ ["kok", "Konkani", "कोंकणी", false, "one1", "."],
+ ["mai", "Maithili", "मैथिली", false, "one1", "."],
+ ["id", "Indonesian", "Bahasa Indonesia", false, "other", ","],
+ ["ms", "Malay", "Bahasa Melayu", false, "other", "."],
+ ["jv", "Javanese", "Basa Jawa", false, "other", "."],
+ ["su", "Sundanese", "Basa Sunda", false, "other", "."],
+ ["vi", "Vietnamese", "Tiếng Việt", false, "other", ","],
+ ["th", "Thai", "ไทย", false, "other", "."],
+ ["lo", "Lao", "ລາວ", false, "other", ","],
+ ["km", "Khmer", "ខ្មែរ", false, "other", ","],
+ ["my", "Burmese", "မြန်မာ", false, "other", "."],
+ ["fil", "Filipino", "Filipino", false, "fil", "."],
+ ["ceb", "Cebuano", "Cebuano", false, "fil", "."],
+ ["ja", "Japanese", "日本語", false, "other", "."],
+ ["ko", "Korean", "한국어", false, "other", "."],
+ ["zh-Hans", "Chinese (Simplified)", "简体中文", false, "other", "."],
+ ["zh-Hant", "Chinese (Traditional)", "繁體中文", false, "other", "."],
+ ["mi", "Māori", "Te Reo Māori", false, "one1", "."],
+ ["sw", "Swahili", "Kiswahili", false, "one1", "."],
+ ["am", "Amharic", "አማርኛ", false, "one01", "."],
+ ["ti", "Tigrinya", "ትግርኛ", false, "one01", "."],
+ ["om", "Oromo", "Afaan Oromoo", false, "one1", "."],
+ ["so", "Somali", "Soomaali", false, "one1", "."],
+ ["ha", "Hausa", "Hausa", false, "one1", "."],
+ ["yo", "Yoruba", "Yorùbá", false, "other", "."],
+ ["ig", "Igbo", "Igbo", false, "other", "."],
+ ["zu", "Zulu", "isiZulu", false, "one01", "."],
+ ["xh", "Xhosa", "isiXhosa", false, "one1", "."],
+ ["af", "Afrikaans", "Afrikaans", false, "one1", ","],
+ ["st", "Southern Sotho", "Sesotho", false, "one1", ","],
+ ["tn", "Setswana", "Setswana", false, "one1", "."],
+ ["nso", "Northern Sotho", "Sesotho sa Leboa", false, "one01", ","],
+ ["rw", "Kinyarwanda", "Ikinyarwanda", false, "one1", ","],
+ ["sn", "Shona", "chiShona", false, "one1", "."],
+ ["ny", "Chichewa", "Chichewa", false, "one1", "."],
+ ["mg", "Malagasy", "Malagasy", false, "one01", ","],
+ ["ln", "Lingala", "Lingála", false, "one01", ","],
+ ["wo", "Wolof", "Wolof", false, "other", ","],
+ ["qu", "Quechua", "Runasimi", false, "one1", "."],
+ ["gn", "Guarani", "Avañe'ẽ", false, "one1", ","],
+ ["ht", "Haitian Creole", "Kreyòl ayisyen", false, "one1", "."]
 ]
