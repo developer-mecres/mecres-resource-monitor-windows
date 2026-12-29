@@ -657,4 +657,158 @@ mod pictures {
             ui.destroy_fonts();
         }
     }
+
+    /// The pictures on the product page, drawn by the app itself from made-up
+    /// numbers, so no one's programs or folders are in them. The apps'
+    /// names are invented (searched for, 29 Dec 2026: no such apps), so no
+    /// real company's app is shown as the cause of anything:
+    /// `cargo test -p mecres-resource-monitor site_pictures -- --ignored`
+    fn invented_hour(now: u64) -> History {
+        let mut h = History::new();
+        let app = |pid: u32, name: &str, mem: f64| Reading { pid, start: 1, name: name.into(), mem: (mem * GB as f64) as u64, ..Default::default() };
+        let mut p = vec![app(1, "Clipzorra.exe", 2.2), app(2, "Webbolino.exe", 4.0), app(3, "Fotumbrix.exe", 1.4)];
+        let mut free = 127.6;
+        for m in 0..=60u64 {
+            let (who, wrote) = match m {
+                9..=13 => (0, 2.06),
+                26..=31 => (1, 0.45),
+                44..=47 => (2, 0.65),
+                _ => (0, 0.0),
+            };
+            p[who].written += (wrote * GB as f64) as u64;
+            free -= wrote;
+            h.cpu(20.0);
+            let d = [DriveNow { id: "C:".into(), free: (free * GB as f64) as u64, page_file: 8 * GB }];
+            h.record(now - 3600 + m * 60, 18 * GB, 8, &d, &p);
+        }
+        h
+    }
+
+    #[test]
+    #[ignore]
+    fn site_pictures() {
+        use mainwin::{Point, View};
+        use monitor_core::folders::{Folder, Totals};
+        use monitor_core::settings::{Metric as Shown_, Settings};
+        use monitor_core::tasks::{Group, Member};
+        use monitor_core::{Snapshot, Volume};
+        let dir = std::path::PathBuf::from(std::env::var("MRM_SHOT_DIR").expect("MRM_SHOT_DIR"));
+        let now = super::super::util::now_secs();
+        let gb = |x: f64| (x * GB as f64) as u64;
+        let volumes = vec![
+            Volume { id: "C:".into(), label: "OS (C:)".into(), free: gb(112.0), total: gb(476.0) },
+            Volume { id: "D:".into(), label: "Photos (D:)".into(), free: gb(655.0), total: gb(931.0) },
+        ];
+        let snap = Snapshot {
+            at: now, cpu_percent: 23.0, mem_used: gb(18.4), mem_total: gb(31.5), net_down_bps: 5.4e6, net_up_bps: 0.6e6,
+            net_connected: true, volumes: volumes.clone(), ..Default::default()
+        };
+        let wave = |i: usize, a: f64, b: f64| a + b * ((i as f64 / 5.0).sin() + (i as f64 / 2.3).sin() * 0.5);
+        let hist = (0..60)
+            .map(|i| Point {
+                cpu: if (24..30).contains(&i) { 64.0 } else { wave(i, 20.0, 7.0) },
+                mem: 46.0 + i as f64 * 0.21,
+                down: if (12..22).contains(&i) { 9.0e6 } else { wave(i, 2.4e6, 1.2e6) },
+                ..Default::default()
+            })
+            .collect();
+        let alert = "OS (C:) grew by 10.3 GB in 5 minutes";
+        let mut view = View {
+            snap: Some(snap.clone()), hist, refresh_secs: 2, mem_limit: 80, cpu_limit: 90, disk_limit: 90, mem_on: true, cpu_on: true,
+            disk_on: true, spike_text: "1 GB in 30 seconds.".into(), recent: vec![(alert.into(), now - 47 * 60)], ..Default::default()
+        };
+        let folder = |name: &str, size: f64, files: u64| Folder { name: name.into(), bytes: gb(size), files, done: true, ..Default::default() };
+        let folders = Totals {
+            path: "C:\\Users\\Sam\\AppData\\Local".into(),
+            folders: vec![
+                folder("Clipzorra", 61.4, 214), folder("Webbolino", 14.2, 48_120), folder("Packages", 11.7, 39_402), folder("Temp", 9.3, 12_871),
+                folder("Programs", 6.1, 21_540), folder("Fotumbrix", 5.2, 18_233), folder("Tunevarro", 1.9, 3_310), folder("Chattumbo", 1.1, 942),
+            ],
+            loose_bytes: 3 << 20, loose_files: 6, finished: true, ..Default::default()
+        };
+        let e = Entry {
+            id: 3, kind: AlertKind::StorageSpike, at: now - 47 * 60, title: alert.into(), drive: Some("C:".into()),
+            details: [("Folder", "C:\\Users\\Sam\\AppData\\Local\\Clipzorra\\Exports"), ("Written by", "Clipzorra.exe"), ("Drive", "OS (C:), 117.3 GB free")]
+                .iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+        };
+        // Each app: its processes' memory, in GB. Windows' own go in one row.
+        let group = |key: &str, label: &str, exe: &str, first: u32, sizes: &[f64]| Group {
+            key: key.into(), label: label.into(), os: key == "os", start: None, mem: gb(sizes.iter().sum()),
+            members: sizes.iter().enumerate()
+                .map(|(i, m)| Member { pid: first + i as u32 * 164, name: exe.into(), created: None, mem: Some(gb(*m)), user: None, runs: None, joined: false })
+                .collect(),
+        };
+        let groups = [
+            group("web", "Webbolino", "Webbolino.exe", 9120, &[1.6, 1.1, 0.8, 0.5, 0.3]),
+            group("os", monitor_core::tasks::OS_LABEL, "svchost.exe", 1200, &[0.026; 146]),
+            group("clip", "Clipzorra", "Clipzorra.exe", 15_408, &[2.4, 0.5, 0.2]),
+            group("foto", "Fotumbrix", "Fotumbrix.exe", 18_236, &[1.5, 0.3]),
+            group("chat", "Chattumbo", "Chattumbo.exe", 12_044, &[0.6, 0.3, 0.1, 0.1]),
+            group("tune", "Tunevarro", "Tunevarro.exe", 20_716, &[0.4, 0.2]),
+            group("rm", "Mecres Resource Monitor", "Mecres.Resource.Monitor.exe", 7_332, &[0.012]),
+        ];
+        let open = std::collections::HashSet::from(["web".to_string()]);
+        let count: usize = groups.iter().map(|g| g.members.len()).sum();
+        view.proc_note = format!("{count} processes");
+        // SAFETY: windows and drawing surfaces of this test, on this thread.
+        unsafe {
+            current_controls(&dir);
+            let inst = GetModuleHandleW(std::ptr::null()) as _;
+            mainwin::register_class(inst);
+            let mut ui = mainwin::create(inst, "", "").unwrap();
+            let cfg = Settings::default();
+            ui.sync(&cfg, 1, &volumes);
+            mainwin::set_view(view);
+            let real = windows_sys::Win32::UI::HiDpi::GetDpiForWindow(ui.hwnd) as i32;
+            // Wide enough for the Store's pictures too (1366 x 768 or more).
+            let (ww, wh) = (1400 * real / 96, 830 * real / 96);
+            SetWindowPos(ui.hwnd, std::ptr::null_mut(), -4000, 50, ww, wh, SWP_NOZORDER | SWP_NOACTIVATE);
+            ShowWindow(ui.hwnd, SW_SHOWNOACTIVATE);
+            for (name, page) in [("overview", mainwin::P_OVERVIEW), ("activity", mainwin::P_ACTIVITY), ("memory", mainwin::P_MEMORY), ("disks", mainwin::P_DISKS)] {
+                ui.set_page(page);
+                if page == mainwin::P_ACTIVITY {
+                    ui.set_tab(Metric::Disk);
+                    ui.sync_tab();
+                    ui.fill(&[&e], Some(0));
+                    ui.show_details(Some(&e), false, Some(&activity::suggestion(&e, false, "")));
+                    let mut c = chart(&invented_hour(now), &mut Colors::default(), Metric::Disk, Range::ALL[0], "C:", now);
+                    c.as_mut().unwrap().mark(&[&e]);
+                    show(Shown { chart: c, mem_total: gb(31.5), cpu_limit: Some(90), picked: Some(e.id), no_list: false });
+                }
+                if page == mainwin::P_MEMORY {
+                    ui.fill_memory(&groups, &open, false);
+                }
+                if page == mainwin::P_DISKS {
+                    ui.select_drive(0);
+                    ui.show_folders(Some(&folders), "");
+                }
+                ui.layout();
+                ui.invalidate();
+                for _ in 0..3 {
+                    let mut m: MSG = std::mem::zeroed();
+                    while PeekMessageW(&mut m, std::ptr::null_mut(), 0, 0, PM_REMOVE) != 0 {
+                        DispatchMessageW(&m);
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(150));
+                }
+                save(&dir.join(format!("site-{name}.bmp")), ww, wh, |dc| {
+                    assert_ne!(PrintWindow(ui.hwnd, dc, 2), 0);
+                });
+            }
+            DestroyWindow(ui.hwnd);
+            ui.destroy_fonts();
+            let mut lines = Vec::new();
+            for m in [Shown_::Cpu, Shown_::Ram, Shown_::Net, Shown_::Disk] {
+                if !lines.is_empty() {
+                    lines.push(super::super::panel::Line::pair(super::super::panel::Kind::Separator, "", "", 0));
+                }
+                super::super::readout::metric_lines(m, &snap, &cfg, false, false, &mut lines);
+            }
+            lines.push(super::super::panel::Line::pair(super::super::panel::Kind::Separator, "", "", 0));
+            lines.push(super::super::panel::Line::brand());
+            let (wd, d) = (220 * 2, 192);
+            let ht = super::super::panel::content_height(&lines, d);
+            save(&dir.join("site-widget.bmp"), wd, ht, |dc| super::super::panel::picture(dc, &lines, wd, ht, d));
+        }
+    }
 }

@@ -57,3 +57,10 @@ into a folder. It doesn't touch your data or a running copy:
 ```powershell
 $env:MRM_SHOT_DIR = "$env:TEMP\mrm-shots"; mkdir -Force $env:MRM_SHOT_DIR; cargo test -p mecres-resource-monitor activity_pictures -- --ignored
 ```
+
+The pictures on the product page come from `site_pictures` in the same place (Overview, Activity, Memory, Disks and the widget,
+with made-up numbers and invented app names):
+
+```powershell
+$env:MRM_SHOT_DIR = "$env:TEMP\mrm-shots"; mkdir -Force $env:MRM_SHOT_DIR; cargo test -p mecres-resource-monitor site_pictures -- --ignored
+```

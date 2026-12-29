@@ -595,6 +595,15 @@ unsafe fn paint_taskbar(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
     DeleteObject(f);
 }
 
+/// The widget as a picture, for the product page (see `site_pictures`).
+#[cfg(test)]
+pub(super) unsafe fn picture(dc: HDC, lines: &[Line], wd: i32, ht: i32, d: i32) {
+    let bg = CreateSolidBrush(BG);
+    FillRect(dc, &RECT { left: 0, top: 0, right: wd, bottom: ht }, bg);
+    DeleteObject(bg);
+    paint_rows(dc, lines, wd, ht, d);
+}
+
 /// The widget and the strip: each part with a line between them, then the
 /// Mecres icon and name at the bottom (of the screen edge, on the strip). A value on the right is drawn first, so
 /// on a narrow strip it's a long name that gets cut, never a number.
