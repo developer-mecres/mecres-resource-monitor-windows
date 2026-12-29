@@ -217,7 +217,7 @@ impl Net {
     /// "server.example.com  +2", or the address while (or if) it has no name.
     pub fn address(&mut self, p: &PidNet) -> String {
         let Some(&ip) = p.remotes.first() else { return String::new() };
-        let text = if ip.is_loopback() { "this PC".to_string() } else { self.name(ip).unwrap_or_else(|| ip.to_string()) };
+        let text = if ip.is_loopback() { monitor_core::i18n::tr("this PC").to_string() } else { self.name(ip).unwrap_or_else(|| ip.to_string()) };
         match p.remotes.len() {
             1 => text,
             n => format!("{text}  +{}", n - 1),

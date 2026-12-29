@@ -54,11 +54,11 @@ impl App {
                 support::arrived(&c, &message, &email);
                 self.sync_tickets_badge();
                 self.balloon_entry = None;
-                self.tray.balloon("Support message sent", &monitor_core::support::sent_text(c.number));
+                self.tray.balloon(tr("Support message sent"), &monitor_core::support::sent_text(c.number));
             }
             Some(supportlater::News::Held) => {
                 self.balloon_entry = None;
-                self.tray.balloon("Support message not sent", monitor_core::supportwait::HELD);
+                self.tray.balloon(tr("Support message not sent"), tr(monitor_core::supportwait::HELD));
             }
             None => {}
         }

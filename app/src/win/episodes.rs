@@ -168,10 +168,13 @@ impl App {
 
 /// The text under a notification's title.
 pub(super) fn note_text(why: Option<String>, more: usize) -> String {
-    let why = why.map(|w| format!("{w} ")).unwrap_or_default();
+    use monitor_core::i18n::{tr, trn};
+    // Whole sentences, one after the other.
+    let mut s = why.map(|w| format!("{w} ")).unwrap_or_default();
     if more > 0 {
-        format!("{why}And {more} more. Click to see details.")
-    } else {
-        format!("{why}Click to see details.")
+        s.push_str(&trn("And {0} more.", "And {0} more.", more as u64));
+        s.push(' ');
     }
+    s.push_str(tr("Click to see details."));
+    s
 }

@@ -9,6 +9,7 @@
 
 use std::cell::RefCell;
 
+use monitor_core::i18n::{tr, trf};
 use monitor_core::chart::{Chart, Metric, Range, NAMED};
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT};
 use windows_sys::Win32::Graphics::Gdi::*;
@@ -150,7 +151,7 @@ unsafe fn graph_card(c: &Canvas, r: RECT, shown: &Shown) {
     let s = |v: i32| c.s(v);
     let Some(ch) = &shown.chart else {
         c.text(c.body, MUTED, RECT { left: r.left + s(20), right: r.right - s(20), ..r },
-            "Recording what each app uses. The graph appears here within a few minutes.", DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+            tr("Recording what each app uses. The graph appears here within a few minutes."), DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
         return;
     };
     let lw = if r.right - r.left >= s(660) { s(234) } else { s(206) };
@@ -173,7 +174,7 @@ unsafe fn graph_card(c: &Canvas, r: RECT, shown: &Shown) {
     let count = rows.len() + limit.is_some() as usize;
     let step = ((r.bottom - s(8) - y0) / count.max(1) as i32).min(s(26));
     if rows.is_empty() {
-        c.text(c.body, MUTED, RECT { left: lx, top: y0, right: rx, bottom: y0 + s(40) }, "No app stood out.", DT_WORDBREAK);
+        c.text(c.body, MUTED, RECT { left: lx, top: y0, right: rx, bottom: y0 + s(40) }, tr("No app stood out."), DT_WORDBREAK | DT_END_ELLIPSIS);
     }
     // Smaller text when a name wouldn't fit otherwise.
     let fits = rows.iter().all(|l| c.measure(c.body, &l.name) + c.measure(c.body, &l.value) + s(26) <= rx - lx);
@@ -194,8 +195,10 @@ unsafe fn graph_card(c: &Canvas, r: RECT, shown: &Shown) {
         let y = y0 + rows.len() as i32 * step;
         let line = RECT { left: lx, top: y, right: rx, bottom: y + step };
         dashed(c, POINT { x: lx, y: y + step / 2 }, POINT { x: lx + s(12), y: y + step / 2 }, PS_DASH, TEXT);
-        c.text(font, MUTED, line, &format!("{limit}%"), DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-        c.text(font, MUTED, RECT { left: lx + s(18), right: rx - s(48), ..line }, "Your limit", one);
+        let pct = trf("{0}%", &[&limit]);
+        let pw = c.measure(font, &pct);
+        c.text(font, MUTED, line, &pct, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+        c.text(font, MUTED, RECT { left: lx + s(18), right: rx - pw - s(8), ..line }, tr("Your limit"), one);
     }
 }
 

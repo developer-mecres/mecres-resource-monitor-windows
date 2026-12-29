@@ -76,7 +76,7 @@ use monitor_core::episode::Episode;
 use monitor_core::spike::{SpikeDetector, SpikeInfo};
 use monitor_core::writers::SETTLE_SECS;
 use monitor_core::update;
-use monitor_core::i18n::{tr, tr_ctx, trf};
+use monitor_core::i18n::{n_, tr, tr_ctx, trf};
 use monitor_core::logtext;
 use monitor_core::{consent, format, picks, sensors as sensor_logic, Snapshot};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};

@@ -10,7 +10,8 @@ use windows_sys::Win32::System::RemoteDesktop::{
 use windows_sys::Win32::System::Threading::GetCurrentProcessId;
 
 /// Every account that is Windows itself is shown as this one.
-const SYSTEM: &str = "System";
+/// Shown with `tr`.
+const SYSTEM: &str = monitor_core::i18n::n_("user account\u{4}System");
 
 /// Account and session names, each looked up once.
 #[derive(Default)]
@@ -32,7 +33,7 @@ fn tidy(name: String) -> String {
         || name.starts_with("DWM-")
         || name.starts_with("UMFD-");
     if windows {
-        SYSTEM.to_string()
+        monitor_core::i18n::tr(SYSTEM).to_string()
     } else {
         name
     }
@@ -58,7 +59,7 @@ impl Users {
                     self.account(i.pUserSid)
                 } else if i.SessionId == 0 || i.SessionId == mine {
                     // In our own session, what we may not see is Windows'.
-                    SYSTEM.to_string()
+                    monitor_core::i18n::tr(SYSTEM).to_string()
                 } else {
                     self.session(i.SessionId)
                 });
@@ -76,7 +77,7 @@ impl Users {
                 let (mut nl, mut dl) = (256u32, 256u32);
                 let mut kind: SID_NAME_USE = 0;
                 if LookupAccountSidW(std::ptr::null(), sid, name.as_mut_ptr(), &mut nl, domain.as_mut_ptr(), &mut dl, &mut kind) == 0 {
-                    return SYSTEM.to_string();
+                    return monitor_core::i18n::tr(SYSTEM).to_string();
                 }
                 tidy(wide(name.as_ptr()))
             })
@@ -90,7 +91,7 @@ impl Users {
                 let mut p: *mut u16 = std::ptr::null_mut();
                 let mut bytes = 0u32;
                 if WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE, id, WTSUserName, &mut p, &mut bytes) == 0 {
-                    return SYSTEM.to_string();
+                    return monitor_core::i18n::tr(SYSTEM).to_string();
                 }
                 let name = tidy(wide(p));
                 WTSFreeMemory(p as *mut _);

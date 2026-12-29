@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
 
+use monitor_core::i18n::{tr, trf};
 use monitor_core::update::{self, Plan, AFTER_UPDATE_FLAG, EXE_ASSET, MAX_EXE_BYTES, MAX_LIST_BYTES, MAX_SUMS_BYTES};
 use monitor_core::version::Version;
 use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, HWND};
@@ -77,7 +78,7 @@ impl Updater {
         let stuck = self.worker.stuck(passed);
         if stuck {
             self.busy = Arc::new(AtomicBool::new(false));
-            let _ = self.tx.send(Msg::Failed { manual: false, text: "The update didn't finish. The app will try again later.".into() });
+            let _ = self.tx.send(Msg::Failed { manual: false, text: tr("The update didn't finish. The app will try again later.").into() });
         }
         stuck
     }
@@ -138,7 +139,7 @@ fn find(current: Version, beta: bool) -> Result<Option<Plan>, String> {
 }
 
 fn exe_path() -> Result<PathBuf, String> {
-    std::env::current_exe().map_err(|_| "Couldn't find where the app is.".to_string())
+    std::env::current_exe().map_err(|_| tr("Couldn't find where the app is.").to_string())
 }
 
 fn sibling(exe: &Path, suffix: &str) -> PathBuf {
@@ -153,8 +154,8 @@ fn stage(plan: &Plan) -> Result<PathBuf, String> {
     let sums = match &plan.sums_url {
         Some(u) => {
             let t = get(u, MAX_SUMS_BYTES, false)?;
-            let t = String::from_utf8(t).map_err(|_| "The checksum file can't be read.".to_string())?;
-            Some(update::parse_sums(&t, EXE_ASSET).ok_or("The checksum file doesn't list the app.")?)
+            let t = String::from_utf8(t).map_err(|_| tr("The checksum file can't be read.").to_string())?;
+            Some(update::parse_sums(&t, EXE_ASSET).ok_or(tr("The checksum file doesn't list the app."))?)
         }
         None => None,
     };
@@ -162,7 +163,7 @@ fn stage(plan: &Plan) -> Result<PathBuf, String> {
         return Err(update::Refusal::NoAgreedChecksum.text().into());
     }
     let bytes = get(&plan.exe_url, MAX_EXE_BYTES, false)?;
-    let actual = sha256(&bytes).ok_or("Couldn't check the download.")?;
+    let actual = sha256(&bytes).ok_or(tr("Couldn't check the download."))?;
     // Size first (a cut-off download), then checksum, then "is a program".
     // Nothing is written to disk until this passes.
     let expected = update::install_check(&bytes, plan.exe_size, plan.digest, sums, &actual).map_err(|r| r.text().to_string())?;
@@ -177,13 +178,13 @@ fn stage(plan: &Plan) -> Result<PathBuf, String> {
     if let Err(e) = &written {
         report::io_failed("An update couldn't be saved", e);
         let _ = std::fs::remove_file(&new);
-        return Err("The app's folder can't be written, so it can't update itself. Download the new version from GitHub.".into());
+        return Err(tr("The app's folder can't be written, so it can't update itself. Download the new version from GitHub.").into());
     }
     // Read it back: what is on disk is what gets run.
     let back = std::fs::read(&new).ok();
     if back.as_deref().and_then(sha256) != Some(expected) {
         let _ = std::fs::remove_file(&new);
-        return Err("The saved download doesn't match its checksum.".into());
+        return Err(tr("The saved download doesn't match its checksum.").into());
     }
     Ok(new)
 }
@@ -195,10 +196,10 @@ pub fn swap_and_restart(staged: &Path, quiet: bool) -> Result<(), String> {
     let old = sibling(&exe, ".old");
     let _ = std::fs::remove_file(&old);
     // Windows lets a running exe be renamed, not overwritten.
-    std::fs::rename(&exe, &old).map_err(|_| "Couldn't replace the app file.".to_string())?;
+    std::fs::rename(&exe, &old).map_err(|_| tr("Couldn't replace the app file.").to_string())?;
     if std::fs::rename(staged, &exe).is_err() {
         restore(&old, &exe);
-        return Err("Couldn't put the new version in place.".into());
+        return Err(tr("Couldn't put the new version in place.").into());
     }
     let mut cmd = std::process::Command::new(&exe);
     cmd.arg(AFTER_UPDATE_FLAG).arg(std::process::id().to_string());
@@ -208,7 +209,7 @@ pub fn swap_and_restart(staged: &Path, quiet: bool) -> Result<(), String> {
     if cmd.spawn().is_err() {
         let _ = std::fs::rename(&exe, staged);
         restore(&old, &exe);
-        return Err("Couldn't start the new version.".into());
+        return Err(tr("Couldn't start the new version.").into());
     }
     Ok(())
 }
@@ -287,16 +288,16 @@ const CONNECT_MS: i32 = 90_000;
 /// timeout and the whole request a deadline, so this never hangs; any
 /// failure is returned as words, never a panic. Runs on the worker thread.
 fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
-    let rest = url.strip_prefix("https://").ok_or("Not an https address.")?;
-    let (host, path) = rest.split_once('/').ok_or("Bad address.")?;
+    let rest = url.strip_prefix("https://").ok_or(tr("Not an https address."))?;
+    let (host, path) = rest.split_once('/').ok_or(tr("Bad address."))?;
     if host != "api.github.com" && host != "github.com" {
-        return Err("Updates come only from GitHub.".into());
+        return Err(tr("Updates come only from GitHub.").into());
     }
     let deadline = std::time::Duration::from_secs(if api { update::LIST_DEADLINE_SECS } else { update::DOWNLOAD_DEADLINE_SECS });
     let started = std::time::Instant::now();
     // SAFETY: reads the calling thread's last error.
     let failed = || update::net_error_text(unsafe { GetLastError() });
-    let stopped = || "The download stopped. The app will try again later.".to_string();
+    let stopped = || tr("The download stopped. The app will try again later.").to_string();
     let ua = w(&format!("MecresResourceMonitor/{}", current_version()));
     let host_w = w(host);
     let path_w = w(&format!("/{path}"));
@@ -351,17 +352,17 @@ fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
         );
         match code {
             200 => {}
-            404 => return Err("GitHub says the releases can't be found. The repository may still be private.".into()),
-            403 | 429 => return Err("GitHub is limiting requests right now. The app will try again later.".into()),
-            407 => return Err("The proxy asks for a sign-in, so GitHub can't be reached. The app will try again later.".into()),
-            _ => return Err(format!("GitHub answered with error {code}.")),
+            404 => return Err(tr("GitHub says the releases can't be found. The repository may still be private.").into()),
+            403 | 429 => return Err(tr("GitHub is limiting requests right now. The app will try again later.").into()),
+            407 => return Err(tr("The proxy asks for a sign-in, so GitHub can't be reached. The app will try again later.").into()),
+            _ => return Err(trf("GitHub answered with error {0}.", &[&code])),
         }
         // After redirects, the answer must come from GitHub itself. A Wi-Fi
         // sign-in page or a company filter that redirected us is a failed
         // check, not an update.
         match final_host(req.0) {
             Some(h) if update::allowed_final_host(api, &h) => {}
-            _ => return Err("The network sent the app to another site instead of GitHub (a Wi-Fi sign-in page or a filter). Nothing was installed.".into()),
+            _ => return Err(tr("The network sent the app to another site instead of GitHub (a Wi-Fi sign-in page or a filter). Nothing was installed.").into()),
         }
         let mut announced: u32 = 0;
         let mut size: u32 = 4;
@@ -375,12 +376,12 @@ fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
         ) != 0)
             .then_some(announced as u64);
         if length.is_some_and(|n| n > max) {
-            return Err("The download is bigger than expected, so it was stopped.".into());
+            return Err(tr("The download is bigger than expected, so it was stopped.").into());
         }
         let mut out: Vec<u8> = Vec::new();
         loop {
             if started.elapsed() > deadline {
-                return Err("The connection is too slow to finish. The app will try again later.".into());
+                return Err(tr("The connection is too slow to finish. The app will try again later.").into());
             }
             let mut avail: u32 = 0;
             if WinHttpQueryDataAvailable(req.0, &mut avail) == 0 {
@@ -390,7 +391,7 @@ fn get(url: &str, max: u64, api: bool) -> Result<Vec<u8>, String> {
                 break;
             }
             if out.len() as u64 + avail as u64 > max {
-                return Err("The download is bigger than expected, so it was stopped.".into());
+                return Err(tr("The download is bigger than expected, so it was stopped.").into());
             }
             let start = out.len();
             out.resize(start + avail as usize, 0);

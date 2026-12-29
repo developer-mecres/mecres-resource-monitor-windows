@@ -186,8 +186,8 @@ impl Source for Windows {
         } != 0;
         let label = if named { from_wide(&name) } else { String::new() };
         let label = match label.trim() {
-            "" if kind == DRIVE_FIXED => format!("Local Disk ({id})"),
-            "" => format!("Removable ({id})"),
+            "" if kind == DRIVE_FIXED => monitor_core::i18n::trf("Local Disk ({0})", &[&id]),
+            "" => monitor_core::i18n::trf("Removable ({0})", &[&id]),
             l => format!("{l} ({id})"),
         };
         Some(Facts { label, disk: has_disk(id) })

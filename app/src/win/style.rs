@@ -107,9 +107,13 @@ impl Canvas {
         let dc = CreateCompatibleDC(target);
         let bmp = CreateCompatibleBitmap(target, (rc.right - rc.left).max(1), (rc.bottom - rc.top).max(1));
         let old = SelectObject(dc, bmp);
-        // A right-to-left window draws mirrored; the buffer must be drawn the
-        // same way, or its copy to the window would be flipped back.
-        SetLayout(dc, GetLayout(target));
+        // A right-to-left window draws mirrored; the buffer is drawn the same
+        // way, or its copy to the window would be flipped back. Icons drawn
+        // into it keep their own orientation (the logo is never reversed).
+        let layout = GetLayout(target);
+        if layout != u32::MAX && layout & LAYOUT_RTL != 0 {
+            SetLayout(dc, LAYOUT_RTL | LAYOUT_BITMAPORIENTATIONPRESERVED);
+        }
         SetBkMode(dc, TRANSPARENT as i32);
         // Callers draw in the window's own coordinates, wherever `rc` is.
         SetViewportOrgEx(dc, -rc.left, -rc.top, std::ptr::null_mut());
@@ -571,6 +575,28 @@ pub fn rtl_flag() -> u32 {
 }
 
 // ---- Forms ----
+
+/// How wide a button must be, at 100% scale, to hold the longest of
+/// `labels` in `font` (made for scale `dpi`): never less than `min`. Forms
+/// use it so a longer translation widens its buttons instead of being cut.
+///
+/// # Safety
+/// `font` is a live font.
+pub unsafe fn button_units(font: HFONT, dpi: i32, labels: &[&str], min: i32) -> i32 {
+    let dc = GetDC(std::ptr::null_mut());
+    let old = SelectObject(dc, font);
+    let mut widest = 0;
+    for l in labels {
+        let v: Vec<u16> = l.encode_utf16().collect();
+        let mut size = windows_sys::Win32::Foundation::SIZE { cx: 0, cy: 0 };
+        if !v.is_empty() && GetTextExtentPoint32W(dc, v.as_ptr(), v.len() as i32, &mut size) != 0 {
+            widest = widest.max(size.cx);
+        }
+    }
+    SelectObject(dc, old);
+    ReleaseDC(std::ptr::null_mut(), dc);
+    (widest * 96 / dpi.max(1) + 28).max(min)
+}
 
 /// The scale for a form of `size` (at 100%) in `room` pixels: the screen's
 /// own, or less when the form wouldn't fit. Its buttons are at the bottom,

@@ -52,14 +52,14 @@ impl Ui {
                 } else if f.unreadable > 0 {
                     (trn("{0} folder inside can't be read", "{0} folders inside can't be read", f.unreadable as u64), 0)
                 } else {
-                    (trn("{0} file", "{0} files", f.files as u64), 0)
+                    (trn("{0} file", "{0} files", f.files), 0)
                 };
                 let size = if f.denied { "-".to_string() } else { format::bytes(f.bytes) };
                 rows.push((format!("{}\t{}\t{}", f.name, size, note), flag | bar(f.bytes)));
                 names.push((!f.denied).then(|| f.name.clone()));
             }
             if t.loose_files > 0 {
-                rows.push((format!("{}\t{}\t{}", tr("Files in this folder"), format::bytes(t.loose_bytes), trn("{0} file", "{0} files", t.loose_files as u64)), ROW_LOOSE | bar(t.loose_bytes)));
+                rows.push((format!("{}\t{}\t{}", tr("Files in this folder"), format::bytes(t.loose_bytes), trn("{0} file", "{0} files", t.loose_files)), ROW_LOOSE | bar(t.loose_bytes)));
                 names.push(None);
             }
         }
@@ -185,6 +185,14 @@ impl Ui {
         fill_list(self.net_list, &rows, sel, true);
         self.net_rows = map;
     }
+}
+
+/// A control's text.
+pub(super) fn window_text(h: HWND) -> String {
+    let mut buf = [0u16; 512];
+    // SAFETY: our buffer and its length.
+    let n = unsafe { GetWindowTextW(h, buf.as_mut_ptr(), buf.len() as i32) };
+    String::from_utf16_lossy(&buf[..n.max(0) as usize])
 }
 
 pub(super) fn set_window_text(h: HWND, text: &str) {

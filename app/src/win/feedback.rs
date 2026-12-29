@@ -15,6 +15,7 @@ use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 use monitor_core::feedback::{self, Kind, Rating, Tap, Versions, CATEGORIES, DEFAULT_CATEGORY};
+use monitor_core::i18n::{tr, trf};
 use monitor_core::outtray::Item;
 use monitor_core::wire::Outcome;
 
@@ -90,7 +91,7 @@ pub fn ask(inst: HINSTANCE, owner: HWND, rating: Option<Rating>) {
     put_answer(None);
     set_status("", MUTED);
     let class = w(CLASS);
-    let caption = w("Send feedback");
+    let caption = w(tr("Send feedback"));
     // SAFETY: standard window creation and a local modal loop.
     unsafe {
         let hwnd = CreateWindowExW(WS_EX_CONTROLPARENT | WS_EX_DLGMODALFRAME, class.as_ptr(), caption.as_ptr(),
@@ -147,14 +148,16 @@ unsafe fn controls(hwnd: HWND, inst: HINSTANCE, font: HFONT, d: i32) -> HWND {
     for (i, name) in CATEGORIES.iter().enumerate() {
         let (col, row) = (i as i32 % 2, i as i32 / 2);
         let style = (BS_AUTORADIOBUTTON | BS_PUSHLIKE) as u32 | WS_TABSTOP | if i == 0 { WS_GROUP } else { 0 };
-        chips[i] = make("BUTTON", name, style, 0, ID_CATEGORY + i as i32, 24 + col * 240, 104 + row * 32, 232, 28);
+        chips[i] = make("BUTTON", tr(name), style, 0, ID_CATEGORY + i as i32, 24 + col * 240, 104 + row * 32, 232, 28);
     }
     SendMessageW(chips[DEFAULT_CATEGORY], BM_SETCHECK, 1, 0);
     CHIPS.with(|c| c.set(chips));
     let msg = make("EDIT", "", WS_GROUP | WS_TABSTOP | WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32, WS_EX_CLIENTEDGE, ID_MESSAGE, 24, 228, 472, 96);
     let mail = make("EDIT", "", WS_TABSTOP | ES_AUTOHSCROLL as u32, WS_EX_CLIENTEDGE, ID_EMAIL, 24, 356, 472, 28);
-    let send = make("BUTTON", "Send", WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_SEND, 296, 456, 96, 32);
-    let cancel = make("BUTTON", "Cancel", WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 400, 456, 96, 32);
+    // Right-aligned, each as wide as its words ("Send" becomes "Close").
+    let (send_w, cancel_w) = (button_units(font, d, &[tr("Send"), tr("Close")], 96), button_units(font, d, &[tr("Cancel")], 96));
+    let send = make("BUTTON", tr("Send"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_SEND, 496 - cancel_w - 8 - send_w, 456, send_w, 32);
+    let cancel = make("BUTTON", tr("Cancel"), WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 496 - cancel_w, 456, cancel_w, 32);
     SendMessageW(msg, EM_SETLIMITTEXT, feedback::MAX_MESSAGE, 0);
     SendMessageW(mail, EM_SETLIMITTEXT, feedback::MAX_EMAIL, 0);
     CTLS.with(|c| c.set([msg, mail, send, cancel]));
@@ -191,7 +194,7 @@ unsafe fn send(hwnd: HWND) {
     let unsent = item.clone();
     STAGE.with(|s| s.set(Stage::Sending));
     put_answer(None);
-    set_status("Sending...", MUTED);
+    set_status(tr("Sending..."), MUTED);
     EnableWindow(send_btn, 0);
     for h in [msg, mail] {
         SendMessageW(h, EM_SETREADONLY, 1, 0);
@@ -227,21 +230,21 @@ unsafe fn finished(hwnd: HWND, answer: Outcome, item: Item) {
             if !item.done() {
                 sendlater::keep(item); // Only its rating is left.
             }
-            Some("Sent. Thank you, it helps us a lot.")
+            Some(tr("Sent. Thank you, it helps us a lot."))
         }
-        Outcome::Retry if sendlater::keep(item) => Some("Saved. It will be sent by itself when you're online."),
+        Outcome::Retry if sendlater::keep(item) => Some(tr("Saved. It will be sent by itself when you're online.")),
         _ => None,
     };
     if let Some(text) = done {
         STAGE.with(|s| s.set(Stage::Sent));
         TAP.with(|t| t.borrow_mut().submitted());
         set_status(text, DISK_GREEN);
-        let t = w("Close");
+        let t = w(tr("Close"));
         SetWindowTextW(send_btn, t.as_ptr());
         ShowWindow(cancel, SW_HIDE);
     } else {
         STAGE.with(|s| s.set(Stage::Editing));
-        set_status("It couldn't be sent. Check your internet connection and press Send to try again.", RED);
+        set_status(tr("It couldn't be sent. Check your internet connection and press Send to try again."), RED);
         for h in [msg, mail] {
             SendMessageW(h, EM_SETREADONLY, 0, 0);
         }
@@ -350,16 +353,15 @@ unsafe fn paint_text(c: &Canvas, rc: RECT) {
     }
     c.text(c.h2, TEXT, RECT { left, ..line(14, 36) }, "Mecres Resource Monitor", DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     let intro = match PICKED_MOOD.with(|m| m.get()) {
-        Some(r) => format!("You picked {}. Closing without Send shares only that.", r.answer()),
-        None => "Ideas, bugs, anything you'd change. We read every message.".to_string(),
+        Some(r) => trf("You picked {0}. Closing without Send shares only that.", &[&r.label()]),
+        None => tr("Ideas, bugs, anything you'd change. We read every message.").to_string(),
     };
     c.text(c.body, MUTED, line(56, 20), &intro, 0);
-    c.text(c.strong, TEXT, line(82, 20), "What is your feedback about?", 0);
-    c.text(c.strong, TEXT, line(206, 20), "What would you like to tell us?", 0);
-    c.text(c.strong, TEXT, line(334, 20), "Your email (optional, only if you'd like a reply)", 0);
+    c.text(c.strong, TEXT, line(82, 20), tr("What is your feedback about?"), 0);
+    c.text(c.strong, TEXT, line(206, 20), tr("What would you like to tell us?"), 0);
+    c.text(c.strong, TEXT, line(334, 20), tr("Your email (optional, only if you'd like a reply)"), 0);
     c.text(c.small, MUTED, line(392, 34),
-        "Pressing Send sends this text, its category, the email, the app version and your Windows version \
-         over HTTPS to Mecres. Nothing else about you or your computer is sent.", DT_WORDBREAK);
+        tr("Pressing Send sends this text, its category, the email, the app version and your Windows version over HTTPS to Mecres. Nothing else about you or your computer is sent."), DT_WORDBREAK | DT_END_ELLIPSIS);
     let (text, color) = STATUS.with(|st| st.borrow().clone());
     c.text(c.body, color, line(430, 22), &text, 0);
 }

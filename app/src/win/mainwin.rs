@@ -182,6 +182,8 @@ pub const ID_SOURCE: i32 = 453;
 pub const ID_POLICY: i32 = 459;
 const ID_ABOUT_VERSION: i32 = 454;
 const ID_ABOUT_SCAN: i32 = 455;
+/// Settings > General: the language in use (it follows Windows).
+const ID_LANGUAGE: i32 = 457;
 pub const ID_SUPPORT: i32 = 460;
 pub const ID_TICKETS_BTN: i32 = 465;
 pub const ID_FEEDBACK: i32 = 461;
@@ -462,6 +464,11 @@ fn layout_table(mode: DisplayMode) -> Layout {
     b.combo(ID_REFRESH, tr("Update every"), tr("How often the numbers refresh"), "1 second|3 seconds|5 seconds|10 seconds", 140);
     b.check(ID_STARTUP, tr("Start with Windows"), tr("Opens to the tray when you sign in"));
     b.combo(ID_TRAY, tr("Tray icon shows"), tr("The live number next to the clock"), "CPU %|Memory %|Network|Temperature|Icon only", 140);
+    // Read-only: the app follows Windows' display language (no picker).
+    b.card(60);
+    b.sp(Kind::Label, ID_LANGUAGE, "", 16, b.y + 10, -1, 22);
+    b.sp(Kind::Sub, 0, tr("Follows your Windows display language"), 16, b.y + 32, -1, 18);
+    b.y += 64;
     b.head(tr("GPU and temperature"));
     b.check_with(ID_SHOW_GPU, tr("Show GPU use"), ID_GPU_NOTE, tr(GPU_OFF_NOTE));
     b.check_with(ID_SHOW_TEMP, tr("Show temperature"), ID_TEMP_NOTE, tr(TEMP_OFF_NOTE));
@@ -913,6 +920,7 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         ui.apply_fonts();
         ui.set_text(ID_ABOUT_VERSION, version_text);
         ui.set_text(ID_ABOUT_SCAN, scan_text);
+        ui.set_text(ID_LANGUAGE, &trf("Language: {0}", &[&monitor_core::i18n::language().native]));
         ui.show_folders(None, tr("Click a drive to see its folders, largest first."));
         ui.set_page(P_OVERVIEW);
         OPEN.with(|o| o.set(hwnd));
@@ -1019,8 +1027,12 @@ impl Ui {
     }
 
     fn set_text(&self, id: i32, text: &str) {
-        if let Some(h) = self.ctl(id) {
-            set_window_text(h, text);
+        let Some(c) = self.ctls.iter().find(|c| c.id == id) else { return };
+        // A right-aligned button is as wide as its words: new words, new place.
+        let resize = c.kind == Kind::Button && c.spec.0 < 0 && c.spec.2 > 0 && window_text(c.hwnd) != text;
+        set_window_text(c.hwnd, text);
+        if resize {
+            self.layout();
         }
     }
 
@@ -1345,7 +1357,7 @@ impl Ui {
             // SAFETY: our combo box; strings live through each call.
             unsafe {
                 SendMessageW(self.drive_filter, CB_RESETCONTENT, 0, 0);
-                let all = w("All drives");
+                let all = w(tr("All drives"));
                 SendMessageW(self.drive_filter, CB_ADDSTRING, 0, all.as_ptr() as LPARAM);
                 for c in &choices {
                     let t = w(c);

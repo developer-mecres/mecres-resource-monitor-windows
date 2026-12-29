@@ -60,7 +60,8 @@ pub fn show(owner: HWND, p: POINT, entries: &[Option<(u16, &str)>]) -> u16 {
             SetMenuInfo(m, &info);
         }
         SetForegroundWindow(owner);
-        let cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, owner, std::ptr::null());
+        let rtl = if monitor_core::i18n::is_rtl() { TPM_LAYOUTRTL } else { 0 };
+        let cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON | rtl, p.x, p.y, 0, owner, std::ptr::null());
         PostMessageW(owner, WM_NULL, 0, 0);
         DestroyMenu(m);
         DeleteObject(back);

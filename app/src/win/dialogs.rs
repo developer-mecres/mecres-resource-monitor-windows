@@ -3,10 +3,17 @@
 
 use super::*;
 
-pub(super) const CONSENT_BODY: &str = "This helps us fix crashes and see which features people use. It never sends \
-    file, folder or app names, anything you type, or any personal or financial information.\n\n\
-    The app is open source, so anyone can check the code:\n{REPO}\n\n\
-    You can change this later in the app under Settings.";
+/// Shown with `trf`; {0} is the repository's address.
+pub(super) const CONSENT_BODY: &str = n_("This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n\nThe app is open source, so anyone can check the code:\n{0}\n\nYou can change this later in the app under Settings.");
+
+/// MB_RTLREADING | MB_RIGHT for a right-to-left language, else nothing.
+pub(super) fn mb_rtl() -> u32 {
+    if monitor_core::i18n::is_rtl() {
+        MB_RTLREADING | MB_RIGHT
+    } else {
+        0
+    }
+}
 
 /// Shows a task dialog and returns the id of the button picked, or None if
 /// task dialogs aren't available. Closing it with Esc or X returns Some(2)
@@ -20,7 +27,7 @@ pub(super) fn task_dialog(main: &str, body: &str, buttons: &[(i32, &str)], defau
 pub(super) fn task_dialog_ex(main: &str, body: &str, buttons: &[(i32, &str)], default: i32, command_links: bool, verify: Option<&str>, owner: HWND) -> Option<(i32, bool)> {
     use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
     use windows_sys::Win32::UI::Controls::{
-        TASKDIALOGCONFIG, TASKDIALOG_BUTTON, TDF_ALLOW_DIALOG_CANCELLATION, TDF_USE_COMMAND_LINKS,
+        TASKDIALOGCONFIG, TASKDIALOG_BUTTON, TDF_ALLOW_DIALOG_CANCELLATION, TDF_RTL_LAYOUT, TDF_USE_COMMAND_LINKS,
     };
     type TaskDialogFn = unsafe extern "system" fn(*const TASKDIALOGCONFIG, *mut i32, *mut i32, *mut i32) -> i32;
     let title = w("Mecres Resource Monitor");
@@ -38,7 +45,9 @@ pub(super) fn task_dialog_ex(main: &str, body: &str, buttons: &[(i32, &str)], de
         let mut c: TASKDIALOGCONFIG = std::mem::zeroed();
         c.cbSize = std::mem::size_of::<TASKDIALOGCONFIG>() as u32;
         c.hwndParent = owner;
-        c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION | if command_links { TDF_USE_COMMAND_LINKS } else { 0 };
+        c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION
+            | if command_links { TDF_USE_COMMAND_LINKS } else { 0 }
+            | if monitor_core::i18n::is_rtl() { TDF_RTL_LAYOUT } else { 0 };
         if let Some(v) = &verify_w {
             c.pszVerificationText = v.as_ptr();
         }
@@ -88,17 +97,17 @@ pub(super) unsafe extern "system" fn task_dialog_icon(hwnd: HWND, msg: i32, _: W
 /// The one-time EU/UK question, with "Share data" as the default button
 /// (Enter picks it). Nothing is pre-ticked.
 pub(super) fn ask_consent() -> bool {
-    let body = CONSENT_BODY.replace("{REPO}", REPO);
-    match task_dialog("Share usage and diagnostic data?", &body, &[(100, "Share data"), (101, "Don't share")], 100, false) {
+    let body = monitor_core::i18n::fill(tr(CONSENT_BODY), &[&REPO]);
+    match task_dialog(tr("Share usage and diagnostic data?"), &body, &[(100, tr("Share data")), (101, tr("Don't share"))], 100, false) {
         // Closing the dialog (Esc or X) counts as "Don't share".
         Some(picked) => picked == 100,
         None => {
             // Task dialogs need the modern controls manifest; fall back if absent.
-            let t = w(&format!("{body}\n\nYes shares data. No doesn't."));
-            let c = w("Share usage and diagnostic data?");
+            let t = w(&format!("{body}\n\n{}", tr("Yes shares data. No doesn't.")));
+            let c = w(tr("Share usage and diagnostic data?"));
             // SAFETY: modal box with no owner.
             unsafe {
-                MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON1 | MB_SETFOREGROUND) == IDYES
+                MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON1 | MB_SETFOREGROUND | mb_rtl()) == IDYES
             }
         }
     }
@@ -131,10 +140,10 @@ pub(super) fn main_owner() -> HWND {
 
 pub(super) fn message(main: &str, body: &str) {
     let owner = main_owner();
-    if task_dialog_ex(main, body, &[(100, "OK")], 100, false, None, owner).is_none() {
+    if task_dialog_ex(main, body, &[(100, tr("OK"))], 100, false, None, owner).is_none() {
         let (t, c) = (w(&format!("{main}\n\n{body}")), w("Mecres Resource Monitor"));
         // SAFETY: modal box; strings live through the call.
-        unsafe { MessageBoxW(owner, t.as_ptr(), c.as_ptr(), MB_OK | MB_ICONINFORMATION) };
+        unsafe { MessageBoxW(owner, t.as_ptr(), c.as_ptr(), MB_OK | MB_ICONINFORMATION | mb_rtl()) };
     }
 }
 
@@ -146,7 +155,7 @@ pub(super) fn confirm_and_kill(action: KillAction, targets: Vec<Target>, wins: V
         let pairs: Vec<(String, String)> = wins.iter().map(|x| (x.title.clone(), name(x.pid))).collect();
         let (main, body) = monitor_core::tasks::warning(action, &targets, &pairs);
         // Cancel is the default button: Enter alone never ends anything.
-        let r = task_dialog_ex(&main, &body, &[(100, action.label()), (101, "Cancel")], 101, false, Some("Don't show this again"), owner);
+        let r = task_dialog_ex(&main, &body, &[(100, action.label()), (101, tr("Cancel"))], 101, false, Some(tr("Don't show this again")), owner);
         match r {
             Some((100, dont_show)) => {
                 if dont_show {
@@ -162,7 +171,7 @@ pub(super) fn confirm_and_kill(action: KillAction, targets: Vec<Target>, wins: V
             None => {
                 let (t, c) = (w(&format!("{main}\n\n{body}")), w("Mecres Resource Monitor"));
                 // SAFETY: modal box; strings live through the call.
-                let ok = unsafe { MessageBoxW(owner, t.as_ptr(), c.as_ptr(), MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2) } == IDOK;
+                let ok = unsafe { MessageBoxW(owner, t.as_ptr(), c.as_ptr(), MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2 | mb_rtl()) } == IDOK;
                 if !ok {
                     return;
                 }
@@ -182,18 +191,18 @@ pub(super) fn confirm_and_kill(action: KillAction, targets: Vec<Target>, wins: V
         let mut names: Vec<String> = out.denied.clone();
         names.sort();
         names.dedup();
-        let main = "Windows needs administrator rights to end this process.";
-        let body = format!("Not ended: {}.", names.join(", "));
+        let main = tr("Windows needs administrator rights to end this process.");
+        let body = trf("Not ended: {0}.", &[&names.join(", ")]);
         if elevated {
             message(main, &body);
         } else {
-            let pick = task_dialog_ex(main, &body, &[(100, "Restart as administrator"), (101, "Close")], 101, false, None, owner);
+            let pick = task_dialog_ex(main, &body, &[(100, tr("Restart as administrator")), (101, tr("Close"))], 101, false, None, owner);
             if pick.map(|p| p.0) == Some(100) {
                 run_deferred(Deferred::RestartAdmin);
             }
         }
     } else if !out.failed.is_empty() {
-        message("Couldn't end every process.", &format!("Not ended: {}.", out.failed.join(", ")));
+        message(tr("Couldn't end every process."), &trf("Not ended: {0}.", &[&out.failed.join(", ")]));
     }
 }
 
@@ -201,12 +210,12 @@ pub(super) fn run_deferred(d: Deferred) {
     match d {
         Deferred::Url(u) => system::open_url(&u),
         Deferred::AskInstall(plan) => {
-            let main = format!("Version {} is ready to install", plan.version.display());
-            let body = "The app restarts in a second or two. Your settings and Activity list stay as they are.";
-            if task_dialog(&main, body, &[(100, "Install and restart"), (101, "Later")], 100, false) == Some(100) {
+            let main = trf("Version {0} is ready to install", &[&plan.version.display()]);
+            let body = tr("The app restarts in a second or two. Your settings and Activity list stay as they are.");
+            if task_dialog(&main, body, &[(100, tr("Install and restart")), (101, tr("Later"))], 100, false) == Some(100) {
                 with(|a| {
                     if a.upd.install(plan, true) {
-                        a.upd_status = "Downloading the update...".into();
+                        a.upd_status = tr("Downloading the update...").into();
                         a.sync_update_ui();
                     }
                 });
@@ -263,10 +272,11 @@ pub(super) fn run_deferred(d: Deferred) {
             // while it runs its own message loop.
             let cmd = unsafe {
                 let m = CreatePopupMenu();
-                add(m, 1, "End task", false, false);
-                add(m, 2, "Kill process\tDel", false, false);
-                add(m, 3, "Kill process tree\tShift+Del", false, false);
-                let cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, x, y, 0, owner, std::ptr::null());
+                add(m, 1, KillAction::EndTask.label(), false, false);
+                add(m, 2, &format!("{}\tDel", KillAction::Kill.label()), false, false);
+                add(m, 3, &format!("{}\tShift+Del", KillAction::KillTree.label()), false, false);
+                let rtl = if monitor_core::i18n::is_rtl() { TPM_LAYOUTRTL } else { 0 };
+                let cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON | rtl, x, y, 0, owner, std::ptr::null());
                 DestroyMenu(m);
                 cmd
             };
@@ -289,7 +299,7 @@ pub(super) fn run_deferred(d: Deferred) {
             }
             // The user said no to Windows' question: stay as we are.
             tasks::Elevate::Cancelled => {}
-            tasks::Elevate::Failed => message("Couldn't restart as administrator.", "The app keeps running as it is."),
+            tasks::Elevate::Failed => message(tr("Couldn't restart as administrator."), tr("The app keeps running as it is.")),
         },
     }
 }
