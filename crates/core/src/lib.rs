@@ -18,6 +18,7 @@ pub mod episode;
 pub mod feedback;
 pub mod format;
 pub mod growth;
+pub mod i18n;
 pub mod inherited;
 pub mod net;
 pub mod origin;
