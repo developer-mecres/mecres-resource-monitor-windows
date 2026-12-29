@@ -20,6 +20,7 @@ pub mod format;
 pub mod growth;
 pub mod i18n;
 pub mod inherited;
+pub mod logtext;
 pub mod net;
 pub mod origin;
 pub mod outtray;

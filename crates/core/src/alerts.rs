@@ -8,7 +8,8 @@
 
 use std::collections::{HashMap, VecDeque};
 
-use crate::format;
+use crate::format::en as format;
+use crate::logtext::{self, t};
 use crate::settings::Settings;
 use crate::Snapshot;
 
@@ -53,8 +54,11 @@ impl AlertKind {
 pub struct Alert {
     pub kind: AlertKind,
     pub at: u64,
+    /// In English, as the Activity log stores it; screens show it with
+    /// `logtext::title`.
     pub title: String,
-    /// Label and value pairs for the details panel.
+    /// Label and value pairs for the details panel, in English (shown with
+    /// `logtext::label` and `logtext::value_of`).
     pub details: Vec<(String, String)>,
     /// The drive's id ("C:") for storage alerts, for the Activity drive filter.
     pub drive: Option<String>,
@@ -108,7 +112,7 @@ impl AlertEngine {
                 out.push(Alert {
                     kind: AlertKind::Memory,
                     at: now,
-                    title: format!("Memory use is {}, over your {}% limit", format::percent(pct), cfg.mem_limit),
+                    title: logtext::en(t::MEM_TITLE, &[&format::percent(pct), &cfg.mem_limit]),
                     details: vec![
                         ("Free RAM".into(), format::bytes(s.mem_free())),
                         ("In use".into(), format::bytes(s.mem_used)),
@@ -124,7 +128,7 @@ impl AlertEngine {
                 out.push(Alert {
                     kind: AlertKind::Cpu,
                     at: now,
-                    title: format!("CPU above {}% for 1 minute", cfg.cpu_limit),
+                    title: logtext::en(t::CPU_TITLE, &[&cfg.cpu_limit]),
                     details: vec![("Now".into(), format::percent(s.cpu_percent))],
                     drive: None,
                 });
@@ -139,7 +143,7 @@ impl AlertEngine {
                     out.push(Alert {
                         kind: AlertKind::Storage,
                         at: now,
-                        title: format!("{} is {} full", v.label, format::percent(pct)),
+                        title: logtext::en(t::DISK_TITLE, &[&v.label, &format::percent(pct)]),
                         details: vec![
                             ("Drive".into(), v.label.clone()),
                             ("Free".into(), format::bytes(v.free)),
@@ -157,7 +161,7 @@ impl AlertEngine {
                 out.push(Alert {
                     kind: AlertKind::MemorySpike,
                     at: now,
-                    title: format!("Free RAM fell by {} in 1 minute", format::bytes(drop)),
+                    title: logtext::en(t::MEM_SPIKE_TITLE, &[&format::bytes(drop)]),
                     details: vec![("Free RAM now".into(), format::bytes(s.mem_free()))],
                     drive: None,
                 });
@@ -170,7 +174,7 @@ impl AlertEngine {
                 out.push(Alert {
                     kind: AlertKind::CpuSpike,
                     at: now,
-                    title: "CPU jumped by 50 points and stayed up".into(),
+                    title: t::CPU_SPIKE_TITLE.into(),
                     details: vec![("Now".into(), format::percent(s.cpu_percent))],
                     drive: None,
                 });

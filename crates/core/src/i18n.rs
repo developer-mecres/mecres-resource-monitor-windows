@@ -506,6 +506,12 @@ fn active() -> &'static Catalog {
     ACTIVE.get_or_init(Catalog::english)
 }
 
+/// The catalog in use, for code that formats with an explicit catalog
+/// (see `format.rs`: stored text is always written in English).
+pub fn catalog() -> &'static Catalog {
+    active()
+}
+
 /// The language in use.
 pub fn language() -> &'static Language {
     active().language()

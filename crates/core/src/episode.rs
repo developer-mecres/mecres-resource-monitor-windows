@@ -6,13 +6,14 @@
 //! is known: a few seconds later, when the late evidence is in, and when the
 //! folder cache has measured which folders grew.
 
-use crate::format;
+use crate::format::en as format;
+use crate::logtext::{self, t};
 use crate::growth::{names_a_folder, Growth};
 use crate::spike::{is_within, last_segment, SpikeInfo};
 
 /// Share of the lost space the page file or a folder needs for the title.
 const TITLE_SHARE: f64 = 0.70;
-const PAGE_FILE: &str = "Windows page file";
+const PAGE_FILE: &str = t::PAGE_FILE;
 
 #[derive(Debug, Clone, PartialEq)]
 struct Part {
@@ -117,7 +118,7 @@ impl Episode {
         out
     }
 
-    /// The entry's title and details.
+    /// The entry's title and details, in English as the log stores them.
     pub fn text(&self) -> (String, Vec<(String, String)>) {
         let (Some(first), Some(last)) = (self.parts.first(), self.parts.last()) else { return Default::default() };
         let total = self.total();
@@ -139,15 +140,15 @@ impl Episode {
             let s = last.info.at.saturating_sub(first.info.from).div_ceil(60).max(1) * 60;
             u32::try_from(s).unwrap_or(u32::MAX)
         };
-        let title = format!("{name} grew by {} in {}", format::bytes(bytes), format::window(secs));
+        let title = logtext::en(t::GREW_TITLE, &[&name, &format::bytes(bytes), &format::window(secs)]);
 
         let mut rows: Vec<(String, String)> = Vec::new();
         let mut row = |k: &str, v: String| rows.push((k.to_string(), v));
         if self.swap() > 0 {
-            row("Cause", format!("{PAGE_FILE}, grew by {}", format::bytes(self.swap())));
+            row("Cause", logtext::en(t::PAGE_FILE_GREW, &[&PAGE_FILE, &format::bytes(self.swap())]));
             row("Because of", match self.swap_by() {
-                Some((n, b)) => format!("Likely {n}: its memory use grew by {}", format::bytes(*b)),
-                None => "Windows needed more memory than was free".into(),
+                Some((n, b)) => logtext::en(t::LIKELY_MEMORY, &[n, &format::bytes(*b)]),
+                None => t::NO_FREE_MEMORY.into(),
             });
         }
         let measured = growth.as_ref().is_some_and(|g| !g.top.is_empty());
@@ -165,14 +166,14 @@ impl Episode {
                 row(k, v);
             }
         } else if measured || !folders.is_empty() {
-            row("Written by", "Unknown app".into());
+            row("Written by", t::UNKNOWN_APP.into());
         } else if self.swap() == 0 {
-            row("Cause", "Not found yet".into());
+            row("Cause", t::NOT_FOUND_YET.into());
         }
         if self.parts.len() > 1 {
-            row("Spikes", format!("{} in a row", self.parts.len()));
+            row("Spikes", logtext::en_in_a_row(self.parts.len()));
         }
-        row("Drive", format!("{}, {} free", last.info.label, format::bytes(last.info.free_now)));
+        row("Drive", logtext::en(t::DRIVE_FREE, &[&last.info.label, &format::bytes(last.info.free_now)]));
         (title, rows)
     }
 
@@ -211,25 +212,23 @@ impl Episode {
         // Only an app that covered most of some spike is named as likely.
         if let Some(i) = likely.iter().position(|l| led.contains(&l.0)) {
             let (n, count, b) = likely.remove(i);
-            let who = if count > 1 { format!("{n} ({count} processes)") } else { n.to_string() };
-            out.push(("Likely written by", format!("{who}, wrote {} in this time", format::bytes(b))));
+            let who = if count > 1 { logtext::en_processes(n, count) } else { n.to_string() };
+            out.push(("Likely written by", logtext::en(t::WROTE, &[&who, &format::bytes(b)])));
             if let Some((n, _, b)) = likely.first() {
-                out.push(("Also writing", format!("{n}, {}", format::bytes(*b))));
+                out.push(("Also writing", logtext::en(t::NAME_AMOUNT, &[n, &format::bytes(*b)])));
             }
-            out.push((
-                "How we know",
-                "From how much each app wrote during this time. Naming the exact app needs admin rights".into(),
-            ));
+            out.push(("How we know", t::HOW_WE_KNOW.into()));
         }
         out
     }
 
     /// A short text for the notification, naming the cause if it's known.
+    /// In the language in use: it isn't stored.
     pub fn line(&self) -> Option<String> {
         if self.swap_led() {
             return Some(match self.swap_by() {
-                Some((n, _)) => format!("Likely because {n} needed more memory."),
-                None => "Windows needed more memory than was free.".into(),
+                Some((n, _)) => crate::i18n::trf("Likely because {0} needed more memory.", &[n]),
+                None => crate::i18n::tr("Windows needed more memory than was free.").into(),
             });
         }
         let folder = self.growth().and_then(|g| g.line());
