@@ -9,7 +9,8 @@
 //! - Placeholders are positional: `{0}`, `{1}`. A literal brace is `{{` or
 //!   `}}`. Translations may reorder placeholders.
 //! - Plurals follow the CLDR categories for whole numbers: zero, one, two,
-//!   few, many, other. `trn("{0} alert", "{0} alerts", n)` picks the form.
+//!   few, many, other. `trn(one, other, n)` picks the form ("{0} alert",
+//!   "{0} alerts").
 //! - The same English word with two meanings gets a context:
 //!   `tr_ctx("memory", "Free")`. Its catalog key is `memory\u{4}Free`.
 //! - Missing keys fall back to English, never to an empty string.
@@ -551,7 +552,7 @@ pub fn tr_ctx(key_with_ctx: &'static str) -> &'static str {
 
 /// Marks a string kept in a table (a const array, a match arm that returns
 /// `&'static str`) for translation without translating it yet. Show it with
-/// `tr(value)`. The extractor finds `n_("...")`.
+/// `tr(value)`. The extractor finds `n_` calls with a literal.
 pub const fn n_(s: &'static str) -> &'static str {
     s
 }
@@ -564,6 +565,10 @@ pub fn num(v: f64, decimals: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Not literal calls, so the extractor leaves these test keys out.
+    const ONE: &str = "{0} alert";
+    const OTHER: &str = "{0} alerts";
 
     #[test]
     fn fill_basics() {
@@ -587,8 +592,8 @@ mod tests {
         let c = Catalog::english();
         assert_eq!(c.tr("Memory"), "Memory");
         assert_eq!(c.tr("memory\u{4}Free"), "Free");
-        assert_eq!(c.trn("{0} alert", "{0} alerts", 1, &[]), "1 alert");
-        assert_eq!(c.trn("{0} alert", "{0} alerts", 5, &[]), "5 alerts");
+        assert_eq!(c.trn(ONE, OTHER, 1, &[]), "1 alert");
+        assert_eq!(c.trn(ONE, OTHER, 5, &[]), "5 alerts");
         assert_eq!(c.num(3.5, 1), "3.5");
     }
 
@@ -650,10 +655,12 @@ mod tests {
         )
         .unwrap();
         assert_eq!(c.tr("Memory"), "Память");
-        assert_eq!(c.tr("Not there"), "Not there");
-        assert_eq!(c.trn("{0} alert", "{0} alerts", 21, &[]), "21 оповещение");
-        assert_eq!(c.trn("{0} alert", "{0} alerts", 3, &[]), "3 оповещения");
-        assert_eq!(c.trn("{0} alert", "{0} alerts", 5, &[]), "5 оповещений");
+        // Not literal calls, so the extractor leaves these test keys out.
+        let missing = "Not there";
+        assert_eq!(c.tr(missing), "Not there");
+        assert_eq!(c.trn(ONE, OTHER, 21, &[]), "21 оповещение");
+        assert_eq!(c.trn(ONE, OTHER, 3, &[]), "3 оповещения");
+        assert_eq!(c.trn(ONE, OTHER, 5, &[]), "5 оповещений");
         assert_eq!(c.num(3.5, 1), "3,5");
         assert!(Catalog::parse(lang, "[]").is_err());
         assert!(Catalog::parse(lang, r#"{"a":{"lots":"x"}}"#).is_err());

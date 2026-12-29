@@ -17,7 +17,7 @@
 
 use std::fmt::Display;
 
-use crate::i18n::{self, fill, n_, tr};
+use crate::i18n::{self, fill, n_, Catalog};
 
 /// The stored templates. Placeholders are in order in English, so a stored
 /// line can be taken apart again (see `parse`).
@@ -102,20 +102,43 @@ fn plain(key: &str) -> &str {
 
 /// A stored detail label, translated. Unknown labels are shown as stored.
 pub fn label(stored: &str) -> &str {
-    LABELS.iter().find(|l| plain(l) == stored).map_or(stored, |l| tr(l))
+    label_in(i18n::catalog(), stored)
 }
 
 /// A stored title, translated.
 pub fn title(stored: &str) -> String {
-    TITLES
-        .iter()
-        .find_map(|t| translate_with(t, stored))
-        .or_else(|| phrase(stored).map(str::to_string))
-        .unwrap_or_else(|| stored.to_string())
+    title_in(i18n::catalog(), stored)
 }
 
 /// A stored detail value, translated. `label` is its stored label.
 pub fn value_of(label: &str, stored: &str) -> String {
+    value_of_in(i18n::catalog(), label, stored)
+}
+
+/// One stored value on its own: an amount ("6.3 GB", "85%", "5 minutes"),
+/// a phrase this app wrote, "name (3 processes)", or anything else as it is.
+pub fn value(stored: &str) -> String {
+    value_in(i18n::catalog(), stored)
+}
+
+/// "6.3 GB", "846 MB", "85%", "30 seconds", "1 minute", "5 minutes".
+pub fn amount(stored: &str) -> Option<String> {
+    amount_in(i18n::catalog(), stored)
+}
+
+fn label_in<'a>(c: &Catalog, stored: &'a str) -> &'a str {
+    LABELS.iter().find(|l| plain(l) == stored).map_or(stored, |l| c.tr(l))
+}
+
+fn title_in(c: &Catalog, stored: &str) -> String {
+    TITLES
+        .iter()
+        .find_map(|t| translate_with(c, t, stored))
+        .or_else(|| phrase(c, stored).map(str::to_string))
+        .unwrap_or_else(|| stored.to_string())
+}
+
+fn value_of_in(c: &Catalog, label: &str, stored: &str) -> String {
     let templates: &[&str] = match label {
         "Cause" => &[t::PAGE_FILE_GREW],
         "Because of" => &[t::LIKELY_MEMORY],
@@ -127,40 +150,37 @@ pub fn value_of(label: &str, stored: &str) -> String {
         "Other folders" => &[t::IN_ALL],
         "Not explained" => &[t::NOT_COUNTED, t::UNREADABLE],
         "Note" => &[t::COMPARED],
-        "Spikes" => return in_a_row(stored).unwrap_or_else(|| stored.to_string()),
+        "Spikes" => return in_a_row(c, stored).unwrap_or_else(|| stored.to_string()),
         _ => &[],
     };
-    templates.iter().find_map(|t| translate_with(t, stored)).unwrap_or_else(|| value(stored))
+    templates.iter().find_map(|t| translate_with(c, t, stored)).unwrap_or_else(|| value_in(c, stored))
 }
 
-/// One stored value on its own: an amount ("6.3 GB", "85%", "5 minutes"),
-/// a phrase this app wrote, "name (3 processes)", or anything else as it is.
-pub fn value(stored: &str) -> String {
-    if let Some(v) = amount(stored) {
+fn value_in(c: &Catalog, stored: &str) -> String {
+    if let Some(v) = amount_in(c, stored) {
         return v;
     }
-    if let Some(p) = phrase(stored) {
+    if let Some(p) = phrase(c, stored) {
         return p.to_string();
     }
-    if let Some(v) = processes(stored) {
+    if let Some(v) = processes(c, stored) {
         return v;
     }
     stored.to_string()
 }
 
-fn phrase(stored: &str) -> Option<&'static str> {
-    PHRASES.iter().find(|p| **p == stored).map(|p| tr(p))
+fn phrase(c: &Catalog, stored: &str) -> Option<&'static str> {
+    PHRASES.iter().find(|p| **p == stored).map(|p| c.tr(p))
 }
 
-/// "6.3 GB", "846 MB", "85%", "30 seconds", "1 minute", "5 minutes".
-pub fn amount(stored: &str) -> Option<String> {
+fn amount_in(c: &Catalog, stored: &str) -> Option<String> {
     if let Some(n) = stored.strip_suffix('%') {
-        return whole(n).map(|_| i18n::trf("{0}%", &[&n]));
+        return whole(n).map(|_| c.trf("{0}%", &[&n]));
     }
     let (n, unit) = stored.split_once(' ')?;
     match unit {
-        "seconds" | "second" => whole(n).map(|v| i18n::trn("{0} second", "{0} seconds", v)),
-        "minutes" | "minute" => whole(n).map(|v| i18n::trn("{0} minute", "{0} minutes", v)),
+        "seconds" | "second" => whole(n).map(|v| c.trn("{0} second", "{0} seconds", v, &[])),
+        "minutes" | "minute" => whole(n).map(|v| c.trn("{0} minute", "{0} minutes", v, &[])),
         "TB" | "GB" | "MB" | "KB" | "B" => {
             let (int, frac) = n.split_once('.').unwrap_or((n, ""));
             whole(int)?;
@@ -168,13 +188,13 @@ pub fn amount(stored: &str) -> Option<String> {
                 whole(frac)?;
             }
             let v: f64 = n.parse().ok()?;
-            let num = i18n::num(v, frac.len());
+            let num = c.num(v, frac.len());
             Some(match unit {
-                "TB" => i18n::trf("{0} TB", &[&num]),
-                "GB" => i18n::trf("{0} GB", &[&num]),
-                "MB" => i18n::trf("{0} MB", &[&num]),
-                "KB" => i18n::trf("{0} KB", &[&num]),
-                _ => i18n::trf("{0} B", &[&num]),
+                "TB" => c.trf("{0} TB", &[&num]),
+                "GB" => c.trf("{0} GB", &[&num]),
+                "MB" => c.trf("{0} MB", &[&num]),
+                "KB" => c.trf("{0} KB", &[&num]),
+                _ => c.trf("{0} B", &[&num]),
             })
         }
         _ => None,
@@ -186,16 +206,16 @@ fn whole(s: &str) -> Option<u64> {
 }
 
 /// "Clipzorra.exe (3 processes)".
-fn processes(stored: &str) -> Option<String> {
+fn processes(c: &Catalog, stored: &str) -> Option<String> {
     let rest = stored.strip_suffix(" processes)")?;
     let (name, count) = rest.rsplit_once(" (")?;
     let n = whole(count)?;
-    (!name.is_empty()).then(|| i18n::trn_args("{1} ({0} process)", "{1} ({0} processes)", n, &[&n, &name]))
+    (!name.is_empty()).then(|| c.trn("{1} ({0} process)", "{1} ({0} processes)", n, &[&n, &name]))
 }
 
-fn in_a_row(stored: &str) -> Option<String> {
+fn in_a_row(c: &Catalog, stored: &str) -> Option<String> {
     let n = whole(stored.strip_suffix(" in a row")?)?;
-    Some(i18n::trn("{0} in a row", "{0} in a row", n))
+    Some(c.trn("{0} in a row", "{0} in a row", n, &[]))
 }
 
 /// The stored line `s` taken apart by `template`, or None when it wasn't
@@ -224,10 +244,10 @@ pub fn parse<'a>(template: &str, s: &'a str) -> Option<Vec<&'a str>> {
     args.iter().all(|a| !a.is_empty()).then_some(args)
 }
 
-fn translate_with(template: &'static str, stored: &str) -> Option<String> {
-    let args: Vec<String> = parse(template, stored)?.into_iter().map(value).collect();
+fn translate_with(c: &Catalog, template: &'static str, stored: &str) -> Option<String> {
+    let args: Vec<String> = parse(template, stored)?.into_iter().map(|a| value_in(c, a)).collect();
     let refs: Vec<&dyn Display> = args.iter().map(|a| a as &dyn Display).collect();
-    Some(fill(tr(template), &refs))
+    Some(fill(c.tr(template), &refs))
 }
 
 #[cfg(test)]
@@ -291,5 +311,33 @@ mod tests {
         assert_eq!(amount("6.x GB"), None);
         assert_eq!(amount("Program Files"), None);
         assert_eq!(value("Clipzorra.exe (3 processes)"), "Clipzorra.exe (3 processes)");
+    }
+
+    /// A stored English line read in another language, template and values
+    /// both translated.
+    #[test]
+    fn stored_english_reads_in_french() {
+        let fr = i18n::LANGUAGES.iter().find(|l| l.tag == "fr").unwrap();
+        let c = Catalog::parse(
+            fr,
+            r#"{"{0} grew by {1} in {2}": "{0} a pris {1} en {2}",
+                "Windows page file": "Fichier d'échange de Windows",
+                "{0} GB": "{0} Go",
+                "{0} minutes": {"one": "{0} minute", "other": "{0} minutes"},
+                "{0}, {1} free": "{0}, {1} libres",
+                "Drive": "Lecteur",
+                "{0}%": "{0} %",
+                "{0} is {1} full": "{0} est plein à {1}",
+                "{1} ({0} processes)": {"one": "{1} ({0} processus)", "other": "{1} ({0} processus)"},
+                "{0}, wrote {1} in this time": "{0}, a écrit {1} pendant ce temps"}"#,
+        )
+        .unwrap();
+        assert_eq!(title_in(&c, "Windows page file grew by 9.8 GB in 5 minutes"), "Fichier d'échange de Windows a pris 9,8 Go en 5 minutes");
+        assert_eq!(title_in(&c, "OS (C:) is 93% full"), "OS (C:) est plein à 93 %");
+        assert_eq!(label_in(&c, "Drive"), "Lecteur");
+        assert_eq!(value_of_in(&c, "Drive", "OS (C:), 117.3 GB free"), "OS (C:), 117,3 Go libres");
+        assert_eq!(value_of_in(&c, "Likely written by", "a.exe (3 processes), wrote 2.0 GB in this time"), "a.exe (3 processus), a écrit 2,0 Go pendant ce temps");
+        assert_eq!(value_of_in(&c, "Folder", "C:\\Users\\Sam"), "C:\\Users\\Sam", "a path stays as it is");
+        assert_eq!(title_in(&c, "a title from somewhere else"), "a title from somewhere else");
     }
 }

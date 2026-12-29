@@ -1,0 +1,2936 @@
+{
+ "+{0}": {
+  "where": [
+   "crates/core/src/chart.rs:418  Some(rest) => trf(\"+{0}\", &[&logtext::value(rest)]),",
+   "crates/core/src/chart.rs:532  _ => (l, l.end(), trf(\"+{0}\", &[&size(l.end())])),"
+  ]
+ },
+ "1 · Desktop widget": {
+  "where": [
+   "app/src/win/mainwin.rs:423  b.radio(ID_MODE_WIDGET, tr(\"1 \\u{b7} Desktop widget\"), tr(\"A small panel you can drag anywhere on the desktop.\"));"
+  ]
+ },
+ "2 · Taskbar readout": {
+  "where": [
+   "app/src/win/mainwin.rs:433  b.radio(ID_MODE_TASKBAR, tr(\"2 \\u{b7} Taskbar readout\"), tr(\"One or two numbers on the taskbar, next to the clock.\"));"
+  ]
+ },
+ "24 hours": {
+  "where": [
+   "crates/core/src/chart.rs:85  Range::Day => tr(\"24 hours\"),"
+  ]
+ },
+ "3 · Screen-edge strip": {
+  "where": [
+   "app/src/win/mainwin.rs:441  b.radio(ID_MODE_STRIP, tr(\"3 \\u{b7} Screen-edge strip\"), tr(\"Reserves a screen edge, so maximized windows don't cover it.\"));"
+  ]
+ },
+ "7 days": {
+  "where": [
+   "crates/core/src/chart.rs:86  Range::Week => tr(\"7 days\"),"
+  ]
+ },
+ "A maximized window stops at the strip": {
+  "where": [
+   "app/src/win/welcome.rs:337  app_window(RECT { left: desk.left, top: desk.top, right: strip.left - s(2), bottom: desk.bottom }, tr(\"A maximized window stops at the strip\"));"
+  ]
+ },
+ "A secure connection to GitHub couldn't be made. A network filter or proxy may be in the way.": {
+  "where": [
+   "crates/core/src/update.rs:354  tr(\"A secure connection to GitHub couldn't be made. A network filter or proxy may be in the way.\")"
+  ]
+ },
+ "A small panel on your desktop": {
+  "where": [
+   "app/src/win/welcome.rs:38  tr([n_(\"A small panel on your desktop\"), n_(\"Numbers next to the clock\"), n_(\"A strip that reserves a screen edge\")][i])"
+  ]
+ },
+ "A small panel that floats on your desktop. Drag it anywhere. You can keep it on top of other windows, make it see-through, or let clicks pass through it to the window below (Ctrl+Shift+M turns that off).": {
+  "where": [
+   "app/src/win/welcome.rs:43  n_(\"A small panel that floats on your desktop. Drag it anywhere. You can keep it on top of other windows, make it see-through, or let clicks pass through it to "
+  ]
+ },
+ "A small panel you can drag anywhere on the desktop.": {
+  "where": [
+   "app/src/win/mainwin.rs:423  b.radio(ID_MODE_WIDGET, tr(\"1 \\u{b7} Desktop widget\"), tr(\"A small panel you can drag anywhere on the desktop.\"));"
+  ]
+ },
+ "A strip along the left or right edge of a screen. Windows reserves its space, so maximized windows stop at the strip instead of covering it. Works best on a wide screen or a second screen.": {
+  "where": [
+   "app/src/win/welcome.rs:45  n_(\"A strip along the left or right edge of a screen. Windows reserves its space, so maximized windows stop at the strip instead of covering it. Works best on a"
+  ]
+ },
+ "A strip that reserves a screen edge": {
+  "where": [
+   "app/src/win/welcome.rs:38  tr([n_(\"A small panel on your desktop\"), n_(\"Numbers next to the clock\"), n_(\"A strip that reserves a screen edge\")][i])"
+  ]
+ },
+ "About": {
+  "where": [
+   "app/src/win/mainwin.rs:91  n_(\"About\"),",
+   "app/src/win/mod.rs:1157  Some((ID_ABOUT, tr(\"About\"))),"
+  ]
+ },
+ "Activity": {
+  "where": [
+   "app/src/win/mainwin.rs:83  n_(\"Activity\"),"
+  ]
+ },
+ "Adds a GPU screen, an Overview graph and a widget and taskbar choice.": {
+  "where": [
+   "app/src/win/mainwin.rs:408  pub const GPU_OFF_NOTE: &str = n_(\"Adds a GPU screen, an Overview graph and a widget and taskbar choice.\");"
+  ]
+ },
+ "Adds an Overview graph and a widget, taskbar and tray icon choice.": {
+  "where": [
+   "app/src/win/mainwin.rs:409  pub const TEMP_OFF_NOTE: &str = n_(\"Adds an Overview graph and a widget, taskbar and tray icon choice.\");"
+  ]
+ },
+ "Alert me when CPU is above, 1 minute": {
+  "where": [
+   "app/src/win/mainwin.rs:479  b.number(ID_CPU_ON, tr(\"Alert me when CPU is above, 1 minute\"), ID_CPU_LIMIT, \"%\");"
+  ]
+ },
+ "Alert me when a drive is fuller than": {
+  "where": [
+   "app/src/win/mainwin.rs:480  b.number(ID_DISK_ON, tr(\"Alert me when a drive is fuller than\"), ID_DISK_LIMIT, \"%\");"
+  ]
+ },
+ "Alert me when memory use goes above": {
+  "where": [
+   "app/src/win/mainwin.rs:478  b.number(ID_MEM_ON, tr(\"Alert me when memory use goes above\"), ID_MEM_LIMIT, \"%\");"
+  ]
+ },
+ "Alert when it grows by": {
+  "where": [
+   "app/src/win/mainwin.rs:484  b.sp(Kind::Sub, 0, tr(\"Alert when it grows by\"), 37, y + 50, 140, 18);"
+  ]
+ },
+ "Alerts": {
+  "where": [
+   "app/src/win/mainwin.rs:475  b.head(tr(\"Alerts\"));",
+   "app/src/win/mainwin/pages.rs:306  c.text(c.h2, TEXT, RECT { left: r.left + s(16), top: r.top + s(14), right: r.right - s(16), bottom: r.top + s(38) }, tr(\"Alerts\"), 0);"
+  ]
+ },
+ "Alerts paused": {
+  "where": [
+   "app/src/win/readout.rs:36  tip.push_str(tr(\"Alerts paused\"));"
+  ]
+ },
+ "All apps together": {
+  "where": [
+   "crates/core/src/chart.rs:29  const TOGETHER_NAME: &str = n_(\"All apps together\");"
+  ]
+ },
+ "All drives": {
+  "where": [
+   "app/src/win/mainwin.rs:1360  let all = w(tr(\"All drives\"));"
+  ]
+ },
+ "All processor cores together": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:236  (tr(\"CPU\"), format::percent(snap.cpu_percent), tr(\"All processor cores together\").into(), hist(v, |h| h.cpu), Some(100.0), CPU_BLUE),"
+  ]
+ },
+ "All unsaved work may be lost in:": {
+  "where": [
+   "crates/core/src/tasks.rs:924  body.push_str(tr(\"All unsaved work may be lost in:\"));"
+  ]
+ },
+ "All within your limits": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:330  box_(y, OK_BG, DISK_GREEN, tr(\"All within your limits\"), tr(\"Memory, CPU and drives are fine.\"));"
+  ]
+ },
+ "Already checking...": {
+  "where": [
+   "app/src/win/updateui.rs:9  self.upd_status = tr(\"Already checking...\").into();"
+  ]
+ },
+ "Also grew": {
+  "where": [
+   "crates/core/src/logtext.rs:85  n_(\"Also grew\"),"
+  ]
+ },
+ "Also writing": {
+  "where": [
+   "crates/core/src/logtext.rs:82  n_(\"Also writing\"),"
+  ]
+ },
+ "Always on top": {
+  "where": [
+   "app/src/win/mainwin.rs:425  b.check(ID_ONTOP, tr(\"Always on top\"), tr(\"Stays above other windows\"));"
+  ]
+ },
+ "And {0} more.": {
+  "one": "And {0} more.",
+  "plural": true,
+  "where": [
+   "app/src/win/episodes.rs:175  s.push_str(&trn(\"And {0} more.\", \"And {0} more.\", more as u64));"
+  ]
+ },
+ "At {0}": {
+  "where": [
+   "crates/core/src/chart.rs:504  most.map_or(trf(\"At {0}\", &[&when]), |l| trf(\"Mostly {0}, at {1}\", &[&l.name, &when])),"
+  ]
+ },
+ "Back": {
+  "where": [
+   "app/src/win/tickets.rs:133  let open_w = button_units(font, d, &[tr_ctx(\"ticket button\\u{4}Open\"), tr(\"Back\")], 96);",
+   "app/src/win/tickets.rs:210  SetWindowTextW(open, w(tr(\"Back\")).as_ptr());"
+  ]
+ },
+ "Bad address.": {
+  "where": [
+   "app/src/win/updater.rs:292  let (host, path) = rest.split_once('/').ok_or(tr(\"Bad address.\"))?;"
+  ]
+ },
+ "Because of": {
+  "where": [
+   "crates/core/src/logtext.rs:78  n_(\"Because of\"),"
+  ]
+ },
+ "CPU": {
+  "where": [
+   "app/src/win/mainwin.rs:85  n_(\"CPU\"),",
+   "app/src/win/mainwin.rs:376  for (i, t) in [n_(\"CPU\"), n_(\"Memory\"), n_(\"Network\"), n_(\"Disk\"), n_(\"GPU\"), n_(\"Temperature\")].iter().enumerate() {",
+   "app/src/win/readout.rs:140  Metric::Cpu => out.push(Line::pair(Kind::Label, tr(\"CPU\"), format::percent(s.cpu_percent), level(s.cpu_percent, c.cpu_limit, color)).with_icon(mainwin::P_CPU)),",
+   "app/src/win/welcome.rs:297  let (cpu, ram) = (format!(\"{}  {}\", tr(\"CPU\"), trf(\"{0}%\", &[&23])), format!(\"{}  {}\", tr(\"RAM\"), trf(\"{0}%\", &[&61])));"
+  ]
+ },
+ "CPU %": {
+  "where": [
+   "app/src/win/mainwin.rs:390  n_(\"CPU %\"),"
+  ]
+ },
+ "CPU above {0}%": {
+  "where": [
+   "crates/core/src/activity.rs:150  AlertKind::Cpu => logtext::parse(t::CPU_TITLE, s).map(|a| trf(\"CPU above {0}%\", &[&a[0]])),"
+  ]
+ },
+ "CPU above {0}% for 1 minute": {
+  "where": [
+   "crates/core/src/logtext.rs:28  pub const CPU_TITLE: &str = n_(\"CPU above {0}% for 1 minute\");"
+  ]
+ },
+ "CPU jumped by 50 points": {
+  "where": [
+   "crates/core/src/activity.rs:151  AlertKind::CpuSpike => logtext::parse(t::CPU_SPIKE_TITLE, s).map(|_| tr(\"CPU jumped by 50 points\").to_string()),"
+  ]
+ },
+ "CPU jumped by 50 points and stayed up": {
+  "where": [
+   "crates/core/src/logtext.rs:31  pub const CPU_SPIKE_TITLE: &str = n_(\"CPU jumped by 50 points and stayed up\");"
+  ]
+ },
+ "CPU jumps by 50 points and stays up": {
+  "where": [
+   "app/src/win/mainwin.rs:492  b.check(ID_CPUSPIKE, tr(\"CPU spike\"), tr(\"CPU jumps by 50 points and stays up\"));"
+  ]
+ },
+ "CPU peaked at {0}": {
+  "where": [
+   "crates/core/src/chart.rs:503  trf(\"CPU peaked at {0}\", &[&format::percent(sum(i))]),"
+  ]
+ },
+ "CPU spike": {
+  "where": [
+   "app/src/win/mainwin.rs:492  b.check(ID_CPUSPIKE, tr(\"CPU spike\"), tr(\"CPU jumps by 50 points and stays up\"));"
+  ]
+ },
+ "CPU {0}": {
+  "where": [
+   "app/src/win/welcome.rs:327  let compact = [trf(\"CPU {0}\", &[&trf(\"{0}%\", &[&23])]), trf(\"RAM {0}\", &[&trf(\"{0}%\", &[&61])])];",
+   "app/src/win/mainwin/pages.rs:314  over.push((trf(\"CPU {0}\", &[&format::percent(snap.cpu_percent)]), trf(\"Over your {0}% limit\", &[&v.cpu_limit])));",
+   "crates/core/src/picks.rs:43  Metric::Cpu => trf(\"CPU {0}\", &[&pct(v)]),"
+  ]
+ },
+ "CPU {0}  Memory {1}": {
+  "where": [
+   "app/src/win/readout.rs:25  let mut tip = format!(\"Mecres Resource Monitor\\n{}\\n{net}\", trf(\"CPU {0}  Memory {1}\", &[&format::percent(s.cpu_percent), &format::percent(s.mem_percent())]));"
+  ]
+ },
+ "Can't be read without administrator rights": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:49  (tr(\"Can't be read without administrator rights\").to_string(), ROW_DENIED)"
+  ]
+ },
+ "Can't end task": {
+  "where": [
+   "crates/core/src/tasks.rs:769  KillAction::EndTask => tr(\"Can't end task\"),"
+  ]
+ },
+ "Can't kill process": {
+  "where": [
+   "crates/core/src/tasks.rs:770  KillAction::Kill => tr(\"Can't kill process\"),"
+  ]
+ },
+ "Can't kill process tree": {
+  "where": [
+   "crates/core/src/tasks.rs:771  KillAction::KillTree => tr(\"Can't kill process tree\"),"
+  ]
+ },
+ "Cancel": {
+  "where": [
+   "app/src/win/dialogs.rs:158  let r = task_dialog_ex(&main, &body, &[(100, action.label()), (101, tr(\"Cancel\"))], 101, false, Some(tr(\"Don't show this again\")), owner);",
+   "app/src/win/feedback.rs:158  let (send_w, cancel_w) = (button_units(font, d, &[tr(\"Send\"), tr(\"Close\")], 96), button_units(font, d, &[tr(\"Cancel\")], 96));",
+   "app/src/win/feedback.rs:160  let cancel = make(\"BUTTON\", tr(\"Cancel\"), WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 496 - cancel_w, 456, cancel_w, 32);",
+   "app/src/win/support.rs:143  let (send_w, cancel_w) = (button_units(font, d, &[tr(\"Send\"), tr(\"Close\")], 96), button_units(font, d, &[tr(\"Cancel\")], 96));"
+  ]
+ },
+ "Cause": {
+  "where": [
+   "crates/core/src/logtext.rs:77  n_(\"Cause\"),"
+  ]
+ },
+ "Cause not found": {
+  "where": [
+   "crates/core/src/activity.rs:184  (None, AlertKind::StorageSpike) => tr(\"Cause not found\").into(),"
+  ]
+ },
+ "Changes show at once. On a vertical taskbar, only the numbers show.": {
+  "where": [
+   "app/src/win/mainwin.rs:438  b.sp(Kind::Sub, 0, tr(\"Changes show at once. On a vertical taskbar, only the numbers show.\"), 0, b.y, -1, 18);"
+  ]
+ },
+ "Check for updates": {
+  "where": [
+   "app/src/win/mainwin.rs:529  b.sp(Kind::Label, 0, tr(\"Check for updates\"), 16, b.y + 10, 0, 22);"
+  ]
+ },
+ "Check now": {
+  "where": [
+   "app/src/win/mainwin.rs:531  b.sp(Kind::Button, ID_CHECK_UPDATES, tr(\"Check now\"), -(120 + 16), b.y + 14, 120, 32);",
+   "app/src/win/updateui.rs:94  let button = if self.upd_offer.is_some() { tr(\"Install\") } else { tr(\"Check now\") };"
+  ]
+ },
+ "Checking GitHub for a new version...": {
+  "where": [
+   "app/src/win/updateui.rs:18  self.upd_status = tr(\"Checking GitHub for a new version...\").into();"
+  ]
+ },
+ "Checking...": {
+  "where": [
+   "crates/core/src/origin.rs:83  let Some(f) = facts else { return tr(\"Checking...\").into() };"
+  ]
+ },
+ "Checks GitHub for a new version": {
+  "where": [
+   "app/src/win/mainwin.rs:530  b.sp(Kind::Sub, ID_UPDATE_STATUS, tr(\"Checks GitHub for a new version\"), 16, b.y + 32, 0, 18);",
+   "app/src/win/mod.rs:393  upd_status: tr(\"Checks GitHub for a new version\").to_string(),",
+   "app/src/win/mod.rs:704  self.upd_status = tr(\"Checks GitHub for a new version\").into();"
+  ]
+ },
+ "Clear my support data": {
+  "where": [
+   "crates/core/src/support.rs:32  pub const CLEAR: &str = n_(\"Clear my support data\");"
+  ]
+ },
+ "Click a drive to see its folders, largest first.": {
+  "where": [
+   "app/src/win/mainwin.rs:924  ui.show_folders(None, tr(\"Click a drive to see its folders, largest first.\"));"
+  ]
+ },
+ "Click its icon next to the clock to open it, or right-click for options. If it's hidden, click the ^ arrow.": {
+  "where": [
+   "app/src/win/mod.rs:436  tr(\"Click its icon next to the clock to open it, or right-click for options. If it's hidden, click the ^ arrow.\"),"
+  ]
+ },
+ "Click to see details.": {
+  "where": [
+   "app/src/win/episodes.rs:178  s.push_str(tr(\"Click to see details.\"));"
+  ]
+ },
+ "Click-through": {
+  "where": [
+   "app/src/win/mainwin.rs:426  b.check(ID_CLICK, tr(\"Click-through\"), tr(\"Clicks go to the window below. Ctrl+Shift+M turns it off.\"));"
+  ]
+ },
+ "Click-through is off": {
+  "where": [
+   "app/src/win/mod.rs:1388  (tr(\"Click-through is off\"), tr(\"You can drag the widget again.\"))"
+  ]
+ },
+ "Click-through is on": {
+  "where": [
+   "app/src/win/mod.rs:1386  (tr(\"Click-through is on\"), tr(\"Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off.\"))"
+  ]
+ },
+ "Clicks go to the window below. Ctrl+Shift+M turns it off.": {
+  "where": [
+   "app/src/win/mainwin.rs:426  b.check(ID_CLICK, tr(\"Click-through\"), tr(\"Clicks go to the window below. Ctrl+Shift+M turns it off.\"));"
+  ]
+ },
+ "Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off.": {
+  "where": [
+   "app/src/win/mod.rs:1386  (tr(\"Click-through is on\"), tr(\"Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off.\"))"
+  ]
+ },
+ "Close": {
+  "where": [
+   "app/src/win/dialogs.rs:199  let pick = task_dialog_ex(main, &body, &[(100, tr(\"Restart as administrator\")), (101, tr(\"Close\"))], 101, false, None, owner);",
+   "app/src/win/feedback.rs:158  let (send_w, cancel_w) = (button_units(font, d, &[tr(\"Send\"), tr(\"Close\")], 96), button_units(font, d, &[tr(\"Cancel\")], 96));",
+   "app/src/win/feedback.rs:242  let t = w(tr(\"Close\"));",
+   "app/src/win/support.rs:143  let (send_w, cancel_w) = (button_units(font, d, &[tr(\"Send\"), tr(\"Close\")], 96), button_units(font, d, &[tr(\"Cancel\")], 96));"
+  ]
+ },
+ "Contact support": {
+  "where": [
+   "app/src/win/mainwin.rs:504  b.button(ID_SUPPORT, tr(\"Contact support\"), tr(\"Send a support request\"), tr(\"We reply by email.\"), 150);",
+   "app/src/win/support.rs:121  let caption = w(tr(\"Contact support\"));",
+   "app/src/win/support.rs:373  c.text(c.title, TEXT, line(20, 36), tr(\"Contact support\"), 0);"
+  ]
+ },
+ "Couldn't check the download.": {
+  "where": [
+   "app/src/win/updater.rs:166  let actual = sha256(&bytes).ok_or(tr(\"Couldn't check the download.\"))?;"
+  ]
+ },
+ "Couldn't connect to GitHub. Check the internet connection.": {
+  "where": [
+   "crates/core/src/update.rs:351  12029 => tr(\"Couldn't connect to GitHub. Check the internet connection.\"),"
+  ]
+ },
+ "Couldn't end every process.": {
+  "where": [
+   "app/src/win/dialogs.rs:205  message(tr(\"Couldn't end every process.\"), &trf(\"Not ended: {0}.\", &[&out.failed.join(\", \")]));"
+  ]
+ },
+ "Couldn't find GitHub. The computer may be offline.": {
+  "where": [
+   "crates/core/src/update.rs:349  12007 => tr(\"Couldn't find GitHub. The computer may be offline.\"),"
+  ]
+ },
+ "Couldn't find where the app is.": {
+  "where": [
+   "app/src/win/updater.rs:142  std::env::current_exe().map_err(|_| tr(\"Couldn't find where the app is.\").to_string())"
+  ]
+ },
+ "Couldn't load this ticket. Try again later.": {
+  "where": [
+   "app/src/win/tickets.rs:234  set_status(tr(\"Couldn't load this ticket. Try again later.\"), RED);",
+   "app/src/win/tickets.rs:255  None => set_status(tr(\"Couldn't load this ticket. Try again later.\"), RED),"
+  ]
+ },
+ "Couldn't put the new version in place.": {
+  "where": [
+   "app/src/win/updater.rs:202  return Err(tr(\"Couldn't put the new version in place.\").into());"
+  ]
+ },
+ "Couldn't reach GitHub. Check the internet connection.": {
+  "where": [
+   "crates/core/src/update.rs:357  _ => tr(\"Couldn't reach GitHub. Check the internet connection.\"),"
+  ]
+ },
+ "Couldn't read the list of releases.": {
+  "where": [
+   "crates/core/src/update.rs:475  PlanError::BadList => tr(\"Couldn't read the list of releases.\").into(),"
+  ]
+ },
+ "Couldn't replace the app file.": {
+  "where": [
+   "app/src/win/updater.rs:199  std::fs::rename(&exe, &old).map_err(|_| tr(\"Couldn't replace the app file.\").to_string())?;"
+  ]
+ },
+ "Couldn't restart as administrator.": {
+  "where": [
+   "app/src/win/dialogs.rs:302  tasks::Elevate::Failed => message(tr(\"Couldn't restart as administrator.\"), tr(\"The app keeps running as it is.\")),"
+  ]
+ },
+ "Couldn't send it. Check your internet connection and try again.": {
+  "where": [
+   "crates/core/src/support.rs:29  pub const FAILED: &str = n_(\"Couldn't send it. Check your internet connection and try again.\");"
+  ]
+ },
+ "Couldn't start the new version.": {
+  "where": [
+   "app/src/win/updater.rs:212  return Err(tr(\"Couldn't start the new version.\").into());"
+  ]
+ },
+ "Couldn't update": {
+  "where": [
+   "app/src/win/updateui.rs:29  self.tray.balloon(tr(\"Couldn't update\"), text);"
+  ]
+ },
+ "Counting...": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:51  (tr(\"Counting...\").to_string(), ROW_COUNTING)"
+  ]
+ },
+ "Counting... {0} of {1} folders done.": {
+  "where": [
+   "crates/core/src/folders.rs:202  trf(\"Counting... {0} of {1} folders done.\", &[&done, &t.folders.len()])"
+  ]
+ },
+ "Design or ease of use": {
+  "where": [
+   "crates/core/src/feedback.rs:45  n_(\"Design or ease of use\"),"
+  ]
+ },
+ "Desktop widget": {
+  "where": [
+   "app/src/win/welcome.rs:34  tr([n_(\"Desktop widget\"), n_(\"Taskbar readout\"), n_(\"Screen-edge strip\")][i])"
+  ]
+ },
+ "Disk": {
+  "where": [
+   "app/src/win/mainwin.rs:376  for (i, t) in [n_(\"CPU\"), n_(\"Memory\"), n_(\"Network\"), n_(\"Disk\"), n_(\"GPU\"), n_(\"Temperature\")].iter().enumerate() {",
+   "app/src/win/mainwin/pages.rs:81  let mut c = vec![(tr(\"CPU\"), P_CPU), (tr(\"Free RAM\"), P_MEMORY), (tr(\"Network\"), P_NETWORK), (tr(\"Disk\"), P_DISKS)];",
+   "app/src/win/mainwin/pages.rs:240  tr(\"Disk\"),",
+   "crates/core/src/chart.rs:48  Metric::Disk => tr(\"Disk\"),"
+  ]
+ },
+ "Disks": {
+  "where": [
+   "app/src/win/mainwin.rs:88  n_(\"Disks\"),",
+   "app/src/win/readout.rs:155  out.push(Line::pair(Kind::Label, tr(\"Disks\"), \"\", 0).with_icon(mainwin::P_DISKS));"
+  ]
+ },
+ "Display modes": {
+  "where": [
+   "app/src/win/mainwin.rs:89  n_(\"Display modes\"),",
+   "app/src/win/mainwin/pages.rs:225  c.button(g.display_button, tr(\"Display modes\"));"
+  ]
+ },
+ "Display {0}": {
+  "where": [
+   "app/src/win/mainwin.rs:1207  let t = w(&if i == 0 { tr(\"Main display\").to_string() } else { trf(\"Display {0}\", &[&(i + 1)]) });"
+  ]
+ },
+ "Don't share": {
+  "where": [
+   "app/src/win/dialogs.rs:101  match task_dialog(tr(\"Share usage and diagnostic data?\"), &body, &[(100, tr(\"Share data\")), (101, tr(\"Don't share\"))], 100, false) {"
+  ]
+ },
+ "Don't show this again": {
+  "where": [
+   "app/src/win/dialogs.rs:158  let r = task_dialog_ex(&main, &body, &[(100, action.label()), (101, tr(\"Cancel\"))], 101, false, Some(tr(\"Don't show this again\")), owner);"
+  ]
+ },
+ "Double-click a ticket to read it.": {
+  "where": [
+   "app/src/win/tickets.rs:341  c.text(c.body, MUTED, line(58, 24), tr(\"Double-click a ticket to read it.\"), 0);"
+  ]
+ },
+ "Down {0}  Up {1}": {
+  "where": [
+   "app/src/win/readout.rs:21  trf(\"Down {0}  Up {1}\", &[&format::mbps(s.net_down_bps), &format::mbps(s.net_up_bps)])"
+  ]
+ },
+ "Downloading the update...": {
+  "where": [
+   "app/src/win/dialogs.rs:218  a.upd_status = tr(\"Downloading the update...\").into();"
+  ]
+ },
+ "Downloading version {0}...": {
+  "where": [
+   "app/src/win/updateui.rs:12  self.upd_status = trf(\"Downloading version {0}...\", &[&plan.version.display()]);"
+  ]
+ },
+ "Drive": {
+  "where": [
+   "crates/core/src/logtext.rs:74  n_(\"Drive\"),"
+  ]
+ },
+ "Drives": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:286  c.text(c.h2, TEXT, RECT { left: r.left + s(16), top: r.top + s(14), right: r.right - s(16), bottom: r.top + s(38) }, tr(\"Drives\"), 0);"
+  ]
+ },
+ "Drives to monitor": {
+  "where": [
+   "app/src/win/mainwin.rs:497  b.head(tr(\"Drives to monitor\"));"
+  ]
+ },
+ "Each drive has its own check box on the Disks screen.": {
+  "where": [
+   "app/src/win/mainwin.rs:498  b.button(ID_OPEN_DISKS, tr(\"Open Disks\"), tr(\"Turn drives on or off\"), tr(\"Each drive has its own check box on the Disks screen.\"), 120);"
+  ]
+ },
+ "Edge": {
+  "where": [
+   "app/src/win/mainwin.rs:443  b.combo(ID_EDGE, tr(\"Edge\"), tr(\"Which side of the screen\"), \"Left|Right\", 120);"
+  ]
+ },
+ "End task": {
+  "where": [
+   "app/src/win/mainwin.rs:811  mk(panel, \"BUTTON\", tr(\"End task\"), btn, 0, ID_END_TASK),",
+   "crates/core/src/tasks.rs:759  KillAction::EndTask => tr(\"End task\"),"
+  ]
+ },
+ "End task {0}?": {
+  "where": [
+   "crates/core/src/tasks.rs:916  KillAction::EndTask => trf(\"End task {0}?\", &[&what]),"
+  ]
+ },
+ "Everything else": {
+  "where": [
+   "crates/core/src/chart.rs:27  const REST_NAME: &str = n_(\"Everything else\");"
+  ]
+ },
+ "Exit": {
+  "where": [
+   "app/src/win/mod.rs:1159  Some((ID_EXIT, tr(\"Exit\"))),"
+  ]
+ },
+ "Feature request": {
+  "where": [
+   "crates/core/src/feedback.rs:44  n_(\"Feature request\"),"
+  ]
+ },
+ "Files in this folder": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:62  rows.push((format!(\"{}\\t{}\\t{}\", tr(\"Files in this folder\"), format::bytes(t.loose_bytes), trn(\"{0} file\", \"{0} files\", t.loose_files)), ROW_LOOSE | bar(t.loose"
+  ]
+ },
+ "Folder": {
+  "where": [
+   "crates/core/src/logtext.rs:79  n_(\"Folder\"),"
+  ]
+ },
+ "Folder sizes are compared with up to {0} before that time, so they can include earlier growth": {
+  "where": [
+   "crates/core/src/logtext.rs:49  pub const COMPARED: &str = n_(\"Folder sizes are compared with up to {0} before that time, so they can include earlier growth\");"
+  ]
+ },
+ "Folders": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:39  set_window_text(self.folder_path, &if path.is_empty() { tr(\"Folders\").to_string() } else { trf(\"Folders in {0}\", &[&path]) });"
+  ]
+ },
+ "Folders in {0}": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:39  set_window_text(self.folder_path, &if path.is_empty() { tr(\"Folders\").to_string() } else { trf(\"Folders in {0}\", &[&path]) });"
+  ]
+ },
+ "Follows your Windows display language": {
+  "where": [
+   "app/src/win/mainwin.rs:470  b.sp(Kind::Sub, 0, tr(\"Follows your Windows display language\"), 16, b.y + 32, -1, 18);"
+  ]
+ },
+ "Free RAM": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:81  let mut c = vec![(tr(\"CPU\"), P_CPU), (tr(\"Free RAM\"), P_MEMORY), (tr(\"Network\"), P_NETWORK), (tr(\"Disk\"), P_DISKS)];",
+   "app/src/win/mainwin/pages.rs:237  (tr(\"Free RAM\"), format::bytes(snap.mem_free()), trf(\"{0} of {1} in use ({2})\", &[&format::bytes(snap.mem_used), &format::bytes(snap.mem_total), &format::percen",
+   "crates/core/src/logtext.rs:70  n_(\"Free RAM\"),"
+  ]
+ },
+ "Free RAM falls by 3 GB within a minute": {
+  "where": [
+   "app/src/win/mainwin.rs:491  b.check(ID_MEMSPIKE, tr(\"Memory spike\"), tr(\"Free RAM falls by 3 GB within a minute\"));"
+  ]
+ },
+ "Free RAM fell": {
+  "where": [
+   "crates/core/src/activity.rs:147  AlertKind::MemorySpike => logtext::parse(t::MEM_SPIKE_TITLE, s).map(|_| tr(\"Free RAM fell\").to_string()),"
+  ]
+ },
+ "Free RAM fell by {0} in 1 minute": {
+  "where": [
+   "crates/core/src/logtext.rs:30  pub const MEM_SPIKE_TITLE: &str = n_(\"Free RAM fell by {0} in 1 minute\");"
+  ]
+ },
+ "Free RAM now": {
+  "where": [
+   "crates/core/src/logtext.rs:72  n_(\"Free RAM now\"),"
+  ]
+ },
+ "Free space grew by {0}": {
+  "where": [
+   "crates/core/src/chart.rs:482  change(self.first - self.last, (n_(\"Free space shrank by {0}\"), n_(\"Free space grew by {0}\"), n_(\"Free space hardly changed\"))),"
+  ]
+ },
+ "Free space hardly changed": {
+  "where": [
+   "crates/core/src/chart.rs:482  change(self.first - self.last, (n_(\"Free space shrank by {0}\"), n_(\"Free space grew by {0}\"), n_(\"Free space hardly changed\"))),"
+  ]
+ },
+ "Free space shrank by {0}": {
+  "where": [
+   "crates/core/src/chart.rs:482  change(self.first - self.last, (n_(\"Free space shrank by {0}\"), n_(\"Free space grew by {0}\"), n_(\"Free space hardly changed\"))),"
+  ]
+ },
+ "From how much each app wrote during this time. Naming the exact app needs admin rights": {
+  "where": [
+   "crates/core/src/logtext.rs:42  pub const HOW_WE_KNOW: &str = n_(\"From how much each app wrote during this time. Naming the exact app needs admin rights\");"
+  ]
+ },
+ "GB within": {
+  "where": [
+   "app/src/win/mainwin.rs:488  b.sp(Kind::Label, 0, tr(\"GB within\"), 304, y + 50, 70, 20);"
+  ]
+ },
+ "GNU AGPL 3.0, so anyone can check what the app does": {
+  "where": [
+   "app/src/win/mainwin.rs:539  b.button(ID_SOURCE, tr(\"View code\"), tr(\"The full code is public\"), tr(\"GNU AGPL 3.0, so anyone can check what the app does\"), 120);"
+  ]
+ },
+ "GPU": {
+  "where": [
+   "app/src/win/mainwin.rs:86  n_(\"GPU\"),",
+   "app/src/win/mainwin.rs:376  for (i, t) in [n_(\"CPU\"), n_(\"Memory\"), n_(\"Network\"), n_(\"Disk\"), n_(\"GPU\"), n_(\"Temperature\")].iter().enumerate() {",
+   "app/src/win/readout.rs:166  out.push(Line::pair(Kind::Label, tr(\"GPU\"), v, 0));",
+   "app/src/win/mainwin/pages.rs:83  c.push((tr(\"GPU\"), P_GPU));"
+  ]
+ },
+ "GPU and temperature": {
+  "where": [
+   "app/src/win/mainwin.rs:472  b.head(tr(\"GPU and temperature\"));"
+  ]
+ },
+ "GPU and temperature need turning on in Settings first.": {
+  "where": [
+   "app/src/win/mainwin.rs:457  b.sp(Kind::Sub, 0, tr(\"GPU and temperature need turning on in Settings first.\"), 0, b.y, -1, 18);"
+  ]
+ },
+ "GPU use": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:432  graph_card(c, graph, tr(\"GPU use\"), v.hist.len(), &hist(v, |h| h.gpu), Some(100.0), GPU_TEAL);"
+  ]
+ },
+ "GPU {0}": {
+  "where": [
+   "app/src/win/readout.rs:28  tip.push_str(&trf(\"GPU {0}\", &[&format::percent(g)]));",
+   "crates/core/src/picks.rs:45  Metric::Gpu => trf(\"GPU {0}\", &[&pct(v)]),"
+  ]
+ },
+ "General": {
+  "where": [
+   "app/src/win/mainwin.rs:463  b.head(tr(\"General\"));"
+  ]
+ },
+ "General comment": {
+  "where": [
+   "crates/core/src/feedback.rs:46  n_(\"General comment\"),"
+  ]
+ },
+ "Get beta versions": {
+  "where": [
+   "app/src/win/mainwin.rs:527  b.check(ID_BETA, tr(\"Get beta versions\"), tr(\"Try new features before everyone else\"));"
+  ]
+ },
+ "Get help": {
+  "where": [
+   "app/src/win/mainwin.rs:503  b.head(tr(\"Get help\"));"
+  ]
+ },
+ "GitHub answered with error {0}.": {
+  "where": [
+   "app/src/win/updater.rs:358  _ => return Err(trf(\"GitHub answered with error {0}.\", &[&code])),"
+  ]
+ },
+ "GitHub didn't answer in time. The app will try again later.": {
+  "where": [
+   "crates/core/src/update.rs:350  12002 => tr(\"GitHub didn't answer in time. The app will try again later.\"),"
+  ]
+ },
+ "GitHub is limiting requests right now. The app will try again later.": {
+  "where": [
+   "app/src/win/updater.rs:356  403 | 429 => return Err(tr(\"GitHub is limiting requests right now. The app will try again later.\").into()),"
+  ]
+ },
+ "GitHub says the releases can't be found. The repository may still be private.": {
+  "where": [
+   "app/src/win/updater.rs:355  404 => return Err(tr(\"GitHub says the releases can't be found. The repository may still be private.\").into()),"
+  ]
+ },
+ "Grew most": {
+  "where": [
+   "crates/core/src/logtext.rs:84  n_(\"Grew most\"),"
+  ]
+ },
+ "Help and support": {
+  "where": [
+   "app/src/win/mainwin.rs:90  n_(\"Help and support\"),",
+   "app/src/win/mod.rs:1156  Some((ID_HELP, tr(\"Help and support\"))),"
+  ]
+ },
+ "Highest use": {
+  "where": [
+   "crates/core/src/chart.rs:514  Metric::Cpu => tr(\"Highest use\"),"
+  ]
+ },
+ "How do you want to see your numbers?": {
+  "where": [
+   "app/src/win/mainwin.rs:418  b.head(tr(\"How do you want to see your numbers?\"));",
+   "app/src/win/welcome.rs:252  c.text(c.title, TEXT, RECT { left: s(32), top: s(28), right: rc.right - s(32), bottom: s(70) }, tr(\"How do you want to see your numbers?\"), 0);"
+  ]
+ },
+ "How is Mecres Resource Monitor working for you?": {
+  "where": [
+   "app/src/win/mainwin.rs:507  b.head(tr(\"How is Mecres Resource Monitor working for you?\"));"
+  ]
+ },
+ "How often the numbers refresh": {
+  "where": [
+   "app/src/win/mainwin.rs:464  b.combo(ID_REFRESH, tr(\"Update every\"), tr(\"How often the numbers refresh\"), \"1 second|3 seconds|5 seconds|10 seconds\", 140);"
+  ]
+ },
+ "How see-through the widget is": {
+  "where": [
+   "app/src/win/mainwin.rs:427  b.combo(ID_OPACITY, tr(\"Opacity\"), tr(\"How see-through the widget is\"), \"100%|85%|70%|50%\", 120);"
+  ]
+ },
+ "How we know": {
+  "where": [
+   "crates/core/src/logtext.rs:83  n_(\"How we know\"),"
+  ]
+ },
+ "How your data is handled": {
+  "where": [
+   "app/src/win/mainwin.rs:540  b.button(ID_POLICY, tr(\"Privacy policy\"), tr(\"How your data is handled\"), tr(\"Opens mecres.com in your browser\"), 120);"
+  ]
+ },
+ "Icon only": {
+  "where": [
+   "app/src/win/mainwin.rs:394  n_(\"Icon only\"),"
+  ]
+ },
+ "Ideas, bugs, anything you'd change.": {
+  "where": [
+   "app/src/win/mainwin.rs:506  b.button(ID_FEEDBACK, tr(\"Submit feedback\"), tr(\"Tell us what you think\"), tr(\"Ideas, bugs, anything you'd change.\"), 150);"
+  ]
+ },
+ "Ideas, bugs, anything you'd change. We read every message.": {
+  "where": [
+   "app/src/win/feedback.rs:357  None => tr(\"Ideas, bugs, anything you'd change. We read every message.\").to_string(),"
+  ]
+ },
+ "If you want to see which folder grew, or which app caused it, run this app as administrator. This app never changes any setting on your computer. Its source code is public at {0} and is scanned with Semgrep before every release.": {
+  "where": [
+   "crates/core/src/activity.rs:221  trf("
+  ]
+ },
+ "In {0} ({1}).": {
+  "where": [
+   "crates/core/src/growth.rs:118  crate::i18n::trf(\"In {0} ({1}).\", &[&name, &size])"
+  ]
+ },
+ "Install": {
+  "where": [
+   "app/src/win/updateui.rs:94  let button = if self.upd_offer.is_some() { tr(\"Install\") } else { tr(\"Check now\") };"
+  ]
+ },
+ "Install and restart": {
+  "where": [
+   "app/src/win/dialogs.rs:215  if task_dialog(&main, body, &[(100, tr(\"Install and restart\")), (101, tr(\"Later\"))], 100, false) == Some(100) {"
+  ]
+ },
+ "Install updates automatically": {
+  "where": [
+   "app/src/win/mainwin.rs:526  b.check(ID_AUTO_UPDATE, tr(\"Install updates automatically\"), tr(\"New versions come from GitHub Releases\"));"
+  ]
+ },
+ "Installing version {0}...": {
+  "where": [
+   "app/src/win/updateui.rs:74  self.upd_status = trf(\"Installing version {0}...\", &[&version.display()]);"
+  ]
+ },
+ "It couldn't be sent. Check your internet connection and press Send to try again.": {
+  "where": [
+   "app/src/win/feedback.rs:247  set_status(tr(\"It couldn't be sent. Check your internet connection and press Send to try again.\"), RED);"
+  ]
+ },
+ "Kill process": {
+  "where": [
+   "crates/core/src/tasks.rs:760  KillAction::Kill => tr(\"Kill process\"),"
+  ]
+ },
+ "Kill process (Del)": {
+  "where": [
+   "app/src/win/mainwin.rs:812  mk(panel, \"BUTTON\", tr(\"Kill process (Del)\"), btn, 0, ID_KILL),"
+  ]
+ },
+ "Kill process tree": {
+  "where": [
+   "crates/core/src/tasks.rs:761  KillAction::KillTree => tr(\"Kill process tree\"),"
+  ]
+ },
+ "Kill process tree (Shift+Del)": {
+  "where": [
+   "app/src/win/mainwin.rs:813  mk(panel, \"BUTTON\", tr(\"Kill process tree (Shift+Del)\"), btn, 0, ID_KILL_TREE),"
+  ]
+ },
+ "Kill process tree {0}?": {
+  "where": [
+   "crates/core/src/tasks.rs:918  KillAction::KillTree => trf(\"Kill process tree {0}?\", &[&what]),"
+  ]
+ },
+ "Kill process {0}?": {
+  "where": [
+   "crates/core/src/tasks.rs:917  KillAction::Kill => trf(\"Kill process {0}?\", &[&what]),"
+  ]
+ },
+ "Language: {0}": {
+  "where": [
+   "app/src/win/mainwin.rs:923  ui.set_text(ID_LANGUAGE, &trf(\"Language: {0}\", &[&monitor_core::i18n::language().native]));"
+  ]
+ },
+ "Last alert, {0}": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:340  c.text(c.small, MUTED, RECT { left: r.left + s(16), top: y + s(4), right: r.right - s(16), bottom: y + s(22) }, &trf(\"Last alert, {0}\", &[&local_time_text(*at)]"
+  ]
+ },
+ "Last hour": {
+  "where": [
+   "crates/core/src/chart.rs:84  Range::Hour => tr(\"Last hour\"),"
+  ]
+ },
+ "Later": {
+  "where": [
+   "app/src/win/dialogs.rs:215  if task_dialog(&main, body, &[(100, tr(\"Install and restart\")), (101, tr(\"Later\"))], 100, false) == Some(100) {"
+  ]
+ },
+ "Likely because {0} needed more memory.": {
+  "where": [
+   "crates/core/src/episode.rs:230  Some((n, _)) => crate::i18n::trf(\"Likely because {0} needed more memory.\", &[n]),"
+  ]
+ },
+ "Likely written by": {
+  "where": [
+   "crates/core/src/logtext.rs:81  n_(\"Likely written by\"),"
+  ]
+ },
+ "Likely {0}.": {
+  "where": [
+   "crates/core/src/spike.rs:103  self.likely.as_ref().map(|l| crate::i18n::trf(\"Likely {0}.\", &[&l.name]))"
+  ]
+ },
+ "Likely {0}: its memory use grew by {1}": {
+  "where": [
+   "crates/core/src/logtext.rs:36  pub const LIKELY_MEMORY: &str = n_(\"Likely {0}: its memory use grew by {1}\");"
+  ]
+ },
+ "Links to other places aren't counted.": {
+  "where": [
+   "crates/core/src/folders.rs:221  add(tr(\"Links to other places aren't counted.\"));"
+  ]
+ },
+ "Loading...": {
+  "where": [
+   "app/src/win/tickets.rs:206  set_status(tr(\"Loading...\"), MUTED);"
+  ]
+ },
+ "Local Disk ({0})": {
+  "where": [
+   "app/src/win/sampler.rs:189  \"\" if kind == DRIVE_FIXED => monitor_core::i18n::trf(\"Local Disk ({0})\", &[&id]),"
+  ]
+ },
+ "Main display": {
+  "where": [
+   "app/src/win/mainwin.rs:445  b.combo(ID_MONITOR, tr_ctx(\"monitor\\u{4}Display\"), tr(\"Which screen it sits on\"), tr(\"Main display\"), 180);",
+   "app/src/win/mainwin.rs:1207  let t = w(&if i == 0 { tr(\"Main display\").to_string() } else { trf(\"Display {0}\", &[&(i + 1)]) });"
+  ]
+ },
+ "Measuring...": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:146  tr(\"Measuring...\")",
+   "crates/core/src/procs.rs:113  None => s.push_str(&format!(\"  {}\\n\", tr(\"Measuring...\"))),"
+  ]
+ },
+ "Mecres Resource Monitor is running": {
+  "where": [
+   "app/src/win/mod.rs:435  tr(\"Mecres Resource Monitor is running\"),"
+  ]
+ },
+ "Mecres Resource Monitor was updated": {
+  "where": [
+   "app/src/win/mod.rs:429  tr(\"Mecres Resource Monitor was updated\"),"
+  ]
+ },
+ "Mecres Support": {
+  "where": [
+   "crates/core/src/support.rs:34  pub const SENDER: &str = n_(\"Mecres Support\");"
+  ]
+ },
+ "Memory": {
+  "where": [
+   "app/src/win/mainwin.rs:84  n_(\"Memory\"),",
+   "app/src/win/mainwin.rs:376  for (i, t) in [n_(\"CPU\"), n_(\"Memory\"), n_(\"Network\"), n_(\"Disk\"), n_(\"GPU\"), n_(\"Temperature\")].iter().enumerate() {",
+   "app/src/win/readout.rs:142  out.push(Line::pair(Kind::Label, tr(\"Memory\"), format::percent(s.mem_percent()), level(s.mem_percent(), c.mem_limit, color)).with_icon(mainwin::P_MEMORY));",
+   "crates/core/src/chart.rs:49  Metric::Memory => tr(\"Memory\"),"
+  ]
+ },
+ "Memory %": {
+  "where": [
+   "app/src/win/mainwin.rs:391  n_(\"Memory %\"),"
+  ]
+ },
+ "Memory over your {0}% limit": {
+  "where": [
+   "crates/core/src/activity.rs:148  AlertKind::Memory => logtext::parse(t::MEM_TITLE, s).map(|a| trf(\"Memory over your {0}% limit\", &[&a[1]])),"
+  ]
+ },
+ "Memory spike": {
+  "where": [
+   "app/src/win/mainwin.rs:491  b.check(ID_MEMSPIKE, tr(\"Memory spike\"), tr(\"Free RAM falls by 3 GB within a minute\"));"
+  ]
+ },
+ "Memory use fell by {0}": {
+  "where": [
+   "crates/core/src/chart.rs:486  change(self.last - self.first, (n_(\"Memory use grew by {0}\"), n_(\"Memory use fell by {0}\"), n_(\"Memory use hardly changed\"))),"
+  ]
+ },
+ "Memory use grew by {0}": {
+  "where": [
+   "crates/core/src/chart.rs:486  change(self.last - self.first, (n_(\"Memory use grew by {0}\"), n_(\"Memory use fell by {0}\"), n_(\"Memory use hardly changed\"))),"
+  ]
+ },
+ "Memory use hardly changed": {
+  "where": [
+   "crates/core/src/chart.rs:486  change(self.last - self.first, (n_(\"Memory use grew by {0}\"), n_(\"Memory use fell by {0}\"), n_(\"Memory use hardly changed\"))),"
+  ]
+ },
+ "Memory use is {0}, over your {1}% limit": {
+  "where": [
+   "crates/core/src/logtext.rs:27  pub const MEM_TITLE: &str = n_(\"Memory use is {0}, over your {1}% limit\");"
+  ]
+ },
+ "Memory {0}": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:311  over.push((trf(\"Memory {0}\", &[&format::percent(snap.mem_percent())]), trf(\"Over your {0}% limit\", &[&v.mem_limit])));"
+  ]
+ },
+ "Memory, CPU and drives are fine.": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:330  box_(y, OK_BG, DISK_GREEN, tr(\"All within your limits\"), tr(\"Memory, CPU and drives are fine.\"));"
+  ]
+ },
+ "Most in {0} ({1}).": {
+  "where": [
+   "crates/core/src/growth.rs:116  crate::i18n::trf(\"Most in {0} ({1}).\", &[&name, &size])"
+  ]
+ },
+ "Mostly {0}, at {1}": {
+  "where": [
+   "crates/core/src/chart.rs:504  most.map_or(trf(\"At {0}\", &[&when]), |l| trf(\"Mostly {0}, at {1}\", &[&l.name, &when])),"
+  ]
+ },
+ "My tickets": {
+  "where": [
+   "app/src/win/mainwin.rs:505  b.button(ID_TICKETS_BTN, tr(\"My tickets\"), tr(\"Your support requests\"), tr(\"Replies from Mecres Support show here.\"), 170);",
+   "app/src/win/mainwin.rs:1049  let text = if unread > 0 { trn(\"My tickets ({0} new)\", \"My tickets ({0} new)\", unread as u64) } else { tr(\"My tickets\").to_string() };",
+   "app/src/win/tickets.rs:109  let caption = w(tr(\"My tickets\"));",
+   "app/src/win/tickets.rs:336  c.text(c.title, TEXT, line(20, 36), tr(\"My tickets\"), 0);"
+  ]
+ },
+ "My tickets ({0} new)": {
+  "one": "My tickets ({0} new)",
+  "plural": true,
+  "where": [
+   "app/src/win/mainwin.rs:1049  let text = if unread > 0 { trn(\"My tickets ({0} new)\", \"My tickets ({0} new)\", unread as u64) } else { tr(\"My tickets\").to_string() };"
+  ]
+ },
+ "Network": {
+  "where": [
+   "app/src/win/mainwin.rs:87  n_(\"Network\"),",
+   "app/src/win/mainwin.rs:376  for (i, t) in [n_(\"CPU\"), n_(\"Memory\"), n_(\"Network\"), n_(\"Disk\"), n_(\"GPU\"), n_(\"Temperature\")].iter().enumerate() {",
+   "app/src/win/mainwin.rs:392  n_(\"Network\"),",
+   "app/src/win/readout.rs:146  out.push(Line::pair(Kind::Label, tr(\"Network\"), \"\", 0).with_icon(mainwin::P_NETWORK));"
+  ]
+ },
+ "Never sent: file, folder or app names, anything you type, or any personal or financial information.": {
+  "where": [
+   "app/src/win/mainwin.rs:406  const NEVER_SENT: &str = n_(\"Never sent: file, folder or app names, anything you type, or any personal or financial information.\");"
+  ]
+ },
+ "New versions come from GitHub Releases": {
+  "where": [
+   "app/src/win/mainwin.rs:526  b.check(ID_AUTO_UPDATE, tr(\"Install updates automatically\"), tr(\"New versions come from GitHub Releases\"));"
+  ]
+ },
+ "Next": {
+  "where": [
+   "app/src/win/welcome.rs:89  let bt = w(tr(\"Next\"));"
+  ]
+ },
+ "No alerts here yet. Alerts you get show up in the list.": {
+  "where": [
+   "app/src/win/mainwin.rs:1411  None if empty => tr(\"No alerts here yet. Alerts you get show up in the list.\").to_string(),"
+  ]
+ },
+ "No app stood out.": {
+  "where": [
+   "app/src/win/activitypage.rs:177  c.text(c.body, MUTED, RECT { left: lx, top: y0, right: rx, bottom: y0 + s(40) }, tr(\"No app stood out.\"), DT_WORDBREAK | DT_END_ELLIPSIS);"
+  ]
+ },
+ "No drives found": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:23  rows.push((tr(\"No drives found\").to_string(), ROW_NOTE));"
+  ]
+ },
+ "No drives monitored": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:242  main_disk.map(|x| trf(\"free of {0} on {1}\", &[&format::bytes(x.total), &x.id])).unwrap_or_else(|| tr(\"No drives monitored\").into()),"
+  ]
+ },
+ "No drives monitored. Turn them on on the Disks screen.": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:301  c.text(c.body, MUTED, RECT { left: r.left + s(16), top: y, right: r.right, bottom: y + s(20) }, tr(\"No drives monitored. Turn them on on the Disks screen.\"), 0)"
+  ]
+ },
+ "No folders here.": {
+  "where": [
+   "crates/core/src/folders.rs:198  0 => tr(\"No folders here.\").to_string(),"
+  ]
+ },
+ "No network": {
+  "where": [
+   "app/src/win/readout.rs:151  out.push(Line::pair(Kind::Sub, tr(\"No network\"), \"\", 0));"
+  ]
+ },
+ "No network connection": {
+  "where": [
+   "app/src/win/readout.rs:23  tr(\"No network connection\").to_string()",
+   "crates/core/src/format.rs:28  i18n::tr(\"No network connection\").into()"
+  ]
+ },
+ "No network use": {
+  "where": [
+   "crates/core/src/chart.rs:491  tr(\"No network use\").into()"
+  ]
+ },
+ "No notifications for 1 hour": {
+  "where": [
+   "app/src/win/mainwin.rs:477  b.button(ID_PAUSE_ALERTS, tr(\"Pause\"), tr(\"Pause alerts\"), tr(\"No notifications for 1 hour\"), 100);"
+  ]
+ },
+ "No processes could be read": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:117  rows.push((if measuring { tr(\"Reading processes...\") } else { tr(\"No processes could be read\") }.to_string(), ROW_NOTE));",
+   "app/src/win/mainwin/rows.rs:148  tr(\"No processes could be read\")"
+  ]
+ },
+ "No program has an open connection right now.": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:178  rows.push((tr(\"No program has an open connection right now.\").to_string(), ROW_NOTE));"
+  ]
+ },
+ "No program has an open connection.": {
+  "where": [
+   "app/src/win/procpages.rs:377  hoverinfo::list(tr(\"Top network\"), &rows, tr(\"No program has an open connection.\"))"
+  ]
+ },
+ "No update needed": {
+  "where": [
+   "app/src/win/updateui.rs:44  self.tray.balloon(tr(\"No update needed\"), &self.upd_status.clone());"
+  ]
+ },
+ "None monitored": {
+  "where": [
+   "app/src/win/readout.rs:157  out.push(Line::pair(Kind::Sub, tr(\"None monitored\"), \"\", 0));"
+  ]
+ },
+ "Not an https address.": {
+  "where": [
+   "app/src/win/updater.rs:291  let rest = url.strip_prefix(\"https://\").ok_or(tr(\"Not an https address.\"))?;"
+  ]
+ },
+ "Not available": {
+  "where": [
+   "crates/core/src/procs.rs:124  s.push_str(&format!(\"  {}\\n\", tr(\"Not available\")));"
+  ]
+ },
+ "Not ended: {0}.": {
+  "where": [
+   "app/src/win/dialogs.rs:195  let body = trf(\"Not ended: {0}.\", &[&names.join(\", \")]);",
+   "app/src/win/dialogs.rs:205  message(tr(\"Couldn't end every process.\"), &trf(\"Not ended: {0}.\", &[&out.failed.join(\", \")]));"
+  ]
+ },
+ "Not explained": {
+  "where": [
+   "crates/core/src/logtext.rs:87  n_(\"Not explained\"),"
+  ]
+ },
+ "Not found yet": {
+  "where": [
+   "crates/core/src/logtext.rs:39  pub const NOT_FOUND_YET: &str = n_(\"Not found yet\");"
+  ]
+ },
+ "Not monitored": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:381  let sizes = if on { format!(\"{}   {}\", col(1), trf(\"{0} used\", &[&col(2)])) } else { tr(\"Not monitored\").to_string() };"
+  ]
+ },
+ "Note": {
+  "where": [
+   "crates/core/src/logtext.rs:88  n_(\"Note\"),"
+  ]
+ },
+ "Nothing busy": {
+  "where": [
+   "crates/core/src/procs.rs:114  Some([]) => s.push_str(&format!(\"  {}\\n\", tr(\"Nothing busy\"))),"
+  ]
+ },
+ "Nothing is using more than 1% right now. Tick \"Show all processes\" to see every one.": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:150  tr(\"Nothing is using more than 1% right now. Tick \\\"Show all processes\\\" to see every one.\")"
+  ]
+ },
+ "Nothing measured yet.": {
+  "where": [
+   "app/src/win/hoverinfo.rs:104  let mut s = list(tr(\"Top installed software\"), &top, tr(\"Nothing measured yet.\"));"
+  ]
+ },
+ "Nothing picked. Pick under Display.": {
+  "where": [
+   "app/src/win/readout.rs:76  out.push(Line::text(tr(\"Nothing picked. Pick under Display.\"), 0));"
+  ]
+ },
+ "Nothing to show yet.": {
+  "where": [
+   "app/src/win/procpages.rs:351  hoverinfo::list(tr(\"Top memory, apps\"), &rows, tr(\"Nothing to show yet.\"))"
+  ]
+ },
+ "Numbers next to the clock": {
+  "where": [
+   "app/src/win/welcome.rs:38  tr([n_(\"A small panel on your desktop\"), n_(\"Numbers next to the clock\"), n_(\"A strip that reserves a screen edge\")][i])"
+  ]
+ },
+ "OK": {
+  "where": [
+   "app/src/win/dialogs.rs:143  if task_dialog_ex(main, body, &[(100, tr(\"OK\"))], 100, false, None, owner).is_none() {"
+  ]
+ },
+ "Off.": {
+  "where": [
+   "app/src/win/mod.rs:799  tr(\"Off.\").to_string()"
+  ]
+ },
+ "On. GPU use now: {0}.": {
+  "where": [
+   "app/src/win/procpages.rs:41  (true, sensors::Sensor::Value(v)) => trf(\"On. GPU use now: {0}.\", &[&format::percent(v)]),"
+  ]
+ },
+ "On. Reading GPU use...": {
+  "where": [
+   "app/src/win/procpages.rs:43  (true, _) => tr(\"On. Reading GPU use...\").to_string(),"
+  ]
+ },
+ "On. Reading the temperature...": {
+  "where": [
+   "app/src/win/procpages.rs:49  (true, _) => tr(\"On. Reading the temperature...\").to_string(),"
+  ]
+ },
+ "On. The hottest sensor is at {0} now.": {
+  "where": [
+   "app/src/win/procpages.rs:47  (true, sensors::Sensor::Value(v)) => trf(\"On. The hottest sensor is at {0} now.\", &[&format::celsius(v)]),"
+  ]
+ },
+ "On: alert when a folder grows by {0} GB within {1}.": {
+  "where": [
+   "app/src/win/mod.rs:797  trf(\"On: alert when a folder grows by {0} GB within {1}.\", &[&monitor_core::i18n::num(c.spike_gb, if c.spike_gb.fract() == 0.0 { 0 } else { 1 }), &format::windo"
+  ]
+ },
+ "One or two numbers on the taskbar, next to the clock.": {
+  "where": [
+   "app/src/win/mainwin.rs:433  b.radio(ID_MODE_TASKBAR, tr(\"2 \\u{b7} Taskbar readout\"), tr(\"One or two numbers on the taskbar, next to the clock.\"));"
+  ]
+ },
+ "One or two numbers you pick, on the taskbar next to the clock. Nothing covers your desktop. Windows 11 has no official place for this, so it is a small window placed on the taskbar.": {
+  "where": [
+   "app/src/win/welcome.rs:44  n_(\"One or two numbers you pick, on the taskbar next to the clock. Nothing covers your desktop. Windows 11 has no official place for this, so it is a small wind"
+  ]
+ },
+ "Opacity": {
+  "where": [
+   "app/src/win/mainwin.rs:427  b.combo(ID_OPACITY, tr(\"Opacity\"), tr(\"How see-through the widget is\"), \"100%|85%|70%|50%\", 120);"
+  ]
+ },
+ "Open Disks": {
+  "where": [
+   "app/src/win/mainwin.rs:498  b.button(ID_OPEN_DISKS, tr(\"Open Disks\"), tr(\"Turn drives on or off\"), tr(\"Each drive has its own check box on the Disks screen.\"), 120);"
+  ]
+ },
+ "Open Mecres Resource Monitor": {
+  "where": [
+   "app/src/win/mod.rs:1155  Some((ID_OPEN_MAIN, tr(\"Open Mecres Resource Monitor\"))),"
+  ]
+ },
+ "Open source": {
+  "where": [
+   "app/src/win/mainwin.rs:538  b.head(tr(\"Open source\"));"
+  ]
+ },
+ "Open the CPU screen": {
+  "where": [
+   "crates/core/src/activity.rs:203  Action::OpenCpu => tr(\"Open the CPU screen\"),"
+  ]
+ },
+ "Open the Disks screen": {
+  "where": [
+   "crates/core/src/activity.rs:204  Action::OpenDisks => tr(\"Open the Disks screen\"),"
+  ]
+ },
+ "Open the Memory screen": {
+  "where": [
+   "crates/core/src/activity.rs:202  Action::OpenMemory => tr(\"Open the Memory screen\"),"
+  ]
+ },
+ "Open the Network screen": {
+  "where": [
+   "crates/core/src/activity.rs:205  Action::OpenNetwork => tr(\"Open the Network screen\"),"
+  ]
+ },
+ "Opens mecres.com in your browser": {
+  "where": [
+   "app/src/win/mainwin.rs:540  b.button(ID_POLICY, tr(\"Privacy policy\"), tr(\"How your data is handled\"), tr(\"Opens mecres.com in your browser\"), 120);"
+  ]
+ },
+ "Opens to the tray when you sign in": {
+  "where": [
+   "app/src/win/mainwin.rs:465  b.check(ID_STARTUP, tr(\"Start with Windows\"), tr(\"Opens to the tray when you sign in\"));"
+  ]
+ },
+ "Other": {
+  "where": [
+   "crates/core/src/feedback.rs:47  n_(\"Other\"),"
+  ]
+ },
+ "Other apps freed": {
+  "where": [
+   "crates/core/src/chart.rs:539  let name = if self.metric == Metric::Disk { tr(\"Space freed\") } else { tr(\"Other apps freed\") };"
+  ]
+ },
+ "Other folders": {
+  "where": [
+   "crates/core/src/logtext.rs:86  n_(\"Other folders\"),"
+  ]
+ },
+ "Over your {0}% limit": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:311  over.push((trf(\"Memory {0}\", &[&format::percent(snap.mem_percent())]), trf(\"Over your {0}% limit\", &[&v.mem_limit])));",
+   "app/src/win/mainwin/pages.rs:314  over.push((trf(\"CPU {0}\", &[&format::percent(snap.cpu_percent)]), trf(\"Over your {0}% limit\", &[&v.cpu_limit])));",
+   "app/src/win/mainwin/pages.rs:318  over.push((trf(\"{0} {1} full\", &[&vol.id, &format::percent(vol.used_percent())]), trf(\"Over your {0}% limit\", &[&v.disk_limit])));"
+  ]
+ },
+ "Overview": {
+  "where": [
+   "app/src/win/mainwin.rs:82  n_(\"Overview\"),"
+  ]
+ },
+ "PID {0}": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:106  rows.push((format!(\"{}\\t{}\\t{}\\t{}\", tasks::titled(&m.name, m.runs.as_deref()), trf(\"PID {0}\", &[&m.pid]), mem, owner(&m.user)), ROW_CHILD | os));",
+   "app/src/win/mainwin/rows.rs:112  rows.push((format!(\"{}\\t{}\\t{}\\t{whole}\\t{start}\", g.label, trf(\"PID {0}\", &[&m.pid]), mem), os));",
+   "app/src/win/mainwin/rows.rs:140  (format!(\"{}\\t{}\\t{}\\t{user}\", r.name, trf(\"PID {0}\", &[&r.pid]), tasks::cpu_text(r.pct)), 0)"
+  ]
+ },
+ "Path can't be read": {
+  "where": [
+   "app/src/win/proctip.rs:32  pub const NO_PATH: &str = monitor_core::i18n::n_(\"Path can't be read\");"
+  ]
+ },
+ "Path: {0}": {
+  "where": [
+   "app/src/win/proctip.rs:120  let mut lines = vec![head, trf(\"Publisher: {0}\", &[&a.publisher]), a.path.map_or_else(|| tr(NO_PATH).to_string(), |p| trf(\"Path: {0}\", &[&p]))];"
+  ]
+ },
+ "Pause": {
+  "where": [
+   "app/src/win/mainwin.rs:477  b.button(ID_PAUSE_ALERTS, tr(\"Pause\"), tr(\"Pause alerts\"), tr(\"No notifications for 1 hour\"), 100);",
+   "app/src/win/mainwin.rs:1044  self.set_text(ID_PAUSE_ALERTS, if paused { tr(\"Resume\") } else { tr(\"Pause\") });"
+  ]
+ },
+ "Pause alerts": {
+  "where": [
+   "app/src/win/mainwin.rs:477  b.button(ID_PAUSE_ALERTS, tr(\"Pause\"), tr(\"Pause alerts\"), tr(\"No notifications for 1 hour\"), 100);"
+  ]
+ },
+ "Pick an alert to see its details.": {
+  "where": [
+   "app/src/win/mainwin.rs:1412  None => tr(\"Pick an alert to see its details.\").to_string(),"
+  ]
+ },
+ "Pick one to see what it looks like. You can change it any time under Display.": {
+  "where": [
+   "app/src/win/welcome.rs:254  tr(\"Pick one to see what it looks like. You can change it any time under Display.\"), 0);"
+  ]
+ },
+ "Please add your email so we can reply.": {
+  "where": [
+   "crates/core/src/support.rs:58  Problem::NeedEmail => tr(\"Please add your email so we can reply.\"),"
+  ]
+ },
+ "Please write your feedback first.": {
+  "where": [
+   "crates/core/src/feedback.rs:207  Problem::Empty => crate::i18n::tr(\"Please write your feedback first.\"),"
+  ]
+ },
+ "Please write your message first.": {
+  "where": [
+   "crates/core/src/support.rs:56  Problem::Empty => tr(\"Please write your message first.\"),"
+  ]
+ },
+ "Pressing Send sends this text, its category, the email, the app version and your Windows version over HTTPS to Mecres. Nothing else about you or your computer is sent.": {
+  "where": [
+   "app/src/win/feedback.rs:364  tr(\"Pressing Send sends this text, its category, the email, the app version and your Windows version over HTTPS to Mecres. Nothing else about you or your comput"
+  ]
+ },
+ "Pressing Send sends your message, email, app version and Windows version to Mecres.": {
+  "where": [
+   "crates/core/src/support.rs:28  pub const PRIVACY_LINE: &str = n_(\"Pressing Send sends your message, email, app version and Windows version to Mecres.\");"
+  ]
+ },
+ "Privacy": {
+  "where": [
+   "app/src/win/mainwin.rs:499  b.head(tr(\"Privacy\"));"
+  ]
+ },
+ "Privacy policy": {
+  "where": [
+   "app/src/win/mainwin.rs:540  b.button(ID_POLICY, tr(\"Privacy policy\"), tr(\"How your data is handled\"), tr(\"Opens mecres.com in your browser\"), 120);"
+  ]
+ },
+ "Programs with open connections, their speed and who they talk to. Only administrators can measure speed.": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:421  c.text(c.small, MUTED, label, tr(\"Programs with open connections, their speed and who they talk to. Only administrators can measure speed.\"), 0);"
+  ]
+ },
+ "Publisher: {0}": {
+  "where": [
+   "app/src/win/proctip.rs:120  let mut lines = vec![head, trf(\"Publisher: {0}\", &[&a.publisher]), a.path.map_or_else(|| tr(NO_PATH).to_string(), |p| trf(\"Path: {0}\", &[&p]))];"
+  ]
+ },
+ "RAM": {
+  "where": [
+   "app/src/win/welcome.rs:297  let (cpu, ram) = (format!(\"{}  {}\", tr(\"CPU\"), trf(\"{0}%\", &[&23])), format!(\"{}  {}\", tr(\"RAM\"), trf(\"{0}%\", &[&61])));"
+  ]
+ },
+ "RAM {0}": {
+  "where": [
+   "app/src/win/welcome.rs:327  let compact = [trf(\"CPU {0}\", &[&trf(\"{0}%\", &[&23])]), trf(\"RAM {0}\", &[&trf(\"{0}%\", &[&61])])];",
+   "crates/core/src/picks.rs:44  Metric::Ram => trf(\"RAM {0}\", &[&pct(v)]),"
+  ]
+ },
+ "Reading processes...": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:117  rows.push((if measuring { tr(\"Reading processes...\") } else { tr(\"No processes could be read\") }.to_string(), ROW_NOTE));"
+  ]
+ },
+ "Reading your PC...": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:231  c.text(c.body, MUTED, RECT { left: s(28), top: g.cards[0].top, right: rc.right, bottom: g.cards[0].top + s(24) }, tr(\"Reading your PC...\"), 0);"
+  ]
+ },
+ "Reading...": {
+  "where": [
+   "app/src/win/procpages.rs:425  _ => tr(\"Reading...\").to_string(),",
+   "app/src/win/readout.rs:45  let mut out = vec![Line::text(tr(\"Reading...\"), 0)];",
+   "app/src/win/mainwin/pages.rs:429  None => (\"-\".to_string(), if v.gpu_note.is_empty() { tr(\"Reading...\").to_string() } else { v.gpu_note.clone() }),"
+  ]
+ },
+ "Recording what each app uses. The graph appears here within a few minutes.": {
+  "where": [
+   "app/src/win/activitypage.rs:154  tr(\"Recording what each app uses. The graph appears here within a few minutes.\"), DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);"
+  ]
+ },
+ "Release {0} has a download of the wrong size.": {
+  "where": [
+   "crates/core/src/update.rs:477  PlanError::BadSize(t) => trf(\"Release {0} has a download of the wrong size.\", &[t]),"
+  ]
+ },
+ "Release {0} has no Windows app to download.": {
+  "where": [
+   "crates/core/src/update.rs:476  PlanError::NoExe(t) => trf(\"Release {0} has no Windows app to download.\", &[t]),"
+  ]
+ },
+ "Release {0} has no checksum, so it isn't installed.": {
+  "where": [
+   "crates/core/src/update.rs:478  PlanError::NoChecksum(t) => trf(\"Release {0} has no checksum, so it isn't installed.\", &[t]),"
+  ]
+ },
+ "Removable ({0})": {
+  "where": [
+   "app/src/win/sampler.rs:190  \"\" => monitor_core::i18n::trf(\"Removable ({0})\", &[&id]),"
+  ]
+ },
+ "Replies from Mecres Support show here.": {
+  "where": [
+   "app/src/win/mainwin.rs:505  b.button(ID_TICKETS_BTN, tr(\"My tickets\"), tr(\"Your support requests\"), tr(\"Replies from Mecres Support show here.\"), 170);"
+  ]
+ },
+ "Reserves a screen edge, so maximized windows don't cover it.": {
+  "where": [
+   "app/src/win/mainwin.rs:441  b.radio(ID_MODE_STRIP, tr(\"3 \\u{b7} Screen-edge strip\"), tr(\"Reserves a screen edge, so maximized windows don't cover it.\"));"
+  ]
+ },
+ "Resolved": {
+  "where": [
+   "crates/core/src/support.rs:183  Status::Resolved => tr(\"Resolved\"),"
+  ]
+ },
+ "Restart as administrator": {
+  "where": [
+   "app/src/win/dialogs.rs:199  let pick = task_dialog_ex(main, &body, &[(100, tr(\"Restart as administrator\")), (101, tr(\"Close\"))], 101, false, None, owner);",
+   "crates/core/src/activity.rs:206  Action::RestartAsAdmin => tr(\"Restart as administrator\"),"
+  ]
+ },
+ "Resume": {
+  "where": [
+   "app/src/win/mainwin.rs:1044  self.set_text(ID_PAUSE_ALERTS, if paused { tr(\"Resume\") } else { tr(\"Pause\") });"
+  ]
+ },
+ "Run as admin to see all processes": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:393  admin_bar(c, rc, tr(\"Run as admin to see all processes\"));"
+  ]
+ },
+ "Run as admin to see each speed": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:417  admin_bar(c, rc, tr(\"Run as admin to see each speed\"));"
+  ]
+ },
+ "Runs: {0}": {
+  "where": [
+   "app/src/win/proctip.rs:50  let runs = p.runs.as_ref().map(|r| trf(\"Runs: {0}\", &[r]));"
+  ]
+ },
+ "Saved. It will be sent by itself when you're online, and then appears in My tickets.": {
+  "where": [
+   "crates/core/src/supportwait.rs:20  pub const SAVED: &str = crate::i18n::n_(\"Saved. It will be sent by itself when you're online, and then appears in My tickets.\");"
+  ]
+ },
+ "Saved. It will be sent by itself when you're online.": {
+  "where": [
+   "app/src/win/feedback.rs:235  Outcome::Retry if sendlater::keep(item) => Some(tr(\"Saved. It will be sent by itself when you're online.\")),"
+  ]
+ },
+ "Screen-edge strip": {
+  "where": [
+   "app/src/win/welcome.rs:34  tr([n_(\"Desktop widget\"), n_(\"Taskbar readout\"), n_(\"Screen-edge strip\")][i])"
+  ]
+ },
+ "Security": {
+  "where": [
+   "app/src/win/mainwin.rs:534  b.head(tr(\"Security\"));"
+  ]
+ },
+ "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings.": {
+  "where": [
+   "app/src/win/mod.rs:1281  Some(d) if !d.is_empty() => trf(\"Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings.\", &[&d]),"
+  ]
+ },
+ "Send": {
+  "where": [
+   "app/src/win/feedback.rs:158  let (send_w, cancel_w) = (button_units(font, d, &[tr(\"Send\"), tr(\"Close\")], 96), button_units(font, d, &[tr(\"Cancel\")], 96));",
+   "app/src/win/feedback.rs:159  let send = make(\"BUTTON\", tr(\"Send\"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_SEND, 496 - cancel_w - 8 - send_w, 456, send_w, 32);",
+   "app/src/win/support.rs:143  let (send_w, cancel_w) = (button_units(font, d, &[tr(\"Send\"), tr(\"Close\")], 96), button_units(font, d, &[tr(\"Cancel\")], 96));",
+   "app/src/win/support.rs:144  let send = make(\"BUTTON\", tr(\"Send\"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_SEND, 496 - cancel_w - 8 - send_w, 448, send_w, 32);"
+  ]
+ },
+ "Send a support request": {
+  "where": [
+   "app/src/win/mainwin.rs:504  b.button(ID_SUPPORT, tr(\"Contact support\"), tr(\"Send a support request\"), tr(\"We reply by email.\"), 150);"
+  ]
+ },
+ "Send feedback": {
+  "where": [
+   "app/src/win/feedback.rs:94  let caption = w(tr(\"Send feedback\"));"
+  ]
+ },
+ "Sending...": {
+  "where": [
+   "app/src/win/feedback.rs:197  set_status(tr(\"Sending...\"), MUTED);",
+   "app/src/win/support.rs:240  set_status(tr(\"Sending...\"), MUTED);"
+  ]
+ },
+ "Sent. Thank you, it helps us a lot.": {
+  "where": [
+   "app/src/win/feedback.rs:233  Some(tr(\"Sent. Thank you, it helps us a lot.\"))"
+  ]
+ },
+ "Sent. Your ticket number is {0}.": {
+  "where": [
+   "crates/core/src/support.rs:37  trf(\"Sent. Your ticket number is {0}.\", &[&number])"
+  ]
+ },
+ "Settings": {
+  "where": [
+   "app/src/win/mainwin.rs:92  n_(\"Settings\"),"
+  ]
+ },
+ "Settings can't be saved": {
+  "where": [
+   "app/src/win/mod.rs:426  a.tray.balloon(tr(\"Settings can't be saved\"), tr(\"The app's data folder can't be written. Changes last until you quit.\"));",
+   "app/src/win/mod.rs:484  self.tray.balloon(tr(\"Settings can't be saved\"), tr(\"The app's data folder can't be written. Changes last until you quit.\"));"
+  ]
+ },
+ "Share data": {
+  "where": [
+   "app/src/win/dialogs.rs:101  match task_dialog(tr(\"Share usage and diagnostic data?\"), &body, &[(100, tr(\"Share data\")), (101, tr(\"Don't share\"))], 100, false) {"
+  ]
+ },
+ "Share usage and diagnostic data": {
+  "where": [
+   "app/src/win/mainwin.rs:500  b.check(ID_SHARE, tr(\"Share usage and diagnostic data\"), tr(NEVER_SENT));"
+  ]
+ },
+ "Share usage and diagnostic data?": {
+  "where": [
+   "app/src/win/dialogs.rs:101  match task_dialog(tr(\"Share usage and diagnostic data?\"), &body, &[(100, tr(\"Share data\")), (101, tr(\"Don't share\"))], 100, false) {",
+   "app/src/win/dialogs.rs:107  let c = w(tr(\"Share usage and diagnostic data?\"));"
+  ]
+ },
+ "Show GPU use": {
+  "where": [
+   "app/src/win/mainwin.rs:473  b.check_with(ID_SHOW_GPU, tr(\"Show GPU use\"), ID_GPU_NOTE, tr(GPU_OFF_NOTE));"
+  ]
+ },
+ "Show Windows notifications": {
+  "where": [
+   "app/src/win/mainwin.rs:476  b.check(ID_NOTIFY, tr(\"Show Windows notifications\"), tr(\"When a limit below is crossed\"));"
+  ]
+ },
+ "Show all processes": {
+  "where": [
+   "app/src/win/mainwin.rs:815  let show_all = mk(panel, \"BUTTON\", tr(\"Show all processes\"), BS_AUTOCHECKBOX as u32 | WS_TABSTOP | WS_GROUP, 0, ID_SHOW_ALL);"
+  ]
+ },
+ "Show temperature": {
+  "where": [
+   "app/src/win/mainwin.rs:474  b.check_with(ID_SHOW_TEMP, tr(\"Show temperature\"), ID_TEMP_NOTE, tr(TEMP_OFF_NOTE));"
+  ]
+ },
+ "Since {0}. {1} downloaded, {2} uploaded": {
+  "where": [
+   "crates/core/src/chart.rs:495  trf(\"Since {0}. {1} downloaded, {2} uploaded\", &[&since, &size(self.first), &size(self.last)]),"
+  ]
+ },
+ "Since {0}. {1} in use then, {2} of {3} now": {
+  "where": [
+   "crates/core/src/chart.rs:487  trf(\"Since {0}. {1} in use then, {2} of {3} now\", &[&since, &size(self.first), &size(self.last), &format::bytes(total)]),"
+  ]
+ },
+ "Sizes from {0}, updating...": {
+  "where": [
+   "crates/core/src/folders.rs:212  (true, a) => trf(\"Sizes from {0}, updating...\", &[&ago(a)]),"
+  ]
+ },
+ "Sizes from {0}.": {
+  "where": [
+   "crates/core/src/folders.rs:214  (false, a) => trf(\"Sizes from {0}.\", &[&ago(a)]),"
+  ]
+ },
+ "Something isn't working": {
+  "where": [
+   "crates/core/src/feedback.rs:42  n_(\"Something isn't working\"),"
+  ]
+ },
+ "Space freed": {
+  "where": [
+   "crates/core/src/chart.rs:539  let name = if self.metric == Metric::Disk { tr(\"Space freed\") } else { tr(\"Other apps freed\") };"
+  ]
+ },
+ "Speed or battery": {
+  "where": [
+   "crates/core/src/feedback.rs:43  n_(\"Speed or battery\"),"
+  ]
+ },
+ "Spikes": {
+  "where": [
+   "crates/core/src/logtext.rs:89  n_(\"Spikes\"),"
+  ]
+ },
+ "Start with Windows": {
+  "where": [
+   "app/src/win/mainwin.rs:465  b.check(ID_STARTUP, tr(\"Start with Windows\"), tr(\"Opens to the tray when you sign in\"));"
+  ]
+ },
+ "Started by: {0}": {
+  "where": [
+   "app/src/win/proctip.rs:51  (p.pid, runs.into_iter().chain(names.get(&p.pid).map(|n| trf(\"Started by: {0}\", &[n]))).collect())"
+  ]
+ },
+ "Stays above other windows": {
+  "where": [
+   "app/src/win/mainwin.rs:425  b.check(ID_ONTOP, tr(\"Always on top\"), tr(\"Stays above other windows\"));"
+  ]
+ },
+ "Still measuring folder sizes. Try again in a few minutes.": {
+  "where": [
+   "app/src/win/hoverinfo.rs:95  return list(tr(\"Top installed software\"), &[], tr(\"Still measuring folder sizes. Try again in a few minutes.\"));"
+  ]
+ },
+ "Storage spike: a folder suddenly grows": {
+  "where": [
+   "app/src/win/mainwin.rs:483  b.sp(Kind::Check, ID_SPIKE_ON, tr(\"Storage spike: a folder suddenly grows\"), 16, y + 10, -1, 24);"
+  ]
+ },
+ "Submit feedback": {
+  "where": [
+   "app/src/win/mainwin.rs:506  b.button(ID_FEEDBACK, tr(\"Submit feedback\"), tr(\"Tell us what you think\"), tr(\"Ideas, bugs, anything you'd change.\"), 150);"
+  ]
+ },
+ "Sudden growth alerts: {0}  A drive fuller than {1}% also alerts.": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:184  &trf(\"Sudden growth alerts: {0}  A drive fuller than {1}% also alerts.\", &[&view.spike_text, &view.disk_limit]), 0);"
+  ]
+ },
+ "Support message not sent": {
+  "where": [
+   "app/src/win/workers.rs:61  self.tray.balloon(tr(\"Support message not sent\"), tr(monitor_core::supportwait::HELD));"
+  ]
+ },
+ "Support message sent": {
+  "where": [
+   "app/src/win/workers.rs:57  self.tray.balloon(tr(\"Support message sent\"), &monitor_core::support::sent_text(c.number));"
+  ]
+ },
+ "Taskbar readout": {
+  "where": [
+   "app/src/win/welcome.rs:34  tr([n_(\"Desktop widget\"), n_(\"Taskbar readout\"), n_(\"Screen-edge strip\")][i])"
+  ]
+ },
+ "Taskbar readout shows (pick up to two)": {
+  "where": [
+   "app/src/win/mainwin.rs:435  b.sp(Kind::Head, 0, tr(\"Taskbar readout shows (pick up to two)\"), 0, b.y, -1, 24);"
+  ]
+ },
+ "Tell us what you think": {
+  "where": [
+   "app/src/win/mainwin.rs:506  b.button(ID_FEEDBACK, tr(\"Submit feedback\"), tr(\"Tell us what you think\"), tr(\"Ideas, bugs, anything you'd change.\"), 150);"
+  ]
+ },
+ "Tell us what's wrong. We reply by email.": {
+  "where": [
+   "app/src/win/support.rs:374  c.text(c.body, MUTED, line(58, 24), tr(\"Tell us what's wrong. We reply by email.\"), 0);"
+  ]
+ },
+ "Temperature": {
+  "where": [
+   "app/src/win/mainwin.rs:376  for (i, t) in [n_(\"CPU\"), n_(\"Memory\"), n_(\"Network\"), n_(\"Disk\"), n_(\"GPU\"), n_(\"Temperature\")].iter().enumerate() {",
+   "app/src/win/mainwin.rs:393  n_(\"Temperature\"),",
+   "app/src/win/readout.rs:173  out.push(Line::pair(Kind::Label, tr(\"Temperature\"), v, lvl));",
+   "app/src/win/mainwin/pages.rs:86  c.push((tr(\"Temperature\"), P_SETTINGS));"
+  ]
+ },
+ "Temperature {0}": {
+  "where": [
+   "app/src/win/readout.rs:32  tip.push_str(&trf(\"Temperature {0}\", &[&format::celsius(t)]));"
+  ]
+ },
+ "That email address doesn't look right.": {
+  "where": [
+   "crates/core/src/support.rs:59  Problem::BadEmail => tr(\"That email address doesn't look right.\"),"
+  ]
+ },
+ "That email address doesn't look right. Fix it or leave it blank.": {
+  "where": [
+   "crates/core/src/feedback.rs:208  Problem::BadEmail => crate::i18n::tr(\"That email address doesn't look right. Fix it or leave it blank.\"),"
+  ]
+ },
+ "That message is too long. Please shorten it.": {
+  "where": [
+   "crates/core/src/support.rs:57  Problem::TooLong => tr(\"That message is too long. Please shorten it.\"),"
+  ]
+ },
+ "That process isn't running any more.": {
+  "where": [
+   "crates/core/src/tasks.rs:813  Refusal::Gone => crate::i18n::tr(\"That process isn't running any more.\").to_string(),"
+  ]
+ },
+ "The CPU screen lists the apps keeping the processor busy right now. If one stays high while you aren't using it, closing or restarting it usually helps.": {
+  "where": [
+   "crates/core/src/activity.rs:293  text.push_str(tr(\"The CPU screen lists the apps keeping the processor busy right now. If one stays high while you aren't using it, closing or restarting it usua"
+  ]
+ },
+ "The Memory screen lists the apps using the most memory right now. Closing or restarting the biggest one frees its memory; save your work in it first.": {
+  "where": [
+   "crates/core/src/activity.rs:289  text.push_str(tr(\"The Memory screen lists the apps using the most memory right now. Closing or restarting the biggest one frees its memory; save your work in it"
+  ]
+ },
+ "The app keeps running as it is.": {
+  "where": [
+   "app/src/win/dialogs.rs:302  tasks::Elevate::Failed => message(tr(\"Couldn't restart as administrator.\"), tr(\"The app keeps running as it is.\")),"
+  ]
+ },
+ "The app restarts in a second or two. Your settings and Activity list stay as they are.": {
+  "where": [
+   "app/src/win/dialogs.rs:214  let body = tr(\"The app restarts in a second or two. Your settings and Activity list stay as they are.\");"
+  ]
+ },
+ "The app's data folder can't be written. Changes last until you quit.": {
+  "where": [
+   "app/src/win/mod.rs:426  a.tray.balloon(tr(\"Settings can't be saved\"), tr(\"The app's data folder can't be written. Changes last until you quit.\"));",
+   "app/src/win/mod.rs:484  self.tray.balloon(tr(\"Settings can't be saved\"), tr(\"The app's data folder can't be written. Changes last until you quit.\"));"
+  ]
+ },
+ "The app's folder can't be written, so it can't update itself. Download the new version from GitHub.": {
+  "where": [
+   "app/src/win/updater.rs:181  return Err(tr(\"The app's folder can't be written, so it can't update itself. Download the new version from GitHub.\").into());"
+  ]
+ },
+ "The busiest part of the GPU": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:250  Some(p) => (format::percent(p), tr(\"The busiest part of the GPU\").to_string()),"
+  ]
+ },
+ "The checksum file can't be read.": {
+  "where": [
+   "app/src/win/updater.rs:157  let t = String::from_utf8(t).map_err(|_| tr(\"The checksum file can't be read.\").to_string())?;"
+  ]
+ },
+ "The checksum file doesn't list the app.": {
+  "where": [
+   "app/src/win/updater.rs:158  Some(update::parse_sums(&t, EXE_ASSET).ok_or(tr(\"The checksum file doesn't list the app.\"))?)"
+  ]
+ },
+ "The connection is too slow to finish. The app will try again later.": {
+  "where": [
+   "app/src/win/updater.rs:384  return Err(tr(\"The connection is too slow to finish. The app will try again later.\").into());"
+  ]
+ },
+ "The connection to GitHub was lost. The app will try again later.": {
+  "where": [
+   "crates/core/src/update.rs:352  12030 | 12031 | 12152 => tr(\"The connection to GitHub was lost. The app will try again later.\"),"
+  ]
+ },
+ "The download doesn't match its checksum.": {
+  "where": [
+   "crates/core/src/update.rs:229  return Err(tr(\"The download doesn't match its checksum.\"));",
+   "crates/core/src/update.rs:262  Refusal::HashMismatch => tr(\"The download doesn't match its checksum.\"),"
+  ]
+ },
+ "The download is bigger than expected, so it was stopped.": {
+  "where": [
+   "app/src/win/updater.rs:379  return Err(tr(\"The download is bigger than expected, so it was stopped.\").into());",
+   "app/src/win/updater.rs:394  return Err(tr(\"The download is bigger than expected, so it was stopped.\").into());",
+   "crates/core/src/update.rs:259  Refusal::TooBig => tr(\"The download is bigger than expected, so it was stopped.\"),"
+  ]
+ },
+ "The download is the wrong size (it may have been cut off). The app will try again later.": {
+  "where": [
+   "crates/core/src/update.rs:260  Refusal::WrongSize => tr(\"The download is the wrong size (it may have been cut off). The app will try again later.\"),"
+  ]
+ },
+ "The download is the wrong size.": {
+  "where": [
+   "crates/core/src/update.rs:226  return Err(tr(\"The download is the wrong size.\"));"
+  ]
+ },
+ "The download isn't a Windows program.": {
+  "where": [
+   "crates/core/src/update.rs:232  return Err(tr(\"The download isn't a Windows program.\"));",
+   "crates/core/src/update.rs:263  Refusal::NotAProgram => tr(\"The download isn't a Windows program.\"),"
+  ]
+ },
+ "The download stopped. The app will try again later.": {
+  "where": [
+   "app/src/win/updater.rs:300  let stopped = || tr(\"The download stopped. The app will try again later.\").to_string();"
+  ]
+ },
+ "The download was empty. The app will try again later.": {
+  "where": [
+   "crates/core/src/update.rs:258  Refusal::Empty => tr(\"The download was empty. The app will try again later.\"),"
+  ]
+ },
+ "The full code is public": {
+  "where": [
+   "app/src/win/mainwin.rs:539  b.button(ID_SOURCE, tr(\"View code\"), tr(\"The full code is public\"), tr(\"GNU AGPL 3.0, so anyone can check what the app does\"), 120);"
+  ]
+ },
+ "The hottest sensor": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:257  Some(t) => (format::celsius(t), tr(\"The hottest sensor\").to_string()),"
+  ]
+ },
+ "The last {0} readings": {
+  "one": "The last {0} reading",
+  "plural": true,
+  "where": [
+   "app/src/win/mainwin/pages.rs:365  c.text(c.small, MUTED, RECT { left, top: r.top + s(34), right, bottom: r.top + s(52) }, &trn(\"The last {0} reading\", \"The last {0} readings\", readings as u64), "
+  ]
+ },
+ "The live number next to the clock": {
+  "where": [
+   "app/src/win/mainwin.rs:466  b.combo(ID_TRAY, tr(\"Tray icon shows\"), tr(\"The live number next to the clock\"), \"CPU %|Memory %|Network|Temperature|Icon only\", 140);"
+  ]
+ },
+ "The network answered with a web page instead of GitHub. If this Wi-Fi needs you to sign in, open a browser first.": {
+  "where": [
+   "crates/core/src/update.rs:310  tr(\"The network answered with a web page instead of GitHub. If this Wi-Fi needs you to sign in, open a browser first.\").into()"
+  ]
+ },
+ "The network sent the app to another site instead of GitHub (a Wi-Fi sign-in page or a filter). Nothing was installed.": {
+  "where": [
+   "app/src/win/updater.rs:365  _ => return Err(tr(\"The network sent the app to another site instead of GitHub (a Wi-Fi sign-in page or a filter). Nothing was installed.\").into()),"
+  ]
+ },
+ "The proxy asks for a sign-in, so GitHub can't be reached. The app will try again later.": {
+  "where": [
+   "app/src/win/updater.rs:357  407 => return Err(tr(\"The proxy asks for a sign-in, so GitHub can't be reached. The app will try again later.\").into()),"
+  ]
+ },
+ "The proxy settings couldn't be used to reach GitHub.": {
+  "where": [
+   "crates/core/src/update.rs:356  12166 | 12167 | 12178 | 12180 => tr(\"The proxy settings couldn't be used to reach GitHub.\"),"
+  ]
+ },
+ "The release's checksums don't agree, so it isn't installed.": {
+  "where": [
+   "crates/core/src/update.rs:261  Refusal::NoAgreedChecksum => tr(\"The release's checksums don't agree, so it isn't installed.\"),"
+  ]
+ },
+ "The saved download doesn't match its checksum.": {
+  "where": [
+   "app/src/win/updater.rs:187  return Err(tr(\"The saved download doesn't match its checksum.\").into());"
+  ]
+ },
+ "The update didn't finish. The app will try again later.": {
+  "where": [
+   "app/src/win/updater.rs:81  let _ = self.tx.send(Msg::Failed { manual: false, text: tr(\"The update didn't finish. The app will try again later.\").into() });"
+  ]
+ },
+ "There are no network alerts.": {
+  "where": [
+   "app/src/win/mainwin.rs:493  b.sp(Kind::Sub, 0, tr(\"There are no network alerts.\"), 0, b.y + 2, -1, 18);"
+  ]
+ },
+ "There are no network alerts. The Network screen shows who uses the network now.": {
+  "where": [
+   "crates/core/src/activity.rs:256  let mut text = String::from(tr(\"There are no network alerts. The Network screen shows who uses the network now.\"));"
+  ]
+ },
+ "These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them.": {
+  "where": [
+   "app/src/win/procpages.rs:278  tr(\"These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them.\").into(),"
+  ]
+ },
+ "This PC doesn't report GPU use the app can read, so GPU isn't shown.": {
+  "where": [
+   "app/src/win/procpages.rs:42  (true, sensors::Sensor::Missing) => tr(\"This PC doesn't report GPU use the app can read, so GPU isn't shown.\").to_string(),"
+  ]
+ },
+ "This PC doesn't report GPU use the app can read.": {
+  "where": [
+   "app/src/win/mod.rs:815  gpu_note: view_note(self.sensors.gpu, tr(\"This PC doesn't report GPU use the app can read.\")),"
+  ]
+ },
+ "This PC doesn't report a temperature the app can read.": {
+  "where": [
+   "app/src/win/mod.rs:816  temp_note: view_note(self.sensors.temp, tr(\"This PC doesn't report a temperature the app can read.\")),",
+   "app/src/win/procpages.rs:48  (true, sensors::Sensor::Missing) => tr(\"This PC doesn't report a temperature the app can read.\").to_string(),"
+  ]
+ },
+ "This also ends the programs it started:": {
+  "where": [
+   "crates/core/src/tasks.rs:946  body.push_str(tr(\"This also ends the programs it started:\"));"
+  ]
+ },
+ "This app doesn't alert on network use, so there's nothing to do here.": {
+  "where": [
+   "crates/core/src/activity.rs:297  text.push_str(tr(\"This app doesn't alert on network use, so there's nothing to do here.\"));"
+  ]
+ },
+ "This copy was built on your own computer, so it wasn't security scanned. Release builds are.": {
+  "where": [
+   "app/src/win/mod.rs:1282  _ => tr(\"This copy was built on your own computer, so it wasn't security scanned. Release builds are.\").to_string(),"
+  ]
+ },
+ "This ends {0} processes.": {
+  "one": "This ends {0} process.",
+  "plural": true,
+  "where": [
+   "crates/core/src/tasks.rs:959  body.push_str(&trn(\"This ends {0} process.\", \"This ends {0} processes.\", targets.len() as u64));"
+  ]
+ },
+ "This folder can't be read right now. If it's on a removable drive, check that the drive is plugged in.": {
+  "where": [
+   "crates/core/src/folders.rs:192  return tr(\"This folder can't be read right now. If it's on a removable drive, check that the drive is plugged in.\").to_string();"
+  ]
+ },
+ "This folder can't be read without administrator rights.": {
+  "where": [
+   "crates/core/src/folders.rs:189  return tr(\"This folder can't be read without administrator rights.\").to_string();"
+  ]
+ },
+ "This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n\nThe app is open source, so anyone can check the code:\n{0}\n\nYou can change this later in the app under Settings.": {
+  "where": [
+   "app/src/win/dialogs.rs:7  pub(super) const CONSENT_BODY: &str = n_(\"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you ty"
+  ]
+ },
+ "This removes your email and ticket list from this device. Tickets already sent are not deleted.": {
+  "where": [
+   "crates/core/src/support.rs:33  pub const CLEAR_CONFIRM: &str = n_(\"This removes your email and ticket list from this device. Tickets already sent are not deleted.\");"
+  ]
+ },
+ "Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it.": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:180  c.text(c.body, MUTED, help, tr(\"Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it.\"), 0);"
+  ]
+ },
+ "Ticket #{0}": {
+  "where": [
+   "app/src/win/tickets.rs:329  c.text(c.title, TEXT, line(20, 36), &trf(\"Ticket #{0}\", &[&number]), 0);"
+  ]
+ },
+ "To answer, reply to our email.": {
+  "where": [
+   "crates/core/src/support.rs:30  pub const REPLY_BY_EMAIL: &str = n_(\"To answer, reply to our email.\");"
+  ]
+ },
+ "To close Mecres Resource Monitor, right-click its tray icon and pick Exit.": {
+  "where": [
+   "crates/core/src/tasks.rs:812  Refusal::Itself => crate::i18n::tr(\"To close Mecres Resource Monitor, right-click its tray icon and pick Exit.\").to_string(),"
+  ]
+ },
+ "To find what fills the drive, open the Disks screen and click the drive: its folders are listed largest first.": {
+  "where": [
+   "crates/core/src/activity.rs:276  text.push_str(tr(\"To find what fills the drive, open the Disks screen and click the drive: its folders are listed largest first.\"));"
+  ]
+ },
+ "To install it, open the app, go to About and click Install.": {
+  "where": [
+   "app/src/win/updateui.rs:57  tr(\"To install it, open the app, go to About and click Install.\"),"
+  ]
+ },
+ "To see how much each app uses from now on, run this app as administrator: Windows lets only administrators measure that.": {
+  "where": [
+   "crates/core/src/activity.rs:262  text.push_str(tr(\"To see how much each app uses from now on, run this app as administrator: Windows lets only administrators measure that.\"));"
+  ]
+ },
+ "To see what is filling the drive now, open the Disks screen and click the drive.": {
+  "where": [
+   "crates/core/src/activity.rs:279  text.push_str(tr(\"To see what is filling the drive now, open the Disks screen and click the drive.\"));"
+  ]
+ },
+ "Top CPU": {
+  "where": [
+   "crates/core/src/procs.rs:88  crate::i18n::n_(\"Top CPU\"),",
+   "crates/core/src/procs.rs:111  let mut s = format!(\"{}\\n\", tr(\"Top CPU\"));"
+  ]
+ },
+ "Top folders of yours": {
+  "where": [
+   "app/src/win/hoverinfo.rs:113  s.push_str(&list(tr(\"Top folders of yours\"), &mine, \"\"));",
+   "crates/core/src/procs.rs:93  crate::i18n::n_(\"Top folders of yours\"),"
+  ]
+ },
+ "Top installed software": {
+  "where": [
+   "app/src/win/hoverinfo.rs:95  return list(tr(\"Top installed software\"), &[], tr(\"Still measuring folder sizes. Try again in a few minutes.\"));",
+   "app/src/win/hoverinfo.rs:104  let mut s = list(tr(\"Top installed software\"), &top, tr(\"Nothing measured yet.\"));",
+   "crates/core/src/procs.rs:92  crate::i18n::n_(\"Top installed software\"),"
+  ]
+ },
+ "Top memory": {
+  "where": [
+   "app/src/win/hovertip.rs:120  let memory = format!(\"\\n{}\\n\", monitor_core::i18n::tr(\"Top memory\"));",
+   "crates/core/src/procs.rs:89  crate::i18n::n_(\"Top memory\"),",
+   "crates/core/src/procs.rs:122  s.push_str(&format!(\"\\n{}\\n\", tr(\"Top memory\")));"
+  ]
+ },
+ "Top memory, apps": {
+  "where": [
+   "app/src/win/procpages.rs:351  hoverinfo::list(tr(\"Top memory, apps\"), &rows, tr(\"Nothing to show yet.\"))",
+   "crates/core/src/procs.rs:90  crate::i18n::n_(\"Top memory, apps\"),"
+  ]
+ },
+ "Top network": {
+  "where": [
+   "app/src/win/procpages.rs:377  hoverinfo::list(tr(\"Top network\"), &rows, tr(\"No program has an open connection.\"))",
+   "crates/core/src/procs.rs:91  crate::i18n::n_(\"Top network\"),"
+  ]
+ },
+ "Tray icon shows": {
+  "where": [
+   "app/src/win/mainwin.rs:466  b.combo(ID_TRAY, tr(\"Tray icon shows\"), tr(\"The live number next to the clock\"), \"CPU %|Memory %|Network|Temperature|Icon only\", 140);"
+  ]
+ },
+ "Try new features before everyone else": {
+  "where": [
+   "app/src/win/mainwin.rs:527  b.check(ID_BETA, tr(\"Get beta versions\"), tr(\"Try new features before everyone else\"));"
+  ]
+ },
+ "Turn drives on or off": {
+  "where": [
+   "app/src/win/mainwin.rs:498  b.button(ID_OPEN_DISKS, tr(\"Open Disks\"), tr(\"Turn drives on or off\"), tr(\"Each drive has its own check box on the Disks screen.\"), 120);"
+  ]
+ },
+ "Unknown app": {
+  "where": [
+   "crates/core/src/logtext.rs:38  pub const UNKNOWN_APP: &str = n_(\"Unknown app\");"
+  ]
+ },
+ "Unknown publisher": {
+  "where": [
+   "app/src/win/proctip.rs:72  None => tr(\"Unknown publisher\").to_string(),",
+   "crates/core/src/origin.rs:91  _ => tr(\"Unknown publisher\").into(),"
+  ]
+ },
+ "Unknown publisher (couldn't be checked)": {
+  "where": [
+   "crates/core/src/origin.rs:90  Some(Signer::Unknown) | None => tr(\"Unknown publisher (couldn't be checked)\").into(),"
+  ]
+ },
+ "Unknown publisher (not signed)": {
+  "where": [
+   "crates/core/src/origin.rs:89  Some(Signer::Unsigned) => tr(\"Unknown publisher (not signed)\").into(),"
+  ]
+ },
+ "Unsaved work in it may be lost.": {
+  "where": [
+   "crates/core/src/tasks.rs:922  body.push_str(tr(\"Unsaved work in it may be lost.\"));"
+  ]
+ },
+ "Up one folder": {
+  "where": [
+   "app/src/win/mainwin.rs:818  let folder_up = mk(panel, \"BUTTON\", tr(\"Up one folder\"), btn, 0, ID_FOLDER_UP);"
+  ]
+ },
+ "Up to date.": {
+  "where": [
+   "crates/core/src/folders.rs:213  (false, a) if a < 60 => tr(\"Up to date.\").to_string(),"
+  ]
+ },
+ "Update every": {
+  "where": [
+   "app/src/win/mainwin.rs:464  b.combo(ID_REFRESH, tr(\"Update every\"), tr(\"How often the numbers refresh\"), \"1 second|3 seconds|5 seconds|10 seconds\", 140);"
+  ]
+ },
+ "Updates": {
+  "where": [
+   "app/src/win/mainwin.rs:520  b.head(tr(\"Updates\"));"
+  ]
+ },
+ "Updates arrive through the Microsoft Store": {
+  "where": [
+   "app/src/win/mainwin.rs:523  b.sp(Kind::Label, 0, tr(\"Updates arrive through the Microsoft Store\"), 16, b.y + 13, -1, 22);"
+  ]
+ },
+ "Updates come only from GitHub.": {
+  "where": [
+   "app/src/win/updater.rs:294  return Err(tr(\"Updates come only from GitHub.\").into());"
+  ]
+ },
+ "Updates every {0} s": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:226  let upd = trf(\"Updates every {0} s\", &[&v.refresh_secs.max(1)]);"
+  ]
+ },
+ "Updating...": {
+  "where": [
+   "crates/core/src/folders.rs:211  (true, a) if a < 60 => tr(\"Updating...\").to_string(),"
+  ]
+ },
+ "Used most": {
+  "where": [
+   "crates/core/src/logtext.rs:90  n_(\"Used most\"),"
+  ]
+ },
+ "Uses most": {
+  "where": [
+   "crates/core/src/logtext.rs:91  n_(\"Uses most\"),"
+  ]
+ },
+ "Version {0} (beta)": {
+  "where": [
+   "app/src/win/mod.rs:1273  trf(\"Version {0} (beta)\", &[&v])"
+  ]
+ },
+ "Version {0} (stable)": {
+  "where": [
+   "app/src/win/mod.rs:1275  trf(\"Version {0} (stable)\", &[&v])"
+  ]
+ },
+ "Version {0} is available": {
+  "where": [
+   "app/src/win/updateui.rs:56  &trf(\"Version {0} is available\", &[&v]),"
+  ]
+ },
+ "Version {0} is ready to install": {
+  "where": [
+   "app/src/win/dialogs.rs:213  let main = trf(\"Version {0} is ready to install\", &[&plan.version.display()]);"
+  ]
+ },
+ "Version {0} is ready to install.": {
+  "where": [
+   "app/src/win/updateui.rs:50  self.upd_status = trf(\"Version {0} is ready to install.\", &[&v]);"
+  ]
+ },
+ "View code": {
+  "where": [
+   "app/src/win/mainwin.rs:539  b.button(ID_SOURCE, tr(\"View code\"), tr(\"The full code is public\"), tr(\"GNU AGPL 3.0, so anyone can check what the app does\"), 120);"
+  ]
+ },
+ "Waiting for you": {
+  "where": [
+   "crates/core/src/support.rs:182  Status::Waiting => tr(\"Waiting for you\"),"
+  ]
+ },
+ "We need your email because our replies go there. They also appear in My tickets.": {
+  "where": [
+   "crates/core/src/support.rs:27  pub const EMAIL_REASON: &str = n_(\"We need your email because our replies go there. They also appear in My tickets.\");"
+  ]
+ },
+ "We reply by email.": {
+  "where": [
+   "app/src/win/mainwin.rs:504  b.button(ID_SUPPORT, tr(\"Contact support\"), tr(\"Send a support request\"), tr(\"We reply by email.\"), 150);"
+  ]
+ },
+ "Welcome to Mecres Resource Monitor": {
+  "where": [
+   "app/src/win/welcome.rs:72  let caption = w(tr(\"Welcome to Mecres Resource Monitor\"));"
+  ]
+ },
+ "What added to it": {
+  "where": [
+   "crates/core/src/chart.rs:513  Metric::Memory => tr(\"What added to it\"),"
+  ]
+ },
+ "What is your feedback about?": {
+  "where": [
+   "app/src/win/feedback.rs:360  c.text(c.strong, TEXT, line(82, 20), tr(\"What is your feedback about?\"), 0);"
+  ]
+ },
+ "What took the space": {
+  "where": [
+   "crates/core/src/chart.rs:512  Metric::Disk => tr(\"What took the space\"),"
+  ]
+ },
+ "What would you like to tell us?": {
+  "where": [
+   "app/src/win/feedback.rs:361  c.text(c.strong, TEXT, line(206, 20), tr(\"What would you like to tell us?\"), 0);"
+  ]
+ },
+ "What you can do": {
+  "where": [
+   "app/src/win/mainwin.rs:1404  s.push_str(tr(\"What you can do\"));"
+  ]
+ },
+ "When a limit below is crossed": {
+  "where": [
+   "app/src/win/mainwin.rs:476  b.check(ID_NOTIFY, tr(\"Show Windows notifications\"), tr(\"When a limit below is crossed\"));"
+  ]
+ },
+ "Which screen it sits on": {
+  "where": [
+   "app/src/win/mainwin.rs:445  b.combo(ID_MONITOR, tr_ctx(\"monitor\\u{4}Display\"), tr(\"Which screen it sits on\"), tr(\"Main display\"), 180);"
+  ]
+ },
+ "Which side of the screen": {
+  "where": [
+   "app/src/win/mainwin.rs:443  b.combo(ID_EDGE, tr(\"Edge\"), tr(\"Which side of the screen\"), \"Left|Right\", 120);"
+  ]
+ },
+ "Who used it": {
+  "where": [
+   "crates/core/src/chart.rs:515  Metric::Network => tr(\"Who used it\"),"
+  ]
+ },
+ "Wider fits longer drive names": {
+  "where": [
+   "app/src/win/mainwin.rs:444  b.combo(ID_WIDTH, tr(\"Width\"), tr(\"Wider fits longer drive names\"), \"180 px|240 px|300 px|360 px\", 120);"
+  ]
+ },
+ "Widget and strip show": {
+  "where": [
+   "app/src/win/mainwin.rs:454  b.sp(Kind::Head, 0, tr(\"Widget and strip show\"), 0, b.y, -1, 24);"
+  ]
+ },
+ "Width": {
+  "where": [
+   "app/src/win/mainwin.rs:444  b.combo(ID_WIDTH, tr(\"Width\"), tr(\"Wider fits longer drive names\"), \"180 px|240 px|300 px|360 px\", 120);"
+  ]
+ },
+ "Windows doesn't count every kind of traffic per app (some video calls and games, and very short connections). That part is under \"Everything else\".": {
+  "where": [
+   "crates/core/src/activity.rs:260  text.push_str(tr(\"Windows doesn't count every kind of traffic per app (some video calls and games, and very short connections). That part is under \\\"Everything "
+  ]
+ },
+ "Windows needed more memory than was free": {
+  "where": [
+   "crates/core/src/logtext.rs:37  pub const NO_FREE_MEMORY: &str = n_(\"Windows needed more memory than was free\");"
+  ]
+ },
+ "Windows needed more memory than was free.": {
+  "where": [
+   "crates/core/src/episode.rs:231  None => crate::i18n::tr(\"Windows needed more memory than was free.\").into(),"
+  ]
+ },
+ "Windows needs administrator rights to end this process.": {
+  "where": [
+   "app/src/win/dialogs.rs:194  let main = tr(\"Windows needs administrator rights to end this process.\");"
+  ]
+ },
+ "Windows operating system": {
+  "where": [
+   "crates/core/src/tasks.rs:159  pub const OS_LABEL: &str = crate::i18n::n_(\"Windows operating system\");"
+  ]
+ },
+ "Windows page file": {
+  "where": [
+   "crates/core/src/logtext.rs:34  pub const PAGE_FILE: &str = n_(\"Windows page file\");"
+  ]
+ },
+ "Written by": {
+  "where": [
+   "crates/core/src/logtext.rs:80  n_(\"Written by\"),"
+  ]
+ },
+ "Written by {0}.": {
+  "where": [
+   "crates/core/src/spike.rs:101  return Some(crate::i18n::trf(\"Written by {0}.\", &[a]));"
+  ]
+ },
+ "Yes shares data. No doesn't.": {
+  "where": [
+   "app/src/win/dialogs.rs:106  let t = w(&format!(\"{body}\\n\\n{}\", tr(\"Yes shares data. No doesn't.\")));"
+  ]
+ },
+ "You can drag the widget again.": {
+  "where": [
+   "app/src/win/mod.rs:1388  (tr(\"Click-through is off\"), tr(\"You can drag the widget again.\"))"
+  ]
+ },
+ "You can send another request in {0} min.": {
+  "where": [
+   "crates/core/src/support.rs:42  trf(\"You can send another request in {0} min.\", &[&secs.div_ceil(60).max(1)])"
+  ]
+ },
+ "You have no support tickets yet.": {
+  "where": [
+   "crates/core/src/support.rs:31  pub const TICKETS_EMPTY: &str = n_(\"You have no support tickets yet.\");"
+  ]
+ },
+ "You have the newest version, {0}.": {
+  "where": [
+   "app/src/win/updateui.rs:41  self.upd_status = trf(\"You have the newest version, {0}.\", &[&updater::current_version().display()]);"
+  ]
+ },
+ "You now have version {0}.": {
+  "where": [
+   "app/src/win/mod.rs:430  &trf(\"You now have version {0}.\", &[&updater::current_version().display()]),"
+  ]
+ },
+ "You picked {0}. Closing without Send shares only that.": {
+  "where": [
+   "app/src/win/feedback.rs:356  Some(r) => trf(\"You picked {0}. Closing without Send shares only that.\", &[&r.label()]),"
+  ]
+ },
+ "Your apps": {
+  "where": [
+   "app/src/win/welcome.rs:314  app_window(RECT { left: desk.left + w_ / 12, top: desk.top + s(16), right: desk.left + w_ * 7 / 12, bottom: desk.bottom - s(18) }, tr(\"Your apps\"));"
+  ]
+ },
+ "Your apps keep the whole screen": {
+  "where": [
+   "app/src/win/welcome.rs:321  app_window(RECT { left: desk.left + w_ / 10, top: desk.top + s(16), right: desk.right - w_ / 10, bottom: desk.bottom - s(16) }, tr(\"Your apps keep the whole scr"
+  ]
+ },
+ "Your email": {
+  "where": [
+   "app/src/win/support.rs:375  c.text(c.strong, TEXT, line(252, 24), tr(\"Your email\"), 0);"
+  ]
+ },
+ "Your email (optional, only if you'd like a reply)": {
+  "where": [
+   "app/src/win/feedback.rs:362  c.text(c.strong, TEXT, line(334, 20), tr(\"Your email (optional, only if you'd like a reply)\"), 0);"
+  ]
+ },
+ "Your limit": {
+  "where": [
+   "app/src/win/activitypage.rs:201  c.text(font, MUTED, RECT { left: lx + s(18), right: rx - pw - s(8), ..line }, tr(\"Your limit\"), one);"
+  ]
+ },
+ "Your support message couldn't be sent. Open Contact support: the text is still there.": {
+  "where": [
+   "crates/core/src/supportwait.rs:21  pub const HELD: &str = crate::i18n::n_(\"Your support message couldn't be sent. Open Contact support: the text is still there.\");"
+  ]
+ },
+ "Your support requests": {
+  "where": [
+   "app/src/win/mainwin.rs:505  b.button(ID_TICKETS_BTN, tr(\"My tickets\"), tr(\"Your support requests\"), tr(\"Replies from Mecres Support show here.\"), 170);"
+  ]
+ },
+ "a program that has closed": {
+  "where": [
+   "crates/core/src/tasks.rs:350  (None, None) if p.starter_unknown => crate::i18n::tr(\"a program that has closed\").to_string(),"
+  ]
+ },
+ "alert above {0}%": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:382  parts.push(trf(\"alert above {0}%\", &[&v.mem_limit]));"
+  ]
+ },
+ "alert above {0}% for 1 minute": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:388  parts.push(trf(\"alert above {0}% for 1 minute\", &[&v.cpu_limit]));"
+  ]
+ },
+ "all processor cores together": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:386  let mut parts = vec![tr(\"all processor cores together\").to_string()];"
+  ]
+ },
+ "and {0} more": {
+  "one": "and {0} more",
+  "plural": true,
+  "where": [
+   "crates/core/src/tasks.rs:953  body.push_str(&trn(\"and {0} more\", \"and {0} more\", (background.len() - MAX_LINES) as u64));"
+  ]
+ },
+ "and {0} more windows": {
+  "one": "and {0} more window",
+  "plural": true,
+  "where": [
+   "crates/core/src/tasks.rs:937  body.push_str(&trn(\"and {0} more window\", \"and {0} more windows\", (lines.len() - MAX_LINES) as u64));"
+  ]
+ },
+ "date\u0004{0} {1}": {
+  "where": [
+   "crates/core/src/format.rs:70  i18n::trf(\"date\\u{4}{0} {1}\", &[&day, &month(m)])"
+  ]
+ },
+ "date\u0004{0} {1} {2}": {
+  "where": [
+   "crates/core/src/format.rs:75  i18n::trf(\"date\\u{4}{0} {1} {2}\", &[&day, &month(m), &year])"
+  ]
+ },
+ "date and time\u0004{0} {1}": {
+  "where": [
+   "app/src/win/util.rs:110  .map(|(d, m, t)| monitor_core::i18n::trf(\"date and time\\u{4}{0} {1}\", &[&monitor_core::format::day_month(&format!(\"{d:02}\"), m as usize), &t]))"
+  ]
+ },
+ "disk size\u0004Total": {
+  "where": [
+   "crates/core/src/logtext.rs:76  n_(\"disk size\\u{4}Total\"),"
+  ]
+ },
+ "disk space\u0004Free": {
+  "where": [
+   "app/src/win/readout.rs:161  out.push(Line::pair(Kind::Sub, tr_ctx(\"disk space\\u{4}Free\"), format::bytes(v.free), 0));",
+   "crates/core/src/logtext.rs:75  n_(\"disk space\\u{4}Free\"),"
+  ]
+ },
+ "down  ·  ↑ {0} up": {
+  "where": [
+   "crates/core/src/format.rs:26  i18n::trf(\"down  \\u{b7}  \\u{2191} {0} up\", &[&mbps(up_bps)])"
+  ]
+ },
+ "free of {0} on {1}": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:242  main_disk.map(|x| trf(\"free of {0} on {1}\", &[&format::bytes(x.total), &x.id])).unwrap_or_else(|| tr(\"No drives monitored\").into()),"
+  ]
+ },
+ "memory\u0004Free": {
+  "where": [
+   "app/src/win/readout.rs:143  out.push(Line::pair(Kind::Sub, tr_ctx(\"memory\\u{4}Free\"), format::bytes(s.mem_free()), 0));",
+   "crates/core/src/i18n.rs:548  /// example `tr_ctx(\"memory\\u{4}Free\")`.",
+   "crates/core/src/i18n.rs:594  assert_eq!(c.tr(\"memory\\u{4}Free\"), \"Free\");"
+  ]
+ },
+ "memory\u0004In use": {
+  "where": [
+   "crates/core/src/logtext.rs:71  n_(\"memory\\u{4}In use\"),"
+  ]
+ },
+ "memory, after the amount\u0004free": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:380  let mut parts = vec![tr_ctx(\"memory, after the amount\\u{4}free\").to_string(), trf(\"{0} of {1} in use\", &[&format::bytes(snap.mem_used), &format::bytes(snap.mem_"
+  ]
+ },
+ "monitor\u0004Display": {
+  "where": [
+   "app/src/win/mainwin.rs:445  b.combo(ID_MONITOR, tr_ctx(\"monitor\\u{4}Display\"), tr(\"Which screen it sits on\"), tr(\"Main display\"), 180);"
+  ]
+ },
+ "month\u0004Apr": {
+  "where": [
+   "crates/core/src/format.rs:52  i18n::n_(\"month\\u{4}Apr\"),"
+  ]
+ },
+ "month\u0004Aug": {
+  "where": [
+   "crates/core/src/format.rs:56  i18n::n_(\"month\\u{4}Aug\"),"
+  ]
+ },
+ "month\u0004Dec": {
+  "where": [
+   "crates/core/src/format.rs:60  i18n::n_(\"month\\u{4}Dec\"),"
+  ]
+ },
+ "month\u0004Feb": {
+  "where": [
+   "crates/core/src/format.rs:50  i18n::n_(\"month\\u{4}Feb\"),"
+  ]
+ },
+ "month\u0004Jan": {
+  "where": [
+   "crates/core/src/format.rs:49  i18n::n_(\"month\\u{4}Jan\"),"
+  ]
+ },
+ "month\u0004Jul": {
+  "where": [
+   "crates/core/src/format.rs:55  i18n::n_(\"month\\u{4}Jul\"),"
+  ]
+ },
+ "month\u0004Jun": {
+  "where": [
+   "crates/core/src/format.rs:54  i18n::n_(\"month\\u{4}Jun\"),"
+  ]
+ },
+ "month\u0004Mar": {
+  "where": [
+   "crates/core/src/format.rs:51  i18n::n_(\"month\\u{4}Mar\"),"
+  ]
+ },
+ "month\u0004May": {
+  "where": [
+   "crates/core/src/format.rs:53  i18n::n_(\"month\\u{4}May\"),"
+  ]
+ },
+ "month\u0004Nov": {
+  "where": [
+   "crates/core/src/format.rs:59  i18n::n_(\"month\\u{4}Nov\"),"
+  ]
+ },
+ "month\u0004Oct": {
+  "where": [
+   "crates/core/src/format.rs:58  i18n::n_(\"month\\u{4}Oct\"),"
+  ]
+ },
+ "month\u0004Sep": {
+  "where": [
+   "crates/core/src/format.rs:57  i18n::n_(\"month\\u{4}Sep\"),"
+  ]
+ },
+ "mood\u0004Angry": {
+  "where": [
+   "crates/core/src/feedback.rs:77  Rating::Down => crate::i18n::tr_ctx(\"mood\\u{4}Angry\"),"
+  ]
+ },
+ "mood\u0004Happy": {
+  "where": [
+   "crates/core/src/feedback.rs:76  Rating::Up => crate::i18n::tr_ctx(\"mood\\u{4}Happy\"),"
+  ]
+ },
+ "peak {0}": {
+  "where": [
+   "crates/core/src/chart.rs:531  _ if l.end() < l.peak() * 0.5 => (l, l.end(), trf(\"peak {0}\", &[&size(l.peak())])),"
+  ]
+ },
+ "screen edge\u0004Left": {
+  "where": [
+   "app/src/win/mainwin.rs:388  n_(\"screen edge\\u{4}Left\"),"
+  ]
+ },
+ "screen edge\u0004Right": {
+  "where": [
+   "app/src/win/mainwin.rs:389  n_(\"screen edge\\u{4}Right\"),"
+  ]
+ },
+ "started by a program that has closed": {
+  "where": [
+   "crates/core/src/tasks.rs:89  Start::Unknown => f.write_str(crate::i18n::tr(\"started by a program that has closed\")),"
+  ]
+ },
+ "started by {0}": {
+  "where": [
+   "crates/core/src/tasks.rs:87  Start::By(a) => f.write_str(&crate::i18n::trf(\"started by {0}\", &[a])),"
+  ]
+ },
+ "started by {0}, now closed": {
+  "where": [
+   "crates/core/src/tasks.rs:88  Start::Closed(n) => f.write_str(&crate::i18n::trf(\"started by {0}, now closed\", &[n])),"
+  ]
+ },
+ "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:428  Some(p) => (format::percent(p), tr(\"the busiest part of the GPU (3D, video, copy...), as Task Manager shows it\").to_string()),"
+  ]
+ },
+ "this PC": {
+  "where": [
+   "app/src/win/netinfo.rs:220  let text = if ip.is_loopback() { monitor_core::i18n::tr(\"this PC\").to_string() } else { self.name(ip).unwrap_or_else(|| ip.to_string()) };"
+  ]
+ },
+ "ticket button\u0004Open": {
+  "where": [
+   "app/src/win/tickets.rs:133  let open_w = button_units(font, d, &[tr_ctx(\"ticket button\\u{4}Open\"), tr(\"Back\")], 96);",
+   "app/src/win/tickets.rs:138  let open = make(\"BUTTON\", tr_ctx(\"ticket button\\u{4}Open\"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_OPEN, open_x, 488, open_w, 32);",
+   "app/src/win/tickets.rs:190  SetWindowTextW(open, w(tr_ctx(\"ticket button\\u{4}Open\")).as_ptr());"
+  ]
+ },
+ "ticket status\u0004Open": {
+  "where": [
+   "crates/core/src/support.rs:181  Status::Open => tr_ctx(\"ticket status\\u{4}Open\"),"
+  ]
+ },
+ "user account\u0004System": {
+  "where": [
+   "app/src/win/users.rs:14  const SYSTEM: &str = monitor_core::i18n::n_(\"user account\\u{4}System\");"
+  ]
+ },
+ "user accounts\u0004Several": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:92  _ if users => tr_ctx(\"user accounts\\u{4}Several\").to_string(),"
+  ]
+ },
+ "value at this moment\u0004Now": {
+  "where": [
+   "crates/core/src/logtext.rs:73  n_(\"value at this moment\\u{4}Now\"),"
+  ]
+ },
+ "who wrote a message\u0004You": {
+  "where": [
+   "crates/core/src/support.rs:458  let who = if m.from_you { tr_ctx(\"who wrote a message\\u{4}You\") } else { tr(SENDER) };"
+  ]
+ },
+ "{0} (driver tested by Microsoft)": {
+  "where": [
+   "crates/core/src/origin.rs:88  Some(Signer::Hardware) if !f.company.trim().is_empty() => trf(\"{0} (driver tested by Microsoft)\", &[&f.company.trim()]),"
+  ]
+ },
+ "{0} B": {
+  "where": [
+   "crates/core/src/format.rs:104  c.trf(\"{0} B\", &[&c.num(n, 0)])",
+   "crates/core/src/logtext.rs:197  _ => c.trf(\"{0} B\", &[&num]),"
+  ]
+ },
+ "{0} GB": {
+  "where": [
+   "app/src/win/welcome.rs:298  let (c_used, ram_free) = (format!(\"C:  {}\", trf(\"{0} used\", &[&trf(\"{0}%\", &[&72])])), trf(\"{0} free\", &[&trf(\"{0} GB\", &[&num(6.2, 1)])]));",
+   "app/src/win/welcome.rs:338  readout(strip, &[&cpu, &ram, &ram_free, &c_used, &trf(\"{0} free\", &[&trf(\"{0} GB\", &[&120])])]);",
+   "crates/core/src/chart.rs:464  trf(\"{0} GB\", &[&n])",
+   "crates/core/src/format.rs:98  c.trf(\"{0} GB\", &[&c.num(n / (KB * KB * KB), 1)])"
+  ]
+ },
+ "{0} KB": {
+  "where": [
+   "crates/core/src/format.rs:102  c.trf(\"{0} KB\", &[&c.num(n / KB, 0)])",
+   "crates/core/src/logtext.rs:196  \"KB\" => c.trf(\"{0} KB\", &[&num]),"
+  ]
+ },
+ "{0} MB": {
+  "where": [
+   "crates/core/src/chart.rs:460  return trf(\"{0} MB\", &[&num(v / MB, 0)]);",
+   "crates/core/src/format.rs:100  c.trf(\"{0} MB\", &[&c.num(n / (KB * KB), 0)])",
+   "crates/core/src/logtext.rs:195  \"MB\" => c.trf(\"{0} MB\", &[&num]),"
+  ]
+ },
+ "{0} Mbps": {
+  "where": [
+   "crates/core/src/format.rs:110  c.trf(\"{0} Mbps\", &[&c.num(v, if v >= 100.0 { 0 } else { 1 })])"
+  ]
+ },
+ "{0} TB": {
+  "where": [
+   "crates/core/src/format.rs:96  c.trf(\"{0} TB\", &[&c.num(n / (KB * KB * KB * KB), 1)])",
+   "crates/core/src/logtext.rs:193  \"TB\" => c.trf(\"{0} TB\", &[&num]),"
+  ]
+ },
+ "{0} can't be read without administrator rights": {
+  "one": "{0} can't be read without administrator rights",
+  "plural": true,
+  "where": [
+   "app/src/win/procpages.rs:149  note.push_str(&monitor_core::i18n::trn(\"{0} can't be read without administrator rights\", \"{0} can't be read without administrator rights\", unreadable as u64));"
+  ]
+ },
+ "{0} connections": {
+  "one": "{0} connection",
+  "plural": true,
+  "where": [
+   "app/src/win/procpages.rs:373  let value = if self.elevated { format::mbps(bytes as f64) } else { monitor_core::i18n::trn(\"{0} connection\", \"{0} connections\", count as u64) };"
+  ]
+ },
+ "{0} couldn't be fully read without administrator rights.": {
+  "one": "{0} couldn't be fully read without administrator rights.",
+  "plural": true,
+  "where": [
+   "crates/core/src/folders.rs:218  add(&trn(\"{0} couldn't be fully read without administrator rights.\", \"{0} couldn't be fully read without administrator rights.\", missed as u64));"
+  ]
+ },
+ "{0} days ago": {
+  "one": "{0} day ago",
+  "plural": true,
+  "where": [
+   "crates/core/src/folders.rs:182  s => trn(\"{0} day ago\", \"{0} days ago\", s / 86_400),"
+  ]
+ },
+ "{0} files": {
+  "one": "{0} file",
+  "plural": true,
+  "where": [
+   "app/src/win/mainwin/rows.rs:55  (trn(\"{0} file\", \"{0} files\", f.files), 0)",
+   "app/src/win/mainwin/rows.rs:62  rows.push((format!(\"{}\\t{}\\t{}\", tr(\"Files in this folder\"), format::bytes(t.loose_bytes), trn(\"{0} file\", \"{0} files\", t.loose_files)), ROW_LOOSE | bar(t.loose"
+  ]
+ },
+ "{0} folders inside can't be read": {
+  "one": "{0} folder inside can't be read",
+  "plural": true,
+  "where": [
+   "app/src/win/mainwin/rows.rs:53  (trn(\"{0} folder inside can't be read\", \"{0} folders inside can't be read\", f.unreadable as u64), 0)"
+  ]
+ },
+ "{0} folders, largest first.": {
+  "one": "{0} folder, largest first.",
+  "plural": true,
+  "where": [
+   "crates/core/src/folders.rs:199  n => trn(\"{0} folder, largest first.\", \"{0} folders, largest first.\", n as u64),"
+  ]
+ },
+ "{0} free": {
+  "where": [
+   "app/src/win/welcome.rs:298  let (c_used, ram_free) = (format!(\"C:  {}\", trf(\"{0} used\", &[&trf(\"{0}%\", &[&72])])), trf(\"{0} free\", &[&trf(\"{0} GB\", &[&num(6.2, 1)])]));",
+   "app/src/win/welcome.rs:338  readout(strip, &[&cpu, &ram, &ram_free, &c_used, &trf(\"{0} free\", &[&trf(\"{0} GB\", &[&120])])]);",
+   "crates/core/src/activity.rs:178  (None, AlertKind::Storage) => e.detail(\"Free\").map(|f| trf(\"{0} free\", &[&logtext::value(f)])).unwrap_or_default(),"
+  ]
+ },
+ "{0} free of {1}": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:293  let right = trf(\"{0} free of {1}\", &[&format::bytes(vol.free), &format::bytes(vol.total)]);",
+   "app/src/win/mainwin/rows.rs:18  let text = format!(\"{}\\t{}\\t{}\", v.label, trf(\"{0} free of {1}\", &[&format::bytes(v.free), &format::bytes(v.total)]), format::percent(pct));"
+  ]
+ },
+ "{0} grew": {
+  "where": [
+   "crates/core/src/activity.rs:146  AlertKind::StorageSpike => logtext::parse(t::GREW_TITLE, s).map(|a| trf(\"{0} grew\", &[&logtext::value(a[0])])),"
+  ]
+ },
+ "{0} grew by {1} in {2}": {
+  "where": [
+   "crates/core/src/logtext.rs:32  pub const GREW_TITLE: &str = n_(\"{0} grew by {1} in {2}\");"
+  ]
+ },
+ "{0} hours ago": {
+  "one": "{0} hour ago",
+  "plural": true,
+  "where": [
+   "crates/core/src/folders.rs:181  s if s < 86_400 => trn(\"{0} hour ago\", \"{0} hours ago\", s / 3600),"
+  ]
+ },
+ "{0} in a row": {
+  "one": "{0} in a row",
+  "plural": true,
+  "where": [
+   "crates/core/src/logtext.rs:218  Some(c.trn(\"{0} in a row\", \"{0} in a row\", n, &[]))"
+  ]
+ },
+ "{0} in all": {
+  "where": [
+   "crates/core/src/logtext.rs:46  pub const IN_ALL: &str = n_(\"{0} in all\");"
+  ]
+ },
+ "{0} is nearly full": {
+  "where": [
+   "crates/core/src/activity.rs:149  AlertKind::Storage => logtext::parse(t::DISK_TITLE, s).map(|a| trf(\"{0} is nearly full\", &[&a[0]])),"
+  ]
+ },
+ "{0} is part of Windows. Ending it could make Windows stop working or restart, so this app won't end it.": {
+  "where": [
+   "crates/core/src/tasks.rs:808  Refusal::Windows(name) => crate::i18n::trf("
+  ]
+ },
+ "{0} is {1} full": {
+  "where": [
+   "crates/core/src/logtext.rs:29  pub const DISK_TITLE: &str = n_(\"{0} is {1} full\");"
+  ]
+ },
+ "{0} minutes": {
+  "one": "{0} minute",
+  "plural": true,
+  "where": [
+   "crates/core/src/format.rs:120  s => c.trn(\"{0} minute\", \"{0} minutes\", (s / 60) as u64, &[]),",
+   "crates/core/src/logtext.rs:183  \"minutes\" | \"minute\" => whole(n).map(|v| c.trn(\"{0} minute\", \"{0} minutes\", v, &[])),"
+  ]
+ },
+ "{0} minutes ago": {
+  "one": "{0} minute ago",
+  "plural": true,
+  "where": [
+   "crates/core/src/folders.rs:180  s if s < 3600 => trn(\"{0} minute ago\", \"{0} minutes ago\", s / 60),"
+  ]
+ },
+ "{0} moved over the network": {
+  "where": [
+   "crates/core/src/chart.rs:493  trf(\"{0} moved over the network\", &[&size(self.first + self.last)])"
+  ]
+ },
+ "{0} of memory was free": {
+  "where": [
+   "crates/core/src/activity.rs:182  .map(|f| trf(\"{0} of memory was free\", &[&logtext::value(f)]))"
+  ]
+ },
+ "{0} of {1} in use": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:380  let mut parts = vec![tr_ctx(\"memory, after the amount\\u{4}free\").to_string(), trf(\"{0} of {1} in use\", &[&format::bytes(snap.mem_used), &format::bytes(snap.mem_"
+  ]
+ },
+ "{0} of {1} in use ({2})": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:237  (tr(\"Free RAM\"), format::bytes(snap.mem_free()), trf(\"{0} of {1} in use ({2})\", &[&format::bytes(snap.mem_used), &format::bytes(snap.mem_total), &format::percen"
+  ]
+ },
+ "{0} processes": {
+  "one": "{0} process",
+  "plural": true,
+  "where": [
+   "app/src/win/procpages.rs:146  let mut note = monitor_core::i18n::trn(\"{0} process\", \"{0} processes\", count as u64);",
+   "app/src/win/mainwin/rows.rs:100  let count = trn(\"{0} process\", \"{0} processes\", g.members.len() as u64);",
+   "crates/core/src/tasks.rs:913  many => trn(\"{0} process\", \"{0} processes\", many.len() as u64),"
+  ]
+ },
+ "{0} px": {
+  "where": [
+   "app/src/win/mainwin.rs:398  return trf(\"{0} px\", &[&n]);"
+  ]
+ },
+ "{0} seconds": {
+  "one": "{0} second",
+  "plural": true,
+  "where": [
+   "crates/core/src/format.rs:119  s if s < 60 => c.trn(\"{0} second\", \"{0} seconds\", s as u64, &[]),",
+   "crates/core/src/logtext.rs:182  \"seconds\" | \"second\" => whole(n).map(|v| c.trn(\"{0} second\", \"{0} seconds\", v, &[])),"
+  ]
+ },
+ "{0} since {1}. {2} free then, {3} now": {
+  "where": [
+   "crates/core/src/chart.rs:483  trf(\"{0} since {1}. {2} free then, {3} now\", &[&self.drive, &since, &size(self.first), &size(self.last)]),"
+  ]
+ },
+ "{0} system processes can't be read without admin rights.": {
+  "one": "{0} system process can't be read without admin rights.",
+  "plural": true,
+  "where": [
+   "crates/core/src/procs.rs:132  s.push_str(&trn("
+  ]
+ },
+ "{0} unread": {
+  "one": "{0} unread",
+  "plural": true,
+  "where": [
+   "app/src/win/tickets.rs:343  c.text(c.small, MUTED, line(440, 24), &trn(\"{0} unread\", \"{0} unread\", unread as u64), 0);"
+  ]
+ },
+ "{0} used": {
+  "where": [
+   "app/src/win/readout.rs:160  out.push(Line::pair(Kind::Text, v.id.clone(), trf(\"{0} used\", &[&format::percent(v.used_percent())]), level(v.used_percent(), c.disk_limit, color)));",
+   "app/src/win/welcome.rs:298  let (c_used, ram_free) = (format!(\"C:  {}\", trf(\"{0} used\", &[&trf(\"{0}%\", &[&72])])), trf(\"{0} free\", &[&trf(\"{0} GB\", &[&num(6.2, 1)])]));",
+   "app/src/win/mainwin/pages.rs:276  c.text(c.small, MUTED, RECT { left: ix, top: gr.top + s(text_y), right: ix + iw, bottom: gr.top + s(text_y + 18) }, &trf(\"{0} used\", &[&format::percent(dk.used_",
+   "app/src/win/mainwin/rows.rs:381  let sizes = if on { format!(\"{}   {}\", col(1), trf(\"{0} used\", &[&col(2)])) } else { tr(\"Not monitored\").to_string() };"
+  ]
+ },
+ "{0} {1} full": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:318  over.push((trf(\"{0} {1} full\", &[&vol.id, &format::percent(vol.used_percent())]), trf(\"Over your {0}% limit\", &[&v.disk_limit])));"
+  ]
+ },
+ "{0} °C": {
+  "where": [
+   "crates/core/src/format.rs:38  i18n::trf(\"{0} \\u{b0}C\", &[&format!(\"{:.0}\", c.clamp(-99.0, 999.0))])"
+  ]
+ },
+ "{0}%": {
+  "where": [
+   "app/src/win/activitypage.rs:198  let pct = trf(\"{0}%\", &[&limit]);",
+   "app/src/win/welcome.rs:297  let (cpu, ram) = (format!(\"{}  {}\", tr(\"CPU\"), trf(\"{0}%\", &[&23])), format!(\"{}  {}\", tr(\"RAM\"), trf(\"{0}%\", &[&61])));",
+   "app/src/win/welcome.rs:297  let (cpu, ram) = (format!(\"{}  {}\", tr(\"CPU\"), trf(\"{0}%\", &[&23])), format!(\"{}  {}\", tr(\"RAM\"), trf(\"{0}%\", &[&61])));",
+   "app/src/win/welcome.rs:298  let (c_used, ram_free) = (format!(\"C:  {}\", trf(\"{0} used\", &[&trf(\"{0}%\", &[&72])])), trf(\"{0} free\", &[&trf(\"{0} GB\", &[&num(6.2, 1)])]));"
+  ]
+ },
+ "{0}, +{1}": {
+  "where": [
+   "crates/core/src/logtext.rs:44  pub const NAME_PLUS: &str = n_(\"{0}, +{1}\");"
+  ]
+ },
+ "{0}, by {1}": {
+  "where": [
+   "crates/core/src/logtext.rs:45  pub const BY: &str = n_(\"{0}, by {1}\");"
+  ]
+ },
+ "{0}, grew by {1}": {
+  "where": [
+   "crates/core/src/logtext.rs:35  pub const PAGE_FILE_GREW: &str = n_(\"{0}, grew by {1}\");"
+  ]
+ },
+ "{0}, now closed": {
+  "where": [
+   "crates/core/src/tasks.rs:349  (None, Some(n)) => crate::i18n::trf(\"{0}, now closed\", &[&exe_stem(n)]),"
+  ]
+ },
+ "{0}, through a program that has closed": {
+  "where": [
+   "crates/core/src/tasks.rs:354  crate::i18n::trf(\"{0}, through a program that has closed\", &[&exe_stem(&app.name)])"
+  ]
+ },
+ "{0}, wrote {1} in this time": {
+  "where": [
+   "crates/core/src/logtext.rs:41  pub const WROTE: &str = n_(\"{0}, wrote {1} in this time\");"
+  ]
+ },
+ "{0}, {1}": {
+  "where": [
+   "crates/core/src/logtext.rs:43  pub const NAME_AMOUNT: &str = n_(\"{0}, {1}\");"
+  ]
+ },
+ "{0}, {1} free": {
+  "where": [
+   "crates/core/src/logtext.rs:40  pub const DRIVE_FREE: &str = n_(\"{0}, {1} free\");"
+  ]
+ },
+ "{0}: it can be in folders this app can't read, or in Windows' own files, such as restore points": {
+  "where": [
+   "crates/core/src/logtext.rs:48  pub const UNREADABLE: &str = n_(\"{0}: it can be in folders this app can't read, or in Windows' own files, such as restore points\");"
+  ]
+ },
+ "{0}: this drive's folders haven't all been counted yet": {
+  "where": [
+   "crates/core/src/logtext.rs:47  pub const NOT_COUNTED: &str = n_(\"{0}: this drive's folders haven't all been counted yet\");"
+  ]
+ },
+ "{0}: {1}": {
+  "where": [
+   "app/src/win/mainwin.rs:1399  s.push_str(&trf(\"{0}: {1}\", &[&logtext::label(k), &logtext::value_of(k, v)]));"
+  ]
+ },
+ "{0}: {1}.": {
+  "where": [
+   "app/src/win/mod.rs:589  why = Some(trf(\"{0}: {1}.\", &[&logtext::label(what), &logtext::value_of(what, &who)]));"
+  ]
+ },
+ "{1} ({0} processes)": {
+  "one": "{1} ({0} process)",
+  "plural": true,
+  "where": [
+   "app/src/win/proctip.rs:119  let head = if pids.len() > 1 { trn_args(\"{1} ({0} process)\", \"{1} ({0} processes)\", pids.len() as u64, &[&pids.len(), &name]) } else { name.to_string() };",
+   "crates/core/src/logtext.rs:213  (!name.is_empty()).then(|| c.trn(\"{1} ({0} process)\", \"{1} ({0} processes)\", n, &[&n, &name]))"
+  ]
+ },
+ "{1}, {0} processes": {
+  "one": "{1}, {0} process",
+  "plural": true,
+  "where": [
+   "crates/core/src/tasks.rs:973  out.into_iter().map(|(n, c)| if c > 1 { crate::i18n::trn_args(\"{1}, {0} process\", \"{1}, {0} processes\", c as u64, &[&c, &n]) } else { n.to_string() }).collect()"
+  ]
+ },
+ "↑ Up": {
+  "where": [
+   "app/src/win/readout.rs:149  out.push(Line::pair(Kind::Text, tr(\"\\u{2191} Up\"), format::mbps(s.net_up_bps), 0));"
+  ]
+ },
+ "↑ {0}": {
+  "where": [
+   "app/src/win/mainwin/rows.rs:172  let (down, up) = (trf(\"\\u{2193} {0}\", &[&speed(r.down)]), trf(\"\\u{2191} {0}\", &[&speed(r.up)]));"
+  ]
+ },
+ "↓ Down": {
+  "where": [
+   "app/src/win/readout.rs:148  out.push(Line::pair(Kind::Text, tr(\"\\u{2193} Down\"), format::mbps(s.net_down_bps), 0));"
+  ]
+ },
+ "↓ {0}": {
+  "where": [
+   "app/src/win/mainwin/pages.rs:238  (tr(\"Network\"), trf(\"\\u{2193} {0}\", &[&format::mbps(snap.net_down_bps)]), format::net_detail(snap.net_connected, snap.net_up_bps), hist(v, |h| h.down), None, NE",
+   "app/src/win/mainwin/pages.rs:419  number_card(c, g.head, &trf(\"\\u{2193} {0}\", &[&format::mbps(snap.net_down_bps)]), &format::net_detail(snap.net_connected, snap.net_up_bps), NET_ORANGE, None, 0)",
+   "app/src/win/mainwin/rows.rs:172  let (down, up) = (trf(\"\\u{2193} {0}\", &[&speed(r.down)]), trf(\"\\u{2191} {0}\", &[&speed(r.up)]));",
+   "crates/core/src/picks.rs:53  (Reading::Speed(bps), false) => crate::i18n::trf(\"\\u{2193} {0}\", &[&crate::format::mbps(bps)]),"
+  ]
+ },
+ "−{0}": {
+  "where": [
+   "crates/core/src/chart.rs:540  out.push(LegendRow { color: None, name: name.into(), value: trf(\"\\u{2212}{0}\", &[&size(self.freed)]) });"
+  ]
+ }
+}

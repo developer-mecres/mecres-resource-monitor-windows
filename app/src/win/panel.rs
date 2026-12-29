@@ -347,7 +347,16 @@ fn place_taskbar(hwnd: HWND, d: i32) {
         let notify = FindWindowExW(bar, std::ptr::null_mut(), notify_class.as_ptr(), std::ptr::null());
         let mut nr: RECT = std::mem::zeroed();
         let have_notify = !notify.is_null() && GetWindowRect(notify, &mut nr) != 0;
-        let (x, y, cw, ch) = if horizontal {
+        // A right-to-left Windows (Arabic, Hebrew...) mirrors its taskbar:
+        // the clock is at the left, so the numbers go to its right. This
+        // follows the taskbar itself, not the app's language.
+        let mirrored = GetWindowLongPtrW(bar, GWL_EXSTYLE) as u32 & WS_EX_LAYOUTRTL != 0
+            || (have_notify && (nr.left + nr.right) / 2 < (br.left + br.right) / 2);
+        let (x, y, cw, ch) = if horizontal && mirrored {
+            let cw = scale(118, d);
+            let left = if have_notify { nr.right } else { br.left + scale(220, d) };
+            (left + scale(4, d), br.top, cw, br.bottom - br.top)
+        } else if horizontal {
             let cw = scale(118, d);
             let right = if have_notify { nr.left } else { br.right - scale(220, d) };
             (right - cw - scale(4, d), br.top, cw, br.bottom - br.top)
