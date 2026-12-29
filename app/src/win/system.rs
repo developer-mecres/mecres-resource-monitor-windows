@@ -173,6 +173,47 @@ pub fn open_url(url: &str) {
     }
 }
 
+/// The user's display languages, most wanted first ("de-DE", "en-US"), as
+/// Windows Settings > Time & language lists them; the user's locale when
+/// that list can't be read. Empty when neither can.
+pub fn ui_languages() -> Vec<String> {
+    use windows_sys::Win32::Globalization::{GetUserDefaultLocaleName, GetUserPreferredUILanguages, MUI_LANGUAGE_NAME};
+    let mut out = Vec::new();
+    // SAFETY: the first call asks for the size, the second fills a buffer of
+    // exactly that size; both are out-parameters on our stack.
+    unsafe {
+        let (mut count, mut len) = (0u32, 0u32);
+        if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, std::ptr::null_mut(), &mut len) != 0 && len > 0 && len < 4096 {
+            let mut buf = vec![0u16; len as usize];
+            if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, buf.as_mut_ptr(), &mut len) != 0 {
+                // A list of names, each ended by a 0, the whole ended by another.
+                out = buf.split(|c| *c == 0).filter(|s| !s.is_empty()).map(String::from_utf16_lossy).collect();
+            }
+        }
+        if out.is_empty() {
+            let mut buf = [0u16; 85]; // LOCALE_NAME_MAX_LENGTH
+            let n = GetUserDefaultLocaleName(buf.as_mut_ptr(), buf.len() as i32);
+            if n > 1 {
+                out.push(String::from_utf16_lossy(&buf[..n as usize - 1]));
+            }
+        }
+    }
+    out
+}
+
+/// Picks the app's language from Windows' display languages, once, before
+/// any window exists, and mirrors every window for a right-to-left one.
+pub fn set_language() {
+    use monitor_core::i18n;
+    i18n::init(i18n::choose(&ui_languages()).tag);
+    if i18n::is_rtl() {
+        use windows_sys::Win32::Graphics::Gdi::LAYOUT_RTL;
+        use windows_sys::Win32::UI::WindowsAndMessaging::SetProcessDefaultLayout;
+        // SAFETY: a process-wide setting, made before any window is made.
+        unsafe { SetProcessDefaultLayout(LAYOUT_RTL) };
+    }
+}
+
 /// "Windows 11 26300", sent with feedback and support requests.
 pub fn os_name() -> String {
     use windows_sys::Win32::System::SystemInformation::{GetVersionExW, OSVERSIONINFOW};

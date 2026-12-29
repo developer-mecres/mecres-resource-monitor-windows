@@ -107,6 +107,9 @@ impl Canvas {
         let dc = CreateCompatibleDC(target);
         let bmp = CreateCompatibleBitmap(target, (rc.right - rc.left).max(1), (rc.bottom - rc.top).max(1));
         let old = SelectObject(dc, bmp);
+        // A right-to-left window draws mirrored; the buffer must be drawn the
+        // same way, or its copy to the window would be flipped back.
+        SetLayout(dc, GetLayout(target));
         SetBkMode(dc, TRANSPARENT as i32);
         // Callers draw in the window's own coordinates, wherever `rc` is.
         SetViewportOrgEx(dc, -rc.left, -rc.top, std::ptr::null_mut());
@@ -328,14 +331,15 @@ pub unsafe fn button_draw(lp: LPARAM, primary: i32) -> Option<LRESULT> {
         let inner = RECT { left: r.left + s(3), top: r.top + s(3), right: r.right - s(3), bottom: r.bottom - s(3) };
         outline(inner, GetStockObject(NULL_BRUSH), ink, s(5));
     }
-    let mut text = [0u16; 64];
+    // Room for a long translation; a label longer still is cut with "...".
+    let mut text = [0u16; 256];
     let len = GetWindowTextW(h, text.as_mut_ptr(), text.len() as i32);
     if len > 0 {
         let of = SelectObject(dc, SendMessageW(h, WM_GETFONT, 0, 0) as HGDIOBJ);
         SetBkMode(dc, TRANSPARENT as i32);
         SetTextColor(dc, ink);
-        let mut tr = r;
-        DrawTextW(dc, text.as_mut_ptr(), len, &mut tr, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+        let mut tr = RECT { left: r.left + s(4), right: r.right - s(4), ..r };
+        DrawTextW(dc, text.as_mut_ptr(), len, &mut tr, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS | rtl_flag());
         SelectObject(dc, of);
     }
     Some(CDRF_SKIPDEFAULT as LRESULT)
@@ -429,13 +433,15 @@ pub unsafe fn rating_draw(lp: LPARAM, happy: i32, angry: i32) -> Option<LRESULT>
     DeleteObject(p);
     let size = s(20);
     mood_icon(dc, r.left + s(10), (r.top + r.bottom - size) / 2, size, id == happy, fill);
-    let mut text = [0u16; 16];
+    let mut text = [0u16; 64];
     let len = GetWindowTextW(h, text.as_mut_ptr(), text.len() as i32);
     let of = SelectObject(dc, SendMessageW(h, WM_GETFONT, 0, 0) as HGDIOBJ);
     SetBkMode(dc, TRANSPARENT as i32);
     SetTextColor(dc, TEXT);
-    let mut tr = RECT { left: r.left + s(36), ..r };
-    DrawTextW(dc, text.as_mut_ptr(), len, &mut tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    let mut tr = RECT { left: r.left + s(36), right: r.right - s(4), ..r };
+    if len > 0 {
+        DrawTextW(dc, text.as_mut_ptr(), len, &mut tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS | rtl_flag());
+    }
     SelectObject(dc, of);
     if cd.uItemState & CDIS_FOCUS != 0 && SendMessageW(h, WM_QUERYUISTATE, 0, 0) as u32 & UISF_HIDEFOCUS == 0 {
         let inner = RECT { left: r.left + s(3), top: r.top + s(3), right: r.right - s(3), bottom: r.bottom - s(3) };
@@ -550,7 +556,18 @@ pub unsafe fn put_text(dc: HDC, text: &str, r: &mut RECT, flags: u32) {
         return;
     }
     let mut v: Vec<u16> = text.encode_utf16().collect();
-    DrawTextW(dc, v.as_mut_ptr(), v.len() as i32, r, flags);
+    DrawTextW(dc, v.as_mut_ptr(), v.len() as i32, r, flags | rtl_flag());
+}
+
+/// DT_RTLREADING when the language reads right to left (Arabic, Hebrew,
+/// Persian, Urdu), so each line is laid out in that order; numbers and
+/// Latin names inside it stay left to right, as Windows' bidi does it.
+pub fn rtl_flag() -> u32 {
+    if monitor_core::i18n::is_rtl() {
+        DT_RTLREADING
+    } else {
+        0
+    }
 }
 
 // ---- Forms ----

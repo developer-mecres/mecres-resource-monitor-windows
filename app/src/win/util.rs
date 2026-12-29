@@ -60,7 +60,9 @@ pub fn now_secs() -> u64 {
 }
 
 /// (day, month, "11:18 AM") in local time. None for a time that makes no
-/// sense (a corrupt log entry).
+/// sense (a corrupt log entry). English writes the clock itself, as it
+/// always has; other languages get the clock as the user's Windows region
+/// writes it (12 or 24 hours), from GetTimeFormatEx.
 fn local_parts(at: u64) -> Option<(u16, u16, String)> {
     use windows_sys::Win32::Foundation::{FILETIME, SYSTEMTIME};
     use windows_sys::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTime};
@@ -78,6 +80,11 @@ fn local_parts(at: u64) -> Option<(u16, u16, String)> {
         }
         local
     };
+    if monitor_core::i18n::language().tag != "en" {
+        if let Some(t) = region_clock(&local) {
+            return Some((local.wDay, local.wMonth, t));
+        }
+    }
     let (h, ampm) = match local.wHour {
         0 => (12, "AM"),
         1..=11 => (local.wHour, "AM"),
@@ -87,9 +94,21 @@ fn local_parts(at: u64) -> Option<(u16, u16, String)> {
     Some((local.wDay, local.wMonth, format!("{}:{:02} {}", h, local.wMinute, ampm)))
 }
 
-/// Local time as "5:10 PM" for the Activity list, from the Win32 clock.
+/// The clock time as the user's region writes it, without seconds.
+fn region_clock(t: &windows_sys::Win32::Foundation::SYSTEMTIME) -> Option<String> {
+    use windows_sys::Win32::Globalization::{GetTimeFormatEx, TIME_NOSECONDS};
+    let mut buf = [0u16; 64];
+    // SAFETY: a null locale name is LOCALE_NAME_USER_DEFAULT; the buffer and
+    // its length are ours.
+    let n = unsafe { GetTimeFormatEx(std::ptr::null(), TIME_NOSECONDS, t, std::ptr::null(), buf.as_mut_ptr(), buf.len() as i32) };
+    (n > 1).then(|| String::from_utf16_lossy(&buf[..n as usize - 1]))
+}
+
+/// Local time as "29 Dec 5:10 PM" for the Activity list, from the Win32 clock.
 pub fn local_time_text(at: u64) -> String {
-    local_parts(at).map(|(d, m, t)| format!("{d:02} {} {t}", month(m))).unwrap_or_default()
+    local_parts(at)
+        .map(|(d, m, t)| monitor_core::i18n::trf("date and time\u{4}{0} {1}", &[&monitor_core::format::day_month(&format!("{d:02}"), m as usize), &t]))
+        .unwrap_or_default()
 }
 
 /// "11:18 AM"
@@ -99,14 +118,7 @@ pub fn clock_text(at: u64) -> String {
 
 /// "24 Dec"
 pub fn day_text(at: u64) -> String {
-    local_parts(at).map(|(d, m, _)| format!("{d:02} {}", month(m))).unwrap_or_default()
-}
-
-fn month(m: u16) -> &'static str {
-    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-        .get((m as usize).wrapping_sub(1))
-        .copied()
-        .unwrap_or("")
+    local_parts(at).map(|(d, m, _)| monitor_core::format::day_month(&format!("{d:02}"), m as usize)).unwrap_or_default()
 }
 
 static FREED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);

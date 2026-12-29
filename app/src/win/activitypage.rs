@@ -370,14 +370,16 @@ pub unsafe fn segment_draw(lp: LPARAM) -> Option<LRESULT> {
         fill(inner, if on { NAV_SELECTED } else if hot { tint(ACCENT, 0.05) } else { CARD });
         if on { ACCENT } else { TEXT }
     };
-    let mut text = [0u16; 32];
+    let mut text = [0u16; 128];
     let len = GetWindowTextW(h, text.as_mut_ptr(), text.len() as i32);
     let own = if tab { ui_font(d, 16, if on { 600 } else { 400 }) } else { std::ptr::null_mut() };
     let of = SelectObject(dc, if tab { own } else { SendMessageW(h, WM_GETFONT, 0, 0) as HGDIOBJ });
     SetBkMode(dc, TRANSPARENT as i32);
     SetTextColor(dc, ink);
-    let mut tr = r;
-    DrawTextW(dc, text.as_mut_ptr(), len, &mut tr, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    let mut tr = RECT { left: r.left + (2 * d / 96), right: r.right - (2 * d / 96), ..r };
+    if len > 0 {
+        DrawTextW(dc, text.as_mut_ptr(), len, &mut tr, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS | super::style::rtl_flag());
+    }
     SelectObject(dc, of);
     if tab {
         DeleteObject(own);

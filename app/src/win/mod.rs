@@ -76,6 +76,8 @@ use monitor_core::episode::Episode;
 use monitor_core::spike::{SpikeDetector, SpikeInfo};
 use monitor_core::writers::SETTLE_SECS;
 use monitor_core::update;
+use monitor_core::i18n::{tr, tr_ctx, trf};
+use monitor_core::logtext;
 use monitor_core::{consent, format, picks, sensors as sensor_logic, Snapshot};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -237,6 +239,8 @@ fn with<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 }
 
 pub fn run() {
+    // The language first: every text from here on is in it.
+    system::set_language();
     // After an update, wait for the old copy to quit before taking its place.
     let updated = updater::after_start();
     // After "Restart as administrator", wait for the old copy to quit.
@@ -386,7 +390,7 @@ pub fn run() {
         upd: updater::Updater::new(hwnd),
         upd_sched: update::Schedule::new(now),
         upd_offer: None,
-        upd_status: "Checks GitHub for a new version".to_string(),
+        upd_status: tr("Checks GitHub for a new version").to_string(),
         tickets_unread: 0,
         tickets_last: 0,
         cfg,
@@ -419,17 +423,17 @@ pub fn run() {
             SetTimer(a.hwnd, TIMER_TICKETS_FIRST, 8000, None);
         }
         if !saved {
-            a.tray.balloon("Settings can't be saved", "The app's data folder can't be written. Changes last until you quit.");
+            a.tray.balloon(tr("Settings can't be saved"), tr("The app's data folder can't be written. Changes last until you quit."));
         } else if updated {
             a.tray.balloon(
-                "Mecres Resource Monitor was updated",
-                &format!("You now have version {}.", updater::current_version().display()),
+                tr("Mecres Resource Monitor was updated"),
+                &trf("You now have version {0}.", &[&updater::current_version().display()]),
             );
         } else if first_run {
             // Windows 11 hides new tray icons, so say where the app went.
             a.tray.balloon(
-                "Mecres Resource Monitor is running",
-                "Click its icon next to the clock to open it, or right-click for options. If it's hidden, click the ^ arrow.",
+                tr("Mecres Resource Monitor is running"),
+                tr("Click its icon next to the clock to open it, or right-click for options. If it's hidden, click the ^ arrow."),
             );
         }
         // Open the main window, except when Windows starts the app at sign-in.
@@ -477,7 +481,7 @@ impl App {
         if !ok && !self.told_save_failed {
             self.told_save_failed = true;
             self.balloon_entry = None;
-            self.tray.balloon("Settings can't be saved", "The app's data folder can't be written. Changes last until you quit.");
+            self.tray.balloon(tr("Settings can't be saved"), tr("The app's data folder can't be written. Changes last until you quit."));
         }
     }
 
@@ -582,7 +586,7 @@ impl App {
                 if !matches!(a.kind, AlertKind::Storage | AlertKind::StorageSpike) {
                     let memory = matches!(a.kind, AlertKind::Memory | AlertKind::MemorySpike);
                     if let Some((what, who)) = self.usage.cause(memory, tasks::cores()) {
-                        why = Some(format!("{what}: {who}."));
+                        why = Some(trf("{0}: {1}.", &[&logtext::label(what), &logtext::value_of(what, &who)]));
                         e.details.insert(0, (what.into(), who));
                     }
                 }
@@ -613,7 +617,7 @@ impl App {
                     (Some(a), Some(id)) if a.kind == AlertKind::StorageSpike => self.note_spike(id, more),
                     (Some(a), _) => {
                         self.balloon_entry = last_id;
-                        self.tray.balloon(&a.title, &note_text(why, more));
+                        self.tray.balloon(&logtext::title(&a.title), &note_text(why, more));
                     }
                     _ => {}
                 }
@@ -697,7 +701,7 @@ impl App {
             // Leaving beta drops a waiting pre-release; joining checks soon.
             if !self.cfg.beta && self.upd_offer.as_ref().is_some_and(|p| p.prerelease) {
                 self.upd_offer = None;
-                self.upd_status = "Checks GitHub for a new version".into();
+                self.upd_status = tr("Checks GitHub for a new version").into();
                 self.sync_update_ui();
             }
             self.upd_sched.check_soon(now_secs());
@@ -790,9 +794,9 @@ impl App {
         let Some(ui) = &self.act else { return };
         let c = &self.cfg;
         let spike = if c.storage_spike {
-            format!("On: alert when a folder grows by {} GB within {}.", c.spike_gb, format::window(c.spike_window_secs))
+            trf("On: alert when a folder grows by {0} GB within {1}.", &[&monitor_core::i18n::num(c.spike_gb, if c.spike_gb.fract() == 0.0 { 0 } else { 1 }), &format::window(c.spike_window_secs)])
         } else {
-            "Off.".to_string()
+            tr("Off.").to_string()
         };
         mainwin::set_view(mainwin::View {
             snap: self.last.clone(),
@@ -805,11 +809,11 @@ impl App {
             cpu_on: c.cpu_alert,
             disk_on: c.disk_alert,
             spike_text: spike,
-            recent: self.entries.iter().take(3).map(|e| (e.title.clone(), e.at)).collect(),
+            recent: self.entries.iter().take(3).map(|e| (logtext::title(&e.title), e.at)).collect(),
             show_gpu: self.gpu_shown(),
             show_temp: self.temp_shown(),
-            gpu_note: view_note(self.sensors.gpu, "This PC doesn't report GPU use the app can read."),
-            temp_note: view_note(self.sensors.temp, "This PC doesn't report a temperature the app can read."),
+            gpu_note: view_note(self.sensors.gpu, tr("This PC doesn't report GPU use the app can read.")),
+            temp_note: view_note(self.sensors.temp, tr("This PC doesn't report a temperature the app can read.")),
             proc_note: self.proc_note.clone(),
             can_elevate: self.can_elevate,
         });
@@ -1146,18 +1150,20 @@ unsafe fn add(m: HMENU, id: u16, text: &str, checked: bool, disabled: bool) {
 // Called from the panel and Activity window procedures.
 
 /// The right-click menu of the widget, strip, taskbar readout and tray icon.
-const MENU: [Option<(u16, &str)>; 5] = [
-    Some((ID_OPEN_MAIN, "Open Mecres Resource Monitor")),
-    Some((ID_HELP, "Help and support")),
-    Some((ID_ABOUT, "About")),
-    None,
-    Some((ID_EXIT, "Exit")),
-];
+fn menu_items() -> [Option<(u16, &'static str)>; 5] {
+    [
+        Some((ID_OPEN_MAIN, tr("Open Mecres Resource Monitor"))),
+        Some((ID_HELP, tr("Help and support"))),
+        Some((ID_ABOUT, tr("About"))),
+        None,
+        Some((ID_EXIT, tr("Exit"))),
+    ]
+}
 
 fn show_menu_at(p: POINT) {
     hovertip::hide();
     let Some(hwnd) = with(|a| a.hwnd) else { return };
-    let cmd = menu::show(hwnd, p, &MENU);
+    let cmd = menu::show(hwnd, p, &menu_items());
     if cmd > 0 {
         if let Some(Some(d)) = with(|a| a.command(cmd)) {
             run_deferred(d);
@@ -1262,13 +1268,18 @@ fn ui_event(e: UiEvent) {
 }
 
 fn version_text(beta: bool) -> String {
-    format!("Version {} ({})", updater::current_version().display(), if beta { "beta" } else { "stable" })
+    let v = updater::current_version().display();
+    if beta {
+        trf("Version {0} (beta)", &[&v])
+    } else {
+        trf("Version {0} (stable)", &[&v])
+    }
 }
 
 fn scan_text() -> String {
     match option_env!("MRM_SEMGREP_DATE") {
-        Some(d) if !d.is_empty() => format!("Security scanned with Semgrep. This version was scanned on {d} before release. No high-risk findings."),
-        _ => "This copy was built on your own computer, so it wasn't security scanned. Release builds are.".to_string(),
+        Some(d) if !d.is_empty() => trf("Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings.", &[&d]),
+        _ => tr("This copy was built on your own computer, so it wasn't security scanned. Release builds are.").to_string(),
     }
 }
 
@@ -1372,9 +1383,9 @@ unsafe extern "system" fn main_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 a.apply(&old);
                 a.balloon_entry = None;
                 let (t, b) = if a.cfg.widget_click_through {
-                    ("Click-through is on", "Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off.")
+                    (tr("Click-through is on"), tr("Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off."))
                 } else {
-                    ("Click-through is off", "You can drag the widget again.")
+                    (tr("Click-through is off"), tr("You can drag the widget again."))
                 };
                 a.tray.balloon(t, b);
             });

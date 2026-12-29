@@ -1,10 +1,12 @@
 //! The sidebar's hover cards for one part of it. The text is in the card's
-//! own format: a "Top ..." heading, "  name  value" rows and "\t" details.
+//! own format: a heading (one of `procs::HEADINGS`, translated), "  name
+//! value" rows and "\t" details.
 //!
 //! Storage comes from the folder cache on disk, so hovering never reads the
 //! drive itself. Names stay on screen; they are never logged or sent.
 
 use monitor_core::format;
+use monitor_core::i18n::tr;
 use monitor_core::foldercache::{self as fc, Tree};
 
 use super::store;
@@ -90,7 +92,7 @@ pub fn storage() -> String {
         .and_then(|b| fc::decode(&b))
         .map(|(_, t)| t);
     let Some(tree) = tree else {
-        return list("Top installed software", &[], "Still measuring folder sizes. Try again in a few minutes.");
+        return list(tr("Top installed software"), &[], tr("Still measuring folder sizes. Try again in a few minutes."));
     };
     let mut places = Vec::new();
     for (v, under, app_data) in [("ProgramFiles", "", false), ("ProgramFiles(x86)", "", false), ("LOCALAPPDATA", "\\Programs", false), ("LOCALAPPDATA", "", true), ("APPDATA", "", true)] {
@@ -99,7 +101,7 @@ pub fn storage() -> String {
         }
     }
     let top: Vec<_> = biggest(programs(&tree, &places), 5).iter().map(|(p, b)| row(p, *b)).collect();
-    let mut s = list("Top installed software", &top, "Nothing measured yet.");
+    let mut s = list(tr("Top installed software"), &top, tr("Nothing measured yet."));
     if let Some(home) = var("USERPROFILE") {
         let mine: Vec<_> = children(&tree, &home)
             .into_iter()
@@ -108,7 +110,7 @@ pub fn storage() -> String {
             .collect();
         if !mine.is_empty() {
             s.push('\n');
-            s.push_str(&list("Top folders of yours", &mine, ""));
+            s.push_str(&list(tr("Top folders of yours"), &mine, ""));
         }
     }
     s

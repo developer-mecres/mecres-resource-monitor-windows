@@ -114,11 +114,12 @@ fn refresh() {
     });
     let text = procs::tooltip(cpu.as_deref(), &mem, hidden, |pid| {
         let a = super::proctip::about(pid);
-        vec![a.publisher, a.path.unwrap_or_else(|| super::proctip::NO_PATH.to_string())]
+        vec![a.publisher, a.path.unwrap_or_else(|| monitor_core::i18n::tr(super::proctip::NO_PATH).to_string())]
     });
     // The CPU card stops before the memory list.
-    let text = match text.match_indices("Top ").nth(1) {
-        Some((i, _)) if topic == Topic::Cpu => text[..i].trim_end().to_string(),
+    let memory = format!("\n{}\n", monitor_core::i18n::tr("Top memory"));
+    let text = match text.find(&memory) {
+        Some(i) if topic == Topic::Cpu => text[..i].trim_end().to_string(),
         _ => text,
     };
     TIP_TEXT.with(|t| *t.borrow_mut() = text);
@@ -223,7 +224,7 @@ unsafe fn place(hwnd: HWND) {
 }
 
 fn is_note(line: &str) -> bool {
-    !line.starts_with("Top ") && !line.starts_with("  ") && !line.starts_with('\t') && !line.is_empty()
+    !procs::is_heading(line) && !line.starts_with("  ") && !line.starts_with('\t') && !line.is_empty()
 }
 
 fn row_height(line: &str, line_h: i32) -> i32 {
@@ -265,7 +266,7 @@ unsafe extern "system" fn proc_(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) ->
             let mut y = c.s(10);
             let line_h = c.s(17);
             for line in text.lines() {
-                let heading = line.starts_with("Top ");
+                let heading = procs::is_heading(line);
                 let note = is_note(line);
                 let (font, color) = if heading { (c.strong, TEXT) } else if note { (c.small, MUTED) } else { (c.small, TEXT) };
                 let r = RECT { left: c.s(12), top: y, right: rc.right - c.s(12), bottom: y + row_height(line, line_h) };

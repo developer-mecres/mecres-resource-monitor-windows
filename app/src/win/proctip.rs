@@ -16,6 +16,7 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
+use monitor_core::i18n::{tr, trf, trn_args};
 use monitor_core::origin;
 use monitor_core::tasks::Proc;
 
@@ -27,7 +28,8 @@ const CLASS: &str = "MecresResourceMonitorProcTip";
 const TIMER: usize = 1;
 /// Of a group's processes, at most this many are tried for a readable path.
 const TRY_PIDS: usize = 8;
-pub const NO_PATH: &str = "Path can't be read";
+/// Shown with `tr`.
+pub const NO_PATH: &str = monitor_core::i18n::n_("Path can't be read");
 
 thread_local! {
     /// Kept apart from the process lists' own signature checks, so resting
@@ -45,8 +47,8 @@ thread_local! {
 pub fn set_starters(procs: &[Proc]) {
     let names = monitor_core::tasks::starter_names(procs);
     let lines = procs.iter().map(|p| {
-        let runs = p.runs.as_ref().map(|r| format!("Runs: {r}"));
-        (p.pid, runs.into_iter().chain(names.get(&p.pid).map(|n| format!("Started by: {n}"))).collect())
+        let runs = p.runs.as_ref().map(|r| trf("Runs: {0}", &[r]));
+        (p.pid, runs.into_iter().chain(names.get(&p.pid).map(|n| trf("Started by: {0}", &[n]))).collect())
     });
     STARTERS.with(|s| *s.borrow_mut() = lines.collect());
 }
@@ -67,7 +69,7 @@ pub fn about(pid: u32) -> About {
             s.run();
             origin::publisher_text(facts.as_deref())
         }),
-        None => "Unknown publisher".to_string(),
+        None => tr("Unknown publisher").to_string(),
     };
     About { publisher, path }
 }
@@ -114,8 +116,8 @@ fn describe(name: &str, pids: &[u32]) -> Vec<String> {
         }
     }
     let Some(a) = found else { return Vec::new() };
-    let head = if pids.len() > 1 { format!("{name} ({} processes)", pids.len()) } else { name.to_string() };
-    let mut lines = vec![head, format!("Publisher: {}", a.publisher), a.path.map_or_else(|| NO_PATH.to_string(), |p| format!("Path: {p}"))];
+    let head = if pids.len() > 1 { trn_args("{1} ({0} process)", "{1} ({0} processes)", pids.len() as u64, &[&pids.len(), &name]) } else { name.to_string() };
+    let mut lines = vec![head, trf("Publisher: {0}", &[&a.publisher]), a.path.map_or_else(|| tr(NO_PATH).to_string(), |p| trf("Path: {0}", &[&p]))];
     if let [pid] = pids {
         STARTERS.with(|s| lines.extend(s.borrow().get(pid).into_iter().flatten().cloned()));
     }
