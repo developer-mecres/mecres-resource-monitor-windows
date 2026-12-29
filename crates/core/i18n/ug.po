@@ -1,0 +1,3428 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mecres Resource Monitor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ug\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Language-Name: Uyghur\n"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:418 crates/core/src/chart.rs:532
+#, fuzzy
+msgid "+{0}"
+msgstr "+{0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:423
+#, fuzzy
+msgid "1 · Desktop widget"
+msgstr "1 · ئۈستەلئۈستى ۋىجېتى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:433
+#, fuzzy
+msgid "2 · Taskbar readout"
+msgstr "2 · ۋەزىپە بالدىقىدىكى سانلار"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:85
+#, fuzzy
+msgid "24 hours"
+msgstr "24 سائەت"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:441
+#, fuzzy
+msgid "3 · Screen-edge strip"
+msgstr "3 · ئېكران گىرۋىكى بالدىقى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:86
+#, fuzzy
+msgid "7 days"
+msgstr "7 كۈن"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:337
+#, fuzzy
+msgid "A maximized window stops at the strip"
+msgstr "چوڭايتىلغان كۆزنەك بالداققىچە توختايدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:354
+#, fuzzy
+msgid "A secure connection to GitHub couldn't be made. A network filter or proxy may be in the way."
+msgstr "GitHub بىلەن بىخەتەر ئۇلىنىش قۇرۇلمىدى. تور سۈزگۈچى ياكى ۋاكالەتچى مۇلازىمېتىر توسقان بولۇشى مۇمكىن."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "A small panel on your desktop"
+msgstr "ئۈستەلئۈستىڭىزدىكى كىچىك تاختا"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:43
+#, fuzzy
+msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep it on top of other windows, make it see-through, or let clicks pass through it to the window below (Ctrl+Shift+M turns that off)."
+msgstr "ئۈستەلئۈستىڭىزدە لەيلەپ تۇرىدىغان كىچىك تاختا. ئۇنى خالىغان يەرگە سۆرەڭ. ئۇنى باشقا كۆزنەكلەرنىڭ ئۈستىدە تۇرغۇزالايسىز، سۈزۈك قىلالايسىز، ياكى چېكىشلەرنى ئۇنىڭدىن ئاستىدىكى كۆزنەككە ئۆتكۈزەلەيسىز (Ctrl+Shift+M بۇنى تاقايدۇ)."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:423
+#, fuzzy
+msgid "A small panel you can drag anywhere on the desktop."
+msgstr "ئۈستەلئۈستىدە خالىغان يەرگە سۆرىگىلى بولىدىغان كىچىك تاختا."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:45
+#, fuzzy
+msgid "A strip along the left or right edge of a screen. Windows reserves its space, so maximized windows stop at the strip instead of covering it. Works best on a wide screen or a second screen."
+msgstr "ئېكراننىڭ سول ياكى ئوڭ گىرۋىكىدىكى بىر بالداق. Windows ئۇنىڭ ئورنىنى ئايرىپ قويىدۇ، شۇڭا چوڭايتىلغان كۆزنەكلەر ئۇنى ياپماي بالداققىچە توختايدۇ. كەڭ ئېكران ياكى ئىككىنچى ئېكراندا ئەڭ ياخشى ئىشلەيدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "A strip that reserves a screen edge"
+msgstr "ئېكران گىرۋىكىنى ئايرىپ قويىدىغان بالداق"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:91 app/src/win/mod.rs:1157
+#, fuzzy
+msgid "About"
+msgstr "ھەققىدە"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:83
+#, fuzzy
+msgid "Activity"
+msgstr "پائالىيەت"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:408
+#, fuzzy
+msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
+msgstr "GPU ئېكرانى، ئومۇمىي كۆرۈنۈش گرافىكى، ۋىجېت ۋە ۋەزىپە بالدىقى تاللانمىسى قوشىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:409
+#, fuzzy
+msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
+msgstr "ئومۇمىي كۆرۈنۈش گرافىكى، ۋىجېت، ۋەزىپە بالدىقى ۋە قونداق سىنبەلگىسى تاللانمىسى قوشىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:479
+#, fuzzy
+msgid "Alert me when CPU is above, 1 minute"
+msgstr "CPU بۇنىڭدىن ئېشىپ 1 مىنۇت داۋاملاشسا ئاگاھلاندۇر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:480
+#, fuzzy
+msgid "Alert me when a drive is fuller than"
+msgstr "دىسكا بۇنىڭدىن ئارتۇق تولسا ئاگاھلاندۇر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:478
+#, fuzzy
+msgid "Alert me when memory use goes above"
+msgstr "ئەسلەك ئىشلىتىلىشى بۇنىڭدىن ئاشسا ئاگاھلاندۇر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:484
+#, fuzzy
+msgid "Alert when it grows by"
+msgstr "مۇنچىلىك چوڭايسا ئاگاھلاندۇر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#, fuzzy
+msgid "Alerts"
+msgstr "ئاگاھلاندۇرۇشلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:36
+#, fuzzy
+msgid "Alerts paused"
+msgstr "ئاگاھلاندۇرۇش توختىتىلدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:29
+#, fuzzy
+msgid "All apps together"
+msgstr "بارلىق ئەپلەر بىرلىكتە"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1360
+#, fuzzy
+msgid "All drives"
+msgstr "بارلىق دىسكىلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:236
+#, fuzzy
+msgid "All processor cores together"
+msgstr "بارلىق بىر تەرەپ قىلغۇچ يادرولىرى بىرلىكتە"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:924
+#, fuzzy
+msgid "All unsaved work may be lost in:"
+msgstr "تۆۋەندىكىلەردىكى ساقلانمىغان ئىشلار يوقىلىشى مۇمكىن:"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:330
+#, fuzzy
+msgid "All within your limits"
+msgstr "ھەممىسى چەكلىمىڭىز ئىچىدە"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:9
+#, fuzzy
+msgid "Already checking..."
+msgstr "تەكشۈرۈۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:85
+#, fuzzy
+msgid "Also grew"
+msgstr "يەنە چوڭايغانلار"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:82
+#, fuzzy
+msgid "Also writing"
+msgstr "يەنە يېزىۋاتقانلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:425
+#, fuzzy
+msgid "Always on top"
+msgstr "ھەمىشە ئۈستىدە"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/episodes.rs:175
+#, fuzzy
+msgid "And {0} more."
+msgid_plural "And {0} more."
+msgstr[0] "يەنە {0} دانە."
+msgstr[1] "يەنە {0} دانە."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:504
+#, fuzzy
+msgid "At {0}"
+msgstr "ۋاقتى: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:133 app/src/win/tickets.rs:210
+#, fuzzy
+msgid "Back"
+msgstr "قايتىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:292
+#, fuzzy
+msgid "Bad address."
+msgstr "ئادرېس خاتا."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:78
+#, fuzzy
+msgid "Because of"
+msgstr "سەۋەبى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#, fuzzy
+msgid "CPU"
+msgstr "CPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:390
+#, fuzzy
+msgid "CPU %"
+msgstr "CPU %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:150
+#, fuzzy
+msgid "CPU above {0}%"
+msgstr "CPU {0}% دىن ئاشتى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:28
+#, fuzzy
+msgid "CPU above {0}% for 1 minute"
+msgstr "CPU 1 مىنۇت {0}% دىن ئاشتى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:151
+#, fuzzy
+msgid "CPU jumped by 50 points"
+msgstr "CPU 50 پوئىنت ئۆرلىدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:31
+#, fuzzy
+msgid "CPU jumped by 50 points and stayed up"
+msgstr "CPU 50 پوئىنت ئۆرلەپ شۇ پېتى تۇردى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:492
+#, fuzzy
+msgid "CPU jumps by 50 points and stays up"
+msgstr "CPU 50 پوئىنت ئۆرلەپ شۇ پېتى تۇرسا"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:503
+#, fuzzy
+msgid "CPU peaked at {0}"
+msgstr "CPU نىڭ ئەڭ يۇقىرىسى {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:492
+#, fuzzy
+msgid "CPU spike"
+msgstr "CPU تۇيۇقسىز ئۆرلەش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:327 app/src/win/mainwin/pages.rs:314 crates/core/src/picks.rs:43
+#, fuzzy
+msgid "CPU {0}"
+msgstr "CPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:25
+#, fuzzy
+msgid "CPU {0}  Memory {1}"
+msgstr "CPU {0}  ئەسلەك {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:49
+#, fuzzy
+msgid "Can't be read without administrator rights"
+msgstr "باشقۇرغۇچى ھوقۇقى بولمىسا ئوقۇغىلى بولمايدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:769
+#, fuzzy
+msgid "Can't end task"
+msgstr "ۋەزىپىنى ئاخىرلاشتۇرغىلى بولمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:770
+#, fuzzy
+msgid "Can't kill process"
+msgstr "جەرياننى مەجبۇرىي ئاخىرلاشتۇرغىلى بولمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:771
+#, fuzzy
+msgid "Can't kill process tree"
+msgstr "جەريان دەرىخىنى مەجبۇرىي ئاخىرلاشتۇرغىلى بولمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:158 app/src/win/feedback.rs:158 app/src/win/feedback.rs:160 app/src/win/support.rs:143
+#, fuzzy
+msgid "Cancel"
+msgstr "بىكار قىلىش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:77
+#, fuzzy
+msgid "Cause"
+msgstr "سەۋەب"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:184
+#, fuzzy
+msgid "Cause not found"
+msgstr "سەۋەب تېپىلمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:438
+#, fuzzy
+msgid "Changes show at once. On a vertical taskbar, only the numbers show."
+msgstr "ئۆزگىرىش دەرھال كۆرۈنىدۇ. تىك ۋەزىپە بالدىقىدا پەقەت سانلارلا كۆرۈنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:529
+#, fuzzy
+msgid "Check for updates"
+msgstr "يېڭىلانمىنى تەكشۈرۈش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#, fuzzy
+msgid "Check now"
+msgstr "ھازىر تەكشۈر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:18
+#, fuzzy
+msgid "Checking GitHub for a new version..."
+msgstr "GitHub تىن يېڭى نەشر ئىزدەۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:83
+#, fuzzy
+msgid "Checking..."
+msgstr "تەكشۈرۈۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#, fuzzy
+msgid "Checks GitHub for a new version"
+msgstr "GitHub تىن يېڭى نەشرنى تەكشۈرىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:32
+#, fuzzy
+msgid "Clear my support data"
+msgstr "ياردەم سانلىق مەلۇماتلىرىمنى تازىلا"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:924
+#, fuzzy
+msgid "Click a drive to see its folders, largest first."
+msgstr "قىسقۇچلىرىنى كۆرۈش ئۈچۈن بىر دىسكىنى چېكىڭ، چوڭلىرى ئالدىدا."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:436
+#, fuzzy
+msgid "Click its icon next to the clock to open it, or right-click for options. If it's hidden, click the ^ arrow."
+msgstr "ئېچىش ئۈچۈن سائەت يېنىدىكى سىنبەلگىسىنى چېكىڭ، ياكى تاللانمىلار ئۈچۈن ئوڭ چېكىڭ. يوشۇرۇن بولسا ^ يا ئوقىنى چېكىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/episodes.rs:178
+#, fuzzy
+msgid "Click to see details."
+msgstr "تەپسىلاتىنى كۆرۈش ئۈچۈن چېكىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:426
+#, fuzzy
+msgid "Click-through"
+msgstr "چېكىش ئۆتكۈزۈش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1388
+#, fuzzy
+msgid "Click-through is off"
+msgstr "چېكىش ئۆتكۈزۈش تاقالدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1386
+#, fuzzy
+msgid "Click-through is on"
+msgstr "چېكىش ئۆتكۈزۈش ئېچىلدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:426
+#, fuzzy
+msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
+msgstr "چېكىش ئاستىدىكى كۆزنەككە ئۆتىدۇ. Ctrl+Shift+M تاقايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1386
+#, fuzzy
+msgid "Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off."
+msgstr "ئەمدى چېكىش ۋىجېت ئاستىدىكى كۆزنەككە ئۆتىدۇ. تاقاش ئۈچۈن Ctrl+Shift+M نى بېسىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:199 app/src/win/feedback.rs:158 app/src/win/feedback.rs:242 app/src/win/support.rs:143
+#, fuzzy
+msgid "Close"
+msgstr "تاقاش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#, fuzzy
+msgid "Contact support"
+msgstr "ياردەم سوراش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:166
+#, fuzzy
+msgid "Couldn't check the download."
+msgstr "چۈشۈرۈلگەن ھۆججەتنى تەكشۈرگىلى بولمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:351
+#, fuzzy
+msgid "Couldn't connect to GitHub. Check the internet connection."
+msgstr "GitHub غا ئۇلانغىلى بولمىدى. تور ئۇلىنىشىنى تەكشۈرۈڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:205
+#, fuzzy
+msgid "Couldn't end every process."
+msgstr "بارلىق جەريانلارنى ئاخىرلاشتۇرغىلى بولمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:349
+#, fuzzy
+msgid "Couldn't find GitHub. The computer may be offline."
+msgstr "GitHub تېپىلمىدى. كومپيۇتېر تورسىز بولۇشى مۇمكىن."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:142
+#, fuzzy
+msgid "Couldn't find where the app is."
+msgstr "ئەپنىڭ قەيەردە ئىكەنلىكى تېپىلمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:234 app/src/win/tickets.rs:255
+#, fuzzy
+msgid "Couldn't load this ticket. Try again later."
+msgstr "بۇ ئىلتىماسنى يۈكلىگىلى بولمىدى. سەل تۇرۇپ قايتا سىناڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:202
+#, fuzzy
+msgid "Couldn't put the new version in place."
+msgstr "يېڭى نەشرنى ئورنىغا قويغىلى بولمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:357
+#, fuzzy
+msgid "Couldn't reach GitHub. Check the internet connection."
+msgstr "GitHub غا يەتكىلى بولمىدى. تور ئۇلىنىشىنى تەكشۈرۈڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:475
+#, fuzzy
+msgid "Couldn't read the list of releases."
+msgstr "تارقىتىلغان نەشرلەر تىزىملىكىنى ئوقۇغىلى بولمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:199
+#, fuzzy
+msgid "Couldn't replace the app file."
+msgstr "ئەپ ھۆججىتىنى ئالماشتۇرغىلى بولمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:302
+#, fuzzy
+msgid "Couldn't restart as administrator."
+msgstr "باشقۇرغۇچى سۈپىتىدە قايتا قوزغىتالمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:29
+#, fuzzy
+msgid "Couldn't send it. Check your internet connection and try again."
+msgstr "يوللىغىلى بولمىدى. تور ئۇلىنىشىڭىزنى تەكشۈرۈپ قايتا سىناڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:212
+#, fuzzy
+msgid "Couldn't start the new version."
+msgstr "يېڭى نەشرنى قوزغىتالمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:29
+#, fuzzy
+msgid "Couldn't update"
+msgstr "يېڭىلىغىلى بولمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:51
+#, fuzzy
+msgid "Counting..."
+msgstr "سانلاۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:202
+#, fuzzy
+msgid "Counting... {0} of {1} folders done."
+msgstr "سانلاۋاتىدۇ... {1} قىسقۇچتىن {0} تامام."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:45
+#, fuzzy
+msgid "Design or ease of use"
+msgstr "لايىھە ياكى ئىشلىتىش قۇلايلىقى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Desktop widget"
+msgstr "ئۈستەلئۈستى ۋىجېتى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#, fuzzy
+msgid "Disk"
+msgstr "دىسكا"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:88 app/src/win/readout.rs:155
+#, fuzzy
+msgid "Disks"
+msgstr "دىسكىلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:89 app/src/win/mainwin/pages.rs:225
+#, fuzzy
+msgid "Display modes"
+msgstr "كۆرسىتىش شەكلى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1207
+#, fuzzy
+msgid "Display {0}"
+msgstr "ئېكران {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101
+#, fuzzy
+msgid "Don't share"
+msgstr "ھەمبەھىرلىمە"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:158
+#, fuzzy
+msgid "Don't show this again"
+msgstr "بۇنى قايتا كۆرسەتمە"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:341
+#, fuzzy
+msgid "Double-click a ticket to read it."
+msgstr "ئىلتىماسنى ئوقۇش ئۈچۈن قوش چېكىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:21
+#, fuzzy
+msgid "Down {0}  Up {1}"
+msgstr "چۈشۈرۈش {0}  يۈكلەش {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:218
+#, fuzzy
+msgid "Downloading the update..."
+msgstr "يېڭىلانما چۈشۈرۈلۈۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:12
+#, fuzzy
+msgid "Downloading version {0}..."
+msgstr "{0} نەشرى چۈشۈرۈلۈۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:74
+#, fuzzy
+msgid "Drive"
+msgstr "دىسكا"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:286
+#, fuzzy
+msgid "Drives"
+msgstr "دىسكىلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:497
+#, fuzzy
+msgid "Drives to monitor"
+msgstr "كۆزىتىدىغان دىسكىلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:498
+#, fuzzy
+msgid "Each drive has its own check box on the Disks screen."
+msgstr "«دىسكىلار» ئېكرانىدا ھەر بىر دىسكىنىڭ ئۆز بەلگە كاتەكچىسى بار."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:443
+#, fuzzy
+msgid "Edge"
+msgstr "گىرۋەك"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#, fuzzy
+msgid "End task"
+msgstr "ۋەزىپىنى ئاخىرلاشتۇر"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:916
+#, fuzzy
+msgid "End task {0}?"
+msgstr "{0} ۋەزىپىسىنى ئاخىرلاشتۇرامسىز؟"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:27
+#, fuzzy
+msgid "Everything else"
+msgstr "قالغان ھەممىسى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1159
+#, fuzzy
+msgid "Exit"
+msgstr "چېكىنىش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:44
+#, fuzzy
+msgid "Feature request"
+msgstr "ئىقتىدار تەلىپى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:62
+#, fuzzy
+msgid "Files in this folder"
+msgstr "بۇ قىسقۇچتىكى ھۆججەتلەر"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:79
+#, fuzzy
+msgid "Folder"
+msgstr "قىسقۇچ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:49
+#, fuzzy
+msgid "Folder sizes are compared with up to {0} before that time, so they can include earlier growth"
+msgstr "قىسقۇچ چوڭلۇقى شۇ ۋاقىتتىن {0} ئىلگىرىكىگىچە بولغان ھالەت بىلەن سېلىشتۇرۇلىدۇ، شۇڭا بۇرۇنقى چوڭىيىشمۇ ئۇنىڭ ئىچىدە بولۇشى مۇمكىن"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:39
+#, fuzzy
+msgid "Folders"
+msgstr "قىسقۇچلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:39
+#, fuzzy
+msgid "Folders in {0}"
+msgstr "{0} ئىچىدىكى قىسقۇچلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:470
+#, fuzzy
+msgid "Follows your Windows display language"
+msgstr "Windows كۆرسىتىش تىلىڭىزغا ئەگىشىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:237 crates/core/src/logtext.rs:70
+#, fuzzy
+msgid "Free RAM"
+msgstr "بوش RAM"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:491
+#, fuzzy
+msgid "Free RAM falls by 3 GB within a minute"
+msgstr "بوش RAM بىر مىنۇت ئىچىدە 3 GB ئازايسا"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:147
+#, fuzzy
+msgid "Free RAM fell"
+msgstr "بوش RAM ئازايدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:30
+#, fuzzy
+msgid "Free RAM fell by {0} in 1 minute"
+msgstr "بوش RAM 1 مىنۇتتا {0} ئازايدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:72
+#, fuzzy
+msgid "Free RAM now"
+msgstr "ھازىرقى بوش RAM"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space grew by {0}"
+msgstr "بوش بوشلۇق {0} كۆپەيدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space hardly changed"
+msgstr "بوش بوشلۇق دېگۈدەك ئۆزگەرمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space shrank by {0}"
+msgstr "بوش بوشلۇق {0} ئازايدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:42
+#, fuzzy
+msgid "From how much each app wrote during this time. Naming the exact app needs admin rights"
+msgstr "ھەر بىر ئەپنىڭ بۇ جەرياندا قانچىلىك يازغانلىقىغا ئاساسەن. ئېنىق ئەپنى ئېيتىش ئۈچۈن باشقۇرغۇچى ھوقۇقى كېرەك"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:488
+#, fuzzy
+msgid "GB within"
+msgstr "GB، مۇددىتى:"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:539
+#, fuzzy
+msgid "GNU AGPL 3.0, so anyone can check what the app does"
+msgstr "GNU AGPL 3.0، شۇڭا ھەركىم ئەپنىڭ نېمە قىلىدىغانلىقىنى تەكشۈرەلەيدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#, fuzzy
+msgid "GPU"
+msgstr "GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:472
+#, fuzzy
+msgid "GPU and temperature"
+msgstr "GPU ۋە تېمپېراتۇرا"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:457
+#, fuzzy
+msgid "GPU and temperature need turning on in Settings first."
+msgstr "GPU ۋە تېمپېراتۇرانى ئالدى بىلەن تەڭشەكتە ئېچىش كېرەك."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:432
+#, fuzzy
+msgid "GPU use"
+msgstr "GPU ئىشلىتىلىشى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:28 crates/core/src/picks.rs:45
+#, fuzzy
+msgid "GPU {0}"
+msgstr "GPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:463
+#, fuzzy
+msgid "General"
+msgstr "ئادەتتىكى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:46
+#, fuzzy
+msgid "General comment"
+msgstr "ئادەتتىكى پىكىر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:527
+#, fuzzy
+msgid "Get beta versions"
+msgstr "سىناق نەشرىنى ئېلىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:503
+#, fuzzy
+msgid "Get help"
+msgstr "ياردەم ئېلىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:358
+#, fuzzy
+msgid "GitHub answered with error {0}."
+msgstr "GitHub {0} خاتالىقى بىلەن جاۋاب قايتۇردى."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:350
+#, fuzzy
+msgid "GitHub didn't answer in time. The app will try again later."
+msgstr "GitHub ۋاقتىدا جاۋاب قايتۇرمىدى. ئەپ كېيىن قايتا سىنايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:356
+#, fuzzy
+msgid "GitHub is limiting requests right now. The app will try again later."
+msgstr "GitHub ھازىر تەلەپلەرنى چەكلەۋاتىدۇ. ئەپ كېيىن قايتا سىنايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:355
+#, fuzzy
+msgid "GitHub says the releases can't be found. The repository may still be private."
+msgstr "GitHub تارقىتىلغان نەشرلەر تېپىلمىدى دەيدۇ. خەزىنە تېخى شەخسىي بولۇشى مۇمكىن."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:84
+#, fuzzy
+msgid "Grew most"
+msgstr "ئەڭ كۆپ چوڭايغان"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:90 app/src/win/mod.rs:1156
+#, fuzzy
+msgid "Help and support"
+msgstr "ياردەم ۋە قوللاش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:514
+#, fuzzy
+msgid "Highest use"
+msgstr "ئەڭ يۇقىرى ئىشلىتىلىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#, fuzzy
+msgid "How do you want to see your numbers?"
+msgstr "سانلىرىڭىزنى قانداق كۆرمەكچى؟"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:507
+#, fuzzy
+msgid "How is Mecres Resource Monitor working for you?"
+msgstr "Mecres Resource Monitor سىزگە قانداق ئىشلەۋاتىدۇ؟"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:464
+#, fuzzy
+msgid "How often the numbers refresh"
+msgstr "سانلار قانچىلىك قېتىم يېڭىلىنىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:427
+#, fuzzy
+msgid "How see-through the widget is"
+msgstr "ۋىجېتنىڭ سۈزۈكلۈكى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:83
+#, fuzzy
+msgid "How we know"
+msgstr "قانداق بىلىمىز"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:540
+#, fuzzy
+msgid "How your data is handled"
+msgstr "سانلىق مەلۇماتىڭىز قانداق بىر تەرەپ قىلىنىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:394
+#, fuzzy
+msgid "Icon only"
+msgstr "پەقەت سىنبەلگە"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:506
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change."
+msgstr "پىكىر، خاتالىق، ئۆزگەرتمەكچى بولغان ھەر قانداق نەرسە."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:357
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change. We read every message."
+msgstr "پىكىر، خاتالىق، ئۆزگەرتمەكچى بولغان ھەر قانداق نەرسە. ھەر بىر ئۇچۇرنى ئوقۇيمىز."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:221
+#, fuzzy
+msgid "If you want to see which folder grew, or which app caused it, run this app as administrator. This app never changes any setting on your computer. Its source code is public at {0} and is scanned with Semgrep before every release."
+msgstr "قايسى قىسقۇچنىڭ چوڭايغانلىقى ياكى قايسى ئەپنىڭ سەۋەبچى بولغانلىقىنى كۆرمەكچى بولسىڭىز، بۇ ئەپنى باشقۇرغۇچى سۈپىتىدە ئىجرا قىلىڭ. بۇ ئەپ كومپيۇتېرىڭىزدىكى ھېچقانداق تەڭشەكنى ئەسلا ئۆزگەرتمەيدۇ. ئۇنىڭ ئەسلى كودى {0} دا ئاشكارا، ھەر قېتىم تارقىتىشتىن ئىلگىرى Semgrep بىلەن تەكشۈرۈلىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/growth.rs:118
+#, fuzzy
+msgid "In {0} ({1})."
+msgstr "{0} ئىچىدە ({1})."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:94
+#, fuzzy
+msgid "Install"
+msgstr "ئورنىتىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:215
+#, fuzzy
+msgid "Install and restart"
+msgstr "ئورنىتىپ قايتا قوزغىتىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:526
+#, fuzzy
+msgid "Install updates automatically"
+msgstr "يېڭىلانمىنى ئاپتوماتىك ئورنات"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:74
+#, fuzzy
+msgid "Installing version {0}..."
+msgstr "{0} نەشرى ئورنىتىلىۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:247
+#, fuzzy
+msgid "It couldn't be sent. Check your internet connection and press Send to try again."
+msgstr "يوللىغىلى بولمىدى. تور ئۇلىنىشىڭىزنى تەكشۈرۈپ، قايتا سىناش ئۈچۈن «يوللاش» نى بېسىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:760
+#, fuzzy
+msgid "Kill process"
+msgstr "جەرياننى مەجبۇرىي ئاخىرلاشتۇر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:812
+#, fuzzy
+msgid "Kill process (Del)"
+msgstr "جەرياننى مەجبۇرىي ئاخىرلاشتۇر (Del)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:761
+#, fuzzy
+msgid "Kill process tree"
+msgstr "جەريان دەرىخىنى مەجبۇرىي ئاخىرلاشتۇر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:813
+#, fuzzy
+msgid "Kill process tree (Shift+Del)"
+msgstr "جەريان دەرىخىنى مەجبۇرىي ئاخىرلاشتۇر (Shift+Del)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:918
+#, fuzzy
+msgid "Kill process tree {0}?"
+msgstr "{0} جەريان دەرىخىنى مەجبۇرىي ئاخىرلاشتۇرامسىز؟"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:917
+#, fuzzy
+msgid "Kill process {0}?"
+msgstr "{0} جەريانىنى مەجبۇرىي ئاخىرلاشتۇرامسىز؟"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:923
+#, fuzzy
+msgid "Language: {0}"
+msgstr "تىل: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:340
+#, fuzzy
+msgid "Last alert, {0}"
+msgstr "ئاخىرقى ئاگاھلاندۇرۇش، {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:84
+#, fuzzy
+msgid "Last hour"
+msgstr "ئالدىنقى سائەت"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:215
+#, fuzzy
+msgid "Later"
+msgstr "كېيىن"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/episode.rs:230
+#, fuzzy
+msgid "Likely because {0} needed more memory."
+msgstr "بەلكىم {0} كۆپرەك ئەسلەككە ئېھتىياجلىق بولغانلىقى ئۈچۈن."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:81
+#, fuzzy
+msgid "Likely written by"
+msgstr "بەلكىم يازغۇچى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/spike.rs:103
+#, fuzzy
+msgid "Likely {0}."
+msgstr "بەلكىم {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:36
+#, fuzzy
+msgid "Likely {0}: its memory use grew by {1}"
+msgstr "بەلكىم {0}: ئۇنىڭ ئەسلەك ئىشلىتىشى {1} كۆپەيدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:221
+#, fuzzy
+msgid "Links to other places aren't counted."
+msgstr "باشقا ئورۇنلارغا ئۇلانمىلار ھېسابلانمايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:206
+#, fuzzy
+msgid "Loading..."
+msgstr "يۈكلەۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/sampler.rs:189
+#, fuzzy
+msgid "Local Disk ({0})"
+msgstr "يەرلىك دىسكا ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#, fuzzy
+msgid "Main display"
+msgstr "ئاساسىي ئېكران"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:146 crates/core/src/procs.rs:113
+#, fuzzy
+msgid "Measuring..."
+msgstr "ئۆلچەۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:435
+#, fuzzy
+msgid "Mecres Resource Monitor is running"
+msgstr "Mecres Resource Monitor ئىجرا بولۇۋاتىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:429
+#, fuzzy
+msgid "Mecres Resource Monitor was updated"
+msgstr "Mecres Resource Monitor يېڭىلاندى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:34
+#, fuzzy
+msgid "Mecres Support"
+msgstr "Mecres قوللاش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#, fuzzy
+msgid "Memory"
+msgstr "ئەسلەك"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:391
+#, fuzzy
+msgid "Memory %"
+msgstr "ئەسلەك %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:148
+#, fuzzy
+msgid "Memory over your {0}% limit"
+msgstr "ئەسلەك {0}% چەكلىمىڭىزدىن ئاشتى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:491
+#, fuzzy
+msgid "Memory spike"
+msgstr "ئەسلەك تۇيۇقسىز ئۆرلەش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use fell by {0}"
+msgstr "ئەسلەك ئىشلىتىلىشى {0} ئازايدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use grew by {0}"
+msgstr "ئەسلەك ئىشلىتىلىشى {0} كۆپەيدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use hardly changed"
+msgstr "ئەسلەك ئىشلىتىلىشى دېگۈدەك ئۆزگەرمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:27
+#, fuzzy
+msgid "Memory use is {0}, over your {1}% limit"
+msgstr "ئەسلەك ئىشلىتىلىشى {0}، {1}% چەكلىمىڭىزدىن ئاشتى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:311
+#, fuzzy
+msgid "Memory {0}"
+msgstr "ئەسلەك {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:330
+#, fuzzy
+msgid "Memory, CPU and drives are fine."
+msgstr "ئەسلەك، CPU ۋە دىسكىلار نورمال."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/growth.rs:116
+#, fuzzy
+msgid "Most in {0} ({1})."
+msgstr "كۆپى {0} ئىچىدە ({1})."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:504
+#, fuzzy
+msgid "Mostly {0}, at {1}"
+msgstr "كۆپىنچە {0}، ۋاقتى {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#, fuzzy
+msgid "My tickets"
+msgstr "ئىلتىماسلىرىم"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1049
+#, fuzzy
+msgid "My tickets ({0} new)"
+msgid_plural "My tickets ({0} new)"
+msgstr[0] "ئىلتىماسلىرىم ({0} يېڭى)"
+msgstr[1] "ئىلتىماسلىرىم ({0} يېڭى)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#, fuzzy
+msgid "Network"
+msgstr "تور"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:406
+#, fuzzy
+msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
+msgstr "ھەرگىز يوللانمايدۇ: ھۆججەت، قىسقۇچ ياكى ئەپ ناملىرى، سىز يازغان ھەر قانداق نەرسە، ياكى ھەر قانداق شەخسىي ياكى مالىيە ئۇچۇرى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:526
+#, fuzzy
+msgid "New versions come from GitHub Releases"
+msgstr "يېڭى نەشرلەر GitHub Releases تىن كېلىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:89
+#, fuzzy
+msgid "Next"
+msgstr "كېيىنكى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1411
+#, fuzzy
+msgid "No alerts here yet. Alerts you get show up in the list."
+msgstr "بۇ يەردە تېخى ئاگاھلاندۇرۇش يوق. تاپشۇرۇۋالغان ئاگاھلاندۇرۇشلار تىزىملىكتە كۆرۈنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:177
+#, fuzzy
+msgid "No app stood out."
+msgstr "ئالاھىدە كۆزگە چېلىقىدىغان ئەپ يوق."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:23
+#, fuzzy
+msgid "No drives found"
+msgstr "دىسكا تېپىلمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:242
+#, fuzzy
+msgid "No drives monitored"
+msgstr "كۆزىتىلىۋاتقان دىسكا يوق"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:301
+#, fuzzy
+msgid "No drives monitored. Turn them on on the Disks screen."
+msgstr "كۆزىتىلىۋاتقان دىسكا يوق. ئۇلارنى «دىسكىلار» ئېكرانىدا ئېچىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:198
+#, fuzzy
+msgid "No folders here."
+msgstr "بۇ يەردە قىسقۇچ يوق."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:151
+#, fuzzy
+msgid "No network"
+msgstr "تور يوق"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:23 crates/core/src/format.rs:28
+#, fuzzy
+msgid "No network connection"
+msgstr "تور ئۇلىنىشى يوق"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:491
+#, fuzzy
+msgid "No network use"
+msgstr "تور ئىشلىتىلمەيۋاتىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477
+#, fuzzy
+msgid "No notifications for 1 hour"
+msgstr "1 سائەت ئۇقتۇرۇش يوق"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:117 app/src/win/mainwin/rows.rs:148
+#, fuzzy
+msgid "No processes could be read"
+msgstr "ھېچقانداق جەرياننى ئوقۇغىلى بولمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:178
+#, fuzzy
+msgid "No program has an open connection right now."
+msgstr "ھازىر ھېچقانداق پروگراممىنىڭ ئوچۇق ئۇلىنىشى يوق."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:377
+#, fuzzy
+msgid "No program has an open connection."
+msgstr "ھېچقانداق پروگراممىنىڭ ئوچۇق ئۇلىنىشى يوق."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:44
+#, fuzzy
+msgid "No update needed"
+msgstr "يېڭىلاشنىڭ ھاجىتى يوق"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:157
+#, fuzzy
+msgid "None monitored"
+msgstr "كۆزىتىلىۋاتقىنى يوق"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:291
+#, fuzzy
+msgid "Not an https address."
+msgstr "https ئادرېسى ئەمەس."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:124
+#, fuzzy
+msgid "Not available"
+msgstr "يوق"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:195 app/src/win/dialogs.rs:205
+#, fuzzy
+msgid "Not ended: {0}."
+msgstr "ئاخىرلاشمىغانلار: {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:87
+#, fuzzy
+msgid "Not explained"
+msgstr "چۈشەندۈرۈلمىگەن"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:39
+#, fuzzy
+msgid "Not found yet"
+msgstr "تېخى تېپىلمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:381
+#, fuzzy
+msgid "Not monitored"
+msgstr "كۆزىتىلمەيدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:88
+#, fuzzy
+msgid "Note"
+msgstr "ئىزاھات"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:114
+#, fuzzy
+msgid "Nothing busy"
+msgstr "ئالدىراش نەرسە يوق"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:150
+#, fuzzy
+msgid "Nothing is using more than 1% right now. Tick \"Show all processes\" to see every one."
+msgstr "ھازىر ھېچنېمە 1% تىن كۆپ ئىشلەتمەيۋاتىدۇ. ھەممىسىنى كۆرۈش ئۈچۈن «بارلىق جەريانلارنى كۆرسەت» نى بەلگىلەڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:104
+#, fuzzy
+msgid "Nothing measured yet."
+msgstr "تېخى ھېچنېمە ئۆلچەنمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:76
+#, fuzzy
+msgid "Nothing picked. Pick under Display."
+msgstr "ھېچنېمە تاللانمىدى. «كۆرسىتىش» تە تاللاڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:351
+#, fuzzy
+msgid "Nothing to show yet."
+msgstr "تېخى كۆرسىتىدىغان نەرسە يوق."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "Numbers next to the clock"
+msgstr "سائەت يېنىدىكى سانلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:143
+#, fuzzy
+msgid "OK"
+msgstr "جەزملە"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:799
+#, fuzzy
+msgid "Off."
+msgstr "تاقاق."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:41
+#, fuzzy
+msgid "On. GPU use now: {0}."
+msgstr "ئوچۇق. ھازىرقى GPU ئىشلىتىلىشى: {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:43
+#, fuzzy
+msgid "On. Reading GPU use..."
+msgstr "ئوچۇق. GPU ئىشلىتىلىشىنى ئوقۇۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:49
+#, fuzzy
+msgid "On. Reading the temperature..."
+msgstr "ئوچۇق. تېمپېراتۇرىنى ئوقۇۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:47
+#, fuzzy
+msgid "On. The hottest sensor is at {0} now."
+msgstr "ئوچۇق. ئەڭ ئىسسىق سەزگۈچ ھازىر {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:797
+#, fuzzy
+msgid "On: alert when a folder grows by {0} GB within {1}."
+msgstr "ئوچۇق: بىر قىسقۇچ {1} ئىچىدە {0} GB چوڭايسا ئاگاھلاندۇرىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:433
+#, fuzzy
+msgid "One or two numbers on the taskbar, next to the clock."
+msgstr "ۋەزىپە بالدىقىدا، سائەت يېنىدا بىر ياكى ئىككى سان."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:44
+#, fuzzy
+msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing covers your desktop. Windows 11 has no official place for this, so it is a small window placed on the taskbar."
+msgstr "سىز تاللىغان بىر ياكى ئىككى سان، ۋەزىپە بالدىقىدا سائەت يېنىدا. ئۈستەلئۈستىڭىزنى ھېچنېمە ياپمايدۇ. Windows 11 دە بۇنىڭ ئۈچۈن رەسمىي ئورۇن يوق، شۇڭا بۇ ۋەزىپە بالدىقىغا قويۇلغان كىچىك كۆزنەك."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:427
+#, fuzzy
+msgid "Opacity"
+msgstr "سۈزۈكلۈك"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:498
+#, fuzzy
+msgid "Open Disks"
+msgstr "دىسكىلارنى ئېچىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1155
+#, fuzzy
+msgid "Open Mecres Resource Monitor"
+msgstr "Mecres Resource Monitor نى ئېچىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:538
+#, fuzzy
+msgid "Open source"
+msgstr "ئوچۇق كودلۇق"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:203
+#, fuzzy
+msgid "Open the CPU screen"
+msgstr "CPU ئېكرانىنى ئېچىش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:204
+#, fuzzy
+msgid "Open the Disks screen"
+msgstr "«دىسكىلار» ئېكرانىنى ئېچىش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:202
+#, fuzzy
+msgid "Open the Memory screen"
+msgstr "ئەسلەك ئېكرانىنى ئېچىش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:205
+#, fuzzy
+msgid "Open the Network screen"
+msgstr "تور ئېكرانىنى ئېچىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:540
+#, fuzzy
+msgid "Opens mecres.com in your browser"
+msgstr "mecres.com نى توركۆرگۈڭىزدە ئاچىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:465
+#, fuzzy
+msgid "Opens to the tray when you sign in"
+msgstr "كىرگىنىڭىزدە قونداقتا ئېچىلىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:47
+#, fuzzy
+msgid "Other"
+msgstr "باشقا"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:539
+#, fuzzy
+msgid "Other apps freed"
+msgstr "باشقا ئەپلەر بوشاتتى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:86
+#, fuzzy
+msgid "Other folders"
+msgstr "باشقا قىسقۇچلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:311 app/src/win/mainwin/pages.rs:314 app/src/win/mainwin/pages.rs:318
+#, fuzzy
+msgid "Over your {0}% limit"
+msgstr "{0}% چەكلىمىڭىزدىن ئاشتى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:82
+#, fuzzy
+msgid "Overview"
+msgstr "ئومۇمىي كۆرۈنۈش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:106 app/src/win/mainwin/rows.rs:112 app/src/win/mainwin/rows.rs:140
+#, fuzzy
+msgid "PID {0}"
+msgstr "PID {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:32
+#, fuzzy
+msgid "Path can't be read"
+msgstr "يولنى ئوقۇغىلى بولمايدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:120
+#, fuzzy
+msgid "Path: {0}"
+msgstr "يول: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#, fuzzy
+msgid "Pause"
+msgstr "توختىتىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477
+#, fuzzy
+msgid "Pause alerts"
+msgstr "ئاگاھلاندۇرۇشنى توختىتىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1412
+#, fuzzy
+msgid "Pick an alert to see its details."
+msgstr "تەپسىلاتىنى كۆرۈش ئۈچۈن بىر ئاگاھلاندۇرۇشنى تاللاڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:254
+#, fuzzy
+msgid "Pick one to see what it looks like. You can change it any time under Display."
+msgstr "قانداق كۆرۈنىدىغانلىقىنى كۆرۈش ئۈچۈن بىرىنى تاللاڭ. خالىغان ۋاقىتتا «كۆرسىتىش» تە ئۆزگەرتەلەيسىز."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:58
+#, fuzzy
+msgid "Please add your email so we can reply."
+msgstr "جاۋاب بېرەلىشىمىز ئۈچۈن ئېلخەت ئادرېسىڭىزنى قوشۇڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:207
+#, fuzzy
+msgid "Please write your feedback first."
+msgstr "ئالدى بىلەن پىكرىڭىزنى يېزىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:56
+#, fuzzy
+msgid "Please write your message first."
+msgstr "ئالدى بىلەن ئۇچۇرىڭىزنى يېزىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:364
+#, fuzzy
+msgid "Pressing Send sends this text, its category, the email, the app version and your Windows version over HTTPS to Mecres. Nothing else about you or your computer is sent."
+msgstr "«يوللاش» نى باسسىڭىز بۇ تېكىست، تۈرى، ئېلخەت، ئەپ نەشرى ۋە Windows نەشرىڭىز HTTPS ئارقىلىق Mecres قا يوللىنىدۇ. سىز ياكى كومپيۇتېرىڭىز ھەققىدە باشقا ھېچنېمە يوللانمايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:28
+#, fuzzy
+msgid "Pressing Send sends your message, email, app version and Windows version to Mecres."
+msgstr "«يوللاش» نى باسسىڭىز ئۇچۇرىڭىز، ئېلخەت، ئەپ نەشرى ۋە Windows نەشرى Mecres قا يوللىنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:499
+#, fuzzy
+msgid "Privacy"
+msgstr "شەخسىيەت"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:540
+#, fuzzy
+msgid "Privacy policy"
+msgstr "شەخسىيەت سىياسىتى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:421
+#, fuzzy
+msgid "Programs with open connections, their speed and who they talk to. Only administrators can measure speed."
+msgstr "ئوچۇق ئۇلىنىشى بار پروگراممىلار، سۈرئىتى ۋە كىم بىلەن ئالاقىلىشىۋاتقانلىقى. سۈرئەتنى پەقەت باشقۇرغۇچىلارلا ئۆلچىيەلەيدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:120
+#, fuzzy
+msgid "Publisher: {0}"
+msgstr "تارقاتقۇچى: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:297
+#, fuzzy
+msgid "RAM"
+msgstr "RAM"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:327 crates/core/src/picks.rs:44
+#, fuzzy
+msgid "RAM {0}"
+msgstr "RAM {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:117
+#, fuzzy
+msgid "Reading processes..."
+msgstr "جەريانلارنى ئوقۇۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:231
+#, fuzzy
+msgid "Reading your PC..."
+msgstr "كومپيۇتېرىڭىزنى ئوقۇۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:425 app/src/win/readout.rs:45 app/src/win/mainwin/pages.rs:429
+#, fuzzy
+msgid "Reading..."
+msgstr "ئوقۇۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:154
+#, fuzzy
+msgid "Recording what each app uses. The graph appears here within a few minutes."
+msgstr "ھەر بىر ئەپنىڭ ئىشلىتىشىنى خاتىرىلەۋاتىدۇ. گرافىك بىر نەچچە مىنۇت ئىچىدە بۇ يەردە كۆرۈنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:477
+#, fuzzy
+msgid "Release {0} has a download of the wrong size."
+msgstr "{0} نەشرىنىڭ چۈشۈرۈلمىسىنىڭ چوڭلۇقى خاتا."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:476
+#, fuzzy
+msgid "Release {0} has no Windows app to download."
+msgstr "{0} نەشرىدە چۈشۈرىدىغان Windows ئەپى يوق."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:478
+#, fuzzy
+msgid "Release {0} has no checksum, so it isn't installed."
+msgstr "{0} نەشرىنىڭ تەكشۈرۈش يىغىندىسى يوق، شۇڭا ئورنىتىلمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/sampler.rs:190
+#, fuzzy
+msgid "Removable ({0})"
+msgstr "يۆتكىمە ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505
+#, fuzzy
+msgid "Replies from Mecres Support show here."
+msgstr "Mecres قوللاشنىڭ جاۋابلىرى بۇ يەردە كۆرۈنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:441
+#, fuzzy
+msgid "Reserves a screen edge, so maximized windows don't cover it."
+msgstr "ئېكران گىرۋىكىنى ئايرىپ قويىدۇ، شۇڭا چوڭايتىلغان كۆزنەكلەر ئۇنى ياپمايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:183
+#, fuzzy
+msgid "Resolved"
+msgstr "ھەل قىلىندى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:199 crates/core/src/activity.rs:206
+#, fuzzy
+msgid "Restart as administrator"
+msgstr "باشقۇرغۇچى سۈپىتىدە قايتا قوزغىتىش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1044
+#, fuzzy
+msgid "Resume"
+msgstr "داۋاملاشتۇرۇش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:393
+#, fuzzy
+msgid "Run as admin to see all processes"
+msgstr "بارلىق جەريانلارنى كۆرۈش ئۈچۈن باشقۇرغۇچى سۈپىتىدە ئىجرا قىلىڭ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:417
+#, fuzzy
+msgid "Run as admin to see each speed"
+msgstr "ھەر بىر سۈرئەتنى كۆرۈش ئۈچۈن باشقۇرغۇچى سۈپىتىدە ئىجرا قىلىڭ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:50
+#, fuzzy
+msgid "Runs: {0}"
+msgstr "ئىجرا قىلىدىغىنى: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/supportwait.rs:20
+#, fuzzy
+msgid "Saved. It will be sent by itself when you're online, and then appears in My tickets."
+msgstr "ساقلاندى. توردا بولغىنىڭىزدا ئۆزلۈكىدىن يوللىنىدۇ، ئاندىن «ئىلتىماسلىرىم» دا كۆرۈنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:235
+#, fuzzy
+msgid "Saved. It will be sent by itself when you're online."
+msgstr "ساقلاندى. توردا بولغىنىڭىزدا ئۆزلۈكىدىن يوللىنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Screen-edge strip"
+msgstr "ئېكران گىرۋىكى بالدىقى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:534
+#, fuzzy
+msgid "Security"
+msgstr "بىخەتەرلىك"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1281
+#, fuzzy
+msgid "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings."
+msgstr "Semgrep بىلەن بىخەتەرلىك تەكشۈرۈلگەن. بۇ نەشر تارقىتىلىشتىن ئىلگىرى {0} دا تەكشۈرۈلدى. يۇقىرى خەتەرلىك مەسىلە تېپىلمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:158 app/src/win/feedback.rs:159 app/src/win/support.rs:143 app/src/win/support.rs:144
+#, fuzzy
+msgid "Send"
+msgstr "يوللاش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:504
+#, fuzzy
+msgid "Send a support request"
+msgstr "ياردەم ئىلتىماسى يوللاش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:94
+#, fuzzy
+msgid "Send feedback"
+msgstr "پىكىر يوللاش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:197 app/src/win/support.rs:240
+#, fuzzy
+msgid "Sending..."
+msgstr "يوللاۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:233
+#, fuzzy
+msgid "Sent. Thank you, it helps us a lot."
+msgstr "يوللاندى. رەھمەت، بۇ بىزگە كۆپ ياردەم بېرىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:37
+#, fuzzy
+msgid "Sent. Your ticket number is {0}."
+msgstr "يوللاندى. ئىلتىماس نومۇرىڭىز {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:92
+#, fuzzy
+msgid "Settings"
+msgstr "تەڭشەك"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:426 app/src/win/mod.rs:484
+#, fuzzy
+msgid "Settings can't be saved"
+msgstr "تەڭشەكنى ساقلىغىلى بولمايدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101
+#, fuzzy
+msgid "Share data"
+msgstr "سانلىق مەلۇماتنى ھەمبەھىرلە"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:500
+#, fuzzy
+msgid "Share usage and diagnostic data"
+msgstr "ئىشلىتىش ۋە دىئاگنوز سانلىق مەلۇماتىنى ھەمبەھىرلەش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101 app/src/win/dialogs.rs:107
+#, fuzzy
+msgid "Share usage and diagnostic data?"
+msgstr "ئىشلىتىش ۋە دىئاگنوز سانلىق مەلۇماتىنى ھەمبەھىرلەمسىز؟"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:473
+#, fuzzy
+msgid "Show GPU use"
+msgstr "GPU ئىشلىتىلىشىنى كۆرسەت"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:476
+#, fuzzy
+msgid "Show Windows notifications"
+msgstr "Windows ئۇقتۇرۇشلىرىنى كۆرسەت"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:815
+#, fuzzy
+msgid "Show all processes"
+msgstr "بارلىق جەريانلارنى كۆرسەت"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:474
+#, fuzzy
+msgid "Show temperature"
+msgstr "تېمپېراتۇرىنى كۆرسەت"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:495
+#, fuzzy
+msgid "Since {0}. {1} downloaded, {2} uploaded"
+msgstr "{0} دىن بۇيان. {1} چۈشۈرۈلدى، {2} يۈكلەندى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:487
+#, fuzzy
+msgid "Since {0}. {1} in use then, {2} of {3} now"
+msgstr "{0} دىن بۇيان. ئۇ چاغدا {1} ئىشلىتىلگەن، ھازىر {3} دىن {2}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:212
+#, fuzzy
+msgid "Sizes from {0}, updating..."
+msgstr "چوڭلۇقلار {0} دىكى، يېڭىلىنىۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:214
+#, fuzzy
+msgid "Sizes from {0}."
+msgstr "چوڭلۇقلار {0} دىكى."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:42
+#, fuzzy
+msgid "Something isn't working"
+msgstr "بىر نەرسە ئىشلىمەيۋاتىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:539
+#, fuzzy
+msgid "Space freed"
+msgstr "بوشىتىلغان بوشلۇق"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:43
+#, fuzzy
+msgid "Speed or battery"
+msgstr "سۈرئەت ياكى باتارېيە"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:89
+#, fuzzy
+msgid "Spikes"
+msgstr "تۇيۇقسىز ئۆرلەشلەر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:465
+#, fuzzy
+msgid "Start with Windows"
+msgstr "Windows بىلەن قوزغالسۇن"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:51
+#, fuzzy
+msgid "Started by: {0}"
+msgstr "قوزغاتقۇچى: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:425
+#, fuzzy
+msgid "Stays above other windows"
+msgstr "باشقا كۆزنەكلەرنىڭ ئۈستىدە تۇرىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:95
+#, fuzzy
+msgid "Still measuring folder sizes. Try again in a few minutes."
+msgstr "قىسقۇچ چوڭلۇقلىرىنى تېخى ئۆلچەۋاتىدۇ. بىر نەچچە مىنۇتتىن كېيىن قايتا سىناڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:483
+#, fuzzy
+msgid "Storage spike: a folder suddenly grows"
+msgstr "ساقلىغۇچ تۇيۇقسىز ئۆرلەش: بىر قىسقۇچ تۇيۇقسىز چوڭايسا"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:506
+#, fuzzy
+msgid "Submit feedback"
+msgstr "پىكىر يوللاش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:184
+#, fuzzy
+msgid "Sudden growth alerts: {0}  A drive fuller than {1}% also alerts."
+msgstr "تۇيۇقسىز چوڭىيىش ئاگاھلاندۇرۇشى: {0}  دىسكا {1}% تىن ئارتۇق تولسىمۇ ئاگاھلاندۇرىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/workers.rs:61
+#, fuzzy
+msgid "Support message not sent"
+msgstr "ياردەم ئۇچۇرى يوللانمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/workers.rs:57
+#, fuzzy
+msgid "Support message sent"
+msgstr "ياردەم ئۇچۇرى يوللاندى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Taskbar readout"
+msgstr "ۋەزىپە بالدىقىدىكى سانلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:435
+#, fuzzy
+msgid "Taskbar readout shows (pick up to two)"
+msgstr "ۋەزىپە بالدىقىدا كۆرسىتىلىدىغىنى (ئەڭ كۆپ ئىككىنى تاللاڭ)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:506
+#, fuzzy
+msgid "Tell us what you think"
+msgstr "پىكرىڭىزنى ئېيتىپ بېرىڭ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/support.rs:374
+#, fuzzy
+msgid "Tell us what's wrong. We reply by email."
+msgstr "نېمە مەسىلە بارلىقىنى ئېيتىپ بېرىڭ. ئېلخەت ئارقىلىق جاۋاب بېرىمىز."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#, fuzzy
+msgid "Temperature"
+msgstr "تېمپېراتۇرا"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:32
+#, fuzzy
+msgid "Temperature {0}"
+msgstr "تېمپېراتۇرا {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:59
+#, fuzzy
+msgid "That email address doesn't look right."
+msgstr "بۇ ئېلخەت ئادرېسى توغرا ئەمەستەك تۇرىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:208
+#, fuzzy
+msgid "That email address doesn't look right. Fix it or leave it blank."
+msgstr "بۇ ئېلخەت ئادرېسى توغرا ئەمەستەك تۇرىدۇ. ئۇنى تۈزىتىڭ ياكى بوش قويۇڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:57
+#, fuzzy
+msgid "That message is too long. Please shorten it."
+msgstr "بۇ ئۇچۇر بەك ئۇزۇن. قىسقارتىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:813
+#, fuzzy
+msgid "That process isn't running any more."
+msgstr "بۇ جەريان ئەمدى ئىجرا بولمايۋاتىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:293
+#, fuzzy
+msgid "The CPU screen lists the apps keeping the processor busy right now. If one stays high while you aren't using it, closing or restarting it usually helps."
+msgstr "CPU ئېكرانى ھازىر بىر تەرەپ قىلغۇچنى ئالدىراش قىلىۋاتقان ئەپلەرنى كۆرسىتىدۇ. ئىشلەتمىگەن ۋاقتىڭىزدىمۇ بىرەرسى يۇقىرى تۇرسا، ئۇنى تاقاش ياكى قايتا قوزغىتىش ئادەتتە ياردىمى بولىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:289
+#, fuzzy
+msgid "The Memory screen lists the apps using the most memory right now. Closing or restarting the biggest one frees its memory; save your work in it first."
+msgstr "ئەسلەك ئېكرانى ھازىر ئەڭ كۆپ ئەسلەك ئىشلىتىۋاتقان ئەپلەرنى كۆرسىتىدۇ. ئەڭ چوڭىنى تاقاش ياكى قايتا قوزغىتىش ئۇنىڭ ئەسلىكىنى بوشىتىدۇ؛ ئالدى بىلەن ئۇنىڭدىكى ئىشىڭىزنى ساقلاڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:302
+#, fuzzy
+msgid "The app keeps running as it is."
+msgstr "ئەپ ئەسلى پېتى ئىجرا بولۇۋېرىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:214
+#, fuzzy
+msgid "The app restarts in a second or two. Your settings and Activity list stay as they are."
+msgstr "ئەپ بىر-ئىككى سېكۇنتتا قايتا قوزغىلىدۇ. تەڭشەكلىرىڭىز ۋە پائالىيەت تىزىملىكى ئەسلى پېتى قالىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:426 app/src/win/mod.rs:484
+#, fuzzy
+msgid "The app's data folder can't be written. Changes last until you quit."
+msgstr "ئەپنىڭ سانلىق مەلۇمات قىسقۇچىغا يازغىلى بولمايدۇ. ئۆزگىرىشلەر ئەپتىن چېكىنگۈچە ساقلىنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:181
+#, fuzzy
+msgid "The app's folder can't be written, so it can't update itself. Download the new version from GitHub."
+msgstr "ئەپنىڭ قىسقۇچىغا يازغىلى بولمايدۇ، شۇڭا ئۇ ئۆزىنى يېڭىلىيالمايدۇ. يېڭى نەشرنى GitHub تىن چۈشۈرۈڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:250
+#, fuzzy
+msgid "The busiest part of the GPU"
+msgstr "GPU نىڭ ئەڭ ئالدىراش قىسمى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:157
+#, fuzzy
+msgid "The checksum file can't be read."
+msgstr "تەكشۈرۈش يىغىندىسى ھۆججىتىنى ئوقۇغىلى بولمايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:158
+#, fuzzy
+msgid "The checksum file doesn't list the app."
+msgstr "تەكشۈرۈش يىغىندىسى ھۆججىتىدە ئەپ يوق."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:384
+#, fuzzy
+msgid "The connection is too slow to finish. The app will try again later."
+msgstr "ئۇلىنىش تاماملاش ئۈچۈن بەك ئاستا. ئەپ كېيىن قايتا سىنايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:352
+#, fuzzy
+msgid "The connection to GitHub was lost. The app will try again later."
+msgstr "GitHub بىلەن ئۇلىنىش ئۈزۈلدى. ئەپ كېيىن قايتا سىنايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:229 crates/core/src/update.rs:262
+#, fuzzy
+msgid "The download doesn't match its checksum."
+msgstr "چۈشۈرۈلگەن ھۆججەت تەكشۈرۈش يىغىندىسىغا ماس كەلمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:379 app/src/win/updater.rs:394 crates/core/src/update.rs:259
+#, fuzzy
+msgid "The download is bigger than expected, so it was stopped."
+msgstr "چۈشۈرۈلمە ئويلىغاندىن چوڭ بولغاچقا توختىتىلدى."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:260
+#, fuzzy
+msgid "The download is the wrong size (it may have been cut off). The app will try again later."
+msgstr "چۈشۈرۈلمىنىڭ چوڭلۇقى خاتا (ئۈزۈلۈپ قالغان بولۇشى مۇمكىن). ئەپ كېيىن قايتا سىنايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:226
+#, fuzzy
+msgid "The download is the wrong size."
+msgstr "چۈشۈرۈلمىنىڭ چوڭلۇقى خاتا."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:232 crates/core/src/update.rs:263
+#, fuzzy
+msgid "The download isn't a Windows program."
+msgstr "چۈشۈرۈلمە Windows پروگراممىسى ئەمەس."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:300
+#, fuzzy
+msgid "The download stopped. The app will try again later."
+msgstr "چۈشۈرۈش توختاپ قالدى. ئەپ كېيىن قايتا سىنايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:258
+#, fuzzy
+msgid "The download was empty. The app will try again later."
+msgstr "چۈشۈرۈلمە قۇرۇق. ئەپ كېيىن قايتا سىنايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:539
+#, fuzzy
+msgid "The full code is public"
+msgstr "پۈتۈن كود ئاشكارا"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:257
+#, fuzzy
+msgid "The hottest sensor"
+msgstr "ئەڭ ئىسسىق سەزگۈچ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:365
+#, fuzzy
+msgid "The last {0} reading"
+msgid_plural "The last {0} readings"
+msgstr[0] "ئاخىرقى {0} قېتىملىق ئوقۇش"
+msgstr[1] "ئاخىرقى {0} قېتىملىق ئوقۇش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:466
+#, fuzzy
+msgid "The live number next to the clock"
+msgstr "سائەت يېنىدىكى جانلىق سان"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:310
+#, fuzzy
+msgid "The network answered with a web page instead of GitHub. If this Wi-Fi needs you to sign in, open a browser first."
+msgstr "تور GitHub نىڭ ئورنىغا تور بېتى بىلەن جاۋاب قايتۇردى. بۇ Wi-Fi كىرىشنى تەلەپ قىلسا، ئالدى بىلەن توركۆرگۈنى ئېچىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:365
+#, fuzzy
+msgid "The network sent the app to another site instead of GitHub (a Wi-Fi sign-in page or a filter). Nothing was installed."
+msgstr "تور ئەپنى GitHub نىڭ ئورنىغا باشقا تور بېكەتكە يۆتكىۋەتتى (Wi-Fi كىرىش بېتى ياكى سۈزگۈچ). ھېچنېمە ئورنىتىلمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:357
+#, fuzzy
+msgid "The proxy asks for a sign-in, so GitHub can't be reached. The app will try again later."
+msgstr "ۋاكالەتچى مۇلازىمېتىر كىرىشنى تەلەپ قىلىدۇ، شۇڭا GitHub غا يەتكىلى بولمايدۇ. ئەپ كېيىن قايتا سىنايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:356
+#, fuzzy
+msgid "The proxy settings couldn't be used to reach GitHub."
+msgstr "ۋاكالەتچى تەڭشىكى بىلەن GitHub غا يەتكىلى بولمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:261
+#, fuzzy
+msgid "The release's checksums don't agree, so it isn't installed."
+msgstr "نەشرنىڭ تەكشۈرۈش يىغىندىلىرى ماس كەلمىدى، شۇڭا ئورنىتىلمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:187
+#, fuzzy
+msgid "The saved download doesn't match its checksum."
+msgstr "ساقلانغان چۈشۈرۈلمە تەكشۈرۈش يىغىندىسىغا ماس كەلمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:81
+#, fuzzy
+msgid "The update didn't finish. The app will try again later."
+msgstr "يېڭىلاش تاماملانمىدى. ئەپ كېيىن قايتا سىنايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:493
+#, fuzzy
+msgid "There are no network alerts."
+msgstr "تور ئاگاھلاندۇرۇشى يوق."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:256
+#, fuzzy
+msgid "There are no network alerts. The Network screen shows who uses the network now."
+msgstr "تور ئاگاھلاندۇرۇشى يوق. تور ئېكرانى ھازىر تورنى كىمنىڭ ئىشلىتىۋاتقانلىقىنى كۆرسىتىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:278
+#, fuzzy
+msgid "These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them."
+msgstr "بۇلار Windows نىڭ ئۆز جەريانلىرى. ئۇلارنى ئاخىرلاشتۇرسا Windows ئىشلىمەي قېلىشى ياكى قايتا قوزغىلىشى مۇمكىن، شۇڭا بۇ ئەپ ئۇلارنى ئاخىرلاشتۇرمايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:42
+#, fuzzy
+msgid "This PC doesn't report GPU use the app can read, so GPU isn't shown."
+msgstr "بۇ كومپيۇتېر ئەپ ئوقۇيالايدىغان GPU ئىشلىتىلىش ئۇچۇرى بەرمەيدۇ، شۇڭا GPU كۆرسىتىلمەيدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:815
+#, fuzzy
+msgid "This PC doesn't report GPU use the app can read."
+msgstr "بۇ كومپيۇتېر ئەپ ئوقۇيالايدىغان GPU ئىشلىتىلىش ئۇچۇرى بەرمەيدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:816 app/src/win/procpages.rs:48
+#, fuzzy
+msgid "This PC doesn't report a temperature the app can read."
+msgstr "بۇ كومپيۇتېر ئەپ ئوقۇيالايدىغان تېمپېراتۇرا ئۇچۇرى بەرمەيدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:946
+#, fuzzy
+msgid "This also ends the programs it started:"
+msgstr "بۇ يەنە ئۇ قوزغاتقان پروگراممىلارنىمۇ ئاخىرلاشتۇرىدۇ:"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:297
+#, fuzzy
+msgid "This app doesn't alert on network use, so there's nothing to do here."
+msgstr "بۇ ئەپ تور ئىشلىتىلىشى ھەققىدە ئاگاھلاندۇرمايدۇ، شۇڭا بۇ يەردە قىلىدىغان ئىش يوق."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1282
+#, fuzzy
+msgid "This copy was built on your own computer, so it wasn't security scanned. Release builds are."
+msgstr "بۇ نۇسخا ئۆز كومپيۇتېرىڭىزدا ياسالغان، شۇڭا بىخەتەرلىك تەكشۈرۈلمىگەن. رەسمىي نەشرلەر تەكشۈرۈلىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:959
+#, fuzzy
+msgid "This ends {0} process."
+msgid_plural "This ends {0} processes."
+msgstr[0] "بۇ {0} جەرياننى ئاخىرلاشتۇرىدۇ."
+msgstr[1] "بۇ {0} جەرياننى ئاخىرلاشتۇرىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:192
+#, fuzzy
+msgid "This folder can't be read right now. If it's on a removable drive, check that the drive is plugged in."
+msgstr "بۇ قىسقۇچنى ھازىر ئوقۇغىلى بولمايدۇ. يۆتكىمە دىسكىدا بولسا، دىسكىنىڭ ئۇلانغانلىقىنى تەكشۈرۈڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:189
+#, fuzzy
+msgid "This folder can't be read without administrator rights."
+msgstr "بۇ قىسقۇچنى باشقۇرغۇچى ھوقۇقىسىز ئوقۇغىلى بولمايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:7
+#, fuzzy
+msgid ""
+"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n"
+"\n"
+"The app is open source, so anyone can check the code:\n"
+"{0}\n"
+"\n"
+"You can change this later in the app under Settings."
+msgstr ""
+"بۇ بىزنىڭ يىمىرىلىشلەرنى تۈزىتىشىمىزگە ۋە كىشىلەرنىڭ قايسى ئىقتىدارلارنى ئىشلىتىدىغانلىقىنى كۆرۈشىمىزگە ياردەم بېرىدۇ. ئۇ ھەرگىز ھۆججەت، قىسقۇچ ياكى ئەپ ناملىرىنى، سىز يازغان ھەر قانداق نەرسىنى، ياكى ھەر قانداق شەخسىي ياكى مالىيە ئۇچۇرىنى يوللىمايدۇ.\n"
+"\n"
+"ئەپ ئوچۇق كودلۇق، شۇڭا ھەركىم كودنى تەكشۈرەلەيدۇ:\n"
+"{0}\n"
+"\n"
+"بۇنى كېيىن ئەپتىكى تەڭشەكتە ئۆزگەرتەلەيسىز."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:33
+#, fuzzy
+msgid "This removes your email and ticket list from this device. Tickets already sent are not deleted."
+msgstr "بۇ ئېلخەت ئادرېسىڭىز ۋە ئىلتىماس تىزىملىكىنى بۇ ئۈسكۈنىدىن ئۆچۈرىدۇ. يوللىنىپ بولغان ئىلتىماسلار ئۆچۈرۈلمەيدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:180
+#, fuzzy
+msgid "Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it."
+msgstr "كۆزىتىش ئۈچۈن دىسكىنى بەلگىلەڭ. قىسقۇچلىرىنى كۆرۈش ئۈچۈن دىسكىنى چېكىڭ، چوڭى ئالدىدا؛ قىسقۇچنى ئېچىش ئۈچۈن قوش چېكىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:329
+#, fuzzy
+msgid "Ticket #{0}"
+msgstr "ئىلتىماس #{0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:30
+#, fuzzy
+msgid "To answer, reply to our email."
+msgstr "جاۋاب بېرىش ئۈچۈن ئېلخېتىمىزگە جاۋاب قايتۇرۇڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:812
+#, fuzzy
+msgid "To close Mecres Resource Monitor, right-click its tray icon and pick Exit."
+msgstr "Mecres Resource Monitor نى تاقاش ئۈچۈن، قونداقتىكى سىنبەلگىسىنى ئوڭ چېكىپ «چېكىنىش» نى تاللاڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:276
+#, fuzzy
+msgid "To find what fills the drive, open the Disks screen and click the drive: its folders are listed largest first."
+msgstr "دىسكىنى نېمىنىڭ تولدۇرۇۋاتقانلىقىنى تېپىش ئۈچۈن «دىسكىلار» ئېكرانىنى ئېچىپ دىسكىنى چېكىڭ: قىسقۇچلىرى چوڭى ئالدىدا تىزىلىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:57
+#, fuzzy
+msgid "To install it, open the app, go to About and click Install."
+msgstr "ئورنىتىش ئۈچۈن ئەپنى ئېچىپ، «ھەققىدە» گە كىرىپ «ئورنىتىش» نى چېكىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:262
+#, fuzzy
+msgid "To see how much each app uses from now on, run this app as administrator: Windows lets only administrators measure that."
+msgstr "ھازىردىن باشلاپ ھەر بىر ئەپنىڭ قانچىلىك ئىشلىتىدىغانلىقىنى كۆرۈش ئۈچۈن بۇ ئەپنى باشقۇرغۇچى سۈپىتىدە ئىجرا قىلىڭ: Windows بۇنى پەقەت باشقۇرغۇچىلارغىلا ئۆلچەتكۈزىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:279
+#, fuzzy
+msgid "To see what is filling the drive now, open the Disks screen and click the drive."
+msgstr "ھازىر دىسكىنى نېمىنىڭ تولدۇرۇۋاتقانلىقىنى كۆرۈش ئۈچۈن «دىسكىلار» ئېكرانىنى ئېچىپ دىسكىنى چېكىڭ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:88 crates/core/src/procs.rs:111
+#, fuzzy
+msgid "Top CPU"
+msgstr "ئەڭ كۆپ CPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:113 crates/core/src/procs.rs:93
+#, fuzzy
+msgid "Top folders of yours"
+msgstr "سىزنىڭ ئەڭ چوڭ قىسقۇچلىرىڭىز"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:95 app/src/win/hoverinfo.rs:104 crates/core/src/procs.rs:92
+#, fuzzy
+msgid "Top installed software"
+msgstr "ئەڭ چوڭ ئورنىتىلغان يۇمشاق دېتاللار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hovertip.rs:120 crates/core/src/procs.rs:89 crates/core/src/procs.rs:122
+#, fuzzy
+msgid "Top memory"
+msgstr "ئەڭ كۆپ ئەسلەك"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:351 crates/core/src/procs.rs:90
+#, fuzzy
+msgid "Top memory, apps"
+msgstr "ئەڭ كۆپ ئەسلەك، ئەپلەر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:377 crates/core/src/procs.rs:91
+#, fuzzy
+msgid "Top network"
+msgstr "ئەڭ كۆپ تور"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:466
+#, fuzzy
+msgid "Tray icon shows"
+msgstr "قونداق سىنبەلگىسى كۆرسىتىدىغىنى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:527
+#, fuzzy
+msgid "Try new features before everyone else"
+msgstr "يېڭى ئىقتىدارلارنى ھەممەيلەندىن بۇرۇن سىناڭ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:498
+#, fuzzy
+msgid "Turn drives on or off"
+msgstr "دىسكىلارنى ئېچىش ياكى تاقاش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:38
+#, fuzzy
+msgid "Unknown app"
+msgstr "نامەلۇم ئەپ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:72 crates/core/src/origin.rs:91
+#, fuzzy
+msgid "Unknown publisher"
+msgstr "نامەلۇم تارقاتقۇچى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:90
+#, fuzzy
+msgid "Unknown publisher (couldn't be checked)"
+msgstr "نامەلۇم تارقاتقۇچى (تەكشۈرگىلى بولمىدى)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:89
+#, fuzzy
+msgid "Unknown publisher (not signed)"
+msgstr "نامەلۇم تارقاتقۇچى (ئىمزالانمىغان)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:922
+#, fuzzy
+msgid "Unsaved work in it may be lost."
+msgstr "ئۇنىڭدىكى ساقلانمىغان ئىشلار يوقىلىشى مۇمكىن."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:818
+#, fuzzy
+msgid "Up one folder"
+msgstr "بىر قەۋەت يۇقىرى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:213
+#, fuzzy
+msgid "Up to date."
+msgstr "ئەڭ يېڭى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:464
+#, fuzzy
+msgid "Update every"
+msgstr "يېڭىلاش ئارىلىقى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:520
+#, fuzzy
+msgid "Updates"
+msgstr "يېڭىلانمىلار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:523
+#, fuzzy
+msgid "Updates arrive through the Microsoft Store"
+msgstr "يېڭىلانمىلار Microsoft Store ئارقىلىق كېلىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:294
+#, fuzzy
+msgid "Updates come only from GitHub."
+msgstr "يېڭىلانمىلار پەقەت GitHub تىنلا كېلىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:226
+#, fuzzy
+msgid "Updates every {0} s"
+msgstr "ھەر {0} سېكۇنتتا يېڭىلىنىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:211
+#, fuzzy
+msgid "Updating..."
+msgstr "يېڭىلىنىۋاتىدۇ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:90
+#, fuzzy
+msgid "Used most"
+msgstr "ئەڭ كۆپ ئىشلەتكەن"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:91
+#, fuzzy
+msgid "Uses most"
+msgstr "ئەڭ كۆپ ئىشلىتىدىغان"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1273
+#, fuzzy
+msgid "Version {0} (beta)"
+msgstr "نەشرى {0} (سىناق)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1275
+#, fuzzy
+msgid "Version {0} (stable)"
+msgstr "نەشرى {0} (مۇقىم)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:56
+#, fuzzy
+msgid "Version {0} is available"
+msgstr "{0} نەشرى بار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:213
+#, fuzzy
+msgid "Version {0} is ready to install"
+msgstr "{0} نەشرى ئورنىتىشقا تەييار"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:50
+#, fuzzy
+msgid "Version {0} is ready to install."
+msgstr "{0} نەشرى ئورنىتىشقا تەييار."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:539
+#, fuzzy
+msgid "View code"
+msgstr "كودنى كۆرۈش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:182
+#, fuzzy
+msgid "Waiting for you"
+msgstr "سىزنى كۈتۈۋاتىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:27
+#, fuzzy
+msgid "We need your email because our replies go there. They also appear in My tickets."
+msgstr "ئېلخەت ئادرېسىڭىز كېرەك، چۈنكى جاۋابلىرىمىز شۇ يەرگە بارىدۇ. ئۇلار «ئىلتىماسلىرىم» دىمۇ كۆرۈنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:504
+#, fuzzy
+msgid "We reply by email."
+msgstr "ئېلخەت ئارقىلىق جاۋاب بېرىمىز."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:72
+#, fuzzy
+msgid "Welcome to Mecres Resource Monitor"
+msgstr "Mecres Resource Monitor غا خۇش كەلدىڭىز"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:513
+#, fuzzy
+msgid "What added to it"
+msgstr "ئۇنى كۆپەيتكەنلەر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:360
+#, fuzzy
+msgid "What is your feedback about?"
+msgstr "پىكرىڭىز نېمە ھەققىدە؟"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:512
+#, fuzzy
+msgid "What took the space"
+msgstr "بوشلۇقنى ئىگىلىگەنلەر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:361
+#, fuzzy
+msgid "What would you like to tell us?"
+msgstr "بىزگە نېمە دېمەكچى؟"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1404
+#, fuzzy
+msgid "What you can do"
+msgstr "قىلالايدىغىنىڭىز"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:476
+#, fuzzy
+msgid "When a limit below is crossed"
+msgstr "تۆۋەندىكى چەكلىمىدىن ئاشقاندا"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445
+#, fuzzy
+msgid "Which screen it sits on"
+msgstr "قايسى ئېكراندا تۇرىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:443
+#, fuzzy
+msgid "Which side of the screen"
+msgstr "ئېكراننىڭ قايسى تەرىپى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:515
+#, fuzzy
+msgid "Who used it"
+msgstr "كىم ئىشلەتتى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:444
+#, fuzzy
+msgid "Wider fits longer drive names"
+msgstr "كەڭرەك بولسا ئۇزۇن دىسكا ناملىرى سىغىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:454
+#, fuzzy
+msgid "Widget and strip show"
+msgstr "ۋىجېت ۋە بالداق كۆرسىتىدىغىنى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:444
+#, fuzzy
+msgid "Width"
+msgstr "كەڭلىك"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:260
+#, fuzzy
+msgid "Windows doesn't count every kind of traffic per app (some video calls and games, and very short connections). That part is under \"Everything else\"."
+msgstr "Windows ھەر بىر ئەپ بويىچە ھەممە تۈردىكى ئېقىمنى ھېسابلىمايدۇ (بەزى سىنلىق سۆزلىشىش ۋە ئويۇنلار، ھەمدە ناھايىتى قىسقا ئۇلىنىشلار). ئۇ قىسمى «قالغان ھەممىسى» دە."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:37
+#, fuzzy
+msgid "Windows needed more memory than was free"
+msgstr "Windows بوش ئەسلەكتىن كۆپرەك ئەسلەككە ئېھتىياجلىق بولدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/episode.rs:231
+#, fuzzy
+msgid "Windows needed more memory than was free."
+msgstr "Windows بوش ئەسلەكتىن كۆپرەك ئەسلەككە ئېھتىياجلىق بولدى."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:194
+#, fuzzy
+msgid "Windows needs administrator rights to end this process."
+msgstr "بۇ جەرياننى ئاخىرلاشتۇرۇش ئۈچۈن Windows قا باشقۇرغۇچى ھوقۇقى كېرەك."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:159
+#, fuzzy
+msgid "Windows operating system"
+msgstr "Windows مەشغۇلات سىستېمىسى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:34
+#, fuzzy
+msgid "Windows page file"
+msgstr "Windows بەت ھۆججىتى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:80
+#, fuzzy
+msgid "Written by"
+msgstr "يازغۇچى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/spike.rs:101
+#, fuzzy
+msgid "Written by {0}."
+msgstr "يازغۇچى: {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:106
+#, fuzzy
+msgid "Yes shares data. No doesn't."
+msgstr "«ھەئە» سانلىق مەلۇماتنى ھەمبەھىرلەيدۇ. «ياق» ھەمبەھىرلىمەيدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1388
+#, fuzzy
+msgid "You can drag the widget again."
+msgstr "ۋىجېتنى قايتا سۆرىيەلەيسىز."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:42
+#, fuzzy
+msgid "You can send another request in {0} min."
+msgstr "{0} مىنۇتتىن كېيىن يەنە بىر ئىلتىماس يوللىيالايسىز."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:31
+#, fuzzy
+msgid "You have no support tickets yet."
+msgstr "تېخى ياردەم ئىلتىماسىڭىز يوق."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:41
+#, fuzzy
+msgid "You have the newest version, {0}."
+msgstr "سىزدە ئەڭ يېڭى نەشر بار، {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:430
+#, fuzzy
+msgid "You now have version {0}."
+msgstr "ھازىر سىزدە {0} نەشرى بار."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:356
+#, fuzzy
+msgid "You picked {0}. Closing without Send shares only that."
+msgstr "سىز {0} نى تاللىدىڭىز. «يوللاش» نى باسماي تاقىسىڭىز پەقەت شۇلا ھەمبەھىرلىنىدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:314
+#, fuzzy
+msgid "Your apps"
+msgstr "ئەپلىرىڭىز"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:321
+#, fuzzy
+msgid "Your apps keep the whole screen"
+msgstr "ئەپلىرىڭىز پۈتۈن ئېكراننى ئىگىلەيدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/support.rs:375
+#, fuzzy
+msgid "Your email"
+msgstr "ئېلخەت ئادرېسىڭىز"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:362
+#, fuzzy
+msgid "Your email (optional, only if you'd like a reply)"
+msgstr "ئېلخەت ئادرېسىڭىز (ئىختىيارىي، پەقەت جاۋاب كۈتسىڭىزلا)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:201
+#, fuzzy
+msgid "Your limit"
+msgstr "چەكلىمىڭىز"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/supportwait.rs:21
+#, fuzzy
+msgid "Your support message couldn't be sent. Open Contact support: the text is still there."
+msgstr "ياردەم ئۇچۇرىڭىز يوللانمىدى. «ياردەم سوراش» نى ئېچىڭ: تېكىست تېخى شۇ يەردە."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505
+#, fuzzy
+msgid "Your support requests"
+msgstr "ياردەم ئىلتىماسلىرىڭىز"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:350
+#, fuzzy
+msgid "a program that has closed"
+msgstr "تاقالغان بىر پروگرامما"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:382
+#, fuzzy
+msgid "alert above {0}%"
+msgstr "{0}% تىن ئاشسا ئاگاھلاندۇرىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:388
+#, fuzzy
+msgid "alert above {0}% for 1 minute"
+msgstr "1 مىنۇت {0}% تىن ئاشسا ئاگاھلاندۇرىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:386
+#, fuzzy
+msgid "all processor cores together"
+msgstr "بارلىق بىر تەرەپ قىلغۇچ يادرولىرى بىرلىكتە"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:953
+#, fuzzy
+msgid "and {0} more"
+msgid_plural "and {0} more"
+msgstr[0] "يەنە {0} دانە"
+msgstr[1] "يەنە {0} دانە"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:937
+#, fuzzy
+msgid "and {0} more window"
+msgid_plural "and {0} more windows"
+msgstr[0] "يەنە {0} كۆزنەك"
+msgstr[1] "يەنە {0} كۆزنەك"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:70
+#, fuzzy
+msgctxt "date"
+msgid "{0} {1}"
+msgstr "{0}-{1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:75
+#, fuzzy
+msgctxt "date"
+msgid "{0} {1} {2}"
+msgstr "{2}-يىل {0}-{1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/util.rs:110
+#, fuzzy
+msgctxt "date and time"
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:76
+#, fuzzy
+msgctxt "disk size"
+msgid "Total"
+msgstr "جەمئىي"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:161 crates/core/src/logtext.rs:75
+#, fuzzy
+msgctxt "disk space"
+msgid "Free"
+msgstr "بوش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:26
+#, fuzzy
+msgid "down  ·  ↑ {0} up"
+msgstr "چۈشۈرۈش  ·  ↑ {0} يۈكلەش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:242
+#, fuzzy
+msgid "free of {0} on {1}"
+msgstr "{1} دىكى {0} دىن بوش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:143 crates/core/src/i18n.rs:617 crates/core/src/i18n.rs:663
+#, fuzzy
+msgctxt "memory"
+msgid "Free"
+msgstr "بوش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:71
+#, fuzzy
+msgctxt "memory"
+msgid "In use"
+msgstr "ئىشلىتىلىۋاتىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:380
+#, fuzzy
+msgctxt "memory, after the amount"
+msgid "free"
+msgstr "بوش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445
+#, fuzzy
+msgctxt "monitor"
+msgid "Display"
+msgstr "ئېكران"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:52
+#, fuzzy
+msgctxt "month"
+msgid "Apr"
+msgstr "ئاپرېل"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:56
+#, fuzzy
+msgctxt "month"
+msgid "Aug"
+msgstr "ئاۋغۇست"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:60
+#, fuzzy
+msgctxt "month"
+msgid "Dec"
+msgstr "دېكابىر"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:50
+#, fuzzy
+msgctxt "month"
+msgid "Feb"
+msgstr "فېۋرال"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:49
+#, fuzzy
+msgctxt "month"
+msgid "Jan"
+msgstr "يانۋار"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:55
+#, fuzzy
+msgctxt "month"
+msgid "Jul"
+msgstr "ئىيۇل"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:54
+#, fuzzy
+msgctxt "month"
+msgid "Jun"
+msgstr "ئىيۇن"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:51
+#, fuzzy
+msgctxt "month"
+msgid "Mar"
+msgstr "مارت"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:53
+#, fuzzy
+msgctxt "month"
+msgid "May"
+msgstr "ماي"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:59
+#, fuzzy
+msgctxt "month"
+msgid "Nov"
+msgstr "نويابىر"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:58
+#, fuzzy
+msgctxt "month"
+msgid "Oct"
+msgstr "ئۆكتەبىر"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:57
+#, fuzzy
+msgctxt "month"
+msgid "Sep"
+msgstr "سېنتەبىر"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:77
+#, fuzzy
+msgctxt "mood"
+msgid "Angry"
+msgstr "خاپا"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:76
+#, fuzzy
+msgctxt "mood"
+msgid "Happy"
+msgstr "خۇشال"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:531
+#, fuzzy
+msgid "peak {0}"
+msgstr "ئەڭ يۇقىرى {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:388
+#, fuzzy
+msgctxt "screen edge"
+msgid "Left"
+msgstr "سول"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:389
+#, fuzzy
+msgctxt "screen edge"
+msgid "Right"
+msgstr "ئوڭ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:89
+#, fuzzy
+msgid "started by a program that has closed"
+msgstr "تاقالغان بىر پروگرامما قوزغاتقان"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:87
+#, fuzzy
+msgid "started by {0}"
+msgstr "{0} قوزغاتقان"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:88
+#, fuzzy
+msgid "started by {0}, now closed"
+msgstr "{0} قوزغاتقان، ھازىر تاقالغان"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:428
+#, fuzzy
+msgid "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it"
+msgstr "GPU نىڭ ئەڭ ئالدىراش قىسمى (3D، سىن، كۆچۈرۈش...)، Task Manager كۆرسەتكەندەك"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/netinfo.rs:220
+#, fuzzy
+msgid "this PC"
+msgstr "بۇ كومپيۇتېر"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:133 app/src/win/tickets.rs:138 app/src/win/tickets.rs:190
+#, fuzzy
+msgctxt "ticket button"
+msgid "Open"
+msgstr "ئېچىش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:181
+#, fuzzy
+msgctxt "ticket status"
+msgid "Open"
+msgstr "ئوچۇق"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/users.rs:14
+#, fuzzy
+msgctxt "user account"
+msgid "System"
+msgstr "سىستېما"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:92
+#, fuzzy
+msgctxt "user accounts"
+msgid "Several"
+msgstr "بىر قانچە"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:73
+#, fuzzy
+msgctxt "value at this moment"
+msgid "Now"
+msgstr "ھازىر"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:458
+#, fuzzy
+msgctxt "who wrote a message"
+msgid "You"
+msgstr "سىز"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:88
+#, fuzzy
+msgid "{0} (driver tested by Microsoft)"
+msgstr "{0} (Microsoft سىنىغان قوزغاتقۇچ)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:104 crates/core/src/logtext.rs:197
+#, fuzzy
+msgid "{0} B"
+msgstr "{0} B"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:298 app/src/win/welcome.rs:338 crates/core/src/chart.rs:464 crates/core/src/format.rs:98
+#, fuzzy
+msgid "{0} GB"
+msgstr "{0} GB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:102 crates/core/src/logtext.rs:196
+#, fuzzy
+msgid "{0} KB"
+msgstr "{0} KB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:460 crates/core/src/format.rs:100 crates/core/src/logtext.rs:195
+#, fuzzy
+msgid "{0} MB"
+msgstr "{0} MB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:110
+#, fuzzy
+msgid "{0} Mbps"
+msgstr "{0} Mbps"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:96 crates/core/src/logtext.rs:193
+#, fuzzy
+msgid "{0} TB"
+msgstr "{0} TB"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:149
+#, fuzzy
+msgid "{0} can't be read without administrator rights"
+msgid_plural "{0} can't be read without administrator rights"
+msgstr[0] "{0} نى باشقۇرغۇچى ھوقۇقىسىز ئوقۇغىلى بولمايدۇ"
+msgstr[1] "{0} نى باشقۇرغۇچى ھوقۇقىسىز ئوقۇغىلى بولمايدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:373
+#, fuzzy
+msgid "{0} connection"
+msgid_plural "{0} connections"
+msgstr[0] "{0} ئۇلىنىش"
+msgstr[1] "{0} ئۇلىنىش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:218
+#, fuzzy
+msgid "{0} couldn't be fully read without administrator rights."
+msgid_plural "{0} couldn't be fully read without administrator rights."
+msgstr[0] "{0} نى باشقۇرغۇچى ھوقۇقىسىز تولۇق ئوقۇغىلى بولمىدى."
+msgstr[1] "{0} نى باشقۇرغۇچى ھوقۇقىسىز تولۇق ئوقۇغىلى بولمىدى."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:182
+#, fuzzy
+msgid "{0} day ago"
+msgid_plural "{0} days ago"
+msgstr[0] "{0} كۈن ئىلگىرى"
+msgstr[1] "{0} كۈن ئىلگىرى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:55 app/src/win/mainwin/rows.rs:62
+#, fuzzy
+msgid "{0} file"
+msgid_plural "{0} files"
+msgstr[0] "{0} ھۆججەت"
+msgstr[1] "{0} ھۆججەت"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:53
+#, fuzzy
+msgid "{0} folder inside can't be read"
+msgid_plural "{0} folders inside can't be read"
+msgstr[0] "ئىچىدىكى {0} قىسقۇچنى ئوقۇغىلى بولمايدۇ"
+msgstr[1] "ئىچىدىكى {0} قىسقۇچنى ئوقۇغىلى بولمايدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:199
+#, fuzzy
+msgid "{0} folder, largest first."
+msgid_plural "{0} folders, largest first."
+msgstr[0] "{0} قىسقۇچ، چوڭى ئالدىدا."
+msgstr[1] "{0} قىسقۇچ، چوڭى ئالدىدا."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:298 app/src/win/welcome.rs:338 crates/core/src/activity.rs:178
+#, fuzzy
+msgid "{0} free"
+msgstr "{0} بوش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:293 app/src/win/mainwin/rows.rs:18
+#, fuzzy
+msgid "{0} free of {1}"
+msgstr "{1} دىن {0} بوش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:146
+#, fuzzy
+msgid "{0} grew"
+msgstr "{0} چوڭايدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:32
+#, fuzzy
+msgid "{0} grew by {1} in {2}"
+msgstr "{0}، {2} ئىچىدە {1} چوڭايدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:181
+#, fuzzy
+msgid "{0} hour ago"
+msgid_plural "{0} hours ago"
+msgstr[0] "{0} سائەت ئىلگىرى"
+msgstr[1] "{0} سائەت ئىلگىرى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:218
+#, fuzzy
+msgid "{0} in a row"
+msgid_plural "{0} in a row"
+msgstr[0] "ئۇدا {0} قېتىم"
+msgstr[1] "ئۇدا {0} قېتىم"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:46
+#, fuzzy
+msgid "{0} in all"
+msgstr "جەمئىي {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:149
+#, fuzzy
+msgid "{0} is nearly full"
+msgstr "{0} تولاي دەپ قالدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:808
+#, fuzzy
+msgid "{0} is part of Windows. Ending it could make Windows stop working or restart, so this app won't end it."
+msgstr "{0} Windows نىڭ بىر قىسمى. ئۇنى ئاخىرلاشتۇرسا Windows ئىشلىمەي قېلىشى ياكى قايتا قوزغىلىشى مۇمكىن، شۇڭا بۇ ئەپ ئۇنى ئاخىرلاشتۇرمايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:29
+#, fuzzy
+msgid "{0} is {1} full"
+msgstr "{0} {1} تولدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:120 crates/core/src/logtext.rs:183
+#, fuzzy
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0} مىنۇت"
+msgstr[1] "{0} مىنۇت"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:180
+#, fuzzy
+msgid "{0} minute ago"
+msgid_plural "{0} minutes ago"
+msgstr[0] "{0} مىنۇت ئىلگىرى"
+msgstr[1] "{0} مىنۇت ئىلگىرى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:493
+#, fuzzy
+msgid "{0} moved over the network"
+msgstr "تور ئارقىلىق {0} يۆتكەلدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:182
+#, fuzzy
+msgid "{0} of memory was free"
+msgstr "{0} ئەسلەك بوش ئىدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:380
+#, fuzzy
+msgid "{0} of {1} in use"
+msgstr "{1} دىن {0} ئىشلىتىلىۋاتىدۇ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:237
+#, fuzzy
+msgid "{0} of {1} in use ({2})"
+msgstr "{1} دىن {0} ئىشلىتىلىۋاتىدۇ ({2})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:146 app/src/win/mainwin/rows.rs:100 crates/core/src/tasks.rs:913
+#, fuzzy
+msgid "{0} process"
+msgid_plural "{0} processes"
+msgstr[0] "{0} جەريان"
+msgstr[1] "{0} جەريان"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:398
+#, fuzzy
+msgid "{0} px"
+msgstr "{0} px"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:119 crates/core/src/logtext.rs:182
+#, fuzzy
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] "{0} سېكۇنت"
+msgstr[1] "{0} سېكۇنت"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:483
+#, fuzzy
+msgid "{0} since {1}. {2} free then, {3} now"
+msgstr "{0}، {1} دىن بۇيان. ئۇ چاغدا {2} بوش، ھازىر {3}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:132
+#, fuzzy
+msgid "{0} system process can't be read without admin rights."
+msgid_plural "{0} system processes can't be read without admin rights."
+msgstr[0] "{0} سىستېما جەريانىنى باشقۇرغۇچى ھوقۇقىسىز ئوقۇغىلى بولمايدۇ."
+msgstr[1] "{0} سىستېما جەريانىنى باشقۇرغۇچى ھوقۇقىسىز ئوقۇغىلى بولمايدۇ."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:343
+#, fuzzy
+msgid "{0} unread"
+msgid_plural "{0} unread"
+msgstr[0] "{0} ئوقۇلمىغان"
+msgstr[1] "{0} ئوقۇلمىغان"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:160 app/src/win/welcome.rs:298 app/src/win/mainwin/pages.rs:276 app/src/win/mainwin/rows.rs:381
+#, fuzzy
+msgid "{0} used"
+msgstr "{0} ئىشلىتىلگەن"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:318
+#, fuzzy
+msgid "{0} {1} full"
+msgstr "{0} {1} تولغان"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:38
+#, fuzzy
+msgid "{0} °C"
+msgstr "{0} °C"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:198 app/src/win/welcome.rs:297 app/src/win/welcome.rs:297 app/src/win/welcome.rs:298
+#, fuzzy
+msgid "{0}%"
+msgstr "{0}%"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:44
+#, fuzzy
+msgid "{0}, +{1}"
+msgstr "{0}، +{1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:45
+#, fuzzy
+msgid "{0}, by {1}"
+msgstr "{0}، {1} تەرىپىدىن"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:35
+#, fuzzy
+msgid "{0}, grew by {1}"
+msgstr "{0}، {1} چوڭايدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:349
+#, fuzzy
+msgid "{0}, now closed"
+msgstr "{0}، ھازىر تاقالغان"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:354
+#, fuzzy
+msgid "{0}, through a program that has closed"
+msgstr "{0}، تاقالغان بىر پروگرامما ئارقىلىق"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:41
+#, fuzzy
+msgid "{0}, wrote {1} in this time"
+msgstr "{0}، بۇ جەرياندا {1} يازدى"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:43
+#, fuzzy
+msgid "{0}, {1}"
+msgstr "{0}، {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:40
+#, fuzzy
+msgid "{0}, {1} free"
+msgstr "{0}، {1} بوش"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:48
+#, fuzzy
+msgid "{0}: it can be in folders this app can't read, or in Windows' own files, such as restore points"
+msgstr "{0}: ئۇ بۇ ئەپ ئوقۇيالمايدىغان قىسقۇچلاردا ياكى Windows نىڭ ئۆز ھۆججەتلىرىدە، مەسىلەن ئەسلىگە كەلتۈرۈش نۇقتىلىرىدا بولۇشى مۇمكىن"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:47
+#, fuzzy
+msgid "{0}: this drive's folders haven't all been counted yet"
+msgstr "{0}: بۇ دىسكىنىڭ ھەممە قىسقۇچلىرى تېخى سانالمىدى"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1399
+#, fuzzy
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:589
+#, fuzzy
+msgid "{0}: {1}."
+msgstr "{0}: {1}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:119 crates/core/src/logtext.rs:213
+#, fuzzy
+msgid "{1} ({0} process)"
+msgid_plural "{1} ({0} processes)"
+msgstr[0] "{1} ({0} جەريان)"
+msgstr[1] "{1} ({0} جەريان)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:973
+#, fuzzy
+msgid "{1}, {0} process"
+msgid_plural "{1}, {0} processes"
+msgstr[0] "{1}، {0} جەريان"
+msgstr[1] "{1}، {0} جەريان"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:149
+#, fuzzy
+msgid "↑ Up"
+msgstr "↑ يۈكلەش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:172
+#, fuzzy
+msgid "↑ {0}"
+msgstr "↑ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:148
+#, fuzzy
+msgid "↓ Down"
+msgstr "↓ چۈشۈرۈش"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:238 app/src/win/mainwin/pages.rs:419 app/src/win/mainwin/rows.rs:172 crates/core/src/picks.rs:53
+#, fuzzy
+msgid "↓ {0}"
+msgstr "↓ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:540
+#, fuzzy
+msgid "−{0}"
+msgstr "−{0}"

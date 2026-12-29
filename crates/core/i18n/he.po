@@ -1,0 +1,3451 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mecres Resource Monitor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: he\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);\n"
+"X-Language-Name: Hebrew\n"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:418 crates/core/src/chart.rs:532
+#, fuzzy
+msgid "+{0}"
+msgstr "+{0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:423
+#, fuzzy
+msgid "1 · Desktop widget"
+msgstr "1 · וידג'ט בשולחן העבודה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:433
+#, fuzzy
+msgid "2 · Taskbar readout"
+msgstr "2 · תצוגה בשורת המשימות"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:85
+#, fuzzy
+msgid "24 hours"
+msgstr "24 שעות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:441
+#, fuzzy
+msgid "3 · Screen-edge strip"
+msgstr "3 · פס בקצה המסך"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:86
+#, fuzzy
+msgid "7 days"
+msgstr "7 ימים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:337
+#, fuzzy
+msgid "A maximized window stops at the strip"
+msgstr "חלון מוגדל נעצר בפס"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:354
+#, fuzzy
+msgid "A secure connection to GitHub couldn't be made. A network filter or proxy may be in the way."
+msgstr "לא ניתן היה ליצור חיבור מאובטח ל-GitHub. ייתכן שמסנן רשת או שרת proxy חוסמים אותו."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "A small panel on your desktop"
+msgstr "לוח קטן בשולחן העבודה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:43
+#, fuzzy
+msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep it on top of other windows, make it see-through, or let clicks pass through it to the window below (Ctrl+Shift+M turns that off)."
+msgstr "לוח קטן שצף על שולחן העבודה. אפשר לגרור אותו לכל מקום. אפשר להשאיר אותו מעל חלונות אחרים, להפוך אותו לשקוף או להעביר דרכו לחיצות לחלון שמתחתיו (Ctrl+Shift+M מבטל זאת)."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:423
+#, fuzzy
+msgid "A small panel you can drag anywhere on the desktop."
+msgstr "לוח קטן שאפשר לגרור לכל מקום בשולחן העבודה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:45
+#, fuzzy
+msgid "A strip along the left or right edge of a screen. Windows reserves its space, so maximized windows stop at the strip instead of covering it. Works best on a wide screen or a second screen."
+msgstr "פס לאורך הקצה השמאלי או הימני של המסך. Windows שומר לו מקום, כך שחלונות מוגדלים נעצרים בפס במקום לכסות אותו. מתאים במיוחד למסך רחב או למסך שני."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "A strip that reserves a screen edge"
+msgstr "פס ששומר לעצמו קצה של המסך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:91 app/src/win/mod.rs:1157
+#, fuzzy
+msgid "About"
+msgstr "אודות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:83
+#, fuzzy
+msgid "Activity"
+msgstr "פעילות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:408
+#, fuzzy
+msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
+msgstr "מוסיף מסך מעבד גרפי, גרף בסקירה ואפשרות בווידג'ט ובשורת המשימות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:409
+#, fuzzy
+msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
+msgstr "מוסיף גרף בסקירה ואפשרות בווידג'ט, בשורת המשימות ובסמל באזור ההודעות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:479
+#, fuzzy
+msgid "Alert me when CPU is above, 1 minute"
+msgstr "התראה כשהמעבד מעל, במשך דקה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:480
+#, fuzzy
+msgid "Alert me when a drive is fuller than"
+msgstr "התראה כשכונן מלא יותר מ-"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:478
+#, fuzzy
+msgid "Alert me when memory use goes above"
+msgstr "התראה כשניצול הזיכרון עולה על"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:484
+#, fuzzy
+msgid "Alert when it grows by"
+msgstr "התראה כשהיא גדלה ב-"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#, fuzzy
+msgid "Alerts"
+msgstr "התראות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:36
+#, fuzzy
+msgid "Alerts paused"
+msgstr "ההתראות מושהות"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:29
+#, fuzzy
+msgid "All apps together"
+msgstr "כל האפליקציות יחד"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1360
+#, fuzzy
+msgid "All drives"
+msgstr "כל הכוננים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:236
+#, fuzzy
+msgid "All processor cores together"
+msgstr "כל ליבות המעבד יחד"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:924
+#, fuzzy
+msgid "All unsaved work may be lost in:"
+msgstr "כל העבודה שלא נשמרה עלולה ללכת לאיבוד ב:"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:330
+#, fuzzy
+msgid "All within your limits"
+msgstr "הכול בתוך המגבלות שלך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:9
+#, fuzzy
+msgid "Already checking..."
+msgstr "כבר בודק..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:85
+#, fuzzy
+msgid "Also grew"
+msgstr "גדלו גם"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:82
+#, fuzzy
+msgid "Also writing"
+msgstr "כתבו גם"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:425
+#, fuzzy
+msgid "Always on top"
+msgstr "תמיד למעלה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/episodes.rs:175
+#, fuzzy
+msgid "And {0} more."
+msgid_plural "And {0} more."
+msgstr[0] "ועוד {0}."
+msgstr[1] "ועוד שניים."
+msgstr[2] "ועוד {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:504
+#, fuzzy
+msgid "At {0}"
+msgstr "ב-{0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:133 app/src/win/tickets.rs:210
+#, fuzzy
+msgid "Back"
+msgstr "חזרה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:292
+#, fuzzy
+msgid "Bad address."
+msgstr "כתובת שגויה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:78
+#, fuzzy
+msgid "Because of"
+msgstr "בגלל"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#, fuzzy
+msgid "CPU"
+msgstr "מעבד"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:390
+#, fuzzy
+msgid "CPU %"
+msgstr "מעבד %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:150
+#, fuzzy
+msgid "CPU above {0}%"
+msgstr "מעבד מעל {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:28
+#, fuzzy
+msgid "CPU above {0}% for 1 minute"
+msgstr "מעבד מעל {0}% במשך דקה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:151
+#, fuzzy
+msgid "CPU jumped by 50 points"
+msgstr "המעבד קפץ ב-50 נקודות"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:31
+#, fuzzy
+msgid "CPU jumped by 50 points and stayed up"
+msgstr "המעבד קפץ ב-50 נקודות ונשאר גבוה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:492
+#, fuzzy
+msgid "CPU jumps by 50 points and stays up"
+msgstr "המעבד קופץ ב-50 נקודות ונשאר גבוה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:503
+#, fuzzy
+msgid "CPU peaked at {0}"
+msgstr "שיא המעבד: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:492
+#, fuzzy
+msgid "CPU spike"
+msgstr "קפיצה במעבד"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:327 app/src/win/mainwin/pages.rs:314 crates/core/src/picks.rs:43
+#, fuzzy
+msgid "CPU {0}"
+msgstr "מעבד {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:25
+#, fuzzy
+msgid "CPU {0}  Memory {1}"
+msgstr "מעבד {0}  זיכרון {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:49
+#, fuzzy
+msgid "Can't be read without administrator rights"
+msgstr "לא ניתן לקרוא בלי הרשאות מנהל"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:769
+#, fuzzy
+msgid "Can't end task"
+msgstr "לא ניתן לסיים את המשימה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:770
+#, fuzzy
+msgid "Can't kill process"
+msgstr "לא ניתן לסיים את התהליך בכוח"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:771
+#, fuzzy
+msgid "Can't kill process tree"
+msgstr "לא ניתן לסיים את עץ התהליכים בכוח"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:158 app/src/win/feedback.rs:158 app/src/win/feedback.rs:160 app/src/win/support.rs:143
+#, fuzzy
+msgid "Cancel"
+msgstr "ביטול"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:77
+#, fuzzy
+msgid "Cause"
+msgstr "סיבה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:184
+#, fuzzy
+msgid "Cause not found"
+msgstr "הסיבה לא נמצאה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:438
+#, fuzzy
+msgid "Changes show at once. On a vertical taskbar, only the numbers show."
+msgstr "השינויים מוצגים מיד. בשורת משימות אנכית מוצגים רק המספרים."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:529
+#, fuzzy
+msgid "Check for updates"
+msgstr "בדיקת עדכונים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#, fuzzy
+msgid "Check now"
+msgstr "בדיקה עכשיו"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:18
+#, fuzzy
+msgid "Checking GitHub for a new version..."
+msgstr "מחפש גרסה חדשה ב-GitHub..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:83
+#, fuzzy
+msgid "Checking..."
+msgstr "בודק..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#, fuzzy
+msgid "Checks GitHub for a new version"
+msgstr "מחפש גרסה חדשה ב-GitHub"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:32
+#, fuzzy
+msgid "Clear my support data"
+msgstr "ניקוי נתוני התמיכה שלי"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:924
+#, fuzzy
+msgid "Click a drive to see its folders, largest first."
+msgstr "לחצו על כונן כדי לראות את התיקיות שלו, מהגדולה לקטנה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:436
+#, fuzzy
+msgid "Click its icon next to the clock to open it, or right-click for options. If it's hidden, click the ^ arrow."
+msgstr "לחצו על הסמל שלו ליד השעון כדי לפתוח אותו, או לחצו לחיצה ימנית לאפשרויות. אם הוא מוסתר, לחצו על החץ ^."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/episodes.rs:178
+#, fuzzy
+msgid "Click to see details."
+msgstr "לחצו לפרטים."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:426
+#, fuzzy
+msgid "Click-through"
+msgstr "העברת לחיצות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1388
+#, fuzzy
+msgid "Click-through is off"
+msgstr "העברת הלחיצות כבויה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1386
+#, fuzzy
+msgid "Click-through is on"
+msgstr "העברת הלחיצות פעילה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:426
+#, fuzzy
+msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
+msgstr "הלחיצות עוברות לחלון שמתחת. Ctrl+Shift+M מבטל זאת."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1386
+#, fuzzy
+msgid "Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off."
+msgstr "הלחיצות עוברות עכשיו לחלון שמתחת לווידג'ט. הקישו Ctrl+Shift+M כדי לבטל זאת."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:199 app/src/win/feedback.rs:158 app/src/win/feedback.rs:242 app/src/win/support.rs:143
+#, fuzzy
+msgid "Close"
+msgstr "סגירה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#, fuzzy
+msgid "Contact support"
+msgstr "פנייה לתמיכה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:166
+#, fuzzy
+msgid "Couldn't check the download."
+msgstr "לא ניתן היה לבדוק את ההורדה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:351
+#, fuzzy
+msgid "Couldn't connect to GitHub. Check the internet connection."
+msgstr "לא ניתן היה להתחבר ל-GitHub. בדקו את החיבור לאינטרנט."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:205
+#, fuzzy
+msgid "Couldn't end every process."
+msgstr "לא ניתן היה לסיים את כל התהליכים."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:349
+#, fuzzy
+msgid "Couldn't find GitHub. The computer may be offline."
+msgstr "GitHub לא נמצא. ייתכן שהמחשב לא מחובר."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:142
+#, fuzzy
+msgid "Couldn't find where the app is."
+msgstr "לא ניתן היה למצוא את מיקום האפליקציה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:234 app/src/win/tickets.rs:255
+#, fuzzy
+msgid "Couldn't load this ticket. Try again later."
+msgstr "לא ניתן היה לטעון את הפנייה. נסו שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:202
+#, fuzzy
+msgid "Couldn't put the new version in place."
+msgstr "לא ניתן היה להעביר את הגרסה החדשה למקומה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:357
+#, fuzzy
+msgid "Couldn't reach GitHub. Check the internet connection."
+msgstr "לא ניתן היה להגיע ל-GitHub. בדקו את החיבור לאינטרנט."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:475
+#, fuzzy
+msgid "Couldn't read the list of releases."
+msgstr "לא ניתן היה לקרוא את רשימת הגרסאות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:199
+#, fuzzy
+msgid "Couldn't replace the app file."
+msgstr "לא ניתן היה להחליף את קובץ האפליקציה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:302
+#, fuzzy
+msgid "Couldn't restart as administrator."
+msgstr "לא ניתן היה להפעיל מחדש כמנהל."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:29
+#, fuzzy
+msgid "Couldn't send it. Check your internet connection and try again."
+msgstr "השליחה נכשלה. בדקו את החיבור לאינטרנט ונסו שוב."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:212
+#, fuzzy
+msgid "Couldn't start the new version."
+msgstr "לא ניתן היה להפעיל את הגרסה החדשה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:29
+#, fuzzy
+msgid "Couldn't update"
+msgstr "העדכון נכשל"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:51
+#, fuzzy
+msgid "Counting..."
+msgstr "סופר..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:202
+#, fuzzy
+msgid "Counting... {0} of {1} folders done."
+msgstr "סופר... {0} מתוך {1} תיקיות הושלמו."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:45
+#, fuzzy
+msgid "Design or ease of use"
+msgstr "עיצוב או נוחות שימוש"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Desktop widget"
+msgstr "וידג'ט בשולחן העבודה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#, fuzzy
+msgid "Disk"
+msgstr "דיסק"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:88 app/src/win/readout.rs:155
+#, fuzzy
+msgid "Disks"
+msgstr "דיסקים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:89 app/src/win/mainwin/pages.rs:225
+#, fuzzy
+msgid "Display modes"
+msgstr "מצבי תצוגה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1207
+#, fuzzy
+msgid "Display {0}"
+msgstr "מסך {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101
+#, fuzzy
+msgid "Don't share"
+msgstr "לא לשתף"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:158
+#, fuzzy
+msgid "Don't show this again"
+msgstr "לא להציג שוב"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:341
+#, fuzzy
+msgid "Double-click a ticket to read it."
+msgstr "לחצו פעמיים על פנייה כדי לקרוא אותה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:21
+#, fuzzy
+msgid "Down {0}  Up {1}"
+msgstr "הורדה {0}  העלאה {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:218
+#, fuzzy
+msgid "Downloading the update..."
+msgstr "מוריד את העדכון..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:12
+#, fuzzy
+msgid "Downloading version {0}..."
+msgstr "מוריד את גרסה {0}..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:74
+#, fuzzy
+msgid "Drive"
+msgstr "כונן"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:286
+#, fuzzy
+msgid "Drives"
+msgstr "כוננים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:497
+#, fuzzy
+msgid "Drives to monitor"
+msgstr "כוננים לניטור"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:498
+#, fuzzy
+msgid "Each drive has its own check box on the Disks screen."
+msgstr "לכל כונן יש תיבת סימון משלו במסך הדיסקים."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:443
+#, fuzzy
+msgid "Edge"
+msgstr "קצה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#, fuzzy
+msgid "End task"
+msgstr "סיום משימה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:916
+#, fuzzy
+msgid "End task {0}?"
+msgstr "לסיים את המשימה {0}?"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:27
+#, fuzzy
+msgid "Everything else"
+msgstr "כל השאר"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1159
+#, fuzzy
+msgid "Exit"
+msgstr "יציאה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:44
+#, fuzzy
+msgid "Feature request"
+msgstr "בקשה לתכונה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:62
+#, fuzzy
+msgid "Files in this folder"
+msgstr "קבצים בתיקייה הזו"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:79
+#, fuzzy
+msgid "Folder"
+msgstr "תיקייה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:49
+#, fuzzy
+msgid "Folder sizes are compared with up to {0} before that time, so they can include earlier growth"
+msgstr "גודל התיקיות מושווה למצב של עד {0} לפני אותו זמן, ולכן הוא עשוי לכלול גדילה מוקדמת יותר"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:39
+#, fuzzy
+msgid "Folders"
+msgstr "תיקיות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:39
+#, fuzzy
+msgid "Folders in {0}"
+msgstr "תיקיות ב-{0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:470
+#, fuzzy
+msgid "Follows your Windows display language"
+msgstr "לפי שפת התצוגה של Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:237 crates/core/src/logtext.rs:70
+#, fuzzy
+msgid "Free RAM"
+msgstr "RAM פנוי"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:491
+#, fuzzy
+msgid "Free RAM falls by 3 GB within a minute"
+msgstr "ה-RAM הפנוי יורד ב-3 GB תוך דקה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:147
+#, fuzzy
+msgid "Free RAM fell"
+msgstr "ה-RAM הפנוי ירד"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:30
+#, fuzzy
+msgid "Free RAM fell by {0} in 1 minute"
+msgstr "ה-RAM הפנוי ירד ב-{0} תוך דקה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:72
+#, fuzzy
+msgid "Free RAM now"
+msgstr "RAM פנוי עכשיו"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space grew by {0}"
+msgstr "השטח הפנוי גדל ב-{0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space hardly changed"
+msgstr "השטח הפנוי כמעט לא השתנה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space shrank by {0}"
+msgstr "השטח הפנוי קטן ב-{0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:42
+#, fuzzy
+msgid "From how much each app wrote during this time. Naming the exact app needs admin rights"
+msgstr "לפי כמה שכל אפליקציה כתבה בזמן הזה. זיהוי מדויק של האפליקציה דורש הרשאות מנהל"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:488
+#, fuzzy
+msgid "GB within"
+msgstr "GB תוך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:539
+#, fuzzy
+msgid "GNU AGPL 3.0, so anyone can check what the app does"
+msgstr "GNU AGPL 3.0, כך שכל אחד יכול לבדוק מה האפליקציה עושה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#, fuzzy
+msgid "GPU"
+msgstr "מעבד גרפי"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:472
+#, fuzzy
+msgid "GPU and temperature"
+msgstr "מעבד גרפי וטמפרטורה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:457
+#, fuzzy
+msgid "GPU and temperature need turning on in Settings first."
+msgstr "צריך להפעיל קודם את המעבד הגרפי והטמפרטורה בהגדרות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:432
+#, fuzzy
+msgid "GPU use"
+msgstr "ניצול המעבד הגרפי"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:28 crates/core/src/picks.rs:45
+#, fuzzy
+msgid "GPU {0}"
+msgstr "מעבד גרפי {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:463
+#, fuzzy
+msgid "General"
+msgstr "כללי"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:46
+#, fuzzy
+msgid "General comment"
+msgstr "הערה כללית"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:527
+#, fuzzy
+msgid "Get beta versions"
+msgstr "קבלת גרסאות בטא"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:503
+#, fuzzy
+msgid "Get help"
+msgstr "קבלת עזרה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:358
+#, fuzzy
+msgid "GitHub answered with error {0}."
+msgstr "GitHub החזיר שגיאה {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:350
+#, fuzzy
+msgid "GitHub didn't answer in time. The app will try again later."
+msgstr "GitHub לא ענה בזמן. האפליקציה תנסה שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:356
+#, fuzzy
+msgid "GitHub is limiting requests right now. The app will try again later."
+msgstr "GitHub מגביל כרגע את מספר הבקשות. האפליקציה תנסה שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:355
+#, fuzzy
+msgid "GitHub says the releases can't be found. The repository may still be private."
+msgstr "לפי GitHub, הגרסאות לא נמצאו. ייתכן שהמאגר עדיין פרטי."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:84
+#, fuzzy
+msgid "Grew most"
+msgstr "גדל הכי הרבה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:90 app/src/win/mod.rs:1156
+#, fuzzy
+msgid "Help and support"
+msgstr "עזרה ותמיכה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:514
+#, fuzzy
+msgid "Highest use"
+msgstr "הניצול הגבוה ביותר"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#, fuzzy
+msgid "How do you want to see your numbers?"
+msgstr "איך תרצו לראות את המספרים?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:507
+#, fuzzy
+msgid "How is Mecres Resource Monitor working for you?"
+msgstr "איך Mecres Resource Monitor עובד בשבילך?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:464
+#, fuzzy
+msgid "How often the numbers refresh"
+msgstr "באיזו תדירות המספרים מתעדכנים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:427
+#, fuzzy
+msgid "How see-through the widget is"
+msgstr "עד כמה הווידג'ט שקוף"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:83
+#, fuzzy
+msgid "How we know"
+msgstr "איך אנחנו יודעים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:540
+#, fuzzy
+msgid "How your data is handled"
+msgstr "איך אנחנו מטפלים בנתונים שלך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:394
+#, fuzzy
+msgid "Icon only"
+msgstr "סמל בלבד"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:506
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change."
+msgstr "רעיונות, באגים, כל דבר שהייתם משנים."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:357
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change. We read every message."
+msgstr "רעיונות, באגים, כל דבר שהייתם משנים. אנחנו קוראים כל הודעה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:221
+#, fuzzy
+msgid "If you want to see which folder grew, or which app caused it, run this app as administrator. This app never changes any setting on your computer. Its source code is public at {0} and is scanned with Semgrep before every release."
+msgstr "כדי לראות איזו תיקייה גדלה או איזו אפליקציה גרמה לכך, הפעילו את האפליקציה כמנהל. האפליקציה הזו אף פעם לא משנה הגדרות במחשב. קוד המקור שלה פתוח לכולם ב-{0} ונסרק עם Semgrep לפני כל גרסה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/growth.rs:118
+#, fuzzy
+msgid "In {0} ({1})."
+msgstr "ב-{0} ({1})."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:94
+#, fuzzy
+msgid "Install"
+msgstr "התקנה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:215
+#, fuzzy
+msgid "Install and restart"
+msgstr "התקנה והפעלה מחדש"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:526
+#, fuzzy
+msgid "Install updates automatically"
+msgstr "התקנת עדכונים אוטומטית"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:74
+#, fuzzy
+msgid "Installing version {0}..."
+msgstr "מתקין את גרסה {0}..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:247
+#, fuzzy
+msgid "It couldn't be sent. Check your internet connection and press Send to try again."
+msgstr "השליחה נכשלה. בדקו את החיבור לאינטרנט ולחצו על \"שליחה\" כדי לנסות שוב."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:760
+#, fuzzy
+msgid "Kill process"
+msgstr "סיום כפוי של תהליך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:812
+#, fuzzy
+msgid "Kill process (Del)"
+msgstr "סיום כפוי של תהליך (Del)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:761
+#, fuzzy
+msgid "Kill process tree"
+msgstr "סיום כפוי של עץ התהליכים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:813
+#, fuzzy
+msgid "Kill process tree (Shift+Del)"
+msgstr "סיום כפוי של עץ התהליכים (Shift+Del)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:918
+#, fuzzy
+msgid "Kill process tree {0}?"
+msgstr "לסיים בכוח את עץ התהליכים {0}?"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:917
+#, fuzzy
+msgid "Kill process {0}?"
+msgstr "לסיים בכוח את התהליך {0}?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:923
+#, fuzzy
+msgid "Language: {0}"
+msgstr "שפה: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:340
+#, fuzzy
+msgid "Last alert, {0}"
+msgstr "התראה אחרונה, {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:84
+#, fuzzy
+msgid "Last hour"
+msgstr "השעה האחרונה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:215
+#, fuzzy
+msgid "Later"
+msgstr "אחר כך"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/episode.rs:230
+#, fuzzy
+msgid "Likely because {0} needed more memory."
+msgstr "כנראה כי {0} היה צריך יותר זיכרון."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:81
+#, fuzzy
+msgid "Likely written by"
+msgstr "כנראה נכתב על ידי"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/spike.rs:103
+#, fuzzy
+msgid "Likely {0}."
+msgstr "כנראה {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:36
+#, fuzzy
+msgid "Likely {0}: its memory use grew by {1}"
+msgstr "כנראה {0}: ניצול הזיכרון שלו גדל ב-{1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:221
+#, fuzzy
+msgid "Links to other places aren't counted."
+msgstr "קישורים למקומות אחרים לא נספרים."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:206
+#, fuzzy
+msgid "Loading..."
+msgstr "טוען..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/sampler.rs:189
+#, fuzzy
+msgid "Local Disk ({0})"
+msgstr "דיסק מקומי ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#, fuzzy
+msgid "Main display"
+msgstr "מסך ראשי"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:146 crates/core/src/procs.rs:113
+#, fuzzy
+msgid "Measuring..."
+msgstr "מודד..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:435
+#, fuzzy
+msgid "Mecres Resource Monitor is running"
+msgstr "Mecres Resource Monitor פועל"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:429
+#, fuzzy
+msgid "Mecres Resource Monitor was updated"
+msgstr "Mecres Resource Monitor עודכן"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:34
+#, fuzzy
+msgid "Mecres Support"
+msgstr "התמיכה של Mecres"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#, fuzzy
+msgid "Memory"
+msgstr "זיכרון"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:391
+#, fuzzy
+msgid "Memory %"
+msgstr "זיכרון %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:148
+#, fuzzy
+msgid "Memory over your {0}% limit"
+msgstr "הזיכרון מעל המגבלה שלך, {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:491
+#, fuzzy
+msgid "Memory spike"
+msgstr "קפיצה בזיכרון"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use fell by {0}"
+msgstr "ניצול הזיכרון ירד ב-{0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use grew by {0}"
+msgstr "ניצול הזיכרון גדל ב-{0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use hardly changed"
+msgstr "ניצול הזיכרון כמעט לא השתנה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:27
+#, fuzzy
+msgid "Memory use is {0}, over your {1}% limit"
+msgstr "ניצול הזיכרון הוא {0}, מעל המגבלה שלך, {1}%"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:311
+#, fuzzy
+msgid "Memory {0}"
+msgstr "זיכרון {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:330
+#, fuzzy
+msgid "Memory, CPU and drives are fine."
+msgstr "הזיכרון, המעבד והכוננים תקינים."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/growth.rs:116
+#, fuzzy
+msgid "Most in {0} ({1})."
+msgstr "הכי הרבה ב-{0} ({1})."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:504
+#, fuzzy
+msgid "Mostly {0}, at {1}"
+msgstr "בעיקר {0}, ב-{1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#, fuzzy
+msgid "My tickets"
+msgstr "הפניות שלי"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1049
+#, fuzzy
+msgid "My tickets ({0} new)"
+msgid_plural "My tickets ({0} new)"
+msgstr[0] "הפניות שלי ({0} חדשה)"
+msgstr[1] "הפניות שלי ({0} חדשות)"
+msgstr[2] "הפניות שלי ({0} חדשות)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#, fuzzy
+msgid "Network"
+msgstr "רשת"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:406
+#, fuzzy
+msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
+msgstr "אף פעם לא נשלחים: שמות של קבצים, תיקיות או אפליקציות, כל מה שמקלידים, או מידע אישי או פיננסי כלשהו."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:526
+#, fuzzy
+msgid "New versions come from GitHub Releases"
+msgstr "גרסאות חדשות מגיעות מ-GitHub Releases"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:89
+#, fuzzy
+msgid "Next"
+msgstr "הבא"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1411
+#, fuzzy
+msgid "No alerts here yet. Alerts you get show up in the list."
+msgstr "עדיין אין כאן התראות. התראות שתקבלו יופיעו ברשימה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:177
+#, fuzzy
+msgid "No app stood out."
+msgstr "אף אפליקציה לא בלטה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:23
+#, fuzzy
+msgid "No drives found"
+msgstr "לא נמצאו כוננים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:242
+#, fuzzy
+msgid "No drives monitored"
+msgstr "אין כוננים בניטור"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:301
+#, fuzzy
+msgid "No drives monitored. Turn them on on the Disks screen."
+msgstr "אין כוננים בניטור. הפעילו אותם במסך הדיסקים."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:198
+#, fuzzy
+msgid "No folders here."
+msgstr "אין כאן תיקיות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:151
+#, fuzzy
+msgid "No network"
+msgstr "אין רשת"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:23 crates/core/src/format.rs:28
+#, fuzzy
+msgid "No network connection"
+msgstr "אין חיבור לרשת"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:491
+#, fuzzy
+msgid "No network use"
+msgstr "אין שימוש ברשת"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477
+#, fuzzy
+msgid "No notifications for 1 hour"
+msgstr "בלי הודעות למשך שעה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:117 app/src/win/mainwin/rows.rs:148
+#, fuzzy
+msgid "No processes could be read"
+msgstr "לא ניתן היה לקרוא אף תהליך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:178
+#, fuzzy
+msgid "No program has an open connection right now."
+msgstr "לאף תוכנה אין כרגע חיבור פתוח."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:377
+#, fuzzy
+msgid "No program has an open connection."
+msgstr "לאף תוכנה אין חיבור פתוח."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:44
+#, fuzzy
+msgid "No update needed"
+msgstr "אין צורך בעדכון"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:157
+#, fuzzy
+msgid "None monitored"
+msgstr "אין בניטור"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:291
+#, fuzzy
+msgid "Not an https address."
+msgstr "זו לא כתובת https."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:124
+#, fuzzy
+msgid "Not available"
+msgstr "לא זמין"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:195 app/src/win/dialogs.rs:205
+#, fuzzy
+msgid "Not ended: {0}."
+msgstr "לא הסתיימו: {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:87
+#, fuzzy
+msgid "Not explained"
+msgstr "ללא הסבר"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:39
+#, fuzzy
+msgid "Not found yet"
+msgstr "עדיין לא נמצא"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:381
+#, fuzzy
+msgid "Not monitored"
+msgstr "לא בניטור"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:88
+#, fuzzy
+msgid "Note"
+msgstr "הערה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:114
+#, fuzzy
+msgid "Nothing busy"
+msgstr "שום דבר לא עמוס"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:150
+#, fuzzy
+msgid "Nothing is using more than 1% right now. Tick \"Show all processes\" to see every one."
+msgstr "שום דבר לא משתמש כרגע ביותר מ-1%. סמנו \"הצגת כל התהליכים\" כדי לראות את כולם."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:104
+#, fuzzy
+msgid "Nothing measured yet."
+msgstr "עדיין לא נמדד דבר."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:76
+#, fuzzy
+msgid "Nothing picked. Pick under Display."
+msgstr "לא נבחר דבר. בחרו בתצוגה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:351
+#, fuzzy
+msgid "Nothing to show yet."
+msgstr "עדיין אין מה להציג."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "Numbers next to the clock"
+msgstr "מספרים ליד השעון"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:143
+#, fuzzy
+msgid "OK"
+msgstr "אישור"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:799
+#, fuzzy
+msgid "Off."
+msgstr "כבוי."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:41
+#, fuzzy
+msgid "On. GPU use now: {0}."
+msgstr "פועל. ניצול המעבד הגרפי עכשיו: {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:43
+#, fuzzy
+msgid "On. Reading GPU use..."
+msgstr "פועל. קורא את ניצול המעבד הגרפי..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:49
+#, fuzzy
+msgid "On. Reading the temperature..."
+msgstr "פועל. קורא את הטמפרטורה..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:47
+#, fuzzy
+msgid "On. The hottest sensor is at {0} now."
+msgstr "פועל. החיישן החם ביותר עומד עכשיו על {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:797
+#, fuzzy
+msgid "On: alert when a folder grows by {0} GB within {1}."
+msgstr "פועל: התראה כשתיקייה גדלה ב-{0} GB תוך {1}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:433
+#, fuzzy
+msgid "One or two numbers on the taskbar, next to the clock."
+msgstr "מספר אחד או שניים בשורת המשימות, ליד השעון."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:44
+#, fuzzy
+msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing covers your desktop. Windows 11 has no official place for this, so it is a small window placed on the taskbar."
+msgstr "מספר אחד או שניים לבחירתכם, בשורת המשימות ליד השעון. שום דבר לא מכסה את שולחן העבודה. ב-Windows 11 אין מקום רשמי לזה, ולכן זה חלון קטן שממוקם על שורת המשימות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:427
+#, fuzzy
+msgid "Opacity"
+msgstr "אטימות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:498
+#, fuzzy
+msgid "Open Disks"
+msgstr "פתיחת הדיסקים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1155
+#, fuzzy
+msgid "Open Mecres Resource Monitor"
+msgstr "פתיחת Mecres Resource Monitor"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:538
+#, fuzzy
+msgid "Open source"
+msgstr "קוד פתוח"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:203
+#, fuzzy
+msgid "Open the CPU screen"
+msgstr "פתיחת מסך המעבד"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:204
+#, fuzzy
+msgid "Open the Disks screen"
+msgstr "פתיחת מסך הדיסקים"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:202
+#, fuzzy
+msgid "Open the Memory screen"
+msgstr "פתיחת מסך הזיכרון"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:205
+#, fuzzy
+msgid "Open the Network screen"
+msgstr "פתיחת מסך הרשת"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:540
+#, fuzzy
+msgid "Opens mecres.com in your browser"
+msgstr "פותח את mecres.com בדפדפן"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:465
+#, fuzzy
+msgid "Opens to the tray when you sign in"
+msgstr "נפתח באזור ההודעות כשנכנסים למחשב"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:47
+#, fuzzy
+msgid "Other"
+msgstr "אחר"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:539
+#, fuzzy
+msgid "Other apps freed"
+msgstr "אפליקציות אחרות פינו"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:86
+#, fuzzy
+msgid "Other folders"
+msgstr "תיקיות אחרות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:311 app/src/win/mainwin/pages.rs:314 app/src/win/mainwin/pages.rs:318
+#, fuzzy
+msgid "Over your {0}% limit"
+msgstr "מעל המגבלה שלך, {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:82
+#, fuzzy
+msgid "Overview"
+msgstr "סקירה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:106 app/src/win/mainwin/rows.rs:112 app/src/win/mainwin/rows.rs:140
+#, fuzzy
+msgid "PID {0}"
+msgstr "PID {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:32
+#, fuzzy
+msgid "Path can't be read"
+msgstr "לא ניתן לקרוא את הנתיב"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:120
+#, fuzzy
+msgid "Path: {0}"
+msgstr "נתיב: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#, fuzzy
+msgid "Pause"
+msgstr "השהיה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477
+#, fuzzy
+msgid "Pause alerts"
+msgstr "השהיית התראות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1412
+#, fuzzy
+msgid "Pick an alert to see its details."
+msgstr "בחרו התראה כדי לראות את הפרטים."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:254
+#, fuzzy
+msgid "Pick one to see what it looks like. You can change it any time under Display."
+msgstr "בחרו אחת כדי לראות איך היא נראית. אפשר לשנות זאת בכל עת בתצוגה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:58
+#, fuzzy
+msgid "Please add your email so we can reply."
+msgstr "נא להוסיף כתובת אימייל כדי שנוכל לענות."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:207
+#, fuzzy
+msgid "Please write your feedback first."
+msgstr "נא לכתוב קודם את המשוב."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:56
+#, fuzzy
+msgid "Please write your message first."
+msgstr "נא לכתוב קודם את ההודעה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:364
+#, fuzzy
+msgid "Pressing Send sends this text, its category, the email, the app version and your Windows version over HTTPS to Mecres. Nothing else about you or your computer is sent."
+msgstr "לחיצה על \"שליחה\" שולחת את הטקסט הזה, הקטגוריה שלו, האימייל, גרסת האפליקציה וגרסת Windows שלך ב-HTTPS ל-Mecres. שום דבר אחר עליך או על המחשב שלך לא נשלח."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:28
+#, fuzzy
+msgid "Pressing Send sends your message, email, app version and Windows version to Mecres."
+msgstr "לחיצה על \"שליחה\" שולחת ל-Mecres את ההודעה, האימייל, גרסת האפליקציה וגרסת Windows."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:499
+#, fuzzy
+msgid "Privacy"
+msgstr "פרטיות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:540
+#, fuzzy
+msgid "Privacy policy"
+msgstr "מדיניות פרטיות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:421
+#, fuzzy
+msgid "Programs with open connections, their speed and who they talk to. Only administrators can measure speed."
+msgstr "תוכנות עם חיבורים פתוחים, המהירות שלהן ועם מי הן מתקשרות. רק מנהלים יכולים למדוד מהירות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:120
+#, fuzzy
+msgid "Publisher: {0}"
+msgstr "מפרסם: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:297
+#, fuzzy
+msgid "RAM"
+msgstr "RAM"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:327 crates/core/src/picks.rs:44
+#, fuzzy
+msgid "RAM {0}"
+msgstr "RAM {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:117
+#, fuzzy
+msgid "Reading processes..."
+msgstr "קורא תהליכים..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:231
+#, fuzzy
+msgid "Reading your PC..."
+msgstr "קורא את המחשב..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:425 app/src/win/readout.rs:45 app/src/win/mainwin/pages.rs:429
+#, fuzzy
+msgid "Reading..."
+msgstr "קורא..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:154
+#, fuzzy
+msgid "Recording what each app uses. The graph appears here within a few minutes."
+msgstr "מתעד מה כל אפליקציה צורכת. הגרף יופיע כאן תוך כמה דקות."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:477
+#, fuzzy
+msgid "Release {0} has a download of the wrong size."
+msgstr "בגרסה {0} יש הורדה בגודל שגוי."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:476
+#, fuzzy
+msgid "Release {0} has no Windows app to download."
+msgstr "בגרסה {0} אין אפליקציית Windows להורדה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:478
+#, fuzzy
+msgid "Release {0} has no checksum, so it isn't installed."
+msgstr "לגרסה {0} אין סכום ביקורת, ולכן היא לא מותקנת."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/sampler.rs:190
+#, fuzzy
+msgid "Removable ({0})"
+msgstr "נשלף ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505
+#, fuzzy
+msgid "Replies from Mecres Support show here."
+msgstr "תשובות מהתמיכה של Mecres יופיעו כאן."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:441
+#, fuzzy
+msgid "Reserves a screen edge, so maximized windows don't cover it."
+msgstr "שומר לעצמו קצה של המסך, כך שחלונות מוגדלים לא מכסים אותו."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:183
+#, fuzzy
+msgid "Resolved"
+msgstr "נפתרה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:199 crates/core/src/activity.rs:206
+#, fuzzy
+msgid "Restart as administrator"
+msgstr "הפעלה מחדש כמנהל"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1044
+#, fuzzy
+msgid "Resume"
+msgstr "המשך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:393
+#, fuzzy
+msgid "Run as admin to see all processes"
+msgstr "הפעילו כמנהל כדי לראות את כל התהליכים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:417
+#, fuzzy
+msgid "Run as admin to see each speed"
+msgstr "הפעילו כמנהל כדי לראות כל מהירות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:50
+#, fuzzy
+msgid "Runs: {0}"
+msgstr "מריץ: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/supportwait.rs:20
+#, fuzzy
+msgid "Saved. It will be sent by itself when you're online, and then appears in My tickets."
+msgstr "נשמר. הוא יישלח מעצמו כשתהיו מחוברים, ואז יופיע ב\"הפניות שלי\"."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:235
+#, fuzzy
+msgid "Saved. It will be sent by itself when you're online."
+msgstr "נשמר. הוא יישלח מעצמו כשתהיו מחוברים."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Screen-edge strip"
+msgstr "פס בקצה המסך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:534
+#, fuzzy
+msgid "Security"
+msgstr "אבטחה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1281
+#, fuzzy
+msgid "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings."
+msgstr "נסרק לאבטחה עם Semgrep. הגרסה הזו נסרקה ב-{0} לפני ההפצה. לא נמצאו ממצאים בסיכון גבוה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:158 app/src/win/feedback.rs:159 app/src/win/support.rs:143 app/src/win/support.rs:144
+#, fuzzy
+msgid "Send"
+msgstr "שליחה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:504
+#, fuzzy
+msgid "Send a support request"
+msgstr "שליחת בקשת תמיכה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:94
+#, fuzzy
+msgid "Send feedback"
+msgstr "שליחת משוב"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:197 app/src/win/support.rs:240
+#, fuzzy
+msgid "Sending..."
+msgstr "שולח..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:233
+#, fuzzy
+msgid "Sent. Thank you, it helps us a lot."
+msgstr "נשלח. תודה, זה עוזר לנו מאוד."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:37
+#, fuzzy
+msgid "Sent. Your ticket number is {0}."
+msgstr "נשלח. מספר הפנייה שלך הוא {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:92
+#, fuzzy
+msgid "Settings"
+msgstr "הגדרות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:426 app/src/win/mod.rs:484
+#, fuzzy
+msgid "Settings can't be saved"
+msgstr "לא ניתן לשמור את ההגדרות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101
+#, fuzzy
+msgid "Share data"
+msgstr "שיתוף נתונים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:500
+#, fuzzy
+msgid "Share usage and diagnostic data"
+msgstr "שיתוף נתוני שימוש ואבחון"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101 app/src/win/dialogs.rs:107
+#, fuzzy
+msgid "Share usage and diagnostic data?"
+msgstr "לשתף נתוני שימוש ואבחון?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:473
+#, fuzzy
+msgid "Show GPU use"
+msgstr "הצגת ניצול המעבד הגרפי"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:476
+#, fuzzy
+msgid "Show Windows notifications"
+msgstr "הצגת הודעות של Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:815
+#, fuzzy
+msgid "Show all processes"
+msgstr "הצגת כל התהליכים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:474
+#, fuzzy
+msgid "Show temperature"
+msgstr "הצגת הטמפרטורה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:495
+#, fuzzy
+msgid "Since {0}. {1} downloaded, {2} uploaded"
+msgstr "מאז {0}. {1} הורדו, {2} הועלו"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:487
+#, fuzzy
+msgid "Since {0}. {1} in use then, {2} of {3} now"
+msgstr "מאז {0}. {1} בשימוש אז, {2} מתוך {3} עכשיו"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:212
+#, fuzzy
+msgid "Sizes from {0}, updating..."
+msgstr "הגדלים מ-{0}, מתעדכן..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:214
+#, fuzzy
+msgid "Sizes from {0}."
+msgstr "הגדלים מ-{0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:42
+#, fuzzy
+msgid "Something isn't working"
+msgstr "משהו לא עובד"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:539
+#, fuzzy
+msgid "Space freed"
+msgstr "שטח שהתפנה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:43
+#, fuzzy
+msgid "Speed or battery"
+msgstr "מהירות או סוללה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:89
+#, fuzzy
+msgid "Spikes"
+msgstr "קפיצות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:465
+#, fuzzy
+msgid "Start with Windows"
+msgstr "הפעלה עם Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:51
+#, fuzzy
+msgid "Started by: {0}"
+msgstr "הופעל על ידי: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:425
+#, fuzzy
+msgid "Stays above other windows"
+msgstr "נשאר מעל חלונות אחרים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:95
+#, fuzzy
+msgid "Still measuring folder sizes. Try again in a few minutes."
+msgstr "עדיין מודד את גודל התיקיות. נסו שוב בעוד כמה דקות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:483
+#, fuzzy
+msgid "Storage spike: a folder suddenly grows"
+msgstr "קפיצה באחסון: תיקייה גדלה פתאום"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:506
+#, fuzzy
+msgid "Submit feedback"
+msgstr "שליחת משוב"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:184
+#, fuzzy
+msgid "Sudden growth alerts: {0}  A drive fuller than {1}% also alerts."
+msgstr "התראות על גדילה פתאומית: {0}  גם כונן מלא יותר מ-{1}% מפעיל התראה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/workers.rs:61
+#, fuzzy
+msgid "Support message not sent"
+msgstr "הודעת התמיכה לא נשלחה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/workers.rs:57
+#, fuzzy
+msgid "Support message sent"
+msgstr "הודעת התמיכה נשלחה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Taskbar readout"
+msgstr "תצוגה בשורת המשימות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:435
+#, fuzzy
+msgid "Taskbar readout shows (pick up to two)"
+msgstr "בשורת המשימות יוצגו (עד שניים)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:506
+#, fuzzy
+msgid "Tell us what you think"
+msgstr "ספרו לנו מה דעתכם"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/support.rs:374
+#, fuzzy
+msgid "Tell us what's wrong. We reply by email."
+msgstr "ספרו לנו מה לא בסדר. נענה באימייל."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#, fuzzy
+msgid "Temperature"
+msgstr "טמפרטורה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:32
+#, fuzzy
+msgid "Temperature {0}"
+msgstr "טמפרטורה {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:59
+#, fuzzy
+msgid "That email address doesn't look right."
+msgstr "כתובת האימייל הזו לא נראית תקינה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:208
+#, fuzzy
+msgid "That email address doesn't look right. Fix it or leave it blank."
+msgstr "כתובת האימייל הזו לא נראית תקינה. תקנו אותה או השאירו ריק."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:57
+#, fuzzy
+msgid "That message is too long. Please shorten it."
+msgstr "ההודעה ארוכה מדי. נא לקצר אותה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:813
+#, fuzzy
+msgid "That process isn't running any more."
+msgstr "התהליך הזה כבר לא פועל."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:293
+#, fuzzy
+msgid "The CPU screen lists the apps keeping the processor busy right now. If one stays high while you aren't using it, closing or restarting it usually helps."
+msgstr "מסך המעבד מציג את האפליקציות שמעסיקות את המעבד עכשיו. אם אחת מהן נשארת גבוהה כשאתם לא משתמשים בה, סגירה או הפעלה מחדש שלה בדרך כלל עוזרות."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:289
+#, fuzzy
+msgid "The Memory screen lists the apps using the most memory right now. Closing or restarting the biggest one frees its memory; save your work in it first."
+msgstr "מסך הזיכרון מציג את האפליקציות שצורכות הכי הרבה זיכרון עכשיו. סגירה או הפעלה מחדש של הגדולה ביותר משחררת את הזיכרון שלה; שמרו בה קודם את העבודה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:302
+#, fuzzy
+msgid "The app keeps running as it is."
+msgstr "האפליקציה ממשיכה לפעול כמו שהיא."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:214
+#, fuzzy
+msgid "The app restarts in a second or two. Your settings and Activity list stay as they are."
+msgstr "האפליקציה תופעל מחדש בעוד שנייה או שתיים. ההגדרות ורשימת הפעילות יישארו כמו שהן."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:426 app/src/win/mod.rs:484
+#, fuzzy
+msgid "The app's data folder can't be written. Changes last until you quit."
+msgstr "לא ניתן לכתוב לתיקיית הנתונים של האפליקציה. השינויים יישמרו רק עד היציאה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:181
+#, fuzzy
+msgid "The app's folder can't be written, so it can't update itself. Download the new version from GitHub."
+msgstr "לא ניתן לכתוב לתיקיית האפליקציה, ולכן היא לא יכולה לעדכן את עצמה. הורידו את הגרסה החדשה מ-GitHub."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:250
+#, fuzzy
+msgid "The busiest part of the GPU"
+msgstr "החלק העמוס ביותר של המעבד הגרפי"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:157
+#, fuzzy
+msgid "The checksum file can't be read."
+msgstr "לא ניתן לקרוא את קובץ סכום הביקורת."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:158
+#, fuzzy
+msgid "The checksum file doesn't list the app."
+msgstr "קובץ סכום הביקורת לא כולל את האפליקציה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:384
+#, fuzzy
+msgid "The connection is too slow to finish. The app will try again later."
+msgstr "החיבור איטי מדי כדי לסיים. האפליקציה תנסה שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:352
+#, fuzzy
+msgid "The connection to GitHub was lost. The app will try again later."
+msgstr "החיבור ל-GitHub נותק. האפליקציה תנסה שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:229 crates/core/src/update.rs:262
+#, fuzzy
+msgid "The download doesn't match its checksum."
+msgstr "ההורדה לא תואמת את סכום הביקורת שלה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:379 app/src/win/updater.rs:394 crates/core/src/update.rs:259
+#, fuzzy
+msgid "The download is bigger than expected, so it was stopped."
+msgstr "ההורדה גדולה מהצפוי, ולכן היא נעצרה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:260
+#, fuzzy
+msgid "The download is the wrong size (it may have been cut off). The app will try again later."
+msgstr "ההורדה בגודל שגוי (ייתכן שנקטעה). האפליקציה תנסה שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:226
+#, fuzzy
+msgid "The download is the wrong size."
+msgstr "ההורדה בגודל שגוי."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:232 crates/core/src/update.rs:263
+#, fuzzy
+msgid "The download isn't a Windows program."
+msgstr "ההורדה איננה תוכנה של Windows."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:300
+#, fuzzy
+msgid "The download stopped. The app will try again later."
+msgstr "ההורדה נעצרה. האפליקציה תנסה שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:258
+#, fuzzy
+msgid "The download was empty. The app will try again later."
+msgstr "ההורדה הייתה ריקה. האפליקציה תנסה שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:539
+#, fuzzy
+msgid "The full code is public"
+msgstr "כל הקוד פתוח לכולם"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:257
+#, fuzzy
+msgid "The hottest sensor"
+msgstr "החיישן החם ביותר"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:365
+#, fuzzy
+msgid "The last {0} reading"
+msgid_plural "The last {0} readings"
+msgstr[0] "{0} מדידה אחרונה"
+msgstr[1] "שתי המדידות האחרונות"
+msgstr[2] "{0} המדידות האחרונות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:466
+#, fuzzy
+msgid "The live number next to the clock"
+msgstr "המספר החי ליד השעון"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:310
+#, fuzzy
+msgid "The network answered with a web page instead of GitHub. If this Wi-Fi needs you to sign in, open a browser first."
+msgstr "הרשת ענתה עם דף אינטרנט במקום GitHub. אם רשת ה-Wi-Fi הזו דורשת התחברות, פתחו קודם דפדפן."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:365
+#, fuzzy
+msgid "The network sent the app to another site instead of GitHub (a Wi-Fi sign-in page or a filter). Nothing was installed."
+msgstr "הרשת שלחה את האפליקציה לאתר אחר במקום GitHub (דף התחברות של Wi-Fi או מסנן). שום דבר לא הותקן."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:357
+#, fuzzy
+msgid "The proxy asks for a sign-in, so GitHub can't be reached. The app will try again later."
+msgstr "שרת ה-proxy דורש התחברות, ולכן אי אפשר להגיע ל-GitHub. האפליקציה תנסה שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:356
+#, fuzzy
+msgid "The proxy settings couldn't be used to reach GitHub."
+msgstr "לא ניתן היה להגיע ל-GitHub עם הגדרות ה-proxy."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:261
+#, fuzzy
+msgid "The release's checksums don't agree, so it isn't installed."
+msgstr "סכומי הביקורת של הגרסה לא תואמים, ולכן היא לא מותקנת."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:187
+#, fuzzy
+msgid "The saved download doesn't match its checksum."
+msgstr "ההורדה השמורה לא תואמת את סכום הביקורת שלה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:81
+#, fuzzy
+msgid "The update didn't finish. The app will try again later."
+msgstr "העדכון לא הסתיים. האפליקציה תנסה שוב מאוחר יותר."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:493
+#, fuzzy
+msgid "There are no network alerts."
+msgstr "אין התראות רשת."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:256
+#, fuzzy
+msgid "There are no network alerts. The Network screen shows who uses the network now."
+msgstr "אין התראות רשת. מסך הרשת מציג מי משתמש ברשת עכשיו."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:278
+#, fuzzy
+msgid "These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them."
+msgstr "אלה תהליכים של Windows עצמו. סיום שלהם עלול לגרום ל-Windows להפסיק לעבוד או להפעיל את עצמו מחדש, ולכן האפליקציה הזו לא תסיים אותם."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:42
+#, fuzzy
+msgid "This PC doesn't report GPU use the app can read, so GPU isn't shown."
+msgstr "המחשב הזה לא מדווח על ניצול מעבד גרפי שהאפליקציה יכולה לקרוא, ולכן המעבד הגרפי לא מוצג."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:815
+#, fuzzy
+msgid "This PC doesn't report GPU use the app can read."
+msgstr "המחשב הזה לא מדווח על ניצול מעבד גרפי שהאפליקציה יכולה לקרוא."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:816 app/src/win/procpages.rs:48
+#, fuzzy
+msgid "This PC doesn't report a temperature the app can read."
+msgstr "המחשב הזה לא מדווח על טמפרטורה שהאפליקציה יכולה לקרוא."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:946
+#, fuzzy
+msgid "This also ends the programs it started:"
+msgstr "זה יסיים גם את התוכנות שהוא הפעיל:"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:297
+#, fuzzy
+msgid "This app doesn't alert on network use, so there's nothing to do here."
+msgstr "האפליקציה הזו לא מתריעה על שימוש ברשת, ולכן אין כאן מה לעשות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1282
+#, fuzzy
+msgid "This copy was built on your own computer, so it wasn't security scanned. Release builds are."
+msgstr "העותק הזה נבנה במחשב שלך, ולכן הוא לא נסרק לאבטחה. גרסאות רשמיות כן נסרקות."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:959
+#, fuzzy
+msgid "This ends {0} process."
+msgid_plural "This ends {0} processes."
+msgstr[0] "הפעולה תסיים {0} תהליך."
+msgstr[1] "הפעולה תסיים שני תהליכים."
+msgstr[2] "הפעולה תסיים {0} תהליכים."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:192
+#, fuzzy
+msgid "This folder can't be read right now. If it's on a removable drive, check that the drive is plugged in."
+msgstr "לא ניתן לקרוא את התיקייה הזו כרגע. אם היא בכונן נשלף, בדקו שהכונן מחובר."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:189
+#, fuzzy
+msgid "This folder can't be read without administrator rights."
+msgstr "לא ניתן לקרוא את התיקייה הזו בלי הרשאות מנהל."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:7
+#, fuzzy
+msgid ""
+"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n"
+"\n"
+"The app is open source, so anyone can check the code:\n"
+"{0}\n"
+"\n"
+"You can change this later in the app under Settings."
+msgstr ""
+"זה עוזר לנו לתקן קריסות ולראות באילו תכונות אנשים משתמשים. אף פעם לא נשלחים שמות של קבצים, תיקיות או אפליקציות, כל מה שמקלידים, או מידע אישי או פיננסי כלשהו.\n"
+"\n"
+"האפליקציה היא קוד פתוח, כך שכל אחד יכול לבדוק את הקוד:\n"
+"{0}\n"
+"\n"
+"אפשר לשנות זאת בהמשך באפליקציה, בהגדרות."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:33
+#, fuzzy
+msgid "This removes your email and ticket list from this device. Tickets already sent are not deleted."
+msgstr "הפעולה מסירה מהמכשיר הזה את האימייל ואת רשימת הפניות שלך. פניות שכבר נשלחו לא נמחקות."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:180
+#, fuzzy
+msgid "Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it."
+msgstr "סמנו כונן כדי לנטר אותו. לחצו על כונן כדי לראות את התיקיות שלו, מהגדולה לקטנה; לחצו פעמיים על תיקייה כדי לפתוח אותה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:329
+#, fuzzy
+msgid "Ticket #{0}"
+msgstr "פנייה מס' {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:30
+#, fuzzy
+msgid "To answer, reply to our email."
+msgstr "כדי לענות, השיבו לאימייל שלנו."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:812
+#, fuzzy
+msgid "To close Mecres Resource Monitor, right-click its tray icon and pick Exit."
+msgstr "כדי לסגור את Mecres Resource Monitor, לחצו לחיצה ימנית על הסמל שלו באזור ההודעות ובחרו \"יציאה\"."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:276
+#, fuzzy
+msgid "To find what fills the drive, open the Disks screen and click the drive: its folders are listed largest first."
+msgstr "כדי למצוא מה ממלא את הכונן, פתחו את מסך הדיסקים ולחצו על הכונן: התיקיות שלו מוצגות מהגדולה לקטנה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:57
+#, fuzzy
+msgid "To install it, open the app, go to About and click Install."
+msgstr "כדי להתקין, פתחו את האפליקציה, עברו ל\"אודות\" ולחצו על \"התקנה\"."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:262
+#, fuzzy
+msgid "To see how much each app uses from now on, run this app as administrator: Windows lets only administrators measure that."
+msgstr "כדי לראות כמה כל אפליקציה צורכת מעכשיו והלאה, הפעילו את האפליקציה כמנהל: Windows מאפשר רק למנהלים למדוד את זה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:279
+#, fuzzy
+msgid "To see what is filling the drive now, open the Disks screen and click the drive."
+msgstr "כדי לראות מה ממלא את הכונן עכשיו, פתחו את מסך הדיסקים ולחצו על הכונן."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:88 crates/core/src/procs.rs:111
+#, fuzzy
+msgid "Top CPU"
+msgstr "המובילים במעבד"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:113 crates/core/src/procs.rs:93
+#, fuzzy
+msgid "Top folders of yours"
+msgstr "התיקיות הגדולות שלך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:95 app/src/win/hoverinfo.rs:104 crates/core/src/procs.rs:92
+#, fuzzy
+msgid "Top installed software"
+msgstr "התוכנות המותקנות הגדולות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hovertip.rs:120 crates/core/src/procs.rs:89 crates/core/src/procs.rs:122
+#, fuzzy
+msgid "Top memory"
+msgstr "המובילים בזיכרון"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:351 crates/core/src/procs.rs:90
+#, fuzzy
+msgid "Top memory, apps"
+msgstr "המובילים בזיכרון, אפליקציות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:377 crates/core/src/procs.rs:91
+#, fuzzy
+msgid "Top network"
+msgstr "המובילים ברשת"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:466
+#, fuzzy
+msgid "Tray icon shows"
+msgstr "הסמל באזור ההודעות מציג"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:527
+#, fuzzy
+msgid "Try new features before everyone else"
+msgstr "נסו תכונות חדשות לפני כולם"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:498
+#, fuzzy
+msgid "Turn drives on or off"
+msgstr "הפעלה או כיבוי של כוננים"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:38
+#, fuzzy
+msgid "Unknown app"
+msgstr "אפליקציה לא ידועה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:72 crates/core/src/origin.rs:91
+#, fuzzy
+msgid "Unknown publisher"
+msgstr "מפרסם לא ידוע"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:90
+#, fuzzy
+msgid "Unknown publisher (couldn't be checked)"
+msgstr "מפרסם לא ידוע (לא ניתן היה לבדוק)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:89
+#, fuzzy
+msgid "Unknown publisher (not signed)"
+msgstr "מפרסם לא ידוע (לא חתום)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:922
+#, fuzzy
+msgid "Unsaved work in it may be lost."
+msgstr "עבודה שלא נשמרה בו עלולה ללכת לאיבוד."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:818
+#, fuzzy
+msgid "Up one folder"
+msgstr "תיקייה אחת למעלה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:213
+#, fuzzy
+msgid "Up to date."
+msgstr "מעודכן."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:464
+#, fuzzy
+msgid "Update every"
+msgstr "עדכון כל"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:520
+#, fuzzy
+msgid "Updates"
+msgstr "עדכונים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:523
+#, fuzzy
+msgid "Updates arrive through the Microsoft Store"
+msgstr "העדכונים מגיעים דרך Microsoft Store"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:294
+#, fuzzy
+msgid "Updates come only from GitHub."
+msgstr "העדכונים מגיעים רק מ-GitHub."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:226
+#, fuzzy
+msgid "Updates every {0} s"
+msgstr "מתעדכן כל {0} שנ'"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:211
+#, fuzzy
+msgid "Updating..."
+msgstr "מעדכן..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:90
+#, fuzzy
+msgid "Used most"
+msgstr "השתמש הכי הרבה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:91
+#, fuzzy
+msgid "Uses most"
+msgstr "משתמש הכי הרבה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1273
+#, fuzzy
+msgid "Version {0} (beta)"
+msgstr "גרסה {0} (בטא)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1275
+#, fuzzy
+msgid "Version {0} (stable)"
+msgstr "גרסה {0} (יציבה)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:56
+#, fuzzy
+msgid "Version {0} is available"
+msgstr "גרסה {0} זמינה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:213
+#, fuzzy
+msgid "Version {0} is ready to install"
+msgstr "גרסה {0} מוכנה להתקנה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:50
+#, fuzzy
+msgid "Version {0} is ready to install."
+msgstr "גרסה {0} מוכנה להתקנה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:539
+#, fuzzy
+msgid "View code"
+msgstr "הצגת הקוד"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:182
+#, fuzzy
+msgid "Waiting for you"
+msgstr "ממתינה לך"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:27
+#, fuzzy
+msgid "We need your email because our replies go there. They also appear in My tickets."
+msgstr "אנחנו צריכים את האימייל שלך כי התשובות שלנו נשלחות אליו. הן מופיעות גם ב\"הפניות שלי\"."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:504
+#, fuzzy
+msgid "We reply by email."
+msgstr "נענה באימייל."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:72
+#, fuzzy
+msgid "Welcome to Mecres Resource Monitor"
+msgstr "ברוכים הבאים ל-Mecres Resource Monitor"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:513
+#, fuzzy
+msgid "What added to it"
+msgstr "מה הוסיף לו"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:360
+#, fuzzy
+msgid "What is your feedback about?"
+msgstr "על מה המשוב שלך?"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:512
+#, fuzzy
+msgid "What took the space"
+msgstr "מה תפס את המקום"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:361
+#, fuzzy
+msgid "What would you like to tell us?"
+msgstr "מה תרצו לספר לנו?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1404
+#, fuzzy
+msgid "What you can do"
+msgstr "מה אפשר לעשות"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:476
+#, fuzzy
+msgid "When a limit below is crossed"
+msgstr "כשאחת המגבלות שלמטה נחצית"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445
+#, fuzzy
+msgid "Which screen it sits on"
+msgstr "באיזה מסך הוא נמצא"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:443
+#, fuzzy
+msgid "Which side of the screen"
+msgstr "באיזה צד של המסך"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:515
+#, fuzzy
+msgid "Who used it"
+msgstr "מי השתמש בה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:444
+#, fuzzy
+msgid "Wider fits longer drive names"
+msgstr "רוחב גדול יותר מתאים לשמות כוננים ארוכים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:454
+#, fuzzy
+msgid "Widget and strip show"
+msgstr "הווידג'ט והפס מציגים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:444
+#, fuzzy
+msgid "Width"
+msgstr "רוחב"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:260
+#, fuzzy
+msgid "Windows doesn't count every kind of traffic per app (some video calls and games, and very short connections). That part is under \"Everything else\"."
+msgstr "Windows לא סופר כל סוג של תעבורה לפי אפליקציה (חלק משיחות הווידאו והמשחקים, וחיבורים קצרים מאוד). החלק הזה מופיע תחת \"כל השאר\"."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:37
+#, fuzzy
+msgid "Windows needed more memory than was free"
+msgstr "Windows היה צריך יותר זיכרון ממה שהיה פנוי"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/episode.rs:231
+#, fuzzy
+msgid "Windows needed more memory than was free."
+msgstr "Windows היה צריך יותר זיכרון ממה שהיה פנוי."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:194
+#, fuzzy
+msgid "Windows needs administrator rights to end this process."
+msgstr "Windows צריך הרשאות מנהל כדי לסיים את התהליך הזה."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:159
+#, fuzzy
+msgid "Windows operating system"
+msgstr "מערכת ההפעלה Windows"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:34
+#, fuzzy
+msgid "Windows page file"
+msgstr "קובץ ההחלפה של Windows"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:80
+#, fuzzy
+msgid "Written by"
+msgstr "נכתב על ידי"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/spike.rs:101
+#, fuzzy
+msgid "Written by {0}."
+msgstr "נכתב על ידי {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:106
+#, fuzzy
+msgid "Yes shares data. No doesn't."
+msgstr "\"כן\" משתף נתונים. \"לא\" לא משתף."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1388
+#, fuzzy
+msgid "You can drag the widget again."
+msgstr "אפשר שוב לגרור את הווידג'ט."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:42
+#, fuzzy
+msgid "You can send another request in {0} min."
+msgstr "אפשר לשלוח בקשה נוספת בעוד {0} דק'."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:31
+#, fuzzy
+msgid "You have no support tickets yet."
+msgstr "עדיין אין לך פניות תמיכה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:41
+#, fuzzy
+msgid "You have the newest version, {0}."
+msgstr "יש לך את הגרסה החדשה ביותר, {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:430
+#, fuzzy
+msgid "You now have version {0}."
+msgstr "עכשיו יש לך את גרסה {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:356
+#, fuzzy
+msgid "You picked {0}. Closing without Send shares only that."
+msgstr "בחרת {0}. סגירה בלי \"שליחה\" תשתף רק את זה."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:314
+#, fuzzy
+msgid "Your apps"
+msgstr "האפליקציות שלך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:321
+#, fuzzy
+msgid "Your apps keep the whole screen"
+msgstr "האפליקציות שלך נשארות על כל המסך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/support.rs:375
+#, fuzzy
+msgid "Your email"
+msgstr "האימייל שלך"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:362
+#, fuzzy
+msgid "Your email (optional, only if you'd like a reply)"
+msgstr "האימייל שלך (לא חובה, רק אם רוצים תשובה)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:201
+#, fuzzy
+msgid "Your limit"
+msgstr "המגבלה שלך"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/supportwait.rs:21
+#, fuzzy
+msgid "Your support message couldn't be sent. Open Contact support: the text is still there."
+msgstr "לא ניתן היה לשלוח את הודעת התמיכה. פתחו את \"פנייה לתמיכה\": הטקסט עדיין שם."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505
+#, fuzzy
+msgid "Your support requests"
+msgstr "בקשות התמיכה שלך"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:350
+#, fuzzy
+msgid "a program that has closed"
+msgstr "תוכנה שנסגרה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:382
+#, fuzzy
+msgid "alert above {0}%"
+msgstr "התראה מעל {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:388
+#, fuzzy
+msgid "alert above {0}% for 1 minute"
+msgstr "התראה מעל {0}% במשך דקה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:386
+#, fuzzy
+msgid "all processor cores together"
+msgstr "כל ליבות המעבד יחד"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:953
+#, fuzzy
+msgid "and {0} more"
+msgid_plural "and {0} more"
+msgstr[0] "ועוד {0}"
+msgstr[1] "ועוד שניים"
+msgstr[2] "ועוד {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:937
+#, fuzzy
+msgid "and {0} more window"
+msgid_plural "and {0} more windows"
+msgstr[0] "ועוד {0} חלון"
+msgstr[1] "ועוד שני חלונות"
+msgstr[2] "ועוד {0} חלונות"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:70
+#, fuzzy
+msgctxt "date"
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:75
+#, fuzzy
+msgctxt "date"
+msgid "{0} {1} {2}"
+msgstr "{0} {1} {2}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/util.rs:110
+#, fuzzy
+msgctxt "date and time"
+msgid "{0} {1}"
+msgstr "{0}, {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:76
+#, fuzzy
+msgctxt "disk size"
+msgid "Total"
+msgstr "סה\"כ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:161 crates/core/src/logtext.rs:75
+#, fuzzy
+msgctxt "disk space"
+msgid "Free"
+msgstr "פנוי"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:26
+#, fuzzy
+msgid "down  ·  ↑ {0} up"
+msgstr "הורדה  ·  ↑ {0} העלאה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:242
+#, fuzzy
+msgid "free of {0} on {1}"
+msgstr "פנוי מתוך {0} ב-{1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:143 crates/core/src/i18n.rs:617 crates/core/src/i18n.rs:663
+#, fuzzy
+msgctxt "memory"
+msgid "Free"
+msgstr "פנוי"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:71
+#, fuzzy
+msgctxt "memory"
+msgid "In use"
+msgstr "בשימוש"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:380
+#, fuzzy
+msgctxt "memory, after the amount"
+msgid "free"
+msgstr "פנוי"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445
+#, fuzzy
+msgctxt "monitor"
+msgid "Display"
+msgstr "מסך"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:52
+#, fuzzy
+msgctxt "month"
+msgid "Apr"
+msgstr "אפר׳"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:56
+#, fuzzy
+msgctxt "month"
+msgid "Aug"
+msgstr "אוג׳"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:60
+#, fuzzy
+msgctxt "month"
+msgid "Dec"
+msgstr "דצמ׳"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:50
+#, fuzzy
+msgctxt "month"
+msgid "Feb"
+msgstr "פבר׳"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:49
+#, fuzzy
+msgctxt "month"
+msgid "Jan"
+msgstr "ינו׳"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:55
+#, fuzzy
+msgctxt "month"
+msgid "Jul"
+msgstr "יולי"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:54
+#, fuzzy
+msgctxt "month"
+msgid "Jun"
+msgstr "יוני"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:51
+#, fuzzy
+msgctxt "month"
+msgid "Mar"
+msgstr "מרץ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:53
+#, fuzzy
+msgctxt "month"
+msgid "May"
+msgstr "מאי"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:59
+#, fuzzy
+msgctxt "month"
+msgid "Nov"
+msgstr "נוב׳"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:58
+#, fuzzy
+msgctxt "month"
+msgid "Oct"
+msgstr "אוק׳"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:57
+#, fuzzy
+msgctxt "month"
+msgid "Sep"
+msgstr "ספט׳"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:77
+#, fuzzy
+msgctxt "mood"
+msgid "Angry"
+msgstr "כועס"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:76
+#, fuzzy
+msgctxt "mood"
+msgid "Happy"
+msgstr "שמח"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:531
+#, fuzzy
+msgid "peak {0}"
+msgstr "שיא {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:388
+#, fuzzy
+msgctxt "screen edge"
+msgid "Left"
+msgstr "שמאל"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:389
+#, fuzzy
+msgctxt "screen edge"
+msgid "Right"
+msgstr "ימין"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:89
+#, fuzzy
+msgid "started by a program that has closed"
+msgstr "הופעל על ידי תוכנה שנסגרה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:87
+#, fuzzy
+msgid "started by {0}"
+msgstr "הופעל על ידי {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:88
+#, fuzzy
+msgid "started by {0}, now closed"
+msgstr "הופעל על ידי {0}, שנסגר"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:428
+#, fuzzy
+msgid "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it"
+msgstr "החלק העמוס ביותר של המעבד הגרפי (תלת־ממד, וידאו, העתקה...), כמו שמנהל המשימות מציג אותו"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/netinfo.rs:220
+#, fuzzy
+msgid "this PC"
+msgstr "המחשב הזה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:133 app/src/win/tickets.rs:138 app/src/win/tickets.rs:190
+#, fuzzy
+msgctxt "ticket button"
+msgid "Open"
+msgstr "פתיחה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:181
+#, fuzzy
+msgctxt "ticket status"
+msgid "Open"
+msgstr "פתוחה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/users.rs:14
+#, fuzzy
+msgctxt "user account"
+msgid "System"
+msgstr "מערכת"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:92
+#, fuzzy
+msgctxt "user accounts"
+msgid "Several"
+msgstr "כמה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:73
+#, fuzzy
+msgctxt "value at this moment"
+msgid "Now"
+msgstr "עכשיו"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:458
+#, fuzzy
+msgctxt "who wrote a message"
+msgid "You"
+msgstr "אני"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:88
+#, fuzzy
+msgid "{0} (driver tested by Microsoft)"
+msgstr "{0} (מנהל התקן שנבדק על ידי Microsoft)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:104 crates/core/src/logtext.rs:197
+#, fuzzy
+msgid "{0} B"
+msgstr "{0} B"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:298 app/src/win/welcome.rs:338 crates/core/src/chart.rs:464 crates/core/src/format.rs:98
+#, fuzzy
+msgid "{0} GB"
+msgstr "{0} GB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:102 crates/core/src/logtext.rs:196
+#, fuzzy
+msgid "{0} KB"
+msgstr "{0} KB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:460 crates/core/src/format.rs:100 crates/core/src/logtext.rs:195
+#, fuzzy
+msgid "{0} MB"
+msgstr "{0} MB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:110
+#, fuzzy
+msgid "{0} Mbps"
+msgstr "{0} Mbps"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:96 crates/core/src/logtext.rs:193
+#, fuzzy
+msgid "{0} TB"
+msgstr "{0} TB"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:149
+#, fuzzy
+msgid "{0} can't be read without administrator rights"
+msgid_plural "{0} can't be read without administrator rights"
+msgstr[0] "לא ניתן לקרוא {0} בלי הרשאות מנהל"
+msgstr[1] "לא ניתן לקרוא {0} בלי הרשאות מנהל"
+msgstr[2] "לא ניתן לקרוא {0} בלי הרשאות מנהל"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:373
+#, fuzzy
+msgid "{0} connection"
+msgid_plural "{0} connections"
+msgstr[0] "{0} חיבור"
+msgstr[1] "שני חיבורים"
+msgstr[2] "{0} חיבורים"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:218
+#, fuzzy
+msgid "{0} couldn't be fully read without administrator rights."
+msgid_plural "{0} couldn't be fully read without administrator rights."
+msgstr[0] "לא ניתן היה לקרוא את {0} במלואו בלי הרשאות מנהל."
+msgstr[1] "לא ניתן היה לקרוא את {0} במלואם בלי הרשאות מנהל."
+msgstr[2] "לא ניתן היה לקרוא את {0} במלואם בלי הרשאות מנהל."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:182
+#, fuzzy
+msgid "{0} day ago"
+msgid_plural "{0} days ago"
+msgstr[0] "לפני {0} יום"
+msgstr[1] "לפני יומיים"
+msgstr[2] "לפני {0} ימים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:55 app/src/win/mainwin/rows.rs:62
+#, fuzzy
+msgid "{0} file"
+msgid_plural "{0} files"
+msgstr[0] "{0} קובץ"
+msgstr[1] "שני קבצים"
+msgstr[2] "{0} קבצים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:53
+#, fuzzy
+msgid "{0} folder inside can't be read"
+msgid_plural "{0} folders inside can't be read"
+msgstr[0] "לא ניתן לקרוא {0} תיקייה בפנים"
+msgstr[1] "לא ניתן לקרוא שתי תיקיות בפנים"
+msgstr[2] "לא ניתן לקרוא {0} תיקיות בפנים"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:199
+#, fuzzy
+msgid "{0} folder, largest first."
+msgid_plural "{0} folders, largest first."
+msgstr[0] "{0} תיקייה, מהגדולה ביותר."
+msgstr[1] "שתי תיקיות, מהגדולה ביותר."
+msgstr[2] "{0} תיקיות, מהגדולה ביותר."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:298 app/src/win/welcome.rs:338 crates/core/src/activity.rs:178
+#, fuzzy
+msgid "{0} free"
+msgstr "{0} פנויים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:293 app/src/win/mainwin/rows.rs:18
+#, fuzzy
+msgid "{0} free of {1}"
+msgstr "{0} פנויים מתוך {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:146
+#, fuzzy
+msgid "{0} grew"
+msgstr "{0} גדל"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:32
+#, fuzzy
+msgid "{0} grew by {1} in {2}"
+msgstr "{0} גדל ב-{1} תוך {2}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:181
+#, fuzzy
+msgid "{0} hour ago"
+msgid_plural "{0} hours ago"
+msgstr[0] "לפני {0} שעה"
+msgstr[1] "לפני שעתיים"
+msgstr[2] "לפני {0} שעות"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:218
+#, fuzzy
+msgid "{0} in a row"
+msgid_plural "{0} in a row"
+msgstr[0] "{0} ברצף"
+msgstr[1] "שניים ברצף"
+msgstr[2] "{0} ברצף"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:46
+#, fuzzy
+msgid "{0} in all"
+msgstr "{0} בסך הכול"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:149
+#, fuzzy
+msgid "{0} is nearly full"
+msgstr "{0} כמעט מלא"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:808
+#, fuzzy
+msgid "{0} is part of Windows. Ending it could make Windows stop working or restart, so this app won't end it."
+msgstr "{0} הוא חלק מ-Windows. סיום שלו עלול לגרום ל-Windows להפסיק לעבוד או להפעיל את עצמו מחדש, ולכן האפליקציה הזו לא תסיים אותו."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:29
+#, fuzzy
+msgid "{0} is {1} full"
+msgstr "{0} מלא ב-{1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:120 crates/core/src/logtext.rs:183
+#, fuzzy
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0} דקה"
+msgstr[1] "שתי דקות"
+msgstr[2] "{0} דקות"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:180
+#, fuzzy
+msgid "{0} minute ago"
+msgid_plural "{0} minutes ago"
+msgstr[0] "לפני {0} דקה"
+msgstr[1] "לפני שתי דקות"
+msgstr[2] "לפני {0} דקות"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:493
+#, fuzzy
+msgid "{0} moved over the network"
+msgstr "{0} עברו ברשת"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:182
+#, fuzzy
+msgid "{0} of memory was free"
+msgstr "{0} זיכרון היו פנויים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:380
+#, fuzzy
+msgid "{0} of {1} in use"
+msgstr "{0} מתוך {1} בשימוש"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:237
+#, fuzzy
+msgid "{0} of {1} in use ({2})"
+msgstr "{0} מתוך {1} בשימוש ({2})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:146 app/src/win/mainwin/rows.rs:100 crates/core/src/tasks.rs:913
+#, fuzzy
+msgid "{0} process"
+msgid_plural "{0} processes"
+msgstr[0] "{0} תהליך"
+msgstr[1] "שני תהליכים"
+msgstr[2] "{0} תהליכים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:398
+#, fuzzy
+msgid "{0} px"
+msgstr "{0} px"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:119 crates/core/src/logtext.rs:182
+#, fuzzy
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] "{0} שנייה"
+msgstr[1] "שתי שניות"
+msgstr[2] "{0} שניות"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:483
+#, fuzzy
+msgid "{0} since {1}. {2} free then, {3} now"
+msgstr "{0} מאז {1}. {2} פנויים אז, {3} עכשיו"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:132
+#, fuzzy
+msgid "{0} system process can't be read without admin rights."
+msgid_plural "{0} system processes can't be read without admin rights."
+msgstr[0] "לא ניתן לקרוא {0} תהליך מערכת בלי הרשאות מנהל."
+msgstr[1] "לא ניתן לקרוא שני תהליכי מערכת בלי הרשאות מנהל."
+msgstr[2] "לא ניתן לקרוא {0} תהליכי מערכת בלי הרשאות מנהל."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:343
+#, fuzzy
+msgid "{0} unread"
+msgid_plural "{0} unread"
+msgstr[0] "{0} לא נקראה"
+msgstr[1] "{0} לא נקראו"
+msgstr[2] "{0} לא נקראו"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:160 app/src/win/welcome.rs:298 app/src/win/mainwin/pages.rs:276 app/src/win/mainwin/rows.rs:381
+#, fuzzy
+msgid "{0} used"
+msgstr "{0} בשימוש"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:318
+#, fuzzy
+msgid "{0} {1} full"
+msgstr "{0} מלא ב-{1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:38
+#, fuzzy
+msgid "{0} °C"
+msgstr "{0} °C"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:198 app/src/win/welcome.rs:297 app/src/win/welcome.rs:297 app/src/win/welcome.rs:298
+#, fuzzy
+msgid "{0}%"
+msgstr "{0}%"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:44
+#, fuzzy
+msgid "{0}, +{1}"
+msgstr "{0}, +{1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:45
+#, fuzzy
+msgid "{0}, by {1}"
+msgstr "{0}, על ידי {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:35
+#, fuzzy
+msgid "{0}, grew by {1}"
+msgstr "{0}, גדל ב-{1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:349
+#, fuzzy
+msgid "{0}, now closed"
+msgstr "{0}, נסגר"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:354
+#, fuzzy
+msgid "{0}, through a program that has closed"
+msgstr "{0}, דרך תוכנה שנסגרה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:41
+#, fuzzy
+msgid "{0}, wrote {1} in this time"
+msgstr "{0}, כתב {1} בזמן הזה"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:43
+#, fuzzy
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:40
+#, fuzzy
+msgid "{0}, {1} free"
+msgstr "{0}, {1} פנויים"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:48
+#, fuzzy
+msgid "{0}: it can be in folders this app can't read, or in Windows' own files, such as restore points"
+msgstr "{0}: ייתכן שזה בתיקיות שהאפליקציה לא יכולה לקרוא, או בקבצים של Windows עצמו, כמו נקודות שחזור"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:47
+#, fuzzy
+msgid "{0}: this drive's folders haven't all been counted yet"
+msgstr "{0}: עדיין לא כל התיקיות בכונן הזה נספרו"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1399
+#, fuzzy
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:589
+#, fuzzy
+msgid "{0}: {1}."
+msgstr "{0}: {1}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:119 crates/core/src/logtext.rs:213
+#, fuzzy
+msgid "{1} ({0} process)"
+msgid_plural "{1} ({0} processes)"
+msgstr[0] "{1} ({0} תהליך)"
+msgstr[1] "{1} (שני תהליכים)"
+msgstr[2] "{1} ({0} תהליכים)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:973
+#, fuzzy
+msgid "{1}, {0} process"
+msgid_plural "{1}, {0} processes"
+msgstr[0] "{1}, {0} תהליך"
+msgstr[1] "{1}, שני תהליכים"
+msgstr[2] "{1}, {0} תהליכים"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:149
+#, fuzzy
+msgid "↑ Up"
+msgstr "↑ העלאה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:172
+#, fuzzy
+msgid "↑ {0}"
+msgstr "↑ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:148
+#, fuzzy
+msgid "↓ Down"
+msgstr "↓ הורדה"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:238 app/src/win/mainwin/pages.rs:419 app/src/win/mainwin/rows.rs:172 crates/core/src/picks.rs:53
+#, fuzzy
+msgid "↓ {0}"
+msgstr "↓ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:540
+#, fuzzy
+msgid "−{0}"
+msgstr "−{0}"

@@ -1,0 +1,3451 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mecres Resource Monitor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: sk\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
+"X-Language-Name: Slovak\n"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:418 crates/core/src/chart.rs:532
+#, fuzzy
+msgid "+{0}"
+msgstr "+{0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:423
+#, fuzzy
+msgid "1 · Desktop widget"
+msgstr "1 · Widget na ploche"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:433
+#, fuzzy
+msgid "2 · Taskbar readout"
+msgstr "2 · Údaje na paneli úloh"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:85
+#, fuzzy
+msgid "24 hours"
+msgstr "24 hodín"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:441
+#, fuzzy
+msgid "3 · Screen-edge strip"
+msgstr "3 · Pás pri okraji obrazovky"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:86
+#, fuzzy
+msgid "7 days"
+msgstr "7 dní"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:337
+#, fuzzy
+msgid "A maximized window stops at the strip"
+msgstr "Maximalizované okno končí pri páse"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:354
+#, fuzzy
+msgid "A secure connection to GitHub couldn't be made. A network filter or proxy may be in the way."
+msgstr "Nepodarilo sa nadviazať zabezpečené spojenie s GitHubom. Možno mu bráni sieťový filter alebo proxy."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "A small panel on your desktop"
+msgstr "Malý panel na ploche"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:43
+#, fuzzy
+msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep it on top of other windows, make it see-through, or let clicks pass through it to the window below (Ctrl+Shift+M turns that off)."
+msgstr "Malý panel, ktorý pláva na ploche. Presuňte ho kamkoľvek. Môžete ho nechať nad ostatnými oknami, spriehľadniť ho alebo nechať kliknutia prechádzať do okna pod ním (Ctrl+Shift+M to vypne)."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:423
+#, fuzzy
+msgid "A small panel you can drag anywhere on the desktop."
+msgstr "Malý panel, ktorý môžete presunúť kamkoľvek na ploche."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:45
+#, fuzzy
+msgid "A strip along the left or right edge of a screen. Windows reserves its space, so maximized windows stop at the strip instead of covering it. Works best on a wide screen or a second screen."
+msgstr "Pás pri ľavom alebo pravom okraji obrazovky. Windows preň vyhradí miesto, takže maximalizované okná končia pri páse a neprekrývajú ho. Najlepšie sa hodí na širokú alebo druhú obrazovku."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "A strip that reserves a screen edge"
+msgstr "Pás, ktorý zaberie okraj obrazovky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:91 app/src/win/mod.rs:1157
+#, fuzzy
+msgid "About"
+msgstr "O aplikácii"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:83
+#, fuzzy
+msgid "Activity"
+msgstr "Aktivita"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:408
+#, fuzzy
+msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
+msgstr "Pridá obrazovku GPU, graf do Prehľadu a voľbu pre widget a panel úloh."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:409
+#, fuzzy
+msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
+msgstr "Pridá graf do Prehľadu a voľbu pre widget, panel úloh a ikonu v oblasti oznámení."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:479
+#, fuzzy
+msgid "Alert me when CPU is above, 1 minute"
+msgstr "Upozorniť, keď CPU 1 minútu prekračuje"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:480
+#, fuzzy
+msgid "Alert me when a drive is fuller than"
+msgstr "Upozorniť, keď je disk zaplnený nad"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:478
+#, fuzzy
+msgid "Alert me when memory use goes above"
+msgstr "Upozorniť, keď využitie pamäte prekročí"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:484
+#, fuzzy
+msgid "Alert when it grows by"
+msgstr "Upozorniť, keď narastie o"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#, fuzzy
+msgid "Alerts"
+msgstr "Upozornenia"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:36
+#, fuzzy
+msgid "Alerts paused"
+msgstr "Upozornenia pozastavené"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:29
+#, fuzzy
+msgid "All apps together"
+msgstr "Všetky aplikácie spolu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1360
+#, fuzzy
+msgid "All drives"
+msgstr "Všetky disky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:236
+#, fuzzy
+msgid "All processor cores together"
+msgstr "Všetky jadrá procesora spolu"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:924
+#, fuzzy
+msgid "All unsaved work may be lost in:"
+msgstr "Všetka neuložená práca sa môže stratiť v:"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:330
+#, fuzzy
+msgid "All within your limits"
+msgstr "Všetko v rámci vašich limitov"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:9
+#, fuzzy
+msgid "Already checking..."
+msgstr "Už sa kontroluje..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:85
+#, fuzzy
+msgid "Also grew"
+msgstr "Tiež narástli"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:82
+#, fuzzy
+msgid "Also writing"
+msgstr "Tiež zapisuje"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:425
+#, fuzzy
+msgid "Always on top"
+msgstr "Vždy navrchu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/episodes.rs:175
+#, fuzzy
+msgid "And {0} more."
+msgid_plural "And {0} more."
+msgstr[0] "A {0} ďalší."
+msgstr[1] "A {0} ďalšie."
+msgstr[2] "A {0} ďalších."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:504
+#, fuzzy
+msgid "At {0}"
+msgstr "O {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:133 app/src/win/tickets.rs:210
+#, fuzzy
+msgid "Back"
+msgstr "Späť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:292
+#, fuzzy
+msgid "Bad address."
+msgstr "Chybná adresa."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:78
+#, fuzzy
+msgid "Because of"
+msgstr "Kvôli"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#, fuzzy
+msgid "CPU"
+msgstr "CPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:390
+#, fuzzy
+msgid "CPU %"
+msgstr "CPU %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:150
+#, fuzzy
+msgid "CPU above {0}%"
+msgstr "CPU nad {0} %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:28
+#, fuzzy
+msgid "CPU above {0}% for 1 minute"
+msgstr "CPU nad {0} % počas 1 minúty"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:151
+#, fuzzy
+msgid "CPU jumped by 50 points"
+msgstr "CPU vyskočilo o 50 bodov"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:31
+#, fuzzy
+msgid "CPU jumped by 50 points and stayed up"
+msgstr "CPU vyskočilo o 50 bodov a zostalo vysoko"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:492
+#, fuzzy
+msgid "CPU jumps by 50 points and stays up"
+msgstr "CPU vyskočí o 50 bodov a zostane vysoko"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:503
+#, fuzzy
+msgid "CPU peaked at {0}"
+msgstr "Špička CPU: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:492
+#, fuzzy
+msgid "CPU spike"
+msgstr "Náhly nárast CPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:327 app/src/win/mainwin/pages.rs:314 crates/core/src/picks.rs:43
+#, fuzzy
+msgid "CPU {0}"
+msgstr "CPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:25
+#, fuzzy
+msgid "CPU {0}  Memory {1}"
+msgstr "CPU {0}  Pamäť {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:49
+#, fuzzy
+msgid "Can't be read without administrator rights"
+msgstr "Bez práv správcu sa nedá prečítať"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:769
+#, fuzzy
+msgid "Can't end task"
+msgstr "Úlohu nemožno ukončiť"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:770
+#, fuzzy
+msgid "Can't kill process"
+msgstr "Proces nemožno ukončiť"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:771
+#, fuzzy
+msgid "Can't kill process tree"
+msgstr "Strom procesov nemožno ukončiť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:158 app/src/win/feedback.rs:158 app/src/win/feedback.rs:160 app/src/win/support.rs:143
+#, fuzzy
+msgid "Cancel"
+msgstr "Zrušiť"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:77
+#, fuzzy
+msgid "Cause"
+msgstr "Príčina"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:184
+#, fuzzy
+msgid "Cause not found"
+msgstr "Príčina sa nenašla"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:438
+#, fuzzy
+msgid "Changes show at once. On a vertical taskbar, only the numbers show."
+msgstr "Zmeny sa prejavia hneď. Na zvislom paneli úloh sa zobrazujú len čísla."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:529
+#, fuzzy
+msgid "Check for updates"
+msgstr "Kontrola aktualizácií"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#, fuzzy
+msgid "Check now"
+msgstr "Skontrolovať"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:18
+#, fuzzy
+msgid "Checking GitHub for a new version..."
+msgstr "Hľadám novú verziu na GitHube..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:83
+#, fuzzy
+msgid "Checking..."
+msgstr "Kontrolujem..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#, fuzzy
+msgid "Checks GitHub for a new version"
+msgstr "Hľadá novú verziu na GitHube"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:32
+#, fuzzy
+msgid "Clear my support data"
+msgstr "Vymazať moje údaje podpory"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:924
+#, fuzzy
+msgid "Click a drive to see its folders, largest first."
+msgstr "Kliknite na disk a uvidíte jeho priečinky od najväčšieho."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:436
+#, fuzzy
+msgid "Click its icon next to the clock to open it, or right-click for options. If it's hidden, click the ^ arrow."
+msgstr "Otvoríte ju kliknutím na jej ikonu vedľa hodín, pravým tlačidlom zobrazíte možnosti. Ak je skrytá, kliknite na šípku ^."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/episodes.rs:178
+#, fuzzy
+msgid "Click to see details."
+msgstr "Kliknutím zobrazíte podrobnosti."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:426
+#, fuzzy
+msgid "Click-through"
+msgstr "Prepúšťať kliknutia"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1388
+#, fuzzy
+msgid "Click-through is off"
+msgstr "Prepúšťanie kliknutí je vypnuté"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1386
+#, fuzzy
+msgid "Click-through is on"
+msgstr "Prepúšťanie kliknutí je zapnuté"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:426
+#, fuzzy
+msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
+msgstr "Kliknutia idú do okna pod ním. Ctrl+Shift+M to vypne."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1386
+#, fuzzy
+msgid "Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off."
+msgstr "Kliknutia teraz idú do okna pod widgetom. Vypnete to klávesmi Ctrl+Shift+M."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:199 app/src/win/feedback.rs:158 app/src/win/feedback.rs:242 app/src/win/support.rs:143
+#, fuzzy
+msgid "Close"
+msgstr "Zavrieť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#, fuzzy
+msgid "Contact support"
+msgstr "Kontaktovať podporu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:166
+#, fuzzy
+msgid "Couldn't check the download."
+msgstr "Stiahnutý súbor sa nepodarilo overiť."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:351
+#, fuzzy
+msgid "Couldn't connect to GitHub. Check the internet connection."
+msgstr "Nepodarilo sa pripojiť ku GitHubu. Skontrolujte pripojenie na internet."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:205
+#, fuzzy
+msgid "Couldn't end every process."
+msgstr "Nepodarilo sa ukončiť všetky procesy."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:349
+#, fuzzy
+msgid "Couldn't find GitHub. The computer may be offline."
+msgstr "GitHub sa nepodarilo nájsť. Počítač možno nie je pripojený na internet."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:142
+#, fuzzy
+msgid "Couldn't find where the app is."
+msgstr "Nepodarilo sa zistiť, kde je aplikácia."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:234 app/src/win/tickets.rs:255
+#, fuzzy
+msgid "Couldn't load this ticket. Try again later."
+msgstr "Túto požiadavku sa nepodarilo načítať. Skúste to neskôr."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:202
+#, fuzzy
+msgid "Couldn't put the new version in place."
+msgstr "Novú verziu sa nepodarilo umiestniť."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:357
+#, fuzzy
+msgid "Couldn't reach GitHub. Check the internet connection."
+msgstr "GitHub nie je dostupný. Skontrolujte pripojenie na internet."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:475
+#, fuzzy
+msgid "Couldn't read the list of releases."
+msgstr "Zoznam vydaní sa nepodarilo prečítať."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:199
+#, fuzzy
+msgid "Couldn't replace the app file."
+msgstr "Súbor aplikácie sa nepodarilo nahradiť."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:302
+#, fuzzy
+msgid "Couldn't restart as administrator."
+msgstr "Reštart ako správca sa nepodaril."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:29
+#, fuzzy
+msgid "Couldn't send it. Check your internet connection and try again."
+msgstr "Nepodarilo sa odoslať. Skontrolujte pripojenie na internet a skúste to znova."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:212
+#, fuzzy
+msgid "Couldn't start the new version."
+msgstr "Novú verziu sa nepodarilo spustiť."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:29
+#, fuzzy
+msgid "Couldn't update"
+msgstr "Aktualizácia zlyhala"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:51
+#, fuzzy
+msgid "Counting..."
+msgstr "Počítam..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:202
+#, fuzzy
+msgid "Counting... {0} of {1} folders done."
+msgstr "Počítam... hotovo {0} z {1} priečinkov."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:45
+#, fuzzy
+msgid "Design or ease of use"
+msgstr "Vzhľad alebo jednoduchosť používania"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Desktop widget"
+msgstr "Widget na ploche"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#, fuzzy
+msgid "Disk"
+msgstr "Disk"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:88 app/src/win/readout.rs:155
+#, fuzzy
+msgid "Disks"
+msgstr "Disky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:89 app/src/win/mainwin/pages.rs:225
+#, fuzzy
+msgid "Display modes"
+msgstr "Režimy zobrazenia"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1207
+#, fuzzy
+msgid "Display {0}"
+msgstr "Displej {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101
+#, fuzzy
+msgid "Don't share"
+msgstr "Nezdieľať"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:158
+#, fuzzy
+msgid "Don't show this again"
+msgstr "Nabudúce nezobrazovať"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:341
+#, fuzzy
+msgid "Double-click a ticket to read it."
+msgstr "Dvojitým kliknutím požiadavku otvoríte."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:21
+#, fuzzy
+msgid "Down {0}  Up {1}"
+msgstr "Sťahovanie {0}  Odosielanie {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:218
+#, fuzzy
+msgid "Downloading the update..."
+msgstr "Sťahujem aktualizáciu..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:12
+#, fuzzy
+msgid "Downloading version {0}..."
+msgstr "Sťahujem verziu {0}..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:74
+#, fuzzy
+msgid "Drive"
+msgstr "Disk"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:286
+#, fuzzy
+msgid "Drives"
+msgstr "Disky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:497
+#, fuzzy
+msgid "Drives to monitor"
+msgstr "Sledované disky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:498
+#, fuzzy
+msgid "Each drive has its own check box on the Disks screen."
+msgstr "Každý disk má na obrazovke Disky vlastné začiarkavacie políčko."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:443
+#, fuzzy
+msgid "Edge"
+msgstr "Okraj"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#, fuzzy
+msgid "End task"
+msgstr "Ukončiť úlohu"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:916
+#, fuzzy
+msgid "End task {0}?"
+msgstr "Ukončiť úlohu {0}?"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:27
+#, fuzzy
+msgid "Everything else"
+msgstr "Všetko ostatné"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1159
+#, fuzzy
+msgid "Exit"
+msgstr "Ukončiť"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:44
+#, fuzzy
+msgid "Feature request"
+msgstr "Návrh funkcie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:62
+#, fuzzy
+msgid "Files in this folder"
+msgstr "Súbory v tomto priečinku"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:79
+#, fuzzy
+msgid "Folder"
+msgstr "Priečinok"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:49
+#, fuzzy
+msgid "Folder sizes are compared with up to {0} before that time, so they can include earlier growth"
+msgstr "Veľkosti priečinkov sa porovnávajú až {0} pred týmto časom, takže môžu zahŕňať aj skorší nárast"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:39
+#, fuzzy
+msgid "Folders"
+msgstr "Priečinky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:39
+#, fuzzy
+msgid "Folders in {0}"
+msgstr "Priečinky v {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:470
+#, fuzzy
+msgid "Follows your Windows display language"
+msgstr "Riadi sa jazykom zobrazenia Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:237 crates/core/src/logtext.rs:70
+#, fuzzy
+msgid "Free RAM"
+msgstr "Voľná RAM"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:491
+#, fuzzy
+msgid "Free RAM falls by 3 GB within a minute"
+msgstr "Voľná RAM klesne o 3 GB v priebehu minúty"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:147
+#, fuzzy
+msgid "Free RAM fell"
+msgstr "Voľná RAM klesla"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:30
+#, fuzzy
+msgid "Free RAM fell by {0} in 1 minute"
+msgstr "Voľná RAM klesla o {0} za 1 minútu"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:72
+#, fuzzy
+msgid "Free RAM now"
+msgstr "Voľná RAM teraz"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space grew by {0}"
+msgstr "Voľné miesto pribudlo o {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space hardly changed"
+msgstr "Voľné miesto sa takmer nezmenilo"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space shrank by {0}"
+msgstr "Voľné miesto ubudlo o {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:42
+#, fuzzy
+msgid "From how much each app wrote during this time. Naming the exact app needs admin rights"
+msgstr "Podľa toho, koľko ktorá aplikácia za ten čas zapísala. Na určenie presnej aplikácie sú potrebné práva správcu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:488
+#, fuzzy
+msgid "GB within"
+msgstr "GB v priebehu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:539
+#, fuzzy
+msgid "GNU AGPL 3.0, so anyone can check what the app does"
+msgstr "GNU AGPL 3.0, takže si ktokoľvek môže overiť, čo aplikácia robí"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#, fuzzy
+msgid "GPU"
+msgstr "GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:472
+#, fuzzy
+msgid "GPU and temperature"
+msgstr "GPU a teplota"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:457
+#, fuzzy
+msgid "GPU and temperature need turning on in Settings first."
+msgstr "GPU a teplotu treba najprv zapnúť v Nastaveniach."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:432
+#, fuzzy
+msgid "GPU use"
+msgstr "Využitie GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:28 crates/core/src/picks.rs:45
+#, fuzzy
+msgid "GPU {0}"
+msgstr "GPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:463
+#, fuzzy
+msgid "General"
+msgstr "Všeobecné"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:46
+#, fuzzy
+msgid "General comment"
+msgstr "Všeobecný komentár"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:527
+#, fuzzy
+msgid "Get beta versions"
+msgstr "Dostávať beta verzie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:503
+#, fuzzy
+msgid "Get help"
+msgstr "Pomoc"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:358
+#, fuzzy
+msgid "GitHub answered with error {0}."
+msgstr "GitHub odpovedal chybou {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:350
+#, fuzzy
+msgid "GitHub didn't answer in time. The app will try again later."
+msgstr "GitHub neodpovedal včas. Aplikácia to skúsi neskôr znova."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:356
+#, fuzzy
+msgid "GitHub is limiting requests right now. The app will try again later."
+msgstr "GitHub teraz obmedzuje počet požiadaviek. Aplikácia to skúsi neskôr znova."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:355
+#, fuzzy
+msgid "GitHub says the releases can't be found. The repository may still be private."
+msgstr "GitHub hlási, že vydania sa nenašli. Repozitár je možno stále súkromný."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:84
+#, fuzzy
+msgid "Grew most"
+msgstr "Najviac narástlo"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:90 app/src/win/mod.rs:1156
+#, fuzzy
+msgid "Help and support"
+msgstr "Pomoc a podpora"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:514
+#, fuzzy
+msgid "Highest use"
+msgstr "Najvyššie využitie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#, fuzzy
+msgid "How do you want to see your numbers?"
+msgstr "Ako chcete svoje čísla zobrazovať?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:507
+#, fuzzy
+msgid "How is Mecres Resource Monitor working for you?"
+msgstr "Ako ste spokojní s Mecres Resource Monitor?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:464
+#, fuzzy
+msgid "How often the numbers refresh"
+msgstr "Ako často sa čísla obnovujú"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:427
+#, fuzzy
+msgid "How see-through the widget is"
+msgstr "Nakoľko je widget priehľadný"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:83
+#, fuzzy
+msgid "How we know"
+msgstr "Ako to vieme"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:540
+#, fuzzy
+msgid "How your data is handled"
+msgstr "Ako narábame s vašimi údajmi"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:394
+#, fuzzy
+msgid "Icon only"
+msgstr "Len ikona"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:506
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change."
+msgstr "Nápady, chyby, čokoľvek by ste zmenili."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:357
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change. We read every message."
+msgstr "Nápady, chyby, čokoľvek by ste zmenili. Čítame každú správu."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:221
+#, fuzzy
+msgid "If you want to see which folder grew, or which app caused it, run this app as administrator. This app never changes any setting on your computer. Its source code is public at {0} and is scanned with Semgrep before every release."
+msgstr "Ak chcete vidieť, ktorý priečinok narástol alebo ktorá aplikácia to spôsobila, spustite túto aplikáciu ako správca. Aplikácia nikdy nemení žiadne nastavenie vášho počítača. Jej zdrojový kód je verejný na {0} a pred každým vydaním sa kontroluje nástrojom Semgrep."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/growth.rs:118
+#, fuzzy
+msgid "In {0} ({1})."
+msgstr "V {0} ({1})."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:94
+#, fuzzy
+msgid "Install"
+msgstr "Nainštalovať"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:215
+#, fuzzy
+msgid "Install and restart"
+msgstr "Nainštalovať a reštartovať"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:526
+#, fuzzy
+msgid "Install updates automatically"
+msgstr "Inštalovať aktualizácie automaticky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:74
+#, fuzzy
+msgid "Installing version {0}..."
+msgstr "Inštalujem verziu {0}..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:247
+#, fuzzy
+msgid "It couldn't be sent. Check your internet connection and press Send to try again."
+msgstr "Nepodarilo sa odoslať. Skontrolujte pripojenie na internet a skúste to znova tlačidlom Odoslať."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:760
+#, fuzzy
+msgid "Kill process"
+msgstr "Ukončiť proces"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:812
+#, fuzzy
+msgid "Kill process (Del)"
+msgstr "Ukončiť proces (Del)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:761
+#, fuzzy
+msgid "Kill process tree"
+msgstr "Ukončiť strom procesov"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:813
+#, fuzzy
+msgid "Kill process tree (Shift+Del)"
+msgstr "Ukončiť strom procesov (Shift+Del)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:918
+#, fuzzy
+msgid "Kill process tree {0}?"
+msgstr "Ukončiť strom procesov {0}?"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:917
+#, fuzzy
+msgid "Kill process {0}?"
+msgstr "Ukončiť proces {0}?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:923
+#, fuzzy
+msgid "Language: {0}"
+msgstr "Jazyk: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:340
+#, fuzzy
+msgid "Last alert, {0}"
+msgstr "Posledné upozornenie: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:84
+#, fuzzy
+msgid "Last hour"
+msgstr "Posledná hodina"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:215
+#, fuzzy
+msgid "Later"
+msgstr "Neskôr"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/episode.rs:230
+#, fuzzy
+msgid "Likely because {0} needed more memory."
+msgstr "Najskôr preto, že aplikácia {0} potrebovala viac pamäte."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:81
+#, fuzzy
+msgid "Likely written by"
+msgstr "Najskôr zapísal"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/spike.rs:103
+#, fuzzy
+msgid "Likely {0}."
+msgstr "Najskôr {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:36
+#, fuzzy
+msgid "Likely {0}: its memory use grew by {1}"
+msgstr "Najskôr {0}: využitie pamäte narástlo o {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:221
+#, fuzzy
+msgid "Links to other places aren't counted."
+msgstr "Odkazy na iné miesta sa nezapočítavajú."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:206
+#, fuzzy
+msgid "Loading..."
+msgstr "Načítava sa..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/sampler.rs:189
+#, fuzzy
+msgid "Local Disk ({0})"
+msgstr "Lokálny disk ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#, fuzzy
+msgid "Main display"
+msgstr "Hlavný displej"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:146 crates/core/src/procs.rs:113
+#, fuzzy
+msgid "Measuring..."
+msgstr "Meriam..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:435
+#, fuzzy
+msgid "Mecres Resource Monitor is running"
+msgstr "Mecres Resource Monitor je spustený"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:429
+#, fuzzy
+msgid "Mecres Resource Monitor was updated"
+msgstr "Mecres Resource Monitor bol aktualizovaný"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:34
+#, fuzzy
+msgid "Mecres Support"
+msgstr "Podpora Mecres"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#, fuzzy
+msgid "Memory"
+msgstr "Pamäť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:391
+#, fuzzy
+msgid "Memory %"
+msgstr "Pamäť %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:148
+#, fuzzy
+msgid "Memory over your {0}% limit"
+msgstr "Pamäť nad vaším limitom {0} %"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:491
+#, fuzzy
+msgid "Memory spike"
+msgstr "Náhly nárast pamäte"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use fell by {0}"
+msgstr "Využitie pamäte kleslo o {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use grew by {0}"
+msgstr "Využitie pamäte narástlo o {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use hardly changed"
+msgstr "Využitie pamäte sa takmer nezmenilo"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:27
+#, fuzzy
+msgid "Memory use is {0}, over your {1}% limit"
+msgstr "Využitie pamäte je {0}, nad vaším limitom {1} %"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:311
+#, fuzzy
+msgid "Memory {0}"
+msgstr "Pamäť {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:330
+#, fuzzy
+msgid "Memory, CPU and drives are fine."
+msgstr "Pamäť, CPU aj disky sú v poriadku."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/growth.rs:116
+#, fuzzy
+msgid "Most in {0} ({1})."
+msgstr "Najviac v {0} ({1})."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:504
+#, fuzzy
+msgid "Mostly {0}, at {1}"
+msgstr "Hlavne {0}, o {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#, fuzzy
+msgid "My tickets"
+msgstr "Moje požiadavky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1049
+#, fuzzy
+msgid "My tickets ({0} new)"
+msgid_plural "My tickets ({0} new)"
+msgstr[0] "Moje požiadavky ({0} nová)"
+msgstr[1] "Moje požiadavky ({0} nové)"
+msgstr[2] "Moje požiadavky ({0} nových)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#, fuzzy
+msgid "Network"
+msgstr "Sieť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:406
+#, fuzzy
+msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
+msgstr "Nikdy sa neodosielajú: názvy súborov, priečinkov ani aplikácií, nič z toho, čo píšete, ani žiadne osobné či finančné údaje."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:526
+#, fuzzy
+msgid "New versions come from GitHub Releases"
+msgstr "Nové verzie prichádzajú z GitHub Releases"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:89
+#, fuzzy
+msgid "Next"
+msgstr "Ďalej"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1411
+#, fuzzy
+msgid "No alerts here yet. Alerts you get show up in the list."
+msgstr "Zatiaľ tu nie sú žiadne upozornenia. Upozornenia, ktoré dostanete, sa zobrazia v zozname."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:177
+#, fuzzy
+msgid "No app stood out."
+msgstr "Žiadna aplikácia nevyčnievala."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:23
+#, fuzzy
+msgid "No drives found"
+msgstr "Nenašli sa žiadne disky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:242
+#, fuzzy
+msgid "No drives monitored"
+msgstr "Nesledujú sa žiadne disky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:301
+#, fuzzy
+msgid "No drives monitored. Turn them on on the Disks screen."
+msgstr "Nesledujú sa žiadne disky. Zapnite ich na obrazovke Disky."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:198
+#, fuzzy
+msgid "No folders here."
+msgstr "Nie sú tu žiadne priečinky."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:151
+#, fuzzy
+msgid "No network"
+msgstr "Žiadna sieť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:23 crates/core/src/format.rs:28
+#, fuzzy
+msgid "No network connection"
+msgstr "Bez pripojenia k sieti"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:491
+#, fuzzy
+msgid "No network use"
+msgstr "Sieť sa nevyužíva"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477
+#, fuzzy
+msgid "No notifications for 1 hour"
+msgstr "Žiadne oznámenia počas 1 hodiny"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:117 app/src/win/mainwin/rows.rs:148
+#, fuzzy
+msgid "No processes could be read"
+msgstr "Nepodarilo sa prečítať žiadne procesy"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:178
+#, fuzzy
+msgid "No program has an open connection right now."
+msgstr "Žiadny program teraz nemá otvorené pripojenie."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:377
+#, fuzzy
+msgid "No program has an open connection."
+msgstr "Žiadny program nemá otvorené pripojenie."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:44
+#, fuzzy
+msgid "No update needed"
+msgstr "Aktualizácia nie je potrebná"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:157
+#, fuzzy
+msgid "None monitored"
+msgstr "Nič sa nesleduje"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:291
+#, fuzzy
+msgid "Not an https address."
+msgstr "Nejde o adresu https."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:124
+#, fuzzy
+msgid "Not available"
+msgstr "Nie je k dispozícii"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:195 app/src/win/dialogs.rs:205
+#, fuzzy
+msgid "Not ended: {0}."
+msgstr "Neukončené: {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:87
+#, fuzzy
+msgid "Not explained"
+msgstr "Nevysvetlené"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:39
+#, fuzzy
+msgid "Not found yet"
+msgstr "Zatiaľ sa nenašlo"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:381
+#, fuzzy
+msgid "Not monitored"
+msgstr "Nesleduje sa"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:88
+#, fuzzy
+msgid "Note"
+msgstr "Poznámka"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:114
+#, fuzzy
+msgid "Nothing busy"
+msgstr "Nič nie je vyťažené"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:150
+#, fuzzy
+msgid "Nothing is using more than 1% right now. Tick \"Show all processes\" to see every one."
+msgstr "Nič teraz nevyužíva viac než 1 %. Začiarknutím „Zobraziť všetky procesy“ uvidíte všetky."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:104
+#, fuzzy
+msgid "Nothing measured yet."
+msgstr "Zatiaľ nič nenamerané."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:76
+#, fuzzy
+msgid "Nothing picked. Pick under Display."
+msgstr "Nič nie je vybraté. Vyberte v časti Zobrazenie."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:351
+#, fuzzy
+msgid "Nothing to show yet."
+msgstr "Zatiaľ nie je čo zobraziť."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "Numbers next to the clock"
+msgstr "Čísla vedľa hodín"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:143
+#, fuzzy
+msgid "OK"
+msgstr "OK"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:799
+#, fuzzy
+msgid "Off."
+msgstr "Vypnuté."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:41
+#, fuzzy
+msgid "On. GPU use now: {0}."
+msgstr "Zapnuté. Využitie GPU teraz: {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:43
+#, fuzzy
+msgid "On. Reading GPU use..."
+msgstr "Zapnuté. Čítam využitie GPU..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:49
+#, fuzzy
+msgid "On. Reading the temperature..."
+msgstr "Zapnuté. Čítam teplotu..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:47
+#, fuzzy
+msgid "On. The hottest sensor is at {0} now."
+msgstr "Zapnuté. Najteplejší snímač má teraz {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:797
+#, fuzzy
+msgid "On: alert when a folder grows by {0} GB within {1}."
+msgstr "Zapnuté: upozorniť, keď priečinok narastie o {0} GB v priebehu {1}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:433
+#, fuzzy
+msgid "One or two numbers on the taskbar, next to the clock."
+msgstr "Jedno alebo dve čísla na paneli úloh vedľa hodín."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:44
+#, fuzzy
+msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing covers your desktop. Windows 11 has no official place for this, so it is a small window placed on the taskbar."
+msgstr "Jedno alebo dve čísla podľa vášho výberu na paneli úloh vedľa hodín. Nič nezakrýva plochu. Windows 11 na to nemá oficiálne miesto, takže ide o malé okno umiestnené na paneli úloh."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:427
+#, fuzzy
+msgid "Opacity"
+msgstr "Krytie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:498
+#, fuzzy
+msgid "Open Disks"
+msgstr "Otvoriť Disky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1155
+#, fuzzy
+msgid "Open Mecres Resource Monitor"
+msgstr "Otvoriť Mecres Resource Monitor"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:538
+#, fuzzy
+msgid "Open source"
+msgstr "Otvorený zdrojový kód"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:203
+#, fuzzy
+msgid "Open the CPU screen"
+msgstr "Otvoriť obrazovku CPU"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:204
+#, fuzzy
+msgid "Open the Disks screen"
+msgstr "Otvoriť obrazovku Disky"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:202
+#, fuzzy
+msgid "Open the Memory screen"
+msgstr "Otvoriť obrazovku Pamäť"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:205
+#, fuzzy
+msgid "Open the Network screen"
+msgstr "Otvoriť obrazovku Sieť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:540
+#, fuzzy
+msgid "Opens mecres.com in your browser"
+msgstr "Otvorí mecres.com v prehliadači"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:465
+#, fuzzy
+msgid "Opens to the tray when you sign in"
+msgstr "Po prihlásení sa spustí do oblasti oznámení"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:47
+#, fuzzy
+msgid "Other"
+msgstr "Iné"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:539
+#, fuzzy
+msgid "Other apps freed"
+msgstr "Ostatné aplikácie uvoľnili"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:86
+#, fuzzy
+msgid "Other folders"
+msgstr "Ostatné priečinky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:311 app/src/win/mainwin/pages.rs:314 app/src/win/mainwin/pages.rs:318
+#, fuzzy
+msgid "Over your {0}% limit"
+msgstr "Nad vaším limitom {0} %"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:82
+#, fuzzy
+msgid "Overview"
+msgstr "Prehľad"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:106 app/src/win/mainwin/rows.rs:112 app/src/win/mainwin/rows.rs:140
+#, fuzzy
+msgid "PID {0}"
+msgstr "PID {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:32
+#, fuzzy
+msgid "Path can't be read"
+msgstr "Cestu nemožno prečítať"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:120
+#, fuzzy
+msgid "Path: {0}"
+msgstr "Cesta: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#, fuzzy
+msgid "Pause"
+msgstr "Pozastaviť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477
+#, fuzzy
+msgid "Pause alerts"
+msgstr "Pozastaviť upozornenia"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1412
+#, fuzzy
+msgid "Pick an alert to see its details."
+msgstr "Vyberte upozornenie a uvidíte podrobnosti."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:254
+#, fuzzy
+msgid "Pick one to see what it looks like. You can change it any time under Display."
+msgstr "Vyberte jeden a uvidíte, ako vyzerá. Kedykoľvek ho môžete zmeniť v časti Zobrazenie."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:58
+#, fuzzy
+msgid "Please add your email so we can reply."
+msgstr "Doplňte, prosím, svoj e-mail, aby sme vám mohli odpovedať."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:207
+#, fuzzy
+msgid "Please write your feedback first."
+msgstr "Najprv, prosím, napíšte svoju spätnú väzbu."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:56
+#, fuzzy
+msgid "Please write your message first."
+msgstr "Najprv, prosím, napíšte svoju správu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:364
+#, fuzzy
+msgid "Pressing Send sends this text, its category, the email, the app version and your Windows version over HTTPS to Mecres. Nothing else about you or your computer is sent."
+msgstr "Stlačením Odoslať sa tento text, jeho kategória, e-mail, verzia aplikácie a vaša verzia Windows odošlú cez HTTPS spoločnosti Mecres. Nič iné o vás ani o vašom počítači sa neodosiela."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:28
+#, fuzzy
+msgid "Pressing Send sends your message, email, app version and Windows version to Mecres."
+msgstr "Stlačením Odoslať sa vaša správa, e-mail, verzia aplikácie a verzia Windows odošlú spoločnosti Mecres."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:499
+#, fuzzy
+msgid "Privacy"
+msgstr "Súkromie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:540
+#, fuzzy
+msgid "Privacy policy"
+msgstr "Zásady ochrany osobných údajov"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:421
+#, fuzzy
+msgid "Programs with open connections, their speed and who they talk to. Only administrators can measure speed."
+msgstr "Programy s otvoreným pripojením, ich rýchlosť a s kým komunikujú. Rýchlosť môžu merať len správcovia."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:120
+#, fuzzy
+msgid "Publisher: {0}"
+msgstr "Vydavateľ: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:297
+#, fuzzy
+msgid "RAM"
+msgstr "RAM"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:327 crates/core/src/picks.rs:44
+#, fuzzy
+msgid "RAM {0}"
+msgstr "RAM {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:117
+#, fuzzy
+msgid "Reading processes..."
+msgstr "Čítam procesy..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:231
+#, fuzzy
+msgid "Reading your PC..."
+msgstr "Čítam údaje z počítača..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:425 app/src/win/readout.rs:45 app/src/win/mainwin/pages.rs:429
+#, fuzzy
+msgid "Reading..."
+msgstr "Načítava sa..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:154
+#, fuzzy
+msgid "Recording what each app uses. The graph appears here within a few minutes."
+msgstr "Zaznamenávam, čo ktorá aplikácia využíva. Graf sa tu objaví o pár minút."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:477
+#, fuzzy
+msgid "Release {0} has a download of the wrong size."
+msgstr "Vydanie {0} má stiahnutý súbor nesprávnej veľkosti."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:476
+#, fuzzy
+msgid "Release {0} has no Windows app to download."
+msgstr "Vydanie {0} nemá aplikáciu pre Windows na stiahnutie."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:478
+#, fuzzy
+msgid "Release {0} has no checksum, so it isn't installed."
+msgstr "Vydanie {0} nemá kontrolný súčet, preto sa neinštaluje."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/sampler.rs:190
+#, fuzzy
+msgid "Removable ({0})"
+msgstr "Vymeniteľný disk ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505
+#, fuzzy
+msgid "Replies from Mecres Support show here."
+msgstr "Tu sa zobrazujú odpovede podpory Mecres."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:441
+#, fuzzy
+msgid "Reserves a screen edge, so maximized windows don't cover it."
+msgstr "Vyhradí okraj obrazovky, takže ho maximalizované okná neprekryjú."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:183
+#, fuzzy
+msgid "Resolved"
+msgstr "Vyriešené"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:199 crates/core/src/activity.rs:206
+#, fuzzy
+msgid "Restart as administrator"
+msgstr "Reštartovať ako správca"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1044
+#, fuzzy
+msgid "Resume"
+msgstr "Obnoviť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:393
+#, fuzzy
+msgid "Run as admin to see all processes"
+msgstr "Spustite ako správca a uvidíte všetky procesy"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:417
+#, fuzzy
+msgid "Run as admin to see each speed"
+msgstr "Spustite ako správca a uvidíte každú rýchlosť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:50
+#, fuzzy
+msgid "Runs: {0}"
+msgstr "Spúšťa: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/supportwait.rs:20
+#, fuzzy
+msgid "Saved. It will be sent by itself when you're online, and then appears in My tickets."
+msgstr "Uložené. Odošle sa samo, keď budete online, a potom sa objaví v Mojich požiadavkách."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:235
+#, fuzzy
+msgid "Saved. It will be sent by itself when you're online."
+msgstr "Uložené. Odošle sa samo, keď budete online."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Screen-edge strip"
+msgstr "Pás pri okraji obrazovky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:534
+#, fuzzy
+msgid "Security"
+msgstr "Zabezpečenie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1281
+#, fuzzy
+msgid "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings."
+msgstr "Skontrolované nástrojom Semgrep. Táto verzia bola pred vydaním skontrolovaná {0}. Žiadne vysokorizikové zistenia."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:158 app/src/win/feedback.rs:159 app/src/win/support.rs:143 app/src/win/support.rs:144
+#, fuzzy
+msgid "Send"
+msgstr "Odoslať"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:504
+#, fuzzy
+msgid "Send a support request"
+msgstr "Odoslať požiadavku na podporu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:94
+#, fuzzy
+msgid "Send feedback"
+msgstr "Odoslať spätnú väzbu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:197 app/src/win/support.rs:240
+#, fuzzy
+msgid "Sending..."
+msgstr "Odosiela sa..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:233
+#, fuzzy
+msgid "Sent. Thank you, it helps us a lot."
+msgstr "Odoslané. Ďakujeme, veľmi nám to pomáha."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:37
+#, fuzzy
+msgid "Sent. Your ticket number is {0}."
+msgstr "Odoslané. Číslo vašej požiadavky je {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:92
+#, fuzzy
+msgid "Settings"
+msgstr "Nastavenia"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:426 app/src/win/mod.rs:484
+#, fuzzy
+msgid "Settings can't be saved"
+msgstr "Nastavenia nemožno uložiť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101
+#, fuzzy
+msgid "Share data"
+msgstr "Zdieľať údaje"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:500
+#, fuzzy
+msgid "Share usage and diagnostic data"
+msgstr "Zdieľať údaje o používaní a diagnostike"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101 app/src/win/dialogs.rs:107
+#, fuzzy
+msgid "Share usage and diagnostic data?"
+msgstr "Zdieľať údaje o používaní a diagnostike?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:473
+#, fuzzy
+msgid "Show GPU use"
+msgstr "Zobraziť využitie GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:476
+#, fuzzy
+msgid "Show Windows notifications"
+msgstr "Zobrazovať oznámenia Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:815
+#, fuzzy
+msgid "Show all processes"
+msgstr "Zobraziť všetky procesy"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:474
+#, fuzzy
+msgid "Show temperature"
+msgstr "Zobraziť teplotu"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:495
+#, fuzzy
+msgid "Since {0}. {1} downloaded, {2} uploaded"
+msgstr "Od {0}. Stiahnuté {1}, odoslané {2}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:487
+#, fuzzy
+msgid "Since {0}. {1} in use then, {2} of {3} now"
+msgstr "Od {0}. Vtedy využité {1}, teraz {2} z {3}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:212
+#, fuzzy
+msgid "Sizes from {0}, updating..."
+msgstr "Veľkosti z {0}, aktualizujem..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:214
+#, fuzzy
+msgid "Sizes from {0}."
+msgstr "Veľkosti z {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:42
+#, fuzzy
+msgid "Something isn't working"
+msgstr "Niečo nefunguje"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:539
+#, fuzzy
+msgid "Space freed"
+msgstr "Uvoľnené miesto"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:43
+#, fuzzy
+msgid "Speed or battery"
+msgstr "Rýchlosť alebo batéria"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:89
+#, fuzzy
+msgid "Spikes"
+msgstr "Náhle nárasty"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:465
+#, fuzzy
+msgid "Start with Windows"
+msgstr "Spúšťať s Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:51
+#, fuzzy
+msgid "Started by: {0}"
+msgstr "Spustil: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:425
+#, fuzzy
+msgid "Stays above other windows"
+msgstr "Zostáva nad ostatnými oknami"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:95
+#, fuzzy
+msgid "Still measuring folder sizes. Try again in a few minutes."
+msgstr "Veľkosti priečinkov sa ešte merajú. Skúste to o pár minút."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:483
+#, fuzzy
+msgid "Storage spike: a folder suddenly grows"
+msgstr "Náhly nárast: priečinok náhle narastie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:506
+#, fuzzy
+msgid "Submit feedback"
+msgstr "Odoslať spätnú väzbu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:184
+#, fuzzy
+msgid "Sudden growth alerts: {0}  A drive fuller than {1}% also alerts."
+msgstr "Upozornenia na náhly nárast: {0}  Upozorní aj disk zaplnený nad {1} %."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/workers.rs:61
+#, fuzzy
+msgid "Support message not sent"
+msgstr "Správa pre podporu nebola odoslaná"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/workers.rs:57
+#, fuzzy
+msgid "Support message sent"
+msgstr "Správa pre podporu bola odoslaná"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Taskbar readout"
+msgstr "Údaje na paneli úloh"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:435
+#, fuzzy
+msgid "Taskbar readout shows (pick up to two)"
+msgstr "Údaje na paneli úloh ukazujú (vyberte najviac dva)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:506
+#, fuzzy
+msgid "Tell us what you think"
+msgstr "Napíšte nám, čo si myslíte"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/support.rs:374
+#, fuzzy
+msgid "Tell us what's wrong. We reply by email."
+msgstr "Napíšte nám, čo je zle. Odpovedáme e-mailom."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#, fuzzy
+msgid "Temperature"
+msgstr "Teplota"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:32
+#, fuzzy
+msgid "Temperature {0}"
+msgstr "Teplota {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:59
+#, fuzzy
+msgid "That email address doesn't look right."
+msgstr "Táto e-mailová adresa nevyzerá správne."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:208
+#, fuzzy
+msgid "That email address doesn't look right. Fix it or leave it blank."
+msgstr "Táto e-mailová adresa nevyzerá správne. Opravte ju alebo pole nechajte prázdne."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:57
+#, fuzzy
+msgid "That message is too long. Please shorten it."
+msgstr "Správa je príliš dlhá. Skráťte ju, prosím."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:813
+#, fuzzy
+msgid "That process isn't running any more."
+msgstr "Tento proces už nebeží."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:293
+#, fuzzy
+msgid "The CPU screen lists the apps keeping the processor busy right now. If one stays high while you aren't using it, closing or restarting it usually helps."
+msgstr "Obrazovka CPU ukazuje aplikácie, ktoré teraz najviac vyťažujú procesor. Ak niektorá zostáva vysoko, aj keď ju nepoužívate, zvyčajne pomôže ju zavrieť alebo reštartovať."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:289
+#, fuzzy
+msgid "The Memory screen lists the apps using the most memory right now. Closing or restarting the biggest one frees its memory; save your work in it first."
+msgstr "Obrazovka Pamäť ukazuje aplikácie, ktoré teraz využívajú najviac pamäte. Zavretím alebo reštartom tej najväčšej uvoľníte jej pamäť; najprv v nej však uložte prácu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:302
+#, fuzzy
+msgid "The app keeps running as it is."
+msgstr "Aplikácia ďalej beží tak ako doteraz."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:214
+#, fuzzy
+msgid "The app restarts in a second or two. Your settings and Activity list stay as they are."
+msgstr "Aplikácia sa o sekundu-dve reštartuje. Vaše nastavenia a zoznam Aktivita zostanú bez zmeny."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:426 app/src/win/mod.rs:484
+#, fuzzy
+msgid "The app's data folder can't be written. Changes last until you quit."
+msgstr "Do priečinka s údajmi aplikácie nemožno zapisovať. Zmeny platia len do ukončenia aplikácie."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:181
+#, fuzzy
+msgid "The app's folder can't be written, so it can't update itself. Download the new version from GitHub."
+msgstr "Do priečinka aplikácie nemožno zapisovať, takže sa nemôže sama aktualizovať. Stiahnite si novú verziu z GitHubu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:250
+#, fuzzy
+msgid "The busiest part of the GPU"
+msgstr "Najvyťaženejšia časť GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:157
+#, fuzzy
+msgid "The checksum file can't be read."
+msgstr "Súbor s kontrolnými súčtami nemožno prečítať."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:158
+#, fuzzy
+msgid "The checksum file doesn't list the app."
+msgstr "Súbor s kontrolnými súčtami neobsahuje aplikáciu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:384
+#, fuzzy
+msgid "The connection is too slow to finish. The app will try again later."
+msgstr "Pripojenie je príliš pomalé na dokončenie. Aplikácia to skúsi neskôr znova."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:352
+#, fuzzy
+msgid "The connection to GitHub was lost. The app will try again later."
+msgstr "Spojenie s GitHubom sa prerušilo. Aplikácia to skúsi neskôr znova."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:229 crates/core/src/update.rs:262
+#, fuzzy
+msgid "The download doesn't match its checksum."
+msgstr "Stiahnutý súbor nezodpovedá svojmu kontrolnému súčtu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:379 app/src/win/updater.rs:394 crates/core/src/update.rs:259
+#, fuzzy
+msgid "The download is bigger than expected, so it was stopped."
+msgstr "Stiahnutý súbor je väčší, než sa čakalo, preto bolo sťahovanie zastavené."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:260
+#, fuzzy
+msgid "The download is the wrong size (it may have been cut off). The app will try again later."
+msgstr "Stiahnutý súbor má nesprávnu veľkosť (možno sa nestiahol celý). Aplikácia to skúsi neskôr znova."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:226
+#, fuzzy
+msgid "The download is the wrong size."
+msgstr "Stiahnutý súbor má nesprávnu veľkosť."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:232 crates/core/src/update.rs:263
+#, fuzzy
+msgid "The download isn't a Windows program."
+msgstr "Stiahnutý súbor nie je program pre Windows."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:300
+#, fuzzy
+msgid "The download stopped. The app will try again later."
+msgstr "Sťahovanie sa zastavilo. Aplikácia to skúsi neskôr znova."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:258
+#, fuzzy
+msgid "The download was empty. The app will try again later."
+msgstr "Stiahnutý súbor bol prázdny. Aplikácia to skúsi neskôr znova."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:539
+#, fuzzy
+msgid "The full code is public"
+msgstr "Celý kód je verejný"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:257
+#, fuzzy
+msgid "The hottest sensor"
+msgstr "Najteplejší snímač"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:365
+#, fuzzy
+msgid "The last {0} reading"
+msgid_plural "The last {0} readings"
+msgstr[0] "Posledné {0} meranie"
+msgstr[1] "Posledné {0} merania"
+msgstr[2] "Posledných {0} meraní"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:466
+#, fuzzy
+msgid "The live number next to the clock"
+msgstr "Aktuálna hodnota vedľa hodín"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:310
+#, fuzzy
+msgid "The network answered with a web page instead of GitHub. If this Wi-Fi needs you to sign in, open a browser first."
+msgstr "Sieť namiesto GitHubu odpovedala webovou stránkou. Ak táto Wi-Fi vyžaduje prihlásenie, otvorte najprv prehliadač."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:365
+#, fuzzy
+msgid "The network sent the app to another site instead of GitHub (a Wi-Fi sign-in page or a filter). Nothing was installed."
+msgstr "Sieť aplikáciu namiesto na GitHub presmerovala na inú stránku (prihlasovaciu stránku Wi-Fi alebo filter). Nič sa nenainštalovalo."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:357
+#, fuzzy
+msgid "The proxy asks for a sign-in, so GitHub can't be reached. The app will try again later."
+msgstr "Proxy vyžaduje prihlásenie, takže GitHub nie je dostupný. Aplikácia to skúsi neskôr znova."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:356
+#, fuzzy
+msgid "The proxy settings couldn't be used to reach GitHub."
+msgstr "S nastavením proxy sa nepodarilo pripojiť ku GitHubu."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:261
+#, fuzzy
+msgid "The release's checksums don't agree, so it isn't installed."
+msgstr "Kontrolné súčty vydania nesúhlasia, preto sa neinštaluje."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:187
+#, fuzzy
+msgid "The saved download doesn't match its checksum."
+msgstr "Uložený stiahnutý súbor nezodpovedá svojmu kontrolnému súčtu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:81
+#, fuzzy
+msgid "The update didn't finish. The app will try again later."
+msgstr "Aktualizácia sa nedokončila. Aplikácia to skúsi neskôr znova."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:493
+#, fuzzy
+msgid "There are no network alerts."
+msgstr "Upozornenia na sieť neexistujú."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:256
+#, fuzzy
+msgid "There are no network alerts. The Network screen shows who uses the network now."
+msgstr "Upozornenia na sieť neexistujú. Obrazovka Sieť ukazuje, kto teraz sieť využíva."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:278
+#, fuzzy
+msgid "These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them."
+msgstr "Toto sú vlastné procesy Windows. Ich ukončenie by mohlo spôsobiť, že Windows prestane fungovať alebo sa reštartuje, preto ich táto aplikácia neukončí."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:42
+#, fuzzy
+msgid "This PC doesn't report GPU use the app can read, so GPU isn't shown."
+msgstr "Tento počítač nehlási využitie GPU, ktoré by aplikácia mohla prečítať, preto sa GPU nezobrazuje."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:815
+#, fuzzy
+msgid "This PC doesn't report GPU use the app can read."
+msgstr "Tento počítač nehlási využitie GPU, ktoré by aplikácia mohla prečítať."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:816 app/src/win/procpages.rs:48
+#, fuzzy
+msgid "This PC doesn't report a temperature the app can read."
+msgstr "Tento počítač nehlási teplotu, ktorú by aplikácia mohla prečítať."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:946
+#, fuzzy
+msgid "This also ends the programs it started:"
+msgstr "Tým sa ukončia aj programy, ktoré spustil:"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:297
+#, fuzzy
+msgid "This app doesn't alert on network use, so there's nothing to do here."
+msgstr "Táto aplikácia na využitie siete neupozorňuje, takže tu nie je čo robiť."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1282
+#, fuzzy
+msgid "This copy was built on your own computer, so it wasn't security scanned. Release builds are."
+msgstr "Táto kópia bola zostavená na vašom vlastnom počítači, takže neprešla bezpečnostnou kontrolou. Oficiálne vydania ňou prechádzajú."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:959
+#, fuzzy
+msgid "This ends {0} process."
+msgid_plural "This ends {0} processes."
+msgstr[0] "Ukončí sa {0} proces."
+msgstr[1] "Ukončia sa {0} procesy."
+msgstr[2] "Ukončí sa {0} procesov."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:192
+#, fuzzy
+msgid "This folder can't be read right now. If it's on a removable drive, check that the drive is plugged in."
+msgstr "Tento priečinok teraz nemožno prečítať. Ak je na vymeniteľnom disku, skontrolujte, či je disk pripojený."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:189
+#, fuzzy
+msgid "This folder can't be read without administrator rights."
+msgstr "Tento priečinok nemožno prečítať bez práv správcu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:7
+#, fuzzy
+msgid ""
+"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n"
+"\n"
+"The app is open source, so anyone can check the code:\n"
+"{0}\n"
+"\n"
+"You can change this later in the app under Settings."
+msgstr ""
+"Pomáha nám to opravovať pády a vidieť, ktoré funkcie ľudia používajú. Nikdy sa neodosielajú názvy súborov, priečinkov ani aplikácií, nič z toho, čo píšete, ani žiadne osobné či finančné údaje.\n"
+"\n"
+"Aplikácia má otvorený zdrojový kód, takže si kód môže skontrolovať ktokoľvek:\n"
+"{0}\n"
+"\n"
+"Neskôr to môžete zmeniť v aplikácii v Nastaveniach."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:33
+#, fuzzy
+msgid "This removes your email and ticket list from this device. Tickets already sent are not deleted."
+msgstr "Odstráni z tohto zariadenia váš e-mail a zoznam požiadaviek. Už odoslané požiadavky sa nevymažú."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:180
+#, fuzzy
+msgid "Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it."
+msgstr "Začiarknutím disk sledujete. Kliknutím na disk uvidíte jeho priečinky od najväčšieho; dvojitým kliknutím priečinok otvoríte."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:329
+#, fuzzy
+msgid "Ticket #{0}"
+msgstr "Požiadavka č. {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:30
+#, fuzzy
+msgid "To answer, reply to our email."
+msgstr "Odpovedať môžete odpoveďou na náš e-mail."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:812
+#, fuzzy
+msgid "To close Mecres Resource Monitor, right-click its tray icon and pick Exit."
+msgstr "Mecres Resource Monitor zavriete tak, že kliknete pravým tlačidlom na jeho ikonu v oblasti oznámení a zvolíte Ukončiť."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:276
+#, fuzzy
+msgid "To find what fills the drive, open the Disks screen and click the drive: its folders are listed largest first."
+msgstr "Čo zapĺňa disk, zistíte na obrazovke Disky po kliknutí na disk: jeho priečinky sú zoradené od najväčšieho."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:57
+#, fuzzy
+msgid "To install it, open the app, go to About and click Install."
+msgstr "Nainštalujete ju tak, že otvoríte aplikáciu, prejdete do časti O aplikácii a kliknete na Nainštalovať."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:262
+#, fuzzy
+msgid "To see how much each app uses from now on, run this app as administrator: Windows lets only administrators measure that."
+msgstr "Ak chcete odteraz vidieť, koľko ktorá aplikácia využíva, spustite túto aplikáciu ako správca: Windows to dovolí merať len správcom."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:279
+#, fuzzy
+msgid "To see what is filling the drive now, open the Disks screen and click the drive."
+msgstr "Čo teraz zapĺňa disk, uvidíte na obrazovke Disky po kliknutí na disk."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:88 crates/core/src/procs.rs:111
+#, fuzzy
+msgid "Top CPU"
+msgstr "Najviac CPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:113 crates/core/src/procs.rs:93
+#, fuzzy
+msgid "Top folders of yours"
+msgstr "Vaše najväčšie priečinky"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:95 app/src/win/hoverinfo.rs:104 crates/core/src/procs.rs:92
+#, fuzzy
+msgid "Top installed software"
+msgstr "Najväčší nainštalovaný softvér"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hovertip.rs:120 crates/core/src/procs.rs:89 crates/core/src/procs.rs:122
+#, fuzzy
+msgid "Top memory"
+msgstr "Najviac pamäte"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:351 crates/core/src/procs.rs:90
+#, fuzzy
+msgid "Top memory, apps"
+msgstr "Najviac pamäte, aplikácie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:377 crates/core/src/procs.rs:91
+#, fuzzy
+msgid "Top network"
+msgstr "Najviac siete"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:466
+#, fuzzy
+msgid "Tray icon shows"
+msgstr "Ikona v oblasti oznámení ukazuje"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:527
+#, fuzzy
+msgid "Try new features before everyone else"
+msgstr "Vyskúšajte nové funkcie skôr než ostatní"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:498
+#, fuzzy
+msgid "Turn drives on or off"
+msgstr "Zapnúť alebo vypnúť disky"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:38
+#, fuzzy
+msgid "Unknown app"
+msgstr "Neznáma aplikácia"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:72 crates/core/src/origin.rs:91
+#, fuzzy
+msgid "Unknown publisher"
+msgstr "Neznámy vydavateľ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:90
+#, fuzzy
+msgid "Unknown publisher (couldn't be checked)"
+msgstr "Neznámy vydavateľ (nedalo sa overiť)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:89
+#, fuzzy
+msgid "Unknown publisher (not signed)"
+msgstr "Neznámy vydavateľ (nepodpísané)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:922
+#, fuzzy
+msgid "Unsaved work in it may be lost."
+msgstr "Neuložená práca v ňom sa môže stratiť."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:818
+#, fuzzy
+msgid "Up one folder"
+msgstr "O priečinok vyššie"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:213
+#, fuzzy
+msgid "Up to date."
+msgstr "Aktuálne."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:464
+#, fuzzy
+msgid "Update every"
+msgstr "Interval obnovenia"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:520
+#, fuzzy
+msgid "Updates"
+msgstr "Aktualizácie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:523
+#, fuzzy
+msgid "Updates arrive through the Microsoft Store"
+msgstr "Aktualizácie prichádzajú cez Microsoft Store"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:294
+#, fuzzy
+msgid "Updates come only from GitHub."
+msgstr "Aktualizácie prichádzajú len z GitHubu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:226
+#, fuzzy
+msgid "Updates every {0} s"
+msgstr "Obnovuje sa každých {0} s"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:211
+#, fuzzy
+msgid "Updating..."
+msgstr "Aktualizujem..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:90
+#, fuzzy
+msgid "Used most"
+msgstr "Využil najviac"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:91
+#, fuzzy
+msgid "Uses most"
+msgstr "Využíva najviac"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1273
+#, fuzzy
+msgid "Version {0} (beta)"
+msgstr "Verzia {0} (beta)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1275
+#, fuzzy
+msgid "Version {0} (stable)"
+msgstr "Verzia {0} (stabilná)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:56
+#, fuzzy
+msgid "Version {0} is available"
+msgstr "Je k dispozícii verzia {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:213
+#, fuzzy
+msgid "Version {0} is ready to install"
+msgstr "Verzia {0} je pripravená na inštaláciu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:50
+#, fuzzy
+msgid "Version {0} is ready to install."
+msgstr "Verzia {0} je pripravená na inštaláciu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:539
+#, fuzzy
+msgid "View code"
+msgstr "Zobraziť kód"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:182
+#, fuzzy
+msgid "Waiting for you"
+msgstr "Čaká na vás"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:27
+#, fuzzy
+msgid "We need your email because our replies go there. They also appear in My tickets."
+msgstr "Váš e-mail potrebujeme, pretože tam posielame odpovede. Zobrazia sa aj v Mojich požiadavkách."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:504
+#, fuzzy
+msgid "We reply by email."
+msgstr "Odpovedáme e-mailom."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:72
+#, fuzzy
+msgid "Welcome to Mecres Resource Monitor"
+msgstr "Vitajte v aplikácii Mecres Resource Monitor"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:513
+#, fuzzy
+msgid "What added to it"
+msgstr "Čo ju zvýšilo"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:360
+#, fuzzy
+msgid "What is your feedback about?"
+msgstr "Čoho sa týka vaša spätná väzba?"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:512
+#, fuzzy
+msgid "What took the space"
+msgstr "Čo zabralo miesto"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:361
+#, fuzzy
+msgid "What would you like to tell us?"
+msgstr "Čo nám chcete povedať?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1404
+#, fuzzy
+msgid "What you can do"
+msgstr "Čo môžete urobiť"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:476
+#, fuzzy
+msgid "When a limit below is crossed"
+msgstr "Keď sa prekročí niektorý z limitov nižšie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445
+#, fuzzy
+msgid "Which screen it sits on"
+msgstr "Na ktorej obrazovke je"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:443
+#, fuzzy
+msgid "Which side of the screen"
+msgstr "Na ktorej strane obrazovky"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:515
+#, fuzzy
+msgid "Who used it"
+msgstr "Kto ju využíval"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:444
+#, fuzzy
+msgid "Wider fits longer drive names"
+msgstr "Širší sa zmestí na dlhšie názvy diskov"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:454
+#, fuzzy
+msgid "Widget and strip show"
+msgstr "Widget a pás ukazujú"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:444
+#, fuzzy
+msgid "Width"
+msgstr "Šírka"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:260
+#, fuzzy
+msgid "Windows doesn't count every kind of traffic per app (some video calls and games, and very short connections). That part is under \"Everything else\"."
+msgstr "Windows nepočíta každý druh prenosu podľa aplikácií (niektoré videohovory a hry a veľmi krátke pripojenia). Táto časť je pod „Všetko ostatné“."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:37
+#, fuzzy
+msgid "Windows needed more memory than was free"
+msgstr "Windows potreboval viac pamäte, než bolo voľnej"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/episode.rs:231
+#, fuzzy
+msgid "Windows needed more memory than was free."
+msgstr "Windows potreboval viac pamäte, než bolo voľnej."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:194
+#, fuzzy
+msgid "Windows needs administrator rights to end this process."
+msgstr "Windows potrebuje na ukončenie tohto procesu práva správcu."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:159
+#, fuzzy
+msgid "Windows operating system"
+msgstr "Operačný systém Windows"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:34
+#, fuzzy
+msgid "Windows page file"
+msgstr "Stránkovací súbor Windows"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:80
+#, fuzzy
+msgid "Written by"
+msgstr "Zapísal"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/spike.rs:101
+#, fuzzy
+msgid "Written by {0}."
+msgstr "Zapísal: {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:106
+#, fuzzy
+msgid "Yes shares data. No doesn't."
+msgstr "Áno údaje zdieľa, Nie ich nezdieľa."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1388
+#, fuzzy
+msgid "You can drag the widget again."
+msgstr "Widget môžete znova presúvať."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:42
+#, fuzzy
+msgid "You can send another request in {0} min."
+msgstr "Ďalšiu požiadavku môžete poslať o {0} min."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:31
+#, fuzzy
+msgid "You have no support tickets yet."
+msgstr "Zatiaľ nemáte žiadne požiadavky na podporu."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:41
+#, fuzzy
+msgid "You have the newest version, {0}."
+msgstr "Máte najnovšiu verziu, {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:430
+#, fuzzy
+msgid "You now have version {0}."
+msgstr "Teraz máte verziu {0}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:356
+#, fuzzy
+msgid "You picked {0}. Closing without Send shares only that."
+msgstr "Vybrali ste {0}. Keď zavriete bez Odoslať, zdieľa sa len to."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:314
+#, fuzzy
+msgid "Your apps"
+msgstr "Vaše aplikácie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:321
+#, fuzzy
+msgid "Your apps keep the whole screen"
+msgstr "Vaše aplikácie majú celú obrazovku"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/support.rs:375
+#, fuzzy
+msgid "Your email"
+msgstr "Váš e-mail"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:362
+#, fuzzy
+msgid "Your email (optional, only if you'd like a reply)"
+msgstr "Váš e-mail (nepovinné, len ak chcete odpoveď)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:201
+#, fuzzy
+msgid "Your limit"
+msgstr "Váš limit"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/supportwait.rs:21
+#, fuzzy
+msgid "Your support message couldn't be sent. Open Contact support: the text is still there."
+msgstr "Vašu správu pre podporu sa nepodarilo odoslať. Otvorte Kontaktovať podporu: text tam stále je."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505
+#, fuzzy
+msgid "Your support requests"
+msgstr "Vaše požiadavky na podporu"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:350
+#, fuzzy
+msgid "a program that has closed"
+msgstr "program, ktorý už skončil"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:382
+#, fuzzy
+msgid "alert above {0}%"
+msgstr "upozorniť nad {0} %"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:388
+#, fuzzy
+msgid "alert above {0}% for 1 minute"
+msgstr "upozorniť nad {0} % počas 1 minúty"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:386
+#, fuzzy
+msgid "all processor cores together"
+msgstr "všetky jadrá procesora spolu"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:953
+#, fuzzy
+msgid "and {0} more"
+msgid_plural "and {0} more"
+msgstr[0] "a {0} ďalší"
+msgstr[1] "a {0} ďalšie"
+msgstr[2] "a {0} ďalších"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:937
+#, fuzzy
+msgid "and {0} more window"
+msgid_plural "and {0} more windows"
+msgstr[0] "a {0} ďalšie okno"
+msgstr[1] "a {0} ďalšie okná"
+msgstr[2] "a {0} ďalších okien"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:70
+#, fuzzy
+msgctxt "date"
+msgid "{0} {1}"
+msgstr "{0}. {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:75
+#, fuzzy
+msgctxt "date"
+msgid "{0} {1} {2}"
+msgstr "{0}. {1} {2}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/util.rs:110
+#, fuzzy
+msgctxt "date and time"
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:76
+#, fuzzy
+msgctxt "disk size"
+msgid "Total"
+msgstr "Spolu"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:161 crates/core/src/logtext.rs:75
+#, fuzzy
+msgctxt "disk space"
+msgid "Free"
+msgstr "Voľné"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:26
+#, fuzzy
+msgid "down  ·  ↑ {0} up"
+msgstr "sťahovanie  ·  ↑ {0} odosielanie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:242
+#, fuzzy
+msgid "free of {0} on {1}"
+msgstr "voľné z {0} na {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:143 crates/core/src/i18n.rs:617 crates/core/src/i18n.rs:663
+#, fuzzy
+msgctxt "memory"
+msgid "Free"
+msgstr "Voľná"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:71
+#, fuzzy
+msgctxt "memory"
+msgid "In use"
+msgstr "Využitá"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:380
+#, fuzzy
+msgctxt "memory, after the amount"
+msgid "free"
+msgstr "voľná"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445
+#, fuzzy
+msgctxt "monitor"
+msgid "Display"
+msgstr "Displej"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:52
+#, fuzzy
+msgctxt "month"
+msgid "Apr"
+msgstr "4."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:56
+#, fuzzy
+msgctxt "month"
+msgid "Aug"
+msgstr "8."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:60
+#, fuzzy
+msgctxt "month"
+msgid "Dec"
+msgstr "12."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:50
+#, fuzzy
+msgctxt "month"
+msgid "Feb"
+msgstr "2."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:49
+#, fuzzy
+msgctxt "month"
+msgid "Jan"
+msgstr "1."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:55
+#, fuzzy
+msgctxt "month"
+msgid "Jul"
+msgstr "7."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:54
+#, fuzzy
+msgctxt "month"
+msgid "Jun"
+msgstr "6."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:51
+#, fuzzy
+msgctxt "month"
+msgid "Mar"
+msgstr "3."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:53
+#, fuzzy
+msgctxt "month"
+msgid "May"
+msgstr "5."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:59
+#, fuzzy
+msgctxt "month"
+msgid "Nov"
+msgstr "11."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:58
+#, fuzzy
+msgctxt "month"
+msgid "Oct"
+msgstr "10."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:57
+#, fuzzy
+msgctxt "month"
+msgid "Sep"
+msgstr "9."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:77
+#, fuzzy
+msgctxt "mood"
+msgid "Angry"
+msgstr "Nahnevaný"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:76
+#, fuzzy
+msgctxt "mood"
+msgid "Happy"
+msgstr "Spokojný"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:531
+#, fuzzy
+msgid "peak {0}"
+msgstr "špička {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:388
+#, fuzzy
+msgctxt "screen edge"
+msgid "Left"
+msgstr "Vľavo"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:389
+#, fuzzy
+msgctxt "screen edge"
+msgid "Right"
+msgstr "Vpravo"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:89
+#, fuzzy
+msgid "started by a program that has closed"
+msgstr "spustil program, ktorý už skončil"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:87
+#, fuzzy
+msgid "started by {0}"
+msgstr "spustil {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:88
+#, fuzzy
+msgid "started by {0}, now closed"
+msgstr "spustil {0} (už ukončený)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:428
+#, fuzzy
+msgid "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it"
+msgstr "najvyťaženejšia časť GPU (3D, video, kopírovanie...), ako ju ukazuje Správca úloh"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/netinfo.rs:220
+#, fuzzy
+msgid "this PC"
+msgstr "tento počítač"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:133 app/src/win/tickets.rs:138 app/src/win/tickets.rs:190
+#, fuzzy
+msgctxt "ticket button"
+msgid "Open"
+msgstr "Otvoriť"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:181
+#, fuzzy
+msgctxt "ticket status"
+msgid "Open"
+msgstr "Otvorená"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/users.rs:14
+#, fuzzy
+msgctxt "user account"
+msgid "System"
+msgstr "Systém"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:92
+#, fuzzy
+msgctxt "user accounts"
+msgid "Several"
+msgstr "Viacerí"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:73
+#, fuzzy
+msgctxt "value at this moment"
+msgid "Now"
+msgstr "Teraz"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:458
+#, fuzzy
+msgctxt "who wrote a message"
+msgid "You"
+msgstr "Vy"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:88
+#, fuzzy
+msgid "{0} (driver tested by Microsoft)"
+msgstr "{0} (ovládač testovaný spoločnosťou Microsoft)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:104 crates/core/src/logtext.rs:197
+#, fuzzy
+msgid "{0} B"
+msgstr "{0} B"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:298 app/src/win/welcome.rs:338 crates/core/src/chart.rs:464 crates/core/src/format.rs:98
+#, fuzzy
+msgid "{0} GB"
+msgstr "{0} GB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:102 crates/core/src/logtext.rs:196
+#, fuzzy
+msgid "{0} KB"
+msgstr "{0} KB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:460 crates/core/src/format.rs:100 crates/core/src/logtext.rs:195
+#, fuzzy
+msgid "{0} MB"
+msgstr "{0} MB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:110
+#, fuzzy
+msgid "{0} Mbps"
+msgstr "{0} Mb/s"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:96 crates/core/src/logtext.rs:193
+#, fuzzy
+msgid "{0} TB"
+msgstr "{0} TB"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:149
+#, fuzzy
+msgid "{0} can't be read without administrator rights"
+msgid_plural "{0} can't be read without administrator rights"
+msgstr[0] "Bez práv správcu sa nedá prečítať: {0}"
+msgstr[1] "Bez práv správcu sa nedá prečítať: {0}"
+msgstr[2] "Bez práv správcu sa nedá prečítať: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:373
+#, fuzzy
+msgid "{0} connection"
+msgid_plural "{0} connections"
+msgstr[0] "{0} pripojenie"
+msgstr[1] "{0} pripojenia"
+msgstr[2] "{0} pripojení"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:218
+#, fuzzy
+msgid "{0} couldn't be fully read without administrator rights."
+msgid_plural "{0} couldn't be fully read without administrator rights."
+msgstr[0] "Bez práv správcu sa nedalo úplne prečítať: {0}."
+msgstr[1] "Bez práv správcu sa nedalo úplne prečítať: {0}."
+msgstr[2] "Bez práv správcu sa nedalo úplne prečítať: {0}."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:182
+#, fuzzy
+msgid "{0} day ago"
+msgid_plural "{0} days ago"
+msgstr[0] "pred {0} dňom"
+msgstr[1] "pred {0} dňami"
+msgstr[2] "pred {0} dňami"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:55 app/src/win/mainwin/rows.rs:62
+#, fuzzy
+msgid "{0} file"
+msgid_plural "{0} files"
+msgstr[0] "{0} súbor"
+msgstr[1] "{0} súbory"
+msgstr[2] "{0} súborov"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:53
+#, fuzzy
+msgid "{0} folder inside can't be read"
+msgid_plural "{0} folders inside can't be read"
+msgstr[0] "{0} priečinok vnútri sa nedá prečítať"
+msgstr[1] "{0} priečinky vnútri sa nedajú prečítať"
+msgstr[2] "{0} priečinkov vnútri sa nedá prečítať"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:199
+#, fuzzy
+msgid "{0} folder, largest first."
+msgid_plural "{0} folders, largest first."
+msgstr[0] "{0} priečinok, od najväčšieho."
+msgstr[1] "{0} priečinky, od najväčšieho."
+msgstr[2] "{0} priečinkov, od najväčšieho."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:298 app/src/win/welcome.rs:338 crates/core/src/activity.rs:178
+#, fuzzy
+msgid "{0} free"
+msgstr "{0} voľné"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:293 app/src/win/mainwin/rows.rs:18
+#, fuzzy
+msgid "{0} free of {1}"
+msgstr "{0} voľné z {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:146
+#, fuzzy
+msgid "{0} grew"
+msgstr "Nárast: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:32
+#, fuzzy
+msgid "{0} grew by {1} in {2}"
+msgstr "{0}: nárast o {1} za {2}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:181
+#, fuzzy
+msgid "{0} hour ago"
+msgid_plural "{0} hours ago"
+msgstr[0] "pred {0} hodinou"
+msgstr[1] "pred {0} hodinami"
+msgstr[2] "pred {0} hodinami"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:218
+#, fuzzy
+msgid "{0} in a row"
+msgid_plural "{0} in a row"
+msgstr[0] "{0}× za sebou"
+msgstr[1] "{0}× za sebou"
+msgstr[2] "{0}× za sebou"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:46
+#, fuzzy
+msgid "{0} in all"
+msgstr "spolu {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:149
+#, fuzzy
+msgid "{0} is nearly full"
+msgstr "{0} je takmer plný"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:808
+#, fuzzy
+msgid "{0} is part of Windows. Ending it could make Windows stop working or restart, so this app won't end it."
+msgstr "{0} je súčasť Windows. Jeho ukončenie by mohlo spôsobiť, že Windows prestane fungovať alebo sa reštartuje, preto ho táto aplikácia neukončí."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:29
+#, fuzzy
+msgid "{0} is {1} full"
+msgstr "{0}: zaplnené {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:120 crates/core/src/logtext.rs:183
+#, fuzzy
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0} min"
+msgstr[1] "{0} min"
+msgstr[2] "{0} min"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:180
+#, fuzzy
+msgid "{0} minute ago"
+msgid_plural "{0} minutes ago"
+msgstr[0] "pred {0} minútou"
+msgstr[1] "pred {0} minútami"
+msgstr[2] "pred {0} minútami"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:493
+#, fuzzy
+msgid "{0} moved over the network"
+msgstr "Cez sieť prenesené {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:182
+#, fuzzy
+msgid "{0} of memory was free"
+msgstr "Voľná pamäť bola {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:380
+#, fuzzy
+msgid "{0} of {1} in use"
+msgstr "Využité {0} z {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:237
+#, fuzzy
+msgid "{0} of {1} in use ({2})"
+msgstr "Využité {0} z {1} ({2})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:146 app/src/win/mainwin/rows.rs:100 crates/core/src/tasks.rs:913
+#, fuzzy
+msgid "{0} process"
+msgid_plural "{0} processes"
+msgstr[0] "{0} proces"
+msgstr[1] "{0} procesy"
+msgstr[2] "{0} procesov"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:398
+#, fuzzy
+msgid "{0} px"
+msgstr "{0} px"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:119 crates/core/src/logtext.rs:182
+#, fuzzy
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] "{0} s"
+msgstr[1] "{0} s"
+msgstr[2] "{0} s"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:483
+#, fuzzy
+msgid "{0} since {1}. {2} free then, {3} now"
+msgstr "{0} od {1}. Vtedy voľné {2}, teraz {3}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:132
+#, fuzzy
+msgid "{0} system process can't be read without admin rights."
+msgid_plural "{0} system processes can't be read without admin rights."
+msgstr[0] "{0} systémový proces sa bez práv správcu nedá prečítať."
+msgstr[1] "{0} systémové procesy sa bez práv správcu nedajú prečítať."
+msgstr[2] "{0} systémových procesov sa bez práv správcu nedá prečítať."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:343
+#, fuzzy
+msgid "{0} unread"
+msgid_plural "{0} unread"
+msgstr[0] "Neprečítané: {0}"
+msgstr[1] "Neprečítané: {0}"
+msgstr[2] "Neprečítané: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:160 app/src/win/welcome.rs:298 app/src/win/mainwin/pages.rs:276 app/src/win/mainwin/rows.rs:381
+#, fuzzy
+msgid "{0} used"
+msgstr "Využité {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:318
+#, fuzzy
+msgid "{0} {1} full"
+msgstr "{0} zaplnené {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:38
+#, fuzzy
+msgid "{0} °C"
+msgstr "{0} °C"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:198 app/src/win/welcome.rs:297 app/src/win/welcome.rs:297 app/src/win/welcome.rs:298
+#, fuzzy
+msgid "{0}%"
+msgstr "{0} %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:44
+#, fuzzy
+msgid "{0}, +{1}"
+msgstr "{0}, +{1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:45
+#, fuzzy
+msgid "{0}, by {1}"
+msgstr "{0}, od {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:35
+#, fuzzy
+msgid "{0}, grew by {1}"
+msgstr "{0}, nárast o {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:349
+#, fuzzy
+msgid "{0}, now closed"
+msgstr "{0} (už ukončené)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:354
+#, fuzzy
+msgid "{0}, through a program that has closed"
+msgstr "{0}, cez program, ktorý už skončil"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:41
+#, fuzzy
+msgid "{0}, wrote {1} in this time"
+msgstr "{0}, za ten čas zapísané {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:43
+#, fuzzy
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:40
+#, fuzzy
+msgid "{0}, {1} free"
+msgstr "{0}, voľné {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:48
+#, fuzzy
+msgid "{0}: it can be in folders this app can't read, or in Windows' own files, such as restore points"
+msgstr "{0}: môže byť v priečinkoch, ktoré aplikácia nemôže čítať, alebo vo vlastných súboroch Windows, napríklad v bodoch obnovenia"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:47
+#, fuzzy
+msgid "{0}: this drive's folders haven't all been counted yet"
+msgstr "{0}: priečinky tohto disku ešte nie sú všetky spočítané"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1399
+#, fuzzy
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:589
+#, fuzzy
+msgid "{0}: {1}."
+msgstr "{0}: {1}."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:119 crates/core/src/logtext.rs:213
+#, fuzzy
+msgid "{1} ({0} process)"
+msgid_plural "{1} ({0} processes)"
+msgstr[0] "{1} ({0} proces)"
+msgstr[1] "{1} ({0} procesy)"
+msgstr[2] "{1} ({0} procesov)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:973
+#, fuzzy
+msgid "{1}, {0} process"
+msgid_plural "{1}, {0} processes"
+msgstr[0] "{1}, {0} proces"
+msgstr[1] "{1}, {0} procesy"
+msgstr[2] "{1}, {0} procesov"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:149
+#, fuzzy
+msgid "↑ Up"
+msgstr "↑ Odosielanie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:172
+#, fuzzy
+msgid "↑ {0}"
+msgstr "↑ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:148
+#, fuzzy
+msgid "↓ Down"
+msgstr "↓ Sťahovanie"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:238 app/src/win/mainwin/pages.rs:419 app/src/win/mainwin/rows.rs:172 crates/core/src/picks.rs:53
+#, fuzzy
+msgid "↓ {0}"
+msgstr "↓ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:540
+#, fuzzy
+msgid "−{0}"
+msgstr "−{0}"
