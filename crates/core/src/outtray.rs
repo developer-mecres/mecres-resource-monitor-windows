@@ -321,7 +321,7 @@ mod tests {
         let mut t = Tray::default();
         t.add(only_text(1));
         let good = t.encode();
-        for (from, to) in [("Speed or battery", "Anything"), ("me@example.com", "not an email"), ("fb-0000", "zz-0000")] {
+        for (from, to) in [("Feature request", "Anything"), ("me@example.com", "not an email"), ("fb-0000", "zz-0000")] {
             assert_eq!(Tray::decode(&good.replace(from, to)), Some(Tray::default()), "{from}");
         }
         let odd = Tray::decode(&good.replace("Windows 11 26300", "C:\\\\me")).unwrap();
