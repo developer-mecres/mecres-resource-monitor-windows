@@ -15,13 +15,13 @@ msgid "+{0}"
 msgstr "+{0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "1 · Desktop widget"
 msgstr "1 · Skrivebordswidget"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "2 · Taskbar readout"
 msgstr "2 · Visning på oppgavelinjen"
@@ -33,7 +33,7 @@ msgid "24 hours"
 msgstr "24 timer"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "3 · Screen-edge strip"
 msgstr "3 · Felt langs skjermkanten"
@@ -69,7 +69,7 @@ msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep
 msgstr "Et lite panel som flyter på skrivebordet. Dra det dit du vil. Du kan holde det øverst over andre vinduer, gjøre det gjennomsiktig eller la klikk gå gjennom til vinduet under (Ctrl+Shift+M slår det av)."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "A small panel you can drag anywhere on the desktop."
 msgstr "Et lite panel du kan dra hvor som helst på skrivebordet."
@@ -99,43 +99,43 @@ msgid "Activity"
 msgstr "Aktivitet"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:408
+#: app/src/win/mainwin.rs:410
 #, fuzzy
 msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
 msgstr "Legger til en GPU-side, en graf på Oversikt og et valg i widgeten og på oppgavelinjen."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:409
+#: app/src/win/mainwin.rs:411
 #, fuzzy
 msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
 msgstr "Legger til en graf på Oversikt og et valg i widgeten, på oppgavelinjen og for ikonet i systemstatusfeltet."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:479
+#: app/src/win/mainwin.rs:481
 #, fuzzy
 msgid "Alert me when CPU is above, 1 minute"
 msgstr "Varsle meg når CPU-en i 1 minutt er over"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:480
+#: app/src/win/mainwin.rs:482
 #, fuzzy
 msgid "Alert me when a drive is fuller than"
 msgstr "Varsle meg når en stasjon er fullere enn"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:478
+#: app/src/win/mainwin.rs:480
 #, fuzzy
 msgid "Alert me when memory use goes above"
 msgstr "Varsle meg når minnebruken går over"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:484
+#: app/src/win/mainwin.rs:486
 #, fuzzy
 msgid "Alert when it grows by"
 msgstr "Varsle når den vokser med"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin/pages.rs:306
 #, fuzzy
 msgid "Alerts"
 msgstr "Varsler"
@@ -153,7 +153,7 @@ msgid "All apps together"
 msgstr "Alle apper til sammen"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1360
+#: app/src/win/mainwin.rs:1363
 #, fuzzy
 msgid "All drives"
 msgstr "Alle stasjoner"
@@ -195,7 +195,7 @@ msgid "Also writing"
 msgstr "Skriver også"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Always on top"
 msgstr "Alltid øverst"
@@ -233,13 +233,13 @@ msgid "Because of"
 msgstr "På grunn av"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:378 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
 #, fuzzy
 msgid "CPU"
 msgstr "CPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:390
+#: app/src/win/mainwin.rs:392
 #, fuzzy
 msgid "CPU %"
 msgstr "CPU %"
@@ -269,7 +269,7 @@ msgid "CPU jumped by 50 points and stayed up"
 msgstr "CPU-en hoppet med 50 prosentpoeng og ble liggende høyt"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU jumps by 50 points and stays up"
 msgstr "CPU-en hopper med 50 prosentpoeng og blir liggende høyt"
@@ -281,7 +281,7 @@ msgid "CPU peaked at {0}"
 msgstr "CPU-en toppet på {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU spike"
 msgstr "CPU-hopp"
@@ -341,19 +341,19 @@ msgid "Cause not found"
 msgstr "Fant ikke årsaken"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:438
+#: app/src/win/mainwin.rs:440
 #, fuzzy
 msgid "Changes show at once. On a vertical taskbar, only the numbers show."
 msgstr "Endringer vises med en gang. På en loddrett oppgavelinje vises bare tallene."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:529
+#: app/src/win/mainwin.rs:532
 #, fuzzy
 msgid "Check for updates"
 msgstr "Se etter oppdateringer"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#: app/src/win/mainwin.rs:534 app/src/win/updateui.rs:94
 #, fuzzy
 msgid "Check now"
 msgstr "Se etter nå"
@@ -371,7 +371,7 @@ msgid "Checking..."
 msgstr "Kontrollerer ..."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#: app/src/win/mainwin.rs:533 app/src/win/mod.rs:393 app/src/win/mod.rs:704
 #, fuzzy
 msgid "Checks GitHub for a new version"
 msgstr "Ser etter en ny versjon på GitHub"
@@ -383,7 +383,7 @@ msgid "Clear my support data"
 msgstr "Slett supportdataene mine"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:924
+#: app/src/win/mainwin.rs:927
 #, fuzzy
 msgid "Click a drive to see its folders, largest first."
 msgstr "Klikk på en stasjon for å se mappene, største først."
@@ -401,7 +401,7 @@ msgid "Click to see details."
 msgstr "Klikk for å se detaljer."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Click-through"
 msgstr "Klikk gjennom"
@@ -419,7 +419,7 @@ msgid "Click-through is on"
 msgstr "Klikk gjennom er på"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
 msgstr "Klikk går til vinduet under. Ctrl+Shift+M slår det av."
@@ -437,7 +437,7 @@ msgid "Close"
 msgstr "Lukk"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#: app/src/win/mainwin.rs:507 app/src/win/support.rs:121 app/src/win/support.rs:373
 #, fuzzy
 msgid "Contact support"
 msgstr "Kontakt brukerstøtte"
@@ -539,7 +539,7 @@ msgid "Counting... {0} of {1} folders done."
 msgstr "Teller ... {0} av {1} mapper ferdig."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:45
+#: crates/core/src/feedback.rs:44
 #, fuzzy
 msgid "Design or ease of use"
 msgstr "Design eller brukervennlighet"
@@ -551,7 +551,7 @@ msgid "Desktop widget"
 msgstr "Skrivebordswidget"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
 #, fuzzy
 msgid "Disk"
 msgstr "Disk"
@@ -569,7 +569,7 @@ msgid "Display modes"
 msgstr "Visningsmoduser"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Display {0}"
 msgstr "Skjerm {0}"
@@ -623,25 +623,25 @@ msgid "Drives"
 msgstr "Stasjoner"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:497
+#: app/src/win/mainwin.rs:499
 #, fuzzy
 msgid "Drives to monitor"
 msgstr "Stasjoner som overvåkes"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Each drive has its own check box on the Disks screen."
 msgstr "Hver stasjon har sin egen avmerkingsboks på siden Disker."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Edge"
 msgstr "Kant"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#: app/src/win/mainwin.rs:814 crates/core/src/tasks.rs:759
 #, fuzzy
 msgid "End task"
 msgstr "Avslutt oppgave"
@@ -665,7 +665,7 @@ msgid "Exit"
 msgstr "Avslutt"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:44
+#: crates/core/src/feedback.rs:43
 #, fuzzy
 msgid "Feature request"
 msgstr "Ønske om ny funksjon"
@@ -701,7 +701,7 @@ msgid "Folders in {0}"
 msgstr "Mapper i {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:470
+#: app/src/win/mainwin.rs:472
 #, fuzzy
 msgid "Follows your Windows display language"
 msgstr "Følger visningsspråket i Windows"
@@ -713,7 +713,7 @@ msgid "Free RAM"
 msgstr "Ledig RAM"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Free RAM falls by 3 GB within a minute"
 msgstr "Ledig RAM synker med 3 GB i løpet av et minutt"
@@ -761,31 +761,31 @@ msgid "From how much each app wrote during this time. Naming the exact app needs
 msgstr "Ut fra hvor mye hver app skrev i denne perioden. For å vite nøyaktig hvilken app trengs administratorrettigheter"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:488
+#: app/src/win/mainwin.rs:490
 #, fuzzy
 msgid "GB within"
 msgstr "GB i løpet av"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "GNU AGPL 3.0, so anyone can check what the app does"
 msgstr "GNU AGPL 3.0, så alle kan sjekke hva appen gjør"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:378 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
 #, fuzzy
 msgid "GPU"
 msgstr "GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:472
+#: app/src/win/mainwin.rs:474
 #, fuzzy
 msgid "GPU and temperature"
 msgstr "GPU og temperatur"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:457
+#: app/src/win/mainwin.rs:459
 #, fuzzy
 msgid "GPU and temperature need turning on in Settings first."
 msgstr "GPU og temperatur må slås på i Innstillinger først."
@@ -803,25 +803,25 @@ msgid "GPU {0}"
 msgstr "GPU {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:463
+#: app/src/win/mainwin.rs:465
 #, fuzzy
 msgid "General"
 msgstr "Generelt"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:46
+#: crates/core/src/feedback.rs:45
 #, fuzzy
 msgid "General comment"
 msgstr "Generell kommentar"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Get beta versions"
 msgstr "Få betaversjoner"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:503
+#: app/src/win/mainwin.rs:505
 #, fuzzy
 msgid "Get help"
 msgstr "Få hjelp"
@@ -869,25 +869,25 @@ msgid "Highest use"
 msgstr "Høyest bruk"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#: app/src/win/mainwin.rs:420 app/src/win/welcome.rs:252
 #, fuzzy
 msgid "How do you want to see your numbers?"
 msgstr "Hvordan vil du se tallene dine?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:507
+#: app/src/win/mainwin.rs:510
 #, fuzzy
 msgid "How is Mecres Resource Monitor working for you?"
 msgstr "Hvordan fungerer Mecres Resource Monitor for deg?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "How often the numbers refresh"
 msgstr "Hvor ofte tallene oppdateres"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "How see-through the widget is"
 msgstr "Hvor gjennomsiktig widgeten er"
@@ -899,19 +899,19 @@ msgid "How we know"
 msgstr "Slik vet vi det"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "How your data is handled"
 msgstr "Slik behandles dataene dine"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:394
+#: app/src/win/mainwin.rs:396
 #, fuzzy
 msgid "Icon only"
 msgstr "Bare ikon"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Ideas, bugs, anything you'd change."
 msgstr "Ideer, feil, alt du vil endre."
@@ -947,7 +947,7 @@ msgid "Install and restart"
 msgstr "Installer og start på nytt"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "Install updates automatically"
 msgstr "Installer oppdateringer automatisk"
@@ -971,7 +971,7 @@ msgid "Kill process"
 msgstr "Tvangsavslutt prosess"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:812
+#: app/src/win/mainwin.rs:815
 #, fuzzy
 msgid "Kill process (Del)"
 msgstr "Tvangsavslutt prosess (Del)"
@@ -983,7 +983,7 @@ msgid "Kill process tree"
 msgstr "Tvangsavslutt prosesstre"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:813
+#: app/src/win/mainwin.rs:816
 #, fuzzy
 msgid "Kill process tree (Shift+Del)"
 msgstr "Tvangsavslutt prosesstre (Shift+Del)"
@@ -1001,7 +1001,7 @@ msgid "Kill process {0}?"
 msgstr "Vil du tvangsavslutte prosessen {0}?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:923
+#: app/src/win/mainwin.rs:926
 #, fuzzy
 msgid "Language: {0}"
 msgstr "Språk: {0}"
@@ -1067,7 +1067,7 @@ msgid "Local Disk ({0})"
 msgstr "Lokal disk ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:447 app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Main display"
 msgstr "Hovedskjerm"
@@ -1097,13 +1097,13 @@ msgid "Mecres Support"
 msgstr "Mecres brukerstøtte"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:378 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
 #, fuzzy
 msgid "Memory"
 msgstr "Minne"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:391
+#: app/src/win/mainwin.rs:393
 #, fuzzy
 msgid "Memory %"
 msgstr "Minne %"
@@ -1115,7 +1115,7 @@ msgid "Memory over your {0}% limit"
 msgstr "Minnebruk over grensen din på {0} %"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Memory spike"
 msgstr "Minnehopp"
@@ -1169,13 +1169,13 @@ msgid "Mostly {0}, at {1}"
 msgstr "Mest {0} ({1})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#: app/src/win/mainwin.rs:508 app/src/win/mainwin.rs:1052 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
 #, fuzzy
 msgid "My tickets"
 msgstr "Mine saker"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1049
+#: app/src/win/mainwin.rs:1052
 #, fuzzy
 msgid "My tickets ({0} new)"
 msgid_plural "My tickets ({0} new)"
@@ -1183,19 +1183,19 @@ msgstr[0] "Mine saker ({0} ny)"
 msgstr[1] "Mine saker ({0} nye)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:394 app/src/win/readout.rs:146
 #, fuzzy
 msgid "Network"
 msgstr "Nettverk"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:406
+#: app/src/win/mainwin.rs:408
 #, fuzzy
 msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
 msgstr "Sendes aldri: navn på filer, mapper eller apper, noe av det du skriver, eller personlige eller økonomiske opplysninger."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "New versions come from GitHub Releases"
 msgstr "Nye versjoner kommer fra GitHub Releases"
@@ -1207,7 +1207,7 @@ msgid "Next"
 msgstr "Neste"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1411
+#: app/src/win/mainwin.rs:1414
 #, fuzzy
 msgid "No alerts here yet. Alerts you get show up in the list."
 msgstr "Ingen varsler her ennå. Varsler du får, vises i listen."
@@ -1261,7 +1261,7 @@ msgid "No network use"
 msgstr "Ingen nettverksbruk"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "No notifications for 1 hour"
 msgstr "Ingen varslinger i 1 time"
@@ -1417,7 +1417,7 @@ msgid "On: alert when a folder grows by {0} GB within {1}."
 msgstr "På: varsel når en mappe vokser med {0} GB i løpet av {1}."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "One or two numbers on the taskbar, next to the clock."
 msgstr "Ett eller to tall på oppgavelinjen ved siden av klokken."
@@ -1429,13 +1429,13 @@ msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing co
 msgstr "Ett eller to tall du velger selv, på oppgavelinjen ved siden av klokken. Ingenting dekker skrivebordet. Windows 11 har ikke noe offisielt sted for dette, så det er et lite vindu som er plassert på oppgavelinjen."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "Opacity"
 msgstr "Opasitet"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Open Disks"
 msgstr "Åpne Disker"
@@ -1447,7 +1447,7 @@ msgid "Open Mecres Resource Monitor"
 msgstr "Åpne Mecres Resource Monitor"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:538
+#: app/src/win/mainwin.rs:541
 #, fuzzy
 msgid "Open source"
 msgstr "Åpen kildekode"
@@ -1477,19 +1477,19 @@ msgid "Open the Network screen"
 msgstr "Åpne siden Nettverk"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Opens mecres.com in your browser"
 msgstr "Åpner mecres.com i nettleseren"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Opens to the tray when you sign in"
 msgstr "Starter i systemstatusfeltet når du logger på"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:47
+#: crates/core/src/feedback.rs:46
 #, fuzzy
 msgid "Other"
 msgstr "Annet"
@@ -1537,19 +1537,19 @@ msgid "Path: {0}"
 msgstr "Bane: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:479 app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Pause"
 msgstr "Pause"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "Pause alerts"
 msgstr "Sett varsler på pause"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1412
+#: app/src/win/mainwin.rs:1415
 #, fuzzy
 msgid "Pick an alert to see its details."
 msgstr "Velg et varsel for å se detaljene."
@@ -1567,7 +1567,7 @@ msgid "Please add your email so we can reply."
 msgstr "Legg til e-postadressen din, så vi kan svare."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:207
+#: crates/core/src/feedback.rs:206
 #, fuzzy
 msgid "Please write your feedback first."
 msgstr "Skriv tilbakemeldingen din først."
@@ -1591,13 +1591,13 @@ msgid "Pressing Send sends your message, email, app version and Windows version 
 msgstr "Når du trykker på Send, sendes meldingen, e-postadressen, appversjonen og Windows-versjonen din til Mecres."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:499
+#: app/src/win/mainwin.rs:501
 #, fuzzy
 msgid "Privacy"
 msgstr "Personvern"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Privacy policy"
 msgstr "Personvernerklæring"
@@ -1675,13 +1675,13 @@ msgid "Removable ({0})"
 msgstr "Flyttbar ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Replies from Mecres Support show here."
 msgstr "Svar fra Mecres brukerstøtte vises her."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "Reserves a screen edge, so maximized windows don't cover it."
 msgstr "Reserverer en skjermkant, så maksimerte vinduer ikke dekker den."
@@ -1699,7 +1699,7 @@ msgid "Restart as administrator"
 msgstr "Start på nytt som administrator"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Resume"
 msgstr "Fortsett"
@@ -1741,7 +1741,7 @@ msgid "Screen-edge strip"
 msgstr "Felt langs skjermkanten"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:534
+#: app/src/win/mainwin.rs:537
 #, fuzzy
 msgid "Security"
 msgstr "Sikkerhet"
@@ -1759,7 +1759,7 @@ msgid "Send"
 msgstr "Send"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "Send a support request"
 msgstr "Send en forespørsel til brukerstøtte"
@@ -1807,7 +1807,7 @@ msgid "Share data"
 msgstr "Del data"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:500
+#: app/src/win/mainwin.rs:502
 #, fuzzy
 msgid "Share usage and diagnostic data"
 msgstr "Del bruks- og diagnosedata"
@@ -1819,25 +1819,25 @@ msgid "Share usage and diagnostic data?"
 msgstr "Vil du dele bruks- og diagnosedata?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:473
+#: app/src/win/mainwin.rs:475
 #, fuzzy
 msgid "Show GPU use"
 msgstr "Vis GPU-bruk"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "Show Windows notifications"
 msgstr "Vis Windows-varslinger"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:815
+#: app/src/win/mainwin.rs:818
 #, fuzzy
 msgid "Show all processes"
 msgstr "Vis alle prosesser"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:474
+#: app/src/win/mainwin.rs:476
 #, fuzzy
 msgid "Show temperature"
 msgstr "Vis temperatur"
@@ -1879,19 +1879,13 @@ msgid "Space freed"
 msgstr "Frigjort plass"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:43
-#, fuzzy
-msgid "Speed or battery"
-msgstr "Hastighet eller batteri"
-
-#. Machine translation: needs review by a native speaker
 #: crates/core/src/logtext.rs:89
 #, fuzzy
 msgid "Spikes"
 msgstr "Plutselige hopp"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Start with Windows"
 msgstr "Start med Windows"
@@ -1903,7 +1897,7 @@ msgid "Started by: {0}"
 msgstr "Startet av: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Stays above other windows"
 msgstr "Ligger over andre vinduer"
@@ -1915,13 +1909,13 @@ msgid "Still measuring folder sizes. Try again in a few minutes."
 msgstr "Måler fortsatt mappestørrelser. Prøv igjen om noen minutter."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:483
+#: app/src/win/mainwin.rs:485
 #, fuzzy
 msgid "Storage spike: a folder suddenly grows"
 msgstr "Lagringshopp: en mappe vokser plutselig"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Submit feedback"
 msgstr "Send tilbakemelding"
@@ -1951,13 +1945,13 @@ msgid "Taskbar readout"
 msgstr "Visning på oppgavelinjen"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:435
+#: app/src/win/mainwin.rs:437
 #, fuzzy
 msgid "Taskbar readout shows (pick up to two)"
 msgstr "Visningen på oppgavelinjen viser (velg opptil to)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Tell us what you think"
 msgstr "Fortell oss hva du synes"
@@ -1969,7 +1963,7 @@ msgid "Tell us what's wrong. We reply by email."
 msgstr "Fortell oss hva som er galt. Vi svarer på e-post."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:395 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
 #, fuzzy
 msgid "Temperature"
 msgstr "Temperatur"
@@ -1987,7 +1981,7 @@ msgid "That email address doesn't look right."
 msgstr "Den e-postadressen ser ikke riktig ut."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:208
+#: crates/core/src/feedback.rs:207
 #, fuzzy
 msgid "That email address doesn't look right. Fix it or leave it blank."
 msgstr "Den e-postadressen ser ikke riktig ut. Rett den, eller la feltet stå tomt."
@@ -2113,7 +2107,7 @@ msgid "The download was empty. The app will try again later."
 msgstr "Nedlastingen var tom. Appen prøver igjen senere."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "The full code is public"
 msgstr "All koden er offentlig"
@@ -2133,7 +2127,7 @@ msgstr[0] "Siste {0} måling"
 msgstr[1] "Siste {0} målinger"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "The live number next to the clock"
 msgstr "Det aktuelle tallet ved siden av klokken"
@@ -2181,7 +2175,7 @@ msgid "The update didn't finish. The app will try again later."
 msgstr "Oppdateringen ble ikke fullført. Appen prøver igjen senere."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:493
+#: app/src/win/mainwin.rs:495
 #, fuzzy
 msgid "There are no network alerts."
 msgstr "Det finnes ingen nettverksvarsler."
@@ -2363,19 +2357,19 @@ msgid "Top network"
 msgstr "Mest nettverk"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "Tray icon shows"
 msgstr "Ikonet i systemstatusfeltet viser"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Try new features before everyone else"
 msgstr "Prøv nye funksjoner før alle andre"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Turn drives on or off"
 msgstr "Slå stasjoner av eller på"
@@ -2411,7 +2405,7 @@ msgid "Unsaved work in it may be lost."
 msgstr "Arbeid i den som ikke er lagret, kan gå tapt."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:818
+#: app/src/win/mainwin.rs:821
 #, fuzzy
 msgid "Up one folder"
 msgstr "Opp én mappe"
@@ -2423,19 +2417,19 @@ msgid "Up to date."
 msgstr "Oppdatert."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "Update every"
 msgstr "Oppdateringsintervall"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:520
+#: app/src/win/mainwin.rs:523
 #, fuzzy
 msgid "Updates"
 msgstr "Oppdateringer"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:523
+#: app/src/win/mainwin.rs:526
 #, fuzzy
 msgid "Updates arrive through the Microsoft Store"
 msgstr "Oppdateringer kommer via Microsoft Store"
@@ -2501,7 +2495,7 @@ msgid "Version {0} is ready to install."
 msgstr "Versjon {0} er klar til å installeres."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "View code"
 msgstr "Se koden"
@@ -2519,7 +2513,7 @@ msgid "We need your email because our replies go there. They also appear in My t
 msgstr "Vi trenger e-postadressen din fordi svarene våre sendes dit. De vises også i Mine saker."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "We reply by email."
 msgstr "Vi svarer på e-post."
@@ -2555,25 +2549,25 @@ msgid "What would you like to tell us?"
 msgstr "Hva vil du fortelle oss?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1404
+#: app/src/win/mainwin.rs:1407
 #, fuzzy
 msgid "What you can do"
 msgstr "Dette kan du gjøre"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "When a limit below is crossed"
 msgstr "Når en grense nedenfor overskrides"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgid "Which screen it sits on"
 msgstr "Hvilken skjerm den ligger på"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Which side of the screen"
 msgstr "Hvilken side av skjermen"
@@ -2585,19 +2579,19 @@ msgid "Who used it"
 msgstr "Hvem som brukte det"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Wider fits longer drive names"
 msgstr "Bredere gir plass til lengre stasjonsnavn"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:454
+#: app/src/win/mainwin.rs:456
 #, fuzzy
 msgid "Widget and strip show"
 msgstr "Widget og felt viser"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Width"
 msgstr "Bredde"
@@ -2729,7 +2723,7 @@ msgid "Your support message couldn't be sent. Open Contact support: the text is 
 msgstr "Meldingen til brukerstøtte kunne ikke sendes. Åpne Kontakt brukerstøtte: teksten ligger der fortsatt."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Your support requests"
 msgstr "Forespørslene dine til brukerstøtte"
@@ -2843,7 +2837,7 @@ msgid "free"
 msgstr "ledig"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgctxt "monitor"
 msgid "Display"
@@ -2934,14 +2928,14 @@ msgid "Sep"
 msgstr "sep."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:77
+#: crates/core/src/feedback.rs:76
 #, fuzzy
 msgctxt "mood"
 msgid "Angry"
 msgstr "Sint"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:76
+#: crates/core/src/feedback.rs:75
 #, fuzzy
 msgctxt "mood"
 msgid "Happy"
@@ -2954,14 +2948,14 @@ msgid "peak {0}"
 msgstr "topp {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:388
+#: app/src/win/mainwin.rs:390
 #, fuzzy
 msgctxt "screen edge"
 msgid "Left"
 msgstr "Venstre"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:389
+#: app/src/win/mainwin.rs:391
 #, fuzzy
 msgctxt "screen edge"
 msgid "Right"
@@ -3250,7 +3244,7 @@ msgstr[0] "{0} prosess"
 msgstr[1] "{0} prosesser"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:398
+#: app/src/win/mainwin.rs:400
 #, fuzzy
 msgid "{0} px"
 msgstr "{0} px"
@@ -3370,7 +3364,7 @@ msgid "{0}: this drive's folders haven't all been counted yet"
 msgstr "{0}: ikke alle mappene på denne stasjonen er talt opp ennå"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1399
+#: app/src/win/mainwin.rs:1402
 #, fuzzy
 msgid "{0}: {1}"
 msgstr "{0}: {1}"

@@ -15,13 +15,13 @@ msgid "+{0}"
 msgstr "+{0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "1 · Desktop widget"
 msgstr "1 · Widget desktop"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "2 · Taskbar readout"
 msgstr "2 · Angka dina taskbar"
@@ -33,7 +33,7 @@ msgid "24 hours"
 msgstr "24 jam"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "3 · Screen-edge strip"
 msgstr "3 · Strip sisi layar"
@@ -69,7 +69,7 @@ msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep
 msgstr "Panél leutik anu ngambang dina desktop. Geser ka mana waé. Anjeun tiasa ngajantenkeun tetep di luhur jandéla séjén, tembus pandang, atawa neruskeun klik ka jandéla di handapeunana (Ctrl+Shift+M pikeun mareuman)."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "A small panel you can drag anywhere on the desktop."
 msgstr "Panél leutik anu tiasa digeser ka mana waé dina desktop."
@@ -99,43 +99,43 @@ msgid "Activity"
 msgstr "Aktivitas"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:408
+#: app/src/win/mainwin.rs:410
 #, fuzzy
 msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
 msgstr "Nambihan kaca GPU, grafik dina Ringkesan, sareng pilihan pikeun widget sareng taskbar."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:409
+#: app/src/win/mainwin.rs:411
 #, fuzzy
 msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
 msgstr "Nambihan grafik dina Ringkesan sareng pilihan pikeun widget, taskbar sareng ikon tray."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:479
+#: app/src/win/mainwin.rs:481
 #, fuzzy
 msgid "Alert me when CPU is above, 1 minute"
 msgstr "Béjaan abdi upami CPU langkung ti, 1 menit"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:480
+#: app/src/win/mainwin.rs:482
 #, fuzzy
 msgid "Alert me when a drive is fuller than"
 msgstr "Béjaan abdi upami drive kaeusi langkung ti"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:478
+#: app/src/win/mainwin.rs:480
 #, fuzzy
 msgid "Alert me when memory use goes above"
 msgstr "Béjaan abdi upami mémori anu dipaké langkung ti"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:484
+#: app/src/win/mainwin.rs:486
 #, fuzzy
 msgid "Alert when it grows by"
 msgstr "Béjaan upami nambahan"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin/pages.rs:306
 #, fuzzy
 msgid "Alerts"
 msgstr "Peringatan"
@@ -153,7 +153,7 @@ msgid "All apps together"
 msgstr "Sadaya aplikasi dihijikeun"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1360
+#: app/src/win/mainwin.rs:1363
 #, fuzzy
 msgid "All drives"
 msgstr "Sadaya drive"
@@ -195,7 +195,7 @@ msgid "Also writing"
 msgstr "Ogé nulis"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Always on top"
 msgstr "Salawasna di luhur"
@@ -232,13 +232,13 @@ msgid "Because of"
 msgstr "Kusabab"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:378 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
 #, fuzzy
 msgid "CPU"
 msgstr "CPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:390
+#: app/src/win/mainwin.rs:392
 #, fuzzy
 msgid "CPU %"
 msgstr "CPU %"
@@ -268,7 +268,7 @@ msgid "CPU jumped by 50 points and stayed up"
 msgstr "CPU naék 50 poin sareng tetep luhur"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU jumps by 50 points and stays up"
 msgstr "CPU naék 50 poin sareng tetep luhur"
@@ -280,7 +280,7 @@ msgid "CPU peaked at {0}"
 msgstr "CPU puncakna {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU spike"
 msgstr "Lonjakan CPU"
@@ -340,19 +340,19 @@ msgid "Cause not found"
 msgstr "Sababna teu kapendak"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:438
+#: app/src/win/mainwin.rs:440
 #, fuzzy
 msgid "Changes show at once. On a vertical taskbar, only the numbers show."
 msgstr "Parobihan langsung katingali. Dina taskbar nangtung, ngan ukur angkana anu katingali."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:529
+#: app/src/win/mainwin.rs:532
 #, fuzzy
 msgid "Check for updates"
 msgstr "Pariksa update"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#: app/src/win/mainwin.rs:534 app/src/win/updateui.rs:94
 #, fuzzy
 msgid "Check now"
 msgstr "Pariksa ayeuna"
@@ -370,7 +370,7 @@ msgid "Checking..."
 msgstr "Nuju mariksa..."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#: app/src/win/mainwin.rs:533 app/src/win/mod.rs:393 app/src/win/mod.rs:704
 #, fuzzy
 msgid "Checks GitHub for a new version"
 msgstr "Milarian vérsi énggal di GitHub"
@@ -382,7 +382,7 @@ msgid "Clear my support data"
 msgstr "Pupus data dukungan abdi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:924
+#: app/src/win/mainwin.rs:927
 #, fuzzy
 msgid "Click a drive to see its folders, largest first."
 msgstr "Klik drive pikeun ningali folderna, ti anu panggedéna."
@@ -400,7 +400,7 @@ msgid "Click to see details."
 msgstr "Klik pikeun ningali rinciana."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Click-through"
 msgstr "Klik tembus"
@@ -418,7 +418,7 @@ msgid "Click-through is on"
 msgstr "Klik tembus hurung"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
 msgstr "Klik diteruskeun ka jandéla di handapeunana. Ctrl+Shift+M pikeun mareuman."
@@ -436,7 +436,7 @@ msgid "Close"
 msgstr "Tutup"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#: app/src/win/mainwin.rs:507 app/src/win/support.rs:121 app/src/win/support.rs:373
 #, fuzzy
 msgid "Contact support"
 msgstr "Hubungi dukungan"
@@ -538,7 +538,7 @@ msgid "Counting... {0} of {1} folders done."
 msgstr "Nuju ngitung... {0} tina {1} folder parantos."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:45
+#: crates/core/src/feedback.rs:44
 #, fuzzy
 msgid "Design or ease of use"
 msgstr "Desain atawa gampilna dianggo"
@@ -550,7 +550,7 @@ msgid "Desktop widget"
 msgstr "Widget desktop"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
 #, fuzzy
 msgid "Disk"
 msgstr "Disk"
@@ -568,7 +568,7 @@ msgid "Display modes"
 msgstr "Mode tampilan"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Display {0}"
 msgstr "Layar {0}"
@@ -622,25 +622,25 @@ msgid "Drives"
 msgstr "Drive"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:497
+#: app/src/win/mainwin.rs:499
 #, fuzzy
 msgid "Drives to monitor"
 msgstr "Drive anu diawaskeun"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Each drive has its own check box on the Disks screen."
 msgstr "Unggal drive gaduh kotak centang nyalira dina kaca Disk."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Edge"
 msgstr "Sisi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#: app/src/win/mainwin.rs:814 crates/core/src/tasks.rs:759
 #, fuzzy
 msgid "End task"
 msgstr "Eureunkeun tugas"
@@ -664,7 +664,7 @@ msgid "Exit"
 msgstr "Kaluar"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:44
+#: crates/core/src/feedback.rs:43
 #, fuzzy
 msgid "Feature request"
 msgstr "Paménta fitur"
@@ -700,7 +700,7 @@ msgid "Folders in {0}"
 msgstr "Folder dina {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:470
+#: app/src/win/mainwin.rs:472
 #, fuzzy
 msgid "Follows your Windows display language"
 msgstr "Nuturkeun basa tampilan Windows anjeun"
@@ -712,7 +712,7 @@ msgid "Free RAM"
 msgstr "RAM kosong"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Free RAM falls by 3 GB within a minute"
 msgstr "RAM kosong ngirangan 3 GB dina samenit"
@@ -760,31 +760,31 @@ msgid "From how much each app wrote during this time. Naming the exact app needs
 msgstr "Dikira-kira tina sabaraha data anu ditulis ku unggal aplikasi salila waktos ieu. Pikeun nyebatkeun aplikasi anu pasti, peryogi hak admin"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:488
+#: app/src/win/mainwin.rs:490
 #, fuzzy
 msgid "GB within"
 msgstr "GB dina"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "GNU AGPL 3.0, so anyone can check what the app does"
 msgstr "GNU AGPL 3.0, janten saha waé tiasa mariksa naon anu dilakukeun ku aplikasi ieu"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:378 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
 #, fuzzy
 msgid "GPU"
 msgstr "GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:472
+#: app/src/win/mainwin.rs:474
 #, fuzzy
 msgid "GPU and temperature"
 msgstr "GPU sareng suhu"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:457
+#: app/src/win/mainwin.rs:459
 #, fuzzy
 msgid "GPU and temperature need turning on in Settings first."
 msgstr "GPU sareng suhu kedah dihurungkeun heula dina Setélan."
@@ -802,25 +802,25 @@ msgid "GPU {0}"
 msgstr "GPU {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:463
+#: app/src/win/mainwin.rs:465
 #, fuzzy
 msgid "General"
 msgstr "Umum"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:46
+#: crates/core/src/feedback.rs:45
 #, fuzzy
 msgid "General comment"
 msgstr "Koméntar umum"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Get beta versions"
 msgstr "Kéngingkeun vérsi béta"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:503
+#: app/src/win/mainwin.rs:505
 #, fuzzy
 msgid "Get help"
 msgstr "Milarian pitulung"
@@ -868,25 +868,25 @@ msgid "Highest use"
 msgstr "Pamakéan pangluhurna"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#: app/src/win/mainwin.rs:420 app/src/win/welcome.rs:252
 #, fuzzy
 msgid "How do you want to see your numbers?"
 msgstr "Kumaha anjeun hoyong ningali angka-angkana?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:507
+#: app/src/win/mainwin.rs:510
 #, fuzzy
 msgid "How is Mecres Resource Monitor working for you?"
 msgstr "Kumaha Mecres Resource Monitor kanggo anjeun?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "How often the numbers refresh"
 msgstr "Sabaraha sering angka diénggalan"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "How see-through the widget is"
 msgstr "Sabaraha tembus pandang widget"
@@ -898,19 +898,19 @@ msgid "How we know"
 msgstr "Kumaha kami terang"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "How your data is handled"
 msgstr "Kumaha data anjeun diurus"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:394
+#: app/src/win/mainwin.rs:396
 #, fuzzy
 msgid "Icon only"
 msgstr "Ikon wungkul"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Ideas, bugs, anything you'd change."
 msgstr "Ide, bug, naon waé anu hoyong anjeun robih."
@@ -946,7 +946,7 @@ msgid "Install and restart"
 msgstr "Pasang sareng mimitian deui"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "Install updates automatically"
 msgstr "Pasang update sacara otomatis"
@@ -970,7 +970,7 @@ msgid "Kill process"
 msgstr "Paéhan prosés"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:812
+#: app/src/win/mainwin.rs:815
 #, fuzzy
 msgid "Kill process (Del)"
 msgstr "Paéhan prosés (Del)"
@@ -982,7 +982,7 @@ msgid "Kill process tree"
 msgstr "Paéhan tangkal prosés"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:813
+#: app/src/win/mainwin.rs:816
 #, fuzzy
 msgid "Kill process tree (Shift+Del)"
 msgstr "Paéhan tangkal prosés (Shift+Del)"
@@ -1000,7 +1000,7 @@ msgid "Kill process {0}?"
 msgstr "Paéhan prosés {0}?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:923
+#: app/src/win/mainwin.rs:926
 #, fuzzy
 msgid "Language: {0}"
 msgstr "Basa: {0}"
@@ -1066,7 +1066,7 @@ msgid "Local Disk ({0})"
 msgstr "Disk Lokal ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:447 app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Main display"
 msgstr "Layar utama"
@@ -1096,13 +1096,13 @@ msgid "Mecres Support"
 msgstr "Dukungan Mecres"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:378 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
 #, fuzzy
 msgid "Memory"
 msgstr "Mémori"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:391
+#: app/src/win/mainwin.rs:393
 #, fuzzy
 msgid "Memory %"
 msgstr "Mémori %"
@@ -1114,7 +1114,7 @@ msgid "Memory over your {0}% limit"
 msgstr "Mémori langkung ti wates {0}% anjeun"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Memory spike"
 msgstr "Lonjakan mémori"
@@ -1168,32 +1168,32 @@ msgid "Mostly {0}, at {1}"
 msgstr "Kalolobaanana {0}, jam {1}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#: app/src/win/mainwin.rs:508 app/src/win/mainwin.rs:1052 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
 #, fuzzy
 msgid "My tickets"
 msgstr "Tikét abdi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1049
+#: app/src/win/mainwin.rs:1052
 #, fuzzy
 msgid "My tickets ({0} new)"
 msgid_plural "My tickets ({0} new)"
 msgstr[0] "Tikét abdi ({0} énggal)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:394 app/src/win/readout.rs:146
 #, fuzzy
 msgid "Network"
 msgstr "Jaringan"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:406
+#: app/src/win/mainwin.rs:408
 #, fuzzy
 msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
 msgstr "Henteu kantos dikirim: nami file, folder atawa aplikasi, naon waé anu anjeun ketik, atawa inpormasi pribadi atawa kauangan naon waé."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "New versions come from GitHub Releases"
 msgstr "Vérsi énggal asalna ti GitHub Releases"
@@ -1205,7 +1205,7 @@ msgid "Next"
 msgstr "Salajengna"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1411
+#: app/src/win/mainwin.rs:1414
 #, fuzzy
 msgid "No alerts here yet. Alerts you get show up in the list."
 msgstr "Teu acan aya peringatan di dieu. Peringatan anu anjeun tampi bakal katingali dina daptar."
@@ -1259,7 +1259,7 @@ msgid "No network use"
 msgstr "Jaringan teu dipaké"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "No notifications for 1 hour"
 msgstr "Teu aya béwara salila 1 jam"
@@ -1415,7 +1415,7 @@ msgid "On: alert when a folder grows by {0} GB within {1}."
 msgstr "Hurung: béjaan upami folder nambahan {0} GB dina {1}."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "One or two numbers on the taskbar, next to the clock."
 msgstr "Hiji atawa dua angka dina taskbar, di gigireun jam."
@@ -1427,13 +1427,13 @@ msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing co
 msgstr "Hiji atawa dua angka pilihan anjeun, dina taskbar di gigireun jam. Teu aya anu nutupan desktop. Windows 11 teu nyayogikeun tempat resmi pikeun ieu, janten anu dianggo nyaéta jandéla leutik anu dipasang dina taskbar."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "Opacity"
 msgstr "Tembus pandang"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Open Disks"
 msgstr "Buka Disk"
@@ -1445,7 +1445,7 @@ msgid "Open Mecres Resource Monitor"
 msgstr "Buka Mecres Resource Monitor"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:538
+#: app/src/win/mainwin.rs:541
 #, fuzzy
 msgid "Open source"
 msgstr "Sumber kabuka"
@@ -1475,19 +1475,19 @@ msgid "Open the Network screen"
 msgstr "Buka kaca Jaringan"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Opens mecres.com in your browser"
 msgstr "Muka mecres.com dina browser"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Opens to the tray when you sign in"
 msgstr "Kabuka dina tray nalika anjeun login"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:47
+#: crates/core/src/feedback.rs:46
 #, fuzzy
 msgid "Other"
 msgstr "Séjénna"
@@ -1535,19 +1535,19 @@ msgid "Path: {0}"
 msgstr "Path: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:479 app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Pause"
 msgstr "Jeda"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "Pause alerts"
 msgstr "Jeda peringatan"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1412
+#: app/src/win/mainwin.rs:1415
 #, fuzzy
 msgid "Pick an alert to see its details."
 msgstr "Pilih peringatan pikeun ningali rinciana."
@@ -1565,7 +1565,7 @@ msgid "Please add your email so we can reply."
 msgstr "Mangga lebetkeun email anjeun supados kami tiasa ngawaler."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:207
+#: crates/core/src/feedback.rs:206
 #, fuzzy
 msgid "Please write your feedback first."
 msgstr "Mangga serat eupan balik anjeun heula."
@@ -1589,13 +1589,13 @@ msgid "Pressing Send sends your message, email, app version and Windows version 
 msgstr "Upami mencét Kirim, pesen, email, vérsi aplikasi sareng vérsi Windows anjeun dikirim ka Mecres."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:499
+#: app/src/win/mainwin.rs:501
 #, fuzzy
 msgid "Privacy"
 msgstr "Privasi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Privacy policy"
 msgstr "Kawijakan privasi"
@@ -1673,13 +1673,13 @@ msgid "Removable ({0})"
 msgstr "Disk cabutan ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Replies from Mecres Support show here."
 msgstr "Waleran ti Dukungan Mecres katingali di dieu."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "Reserves a screen edge, so maximized windows don't cover it."
 msgstr "Nempatan sisi layar, janten jandéla anu dimaksimalkeun henteu nutupan éta."
@@ -1697,7 +1697,7 @@ msgid "Restart as administrator"
 msgstr "Mimitian deui salaku administrator"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Resume"
 msgstr "Teraskeun"
@@ -1739,7 +1739,7 @@ msgid "Screen-edge strip"
 msgstr "Strip sisi layar"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:534
+#: app/src/win/mainwin.rs:537
 #, fuzzy
 msgid "Security"
 msgstr "Kaamanan"
@@ -1757,7 +1757,7 @@ msgid "Send"
 msgstr "Kirim"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "Send a support request"
 msgstr "Kirim paménta dukungan"
@@ -1805,7 +1805,7 @@ msgid "Share data"
 msgstr "Bagikeun data"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:500
+#: app/src/win/mainwin.rs:502
 #, fuzzy
 msgid "Share usage and diagnostic data"
 msgstr "Bagikeun data pamakéan sareng diagnostik"
@@ -1817,25 +1817,25 @@ msgid "Share usage and diagnostic data?"
 msgstr "Bagikeun data pamakéan sareng diagnostik?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:473
+#: app/src/win/mainwin.rs:475
 #, fuzzy
 msgid "Show GPU use"
 msgstr "Témbongkeun pamakéan GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "Show Windows notifications"
 msgstr "Témbongkeun béwara Windows"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:815
+#: app/src/win/mainwin.rs:818
 #, fuzzy
 msgid "Show all processes"
 msgstr "Témbongkeun sadaya prosés"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:474
+#: app/src/win/mainwin.rs:476
 #, fuzzy
 msgid "Show temperature"
 msgstr "Témbongkeun suhu"
@@ -1877,19 +1877,13 @@ msgid "Space freed"
 msgstr "Rohangan anu dikosongkeun"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:43
-#, fuzzy
-msgid "Speed or battery"
-msgstr "Gancangna atawa batré"
-
-#. Machine translation: needs review by a native speaker
 #: crates/core/src/logtext.rs:89
 #, fuzzy
 msgid "Spikes"
 msgstr "Lonjakan"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Start with Windows"
 msgstr "Mimitian bareng Windows"
@@ -1901,7 +1895,7 @@ msgid "Started by: {0}"
 msgstr "Dimimitian ku: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Stays above other windows"
 msgstr "Tetep di luhur jandéla séjén"
@@ -1913,13 +1907,13 @@ msgid "Still measuring folder sizes. Try again in a few minutes."
 msgstr "Ukuran folder masih nuju diukur. Cobian deui sababaraha menit deui."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:483
+#: app/src/win/mainwin.rs:485
 #, fuzzy
 msgid "Storage spike: a folder suddenly grows"
 msgstr "Lonjakan panyimpenan: folder ngadadak ngagedéan"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Submit feedback"
 msgstr "Kirim eupan balik"
@@ -1949,13 +1943,13 @@ msgid "Taskbar readout"
 msgstr "Angka dina taskbar"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:435
+#: app/src/win/mainwin.rs:437
 #, fuzzy
 msgid "Taskbar readout shows (pick up to two)"
 msgstr "Angka dina taskbar nembongkeun (pilih dugi ka dua)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Tell us what you think"
 msgstr "Wartosan kami pamanggih anjeun"
@@ -1967,7 +1961,7 @@ msgid "Tell us what's wrong. We reply by email."
 msgstr "Wartosan kami masalahna. Kami ngawaler ngalangkungan email."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:395 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
 #, fuzzy
 msgid "Temperature"
 msgstr "Suhu"
@@ -1985,7 +1979,7 @@ msgid "That email address doesn't look right."
 msgstr "Alamat email éta sigana teu leres."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:208
+#: crates/core/src/feedback.rs:207
 #, fuzzy
 msgid "That email address doesn't look right. Fix it or leave it blank."
 msgstr "Alamat email éta sigana teu leres. Benerkeun atawa kosongkeun waé."
@@ -2111,7 +2105,7 @@ msgid "The download was empty. The app will try again later."
 msgstr "Unduhan kosong. Aplikasi bakal nyobian deui engké."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "The full code is public"
 msgstr "Sakabéh kodena kabuka pikeun umum"
@@ -2130,7 +2124,7 @@ msgid_plural "The last {0} readings"
 msgstr[0] "{0} bacaan pamungkas"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "The live number next to the clock"
 msgstr "Angka langsung di gigireun jam"
@@ -2178,7 +2172,7 @@ msgid "The update didn't finish. The app will try again later."
 msgstr "Update teu réngsé. Aplikasi bakal nyobian deui engké."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:493
+#: app/src/win/mainwin.rs:495
 #, fuzzy
 msgid "There are no network alerts."
 msgstr "Teu aya peringatan jaringan."
@@ -2359,19 +2353,19 @@ msgid "Top network"
 msgstr "Jaringan pangseueurna"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "Tray icon shows"
 msgstr "Ikon tray nembongkeun"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Try new features before everyone else"
 msgstr "Cobian fitur énggal langkung tipayun"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Turn drives on or off"
 msgstr "Hurungkeun atawa pareuman drive"
@@ -2407,7 +2401,7 @@ msgid "Unsaved work in it may be lost."
 msgstr "Pagawéan anu teu acan disimpen di dinya tiasa leungit."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:818
+#: app/src/win/mainwin.rs:821
 #, fuzzy
 msgid "Up one folder"
 msgstr "Naék hiji folder"
@@ -2419,19 +2413,19 @@ msgid "Up to date."
 msgstr "Parantos panganyarna."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "Update every"
 msgstr "Énggalan unggal"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:520
+#: app/src/win/mainwin.rs:523
 #, fuzzy
 msgid "Updates"
 msgstr "Update"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:523
+#: app/src/win/mainwin.rs:526
 #, fuzzy
 msgid "Updates arrive through the Microsoft Store"
 msgstr "Update sumping ngalangkungan Microsoft Store"
@@ -2497,7 +2491,7 @@ msgid "Version {0} is ready to install."
 msgstr "Vérsi {0} siap dipasang."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "View code"
 msgstr "Tingali kode"
@@ -2515,7 +2509,7 @@ msgid "We need your email because our replies go there. They also appear in My t
 msgstr "Kami peryogi email anjeun kusabab waleran kami dikirim ka dinya. Waleranana ogé katingali dina Tikét abdi."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "We reply by email."
 msgstr "Kami ngawaler ngalangkungan email."
@@ -2551,25 +2545,25 @@ msgid "What would you like to tell us?"
 msgstr "Naon anu hoyong anjeun wartoskeun ka kami?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1404
+#: app/src/win/mainwin.rs:1407
 #, fuzzy
 msgid "What you can do"
 msgstr "Anu tiasa anjeun lakukeun"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "When a limit below is crossed"
 msgstr "Nalika wates di handap kaliwat"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgid "Which screen it sits on"
 msgstr "Layar tempatna"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Which side of the screen"
 msgstr "Sisi layar mana"
@@ -2581,19 +2575,19 @@ msgid "Who used it"
 msgstr "Anu nganggo"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Wider fits longer drive names"
 msgstr "Langkung lega muat nami drive anu langkung panjang"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:454
+#: app/src/win/mainwin.rs:456
 #, fuzzy
 msgid "Widget and strip show"
 msgstr "Widget sareng strip nembongkeun"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Width"
 msgstr "Lébar"
@@ -2725,7 +2719,7 @@ msgid "Your support message couldn't be sent. Open Contact support: the text is 
 msgstr "Pesen dukungan anjeun teu tiasa dikirim. Buka Hubungi dukungan: téksna masih aya."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Your support requests"
 msgstr "Paménta dukungan anjeun"
@@ -2837,7 +2831,7 @@ msgid "free"
 msgstr "kosong"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgctxt "monitor"
 msgid "Display"
@@ -2928,14 +2922,14 @@ msgid "Sep"
 msgstr "Sép"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:77
+#: crates/core/src/feedback.rs:76
 #, fuzzy
 msgctxt "mood"
 msgid "Angry"
 msgstr "Keuheul"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:76
+#: crates/core/src/feedback.rs:75
 #, fuzzy
 msgctxt "mood"
 msgid "Happy"
@@ -2948,14 +2942,14 @@ msgid "peak {0}"
 msgstr "puncak {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:388
+#: app/src/win/mainwin.rs:390
 #, fuzzy
 msgctxt "screen edge"
 msgid "Left"
 msgstr "Kénca"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:389
+#: app/src/win/mainwin.rs:391
 #, fuzzy
 msgctxt "screen edge"
 msgid "Right"
@@ -3232,7 +3226,7 @@ msgid_plural "{0} processes"
 msgstr[0] "{0} prosés"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:398
+#: app/src/win/mainwin.rs:400
 #, fuzzy
 msgid "{0} px"
 msgstr "{0} px"
@@ -3349,7 +3343,7 @@ msgid "{0}: this drive's folders haven't all been counted yet"
 msgstr "{0}: teu acan sadaya folder dina drive ieu réngsé diitung"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1399
+#: app/src/win/mainwin.rs:1402
 #, fuzzy
 msgid "{0}: {1}"
 msgstr "{0}: {1}"

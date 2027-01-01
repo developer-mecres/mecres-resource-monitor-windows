@@ -15,13 +15,13 @@ msgid "+{0}"
 msgstr "+{0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "1 · Desktop widget"
 msgstr "1 · డెస్క్‌టాప్ విడ్జెట్"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "2 · Taskbar readout"
 msgstr "2 · టాస్క్‌బార్ రీడౌట్"
@@ -33,7 +33,7 @@ msgid "24 hours"
 msgstr "24 గంటలు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "3 · Screen-edge strip"
 msgstr "3 · స్క్రీన్ అంచు స్ట్రిప్"
@@ -69,7 +69,7 @@ msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep
 msgstr "మీ డెస్క్‌టాప్‌పై తేలే చిన్న ప్యానెల్. ఎక్కడికైనా లాగవచ్చు. ఇతర విండోల పైన ఉంచవచ్చు, పారదర్శకంగా చేయవచ్చు, లేదా క్లిక్‌లు కింద ఉన్న విండోకు వెళ్లేలా చేయవచ్చు (Ctrl+Shift+M దాన్ని ఆఫ్ చేస్తుంది)."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "A small panel you can drag anywhere on the desktop."
 msgstr "డెస్క్‌టాప్‌పై ఎక్కడికైనా లాగగలిగే చిన్న ప్యానెల్."
@@ -99,43 +99,43 @@ msgid "Activity"
 msgstr "యాక్టివిటీ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:408
+#: app/src/win/mainwin.rs:410
 #, fuzzy
 msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
 msgstr "GPU స్క్రీన్, ఓవర్‌వ్యూ గ్రాఫ్, విడ్జెట్ మరియు టాస్క్‌బార్ ఎంపికను జోడిస్తుంది."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:409
+#: app/src/win/mainwin.rs:411
 #, fuzzy
 msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
 msgstr "ఓవర్‌వ్యూ గ్రాఫ్, విడ్జెట్, టాస్క్‌బార్, ట్రే ఐకాన్ ఎంపికను జోడిస్తుంది."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:479
+#: app/src/win/mainwin.rs:481
 #, fuzzy
 msgid "Alert me when CPU is above, 1 minute"
 msgstr "CPU 1 నిమిషం దీన్ని మించితే అలర్ట్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:480
+#: app/src/win/mainwin.rs:482
 #, fuzzy
 msgid "Alert me when a drive is fuller than"
 msgstr "డ్రైవ్ దీని కంటే ఎక్కువ నిండితే అలర్ట్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:478
+#: app/src/win/mainwin.rs:480
 #, fuzzy
 msgid "Alert me when memory use goes above"
 msgstr "మెమరీ వాడకం దీన్ని మించితే అలర్ట్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:484
+#: app/src/win/mainwin.rs:486
 #, fuzzy
 msgid "Alert when it grows by"
 msgstr "ఇంత పెరిగితే అలర్ట్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin/pages.rs:306
 #, fuzzy
 msgid "Alerts"
 msgstr "అలర్ట్‌లు"
@@ -153,7 +153,7 @@ msgid "All apps together"
 msgstr "అన్ని యాప్‌లు కలిపి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1360
+#: app/src/win/mainwin.rs:1363
 #, fuzzy
 msgid "All drives"
 msgstr "అన్ని డ్రైవ్‌లు"
@@ -195,7 +195,7 @@ msgid "Also writing"
 msgstr "ఇది కూడా రాస్తోంది"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Always on top"
 msgstr "ఎల్లప్పుడూ పైన"
@@ -233,13 +233,13 @@ msgid "Because of"
 msgstr "దీని వల్ల"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:378 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
 #, fuzzy
 msgid "CPU"
 msgstr "CPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:390
+#: app/src/win/mainwin.rs:392
 #, fuzzy
 msgid "CPU %"
 msgstr "CPU %"
@@ -269,7 +269,7 @@ msgid "CPU jumped by 50 points and stayed up"
 msgstr "CPU 50 పాయింట్లు పెరిగి అలాగే ఉంది"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU jumps by 50 points and stays up"
 msgstr "CPU 50 పాయింట్లు పెరిగి అలాగే ఉంటే"
@@ -281,7 +281,7 @@ msgid "CPU peaked at {0}"
 msgstr "CPU గరిష్ఠం {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU spike"
 msgstr "CPU ఆకస్మిక పెరుగుదల"
@@ -341,19 +341,19 @@ msgid "Cause not found"
 msgstr "కారణం దొరకలేదు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:438
+#: app/src/win/mainwin.rs:440
 #, fuzzy
 msgid "Changes show at once. On a vertical taskbar, only the numbers show."
 msgstr "మార్పులు వెంటనే కనిపిస్తాయి. నిలువు టాస్క్‌బార్‌లో నంబర్లు మాత్రమే కనిపిస్తాయి."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:529
+#: app/src/win/mainwin.rs:532
 #, fuzzy
 msgid "Check for updates"
 msgstr "అప్‌డేట్‌ల కోసం చెక్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#: app/src/win/mainwin.rs:534 app/src/win/updateui.rs:94
 #, fuzzy
 msgid "Check now"
 msgstr "ఇప్పుడే చెక్ చేయి"
@@ -371,7 +371,7 @@ msgid "Checking..."
 msgstr "చెక్ చేస్తోంది..."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#: app/src/win/mainwin.rs:533 app/src/win/mod.rs:393 app/src/win/mod.rs:704
 #, fuzzy
 msgid "Checks GitHub for a new version"
 msgstr "కొత్త వెర్షన్ కోసం GitHubను చెక్ చేస్తుంది"
@@ -383,7 +383,7 @@ msgid "Clear my support data"
 msgstr "నా సపోర్ట్ డేటాను క్లియర్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:924
+#: app/src/win/mainwin.rs:927
 #, fuzzy
 msgid "Click a drive to see its folders, largest first."
 msgstr "డ్రైవ్‌పై క్లిక్ చేస్తే దాని ఫోల్డర్లు, పెద్దవి ముందు, కనిపిస్తాయి."
@@ -401,7 +401,7 @@ msgid "Click to see details."
 msgstr "వివరాల కోసం క్లిక్ చేయండి."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Click-through"
 msgstr "క్లిక్-త్రూ"
@@ -419,7 +419,7 @@ msgid "Click-through is on"
 msgstr "క్లిక్-త్రూ ఆన్"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
 msgstr "క్లిక్‌లు కింద ఉన్న విండోకు వెళ్తాయి. Ctrl+Shift+M దాన్ని ఆఫ్ చేస్తుంది."
@@ -437,7 +437,7 @@ msgid "Close"
 msgstr "మూసివేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#: app/src/win/mainwin.rs:507 app/src/win/support.rs:121 app/src/win/support.rs:373
 #, fuzzy
 msgid "Contact support"
 msgstr "సపోర్ట్‌ను సంప్రదించండి"
@@ -539,7 +539,7 @@ msgid "Counting... {0} of {1} folders done."
 msgstr "లెక్కిస్తోంది... {1}లో {0} ఫోల్డర్లు పూర్తయ్యాయి."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:45
+#: crates/core/src/feedback.rs:44
 #, fuzzy
 msgid "Design or ease of use"
 msgstr "డిజైన్ లేదా వాడుకలో సౌలభ్యం"
@@ -551,7 +551,7 @@ msgid "Desktop widget"
 msgstr "డెస్క్‌టాప్ విడ్జెట్"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
 #, fuzzy
 msgid "Disk"
 msgstr "డిస్క్"
@@ -569,7 +569,7 @@ msgid "Display modes"
 msgstr "డిస్‌ప్లే మోడ్‌లు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Display {0}"
 msgstr "డిస్‌ప్లే {0}"
@@ -623,25 +623,25 @@ msgid "Drives"
 msgstr "డ్రైవ్‌లు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:497
+#: app/src/win/mainwin.rs:499
 #, fuzzy
 msgid "Drives to monitor"
 msgstr "మానిటర్ చేయాల్సిన డ్రైవ్‌లు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Each drive has its own check box on the Disks screen."
 msgstr "డిస్క్‌లు స్క్రీన్‌లో ప్రతి డ్రైవ్‌కు సొంత చెక్ బాక్స్ ఉంది."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Edge"
 msgstr "అంచు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#: app/src/win/mainwin.rs:814 crates/core/src/tasks.rs:759
 #, fuzzy
 msgid "End task"
 msgstr "టాస్క్ ముగించు"
@@ -665,7 +665,7 @@ msgid "Exit"
 msgstr "నిష్క్రమించు"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:44
+#: crates/core/src/feedback.rs:43
 #, fuzzy
 msgid "Feature request"
 msgstr "ఫీచర్ రిక్వెస్ట్"
@@ -701,7 +701,7 @@ msgid "Folders in {0}"
 msgstr "{0}లోని ఫోల్డర్లు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:470
+#: app/src/win/mainwin.rs:472
 #, fuzzy
 msgid "Follows your Windows display language"
 msgstr "మీ Windows డిస్‌ప్లే భాషను అనుసరిస్తుంది"
@@ -713,7 +713,7 @@ msgid "Free RAM"
 msgstr "ఖాళీ RAM"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Free RAM falls by 3 GB within a minute"
 msgstr "ఒక నిమిషంలో ఖాళీ RAM 3 GB తగ్గితే"
@@ -761,31 +761,31 @@ msgid "From how much each app wrote during this time. Naming the exact app needs
 msgstr "ఈ సమయంలో ఒక్కో యాప్ ఎంత రాసిందో దాని ఆధారంగా. సరిగ్గా ఏ యాప్ అని చెప్పడానికి అడ్మిన్ హక్కులు కావాలి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:488
+#: app/src/win/mainwin.rs:490
 #, fuzzy
 msgid "GB within"
 msgstr "GB, ఈ సమయంలో"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "GNU AGPL 3.0, so anyone can check what the app does"
 msgstr "GNU AGPL 3.0, కాబట్టి యాప్ ఏం చేస్తుందో ఎవరైనా చెక్ చేయవచ్చు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:378 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
 #, fuzzy
 msgid "GPU"
 msgstr "GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:472
+#: app/src/win/mainwin.rs:474
 #, fuzzy
 msgid "GPU and temperature"
 msgstr "GPU మరియు ఉష్ణోగ్రత"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:457
+#: app/src/win/mainwin.rs:459
 #, fuzzy
 msgid "GPU and temperature need turning on in Settings first."
 msgstr "GPU, ఉష్ణోగ్రతను ముందుగా సెట్టింగ్‌లలో ఆన్ చేయాలి."
@@ -803,25 +803,25 @@ msgid "GPU {0}"
 msgstr "GPU {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:463
+#: app/src/win/mainwin.rs:465
 #, fuzzy
 msgid "General"
 msgstr "సాధారణం"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:46
+#: crates/core/src/feedback.rs:45
 #, fuzzy
 msgid "General comment"
 msgstr "సాధారణ వ్యాఖ్య"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Get beta versions"
 msgstr "బీటా వెర్షన్‌లు పొందండి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:503
+#: app/src/win/mainwin.rs:505
 #, fuzzy
 msgid "Get help"
 msgstr "సహాయం పొందండి"
@@ -869,25 +869,25 @@ msgid "Highest use"
 msgstr "గరిష్ఠ వాడకం"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#: app/src/win/mainwin.rs:420 app/src/win/welcome.rs:252
 #, fuzzy
 msgid "How do you want to see your numbers?"
 msgstr "మీ నంబర్లను ఎలా చూడాలనుకుంటున్నారు?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:507
+#: app/src/win/mainwin.rs:510
 #, fuzzy
 msgid "How is Mecres Resource Monitor working for you?"
 msgstr "Mecres Resource Monitor మీకు ఎలా పనిచేస్తోంది?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "How often the numbers refresh"
 msgstr "నంబర్లు ఎంత తరచుగా రిఫ్రెష్ కావాలి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "How see-through the widget is"
 msgstr "విడ్జెట్ ఎంత పారదర్శకంగా ఉండాలి"
@@ -899,19 +899,19 @@ msgid "How we know"
 msgstr "మాకు ఎలా తెలుసు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "How your data is handled"
 msgstr "మీ డేటాను ఎలా వాడతాం"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:394
+#: app/src/win/mainwin.rs:396
 #, fuzzy
 msgid "Icon only"
 msgstr "ఐకాన్ మాత్రమే"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Ideas, bugs, anything you'd change."
 msgstr "ఆలోచనలు, బగ్‌లు, మీరు మార్చాలనుకునే ఏదైనా."
@@ -947,7 +947,7 @@ msgid "Install and restart"
 msgstr "ఇన్‌స్టాల్ చేసి రీస్టార్ట్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "Install updates automatically"
 msgstr "అప్‌డేట్‌లను ఆటోమేటిక్‌గా ఇన్‌స్టాల్ చేయి"
@@ -971,7 +971,7 @@ msgid "Kill process"
 msgstr "ప్రాసెస్‌ను ఆపివేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:812
+#: app/src/win/mainwin.rs:815
 #, fuzzy
 msgid "Kill process (Del)"
 msgstr "ప్రాసెస్‌ను ఆపివేయి (Del)"
@@ -983,7 +983,7 @@ msgid "Kill process tree"
 msgstr "ప్రాసెస్ ట్రీని ఆపివేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:813
+#: app/src/win/mainwin.rs:816
 #, fuzzy
 msgid "Kill process tree (Shift+Del)"
 msgstr "ప్రాసెస్ ట్రీని ఆపివేయి (Shift+Del)"
@@ -1001,7 +1001,7 @@ msgid "Kill process {0}?"
 msgstr "{0} ప్రాసెస్‌ను ఆపివేయాలా?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:923
+#: app/src/win/mainwin.rs:926
 #, fuzzy
 msgid "Language: {0}"
 msgstr "భాష: {0}"
@@ -1067,7 +1067,7 @@ msgid "Local Disk ({0})"
 msgstr "లోకల్ డిస్క్ ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:447 app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Main display"
 msgstr "ప్రధాన డిస్‌ప్లే"
@@ -1097,13 +1097,13 @@ msgid "Mecres Support"
 msgstr "Mecres సపోర్ట్"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:378 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
 #, fuzzy
 msgid "Memory"
 msgstr "మెమరీ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:391
+#: app/src/win/mainwin.rs:393
 #, fuzzy
 msgid "Memory %"
 msgstr "మెమరీ %"
@@ -1115,7 +1115,7 @@ msgid "Memory over your {0}% limit"
 msgstr "మెమరీ మీ {0}% పరిమితిని మించింది"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Memory spike"
 msgstr "మెమరీ ఆకస్మిక పెరుగుదల"
@@ -1169,13 +1169,13 @@ msgid "Mostly {0}, at {1}"
 msgstr "ఎక్కువగా {0}, {1}కి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#: app/src/win/mainwin.rs:508 app/src/win/mainwin.rs:1052 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
 #, fuzzy
 msgid "My tickets"
 msgstr "నా టికెట్లు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1049
+#: app/src/win/mainwin.rs:1052
 #, fuzzy
 msgid "My tickets ({0} new)"
 msgid_plural "My tickets ({0} new)"
@@ -1183,19 +1183,19 @@ msgstr[0] "నా టికెట్లు ({0} కొత్తది)"
 msgstr[1] "నా టికెట్లు ({0} కొత్తవి)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:394 app/src/win/readout.rs:146
 #, fuzzy
 msgid "Network"
 msgstr "నెట్‌వర్క్"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:406
+#: app/src/win/mainwin.rs:408
 #, fuzzy
 msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
 msgstr "ఎప్పుడూ పంపనివి: ఫైల్, ఫోల్డర్ లేదా యాప్ పేర్లు, మీరు టైప్ చేసే ఏదైనా, లేదా ఏ వ్యక్తిగత లేదా ఆర్థిక సమాచారమైనా."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "New versions come from GitHub Releases"
 msgstr "కొత్త వెర్షన్‌లు GitHub Releases నుండి వస్తాయి"
@@ -1207,7 +1207,7 @@ msgid "Next"
 msgstr "తదుపరి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1411
+#: app/src/win/mainwin.rs:1414
 #, fuzzy
 msgid "No alerts here yet. Alerts you get show up in the list."
 msgstr "ఇక్కడ ఇంకా అలర్ట్‌లు లేవు. మీకు వచ్చే అలర్ట్‌లు జాబితాలో కనిపిస్తాయి."
@@ -1261,7 +1261,7 @@ msgid "No network use"
 msgstr "నెట్‌వర్క్ వాడకం లేదు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "No notifications for 1 hour"
 msgstr "1 గంట పాటు నోటిఫికేషన్‌లు వద్దు"
@@ -1417,7 +1417,7 @@ msgid "On: alert when a folder grows by {0} GB within {1}."
 msgstr "ఆన్: ఒక ఫోల్డర్ {1}లో {0} GB పెరిగితే అలర్ట్."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "One or two numbers on the taskbar, next to the clock."
 msgstr "టాస్క్‌బార్‌పై, గడియారం పక్కన ఒకటి లేదా రెండు నంబర్లు."
@@ -1429,13 +1429,13 @@ msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing co
 msgstr "మీరు ఎంచుకునే ఒకటి లేదా రెండు నంబర్లు, టాస్క్‌బార్‌పై గడియారం పక్కన. మీ డెస్క్‌టాప్‌ను ఏదీ కప్పదు. Windows 11లో దీనికి అధికారిక స్థలం లేదు, కాబట్టి ఇది టాస్క్‌బార్‌పై ఉంచిన చిన్న విండో."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "Opacity"
 msgstr "అపారదర్శకత"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Open Disks"
 msgstr "డిస్క్‌లు తెరువు"
@@ -1447,7 +1447,7 @@ msgid "Open Mecres Resource Monitor"
 msgstr "Mecres Resource Monitor తెరువు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:538
+#: app/src/win/mainwin.rs:541
 #, fuzzy
 msgid "Open source"
 msgstr "ఓపెన్ సోర్స్"
@@ -1477,19 +1477,19 @@ msgid "Open the Network screen"
 msgstr "నెట్‌వర్క్ స్క్రీన్ తెరువు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Opens mecres.com in your browser"
 msgstr "మీ బ్రౌజర్‌లో mecres.comను తెరుస్తుంది"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Opens to the tray when you sign in"
 msgstr "మీరు సైన్ ఇన్ అయినప్పుడు ట్రేలో తెరుచుకుంటుంది"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:47
+#: crates/core/src/feedback.rs:46
 #, fuzzy
 msgid "Other"
 msgstr "ఇతరం"
@@ -1537,19 +1537,19 @@ msgid "Path: {0}"
 msgstr "పాత్: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:479 app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Pause"
 msgstr "పాజ్"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "Pause alerts"
 msgstr "అలర్ట్‌లను పాజ్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1412
+#: app/src/win/mainwin.rs:1415
 #, fuzzy
 msgid "Pick an alert to see its details."
 msgstr "వివరాలు చూడడానికి ఒక అలర్ట్‌ను ఎంచుకోండి."
@@ -1567,7 +1567,7 @@ msgid "Please add your email so we can reply."
 msgstr "మేము జవాబు ఇవ్వడానికి దయచేసి మీ ఈమెయిల్ జోడించండి."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:207
+#: crates/core/src/feedback.rs:206
 #, fuzzy
 msgid "Please write your feedback first."
 msgstr "దయచేసి ముందుగా మీ ఫీడ్‌బ్యాక్ రాయండి."
@@ -1591,13 +1591,13 @@ msgid "Pressing Send sends your message, email, app version and Windows version 
 msgstr "పంపు నొక్కితే మీ మెసేజ్, ఈమెయిల్, యాప్ వెర్షన్, Windows వెర్షన్ Mecresకి పంపబడతాయి."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:499
+#: app/src/win/mainwin.rs:501
 #, fuzzy
 msgid "Privacy"
 msgstr "గోప్యత"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Privacy policy"
 msgstr "గోప్యతా విధానం"
@@ -1675,13 +1675,13 @@ msgid "Removable ({0})"
 msgstr "రిమూవబుల్ ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Replies from Mecres Support show here."
 msgstr "Mecres సపోర్ట్ నుండి జవాబులు ఇక్కడ కనిపిస్తాయి."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "Reserves a screen edge, so maximized windows don't cover it."
 msgstr "స్క్రీన్ అంచును రిజర్వ్ చేస్తుంది, కాబట్టి మ్యాగ్జిమైజ్ చేసిన విండోలు దాన్ని కప్పవు."
@@ -1699,7 +1699,7 @@ msgid "Restart as administrator"
 msgstr "అడ్మిన్‌గా రీస్టార్ట్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Resume"
 msgstr "కొనసాగించు"
@@ -1741,7 +1741,7 @@ msgid "Screen-edge strip"
 msgstr "స్క్రీన్ అంచు స్ట్రిప్"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:534
+#: app/src/win/mainwin.rs:537
 #, fuzzy
 msgid "Security"
 msgstr "సెక్యూరిటీ"
@@ -1759,7 +1759,7 @@ msgid "Send"
 msgstr "పంపు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "Send a support request"
 msgstr "సపోర్ట్ రిక్వెస్ట్ పంపు"
@@ -1807,7 +1807,7 @@ msgid "Share data"
 msgstr "డేటా షేర్ చేయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:500
+#: app/src/win/mainwin.rs:502
 #, fuzzy
 msgid "Share usage and diagnostic data"
 msgstr "వాడకం మరియు డయాగ్నస్టిక్ డేటాను షేర్ చేయి"
@@ -1819,25 +1819,25 @@ msgid "Share usage and diagnostic data?"
 msgstr "వాడకం మరియు డయాగ్నస్టిక్ డేటాను షేర్ చేయాలా?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:473
+#: app/src/win/mainwin.rs:475
 #, fuzzy
 msgid "Show GPU use"
 msgstr "GPU వాడకం చూపించు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "Show Windows notifications"
 msgstr "Windows నోటిఫికేషన్‌లు చూపించు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:815
+#: app/src/win/mainwin.rs:818
 #, fuzzy
 msgid "Show all processes"
 msgstr "అన్ని ప్రాసెస్‌లు చూపించు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:474
+#: app/src/win/mainwin.rs:476
 #, fuzzy
 msgid "Show temperature"
 msgstr "ఉష్ణోగ్రత చూపించు"
@@ -1879,19 +1879,13 @@ msgid "Space freed"
 msgstr "ఖాళీ అయిన స్థలం"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:43
-#, fuzzy
-msgid "Speed or battery"
-msgstr "వేగం లేదా బ్యాటరీ"
-
-#. Machine translation: needs review by a native speaker
 #: crates/core/src/logtext.rs:89
 #, fuzzy
 msgid "Spikes"
 msgstr "ఆకస్మిక పెరుగుదలలు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Start with Windows"
 msgstr "Windowsతో పాటు ప్రారంభించు"
@@ -1903,7 +1897,7 @@ msgid "Started by: {0}"
 msgstr "ప్రారంభించింది: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Stays above other windows"
 msgstr "ఇతర విండోల పైన ఉంటుంది"
@@ -1915,13 +1909,13 @@ msgid "Still measuring folder sizes. Try again in a few minutes."
 msgstr "ఇంకా ఫోల్డర్ సైజ్‌లను కొలుస్తోంది. కొన్ని నిమిషాల్లో మళ్లీ ప్రయత్నించండి."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:483
+#: app/src/win/mainwin.rs:485
 #, fuzzy
 msgid "Storage spike: a folder suddenly grows"
 msgstr "స్టోరేజ్ ఆకస్మిక పెరుగుదల: ఒక ఫోల్డర్ అకస్మాత్తుగా పెరిగితే"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Submit feedback"
 msgstr "ఫీడ్‌బ్యాక్ సమర్పించు"
@@ -1951,13 +1945,13 @@ msgid "Taskbar readout"
 msgstr "టాస్క్‌బార్ రీడౌట్"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:435
+#: app/src/win/mainwin.rs:437
 #, fuzzy
 msgid "Taskbar readout shows (pick up to two)"
 msgstr "టాస్క్‌బార్ రీడౌట్ చూపించేది (రెండు వరకు ఎంచుకోండి)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Tell us what you think"
 msgstr "మీ అభిప్రాయం చెప్పండి"
@@ -1969,7 +1963,7 @@ msgid "Tell us what's wrong. We reply by email."
 msgstr "సమస్య ఏమిటో చెప్పండి. మేము ఈమెయిల్ ద్వారా జవాబిస్తాం."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:395 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
 #, fuzzy
 msgid "Temperature"
 msgstr "ఉష్ణోగ్రత"
@@ -1987,7 +1981,7 @@ msgid "That email address doesn't look right."
 msgstr "ఆ ఈమెయిల్ అడ్రస్ సరిగ్గా లేనట్టుంది."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:208
+#: crates/core/src/feedback.rs:207
 #, fuzzy
 msgid "That email address doesn't look right. Fix it or leave it blank."
 msgstr "ఆ ఈమెయిల్ అడ్రస్ సరిగ్గా లేనట్టుంది. దాన్ని సరిచేయండి లేదా ఖాళీగా వదిలేయండి."
@@ -2113,7 +2107,7 @@ msgid "The download was empty. The app will try again later."
 msgstr "డౌన్‌లోడ్ ఖాళీగా ఉంది. యాప్ తర్వాత మళ్లీ ప్రయత్నిస్తుంది."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "The full code is public"
 msgstr "పూర్తి కోడ్ పబ్లిక్‌గా ఉంది"
@@ -2133,7 +2127,7 @@ msgstr[0] "చివరి {0} రీడింగ్"
 msgstr[1] "చివరి {0} రీడింగ్‌లు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "The live number next to the clock"
 msgstr "గడియారం పక్కన లైవ్ నంబర్"
@@ -2181,7 +2175,7 @@ msgid "The update didn't finish. The app will try again later."
 msgstr "అప్‌డేట్ పూర్తి కాలేదు. యాప్ తర్వాత మళ్లీ ప్రయత్నిస్తుంది."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:493
+#: app/src/win/mainwin.rs:495
 #, fuzzy
 msgid "There are no network alerts."
 msgstr "నెట్‌వర్క్ అలర్ట్‌లు లేవు."
@@ -2363,19 +2357,19 @@ msgid "Top network"
 msgstr "ఎక్కువ నెట్‌వర్క్"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "Tray icon shows"
 msgstr "ట్రే ఐకాన్ చూపించేది"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Try new features before everyone else"
 msgstr "కొత్త ఫీచర్లను అందరికంటే ముందు ప్రయత్నించండి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Turn drives on or off"
 msgstr "డ్రైవ్‌లను ఆన్ లేదా ఆఫ్ చేయి"
@@ -2411,7 +2405,7 @@ msgid "Unsaved work in it may be lost."
 msgstr "దీనిలో సేవ్ చేయని పని పోవచ్చు."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:818
+#: app/src/win/mainwin.rs:821
 #, fuzzy
 msgid "Up one folder"
 msgstr "ఒక ఫోల్డర్ పైకి"
@@ -2423,19 +2417,19 @@ msgid "Up to date."
 msgstr "లేటెస్ట్ వెర్షన్ ఉంది."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "Update every"
 msgstr "రిఫ్రెష్ వ్యవధి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:520
+#: app/src/win/mainwin.rs:523
 #, fuzzy
 msgid "Updates"
 msgstr "అప్‌డేట్‌లు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:523
+#: app/src/win/mainwin.rs:526
 #, fuzzy
 msgid "Updates arrive through the Microsoft Store"
 msgstr "అప్‌డేట్‌లు Microsoft Store ద్వారా వస్తాయి"
@@ -2501,7 +2495,7 @@ msgid "Version {0} is ready to install."
 msgstr "వెర్షన్ {0} ఇన్‌స్టాల్‌కు సిద్ధంగా ఉంది."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "View code"
 msgstr "కోడ్ చూడండి"
@@ -2519,7 +2513,7 @@ msgid "We need your email because our replies go there. They also appear in My t
 msgstr "మా జవాబులు మీ ఈమెయిల్‌కి వస్తాయి కాబట్టి అది కావాలి. అవి నా టికెట్లలో కూడా కనిపిస్తాయి."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "We reply by email."
 msgstr "మేము ఈమెయిల్ ద్వారా జవాబిస్తాం."
@@ -2555,25 +2549,25 @@ msgid "What would you like to tell us?"
 msgstr "మాకు ఏం చెప్పాలనుకుంటున్నారు?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1404
+#: app/src/win/mainwin.rs:1407
 #, fuzzy
 msgid "What you can do"
 msgstr "మీరు చేయగలిగేది"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "When a limit below is crossed"
 msgstr "కింద ఉన్న పరిమితి దాటినప్పుడు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgid "Which screen it sits on"
 msgstr "ఏ స్క్రీన్‌పై ఉంటుంది"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Which side of the screen"
 msgstr "స్క్రీన్ ఏ వైపు"
@@ -2585,19 +2579,19 @@ msgid "Who used it"
 msgstr "ఎవరు వాడారు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Wider fits longer drive names"
 msgstr "వెడల్పుగా ఉంటే పొడవైన డ్రైవ్ పేర్లు పడతాయి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:454
+#: app/src/win/mainwin.rs:456
 #, fuzzy
 msgid "Widget and strip show"
 msgstr "విడ్జెట్, స్ట్రిప్ చూపించేవి"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Width"
 msgstr "వెడల్పు"
@@ -2729,7 +2723,7 @@ msgid "Your support message couldn't be sent. Open Contact support: the text is 
 msgstr "మీ సపోర్ట్ మెసేజ్ పంపలేకపోయాం. సపోర్ట్‌ను సంప్రదించండి తెరవండి: టెక్స్ట్ ఇంకా అక్కడే ఉంది."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Your support requests"
 msgstr "మీ సపోర్ట్ రిక్వెస్ట్‌లు"
@@ -2843,7 +2837,7 @@ msgid "free"
 msgstr "ఖాళీ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgctxt "monitor"
 msgid "Display"
@@ -2934,14 +2928,14 @@ msgid "Sep"
 msgstr "సెప్టెం"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:77
+#: crates/core/src/feedback.rs:76
 #, fuzzy
 msgctxt "mood"
 msgid "Angry"
 msgstr "కోపం"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:76
+#: crates/core/src/feedback.rs:75
 #, fuzzy
 msgctxt "mood"
 msgid "Happy"
@@ -2954,14 +2948,14 @@ msgid "peak {0}"
 msgstr "గరిష్ఠం {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:388
+#: app/src/win/mainwin.rs:390
 #, fuzzy
 msgctxt "screen edge"
 msgid "Left"
 msgstr "ఎడమ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:389
+#: app/src/win/mainwin.rs:391
 #, fuzzy
 msgctxt "screen edge"
 msgid "Right"
@@ -3250,7 +3244,7 @@ msgstr[0] "{0} ప్రాసెస్"
 msgstr[1] "{0} ప్రాసెస్‌లు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:398
+#: app/src/win/mainwin.rs:400
 #, fuzzy
 msgid "{0} px"
 msgstr "{0} px"
@@ -3370,7 +3364,7 @@ msgid "{0}: this drive's folders haven't all been counted yet"
 msgstr "{0}: ఈ డ్రైవ్‌లోని అన్ని ఫోల్డర్లు ఇంకా లెక్కించలేదు"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1399
+#: app/src/win/mainwin.rs:1402
 #, fuzzy
 msgid "{0}: {1}"
 msgstr "{0}: {1}"

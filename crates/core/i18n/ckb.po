@@ -15,13 +15,13 @@ msgid "+{0}"
 msgstr "+{0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "1 · Desktop widget"
 msgstr "1 · ویجێتی دێسکتۆپ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "2 · Taskbar readout"
 msgstr "2 · ژمارە لە تاسکبار"
@@ -33,7 +33,7 @@ msgid "24 hours"
 msgstr "24 کاتژمێر"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "3 · Screen-edge strip"
 msgstr "3 · شریتی لێواری شاشە"
@@ -69,7 +69,7 @@ msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep
 msgstr "پانێڵێکی بچووک کە لەسەر دێسکتۆپەکەت دەمێنێتەوە. بۆ هەر شوێنێک ڕایبکێشە. دەتوانیت لەسەر پەنجەرەکانی تر بیهێڵیتەوە، ڕوونی بکەیت، یان ڕێگە بدەیت کلیکەکان پێیدا بڕۆن بۆ پەنجەرەی ژێرەوە (Ctrl+Shift+M ئەمە دەکوژێنێتەوە)."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "A small panel you can drag anywhere on the desktop."
 msgstr "پانێڵێکی بچووک کە دەتوانیت بۆ هەر شوێنێکی دێسکتۆپ ڕایبکێشیت."
@@ -99,43 +99,43 @@ msgid "Activity"
 msgstr "چالاکی"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:408
+#: app/src/win/mainwin.rs:410
 #, fuzzy
 msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
 msgstr "شاشەی GPU، گرافێکی پوختە و هەڵبژاردنێک بۆ ویجێت و تاسکبار زیاد دەکات."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:409
+#: app/src/win/mainwin.rs:411
 #, fuzzy
 msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
 msgstr "گرافێکی پوختە و هەڵبژاردنێک بۆ ویجێت، تاسکبار و ئایکۆنی ترەی زیاد دەکات."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:479
+#: app/src/win/mainwin.rs:481
 #, fuzzy
 msgid "Alert me when CPU is above, 1 minute"
 msgstr "ئاگادارم بکەوە کاتێک CPU لەمە بەرزترە، 1 خولەک"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:480
+#: app/src/win/mainwin.rs:482
 #, fuzzy
 msgid "Alert me when a drive is fuller than"
 msgstr "ئاگادارم بکەوە کاتێک درایڤێک لەمە پڕتر دەبێت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:478
+#: app/src/win/mainwin.rs:480
 #, fuzzy
 msgid "Alert me when memory use goes above"
 msgstr "ئاگادارم بکەوە کاتێک بەکارهێنانی میمۆری لەمە تێدەپەڕێت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:484
+#: app/src/win/mainwin.rs:486
 #, fuzzy
 msgid "Alert when it grows by"
 msgstr "ئاگاداری کاتێک ئەوەندە گەورە دەبێت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin/pages.rs:306
 #, fuzzy
 msgid "Alerts"
 msgstr "ئاگادارییەکان"
@@ -153,7 +153,7 @@ msgid "All apps together"
 msgstr "هەموو ئەپەکان پێکەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1360
+#: app/src/win/mainwin.rs:1363
 #, fuzzy
 msgid "All drives"
 msgstr "هەموو درایڤەکان"
@@ -195,7 +195,7 @@ msgid "Also writing"
 msgstr "ئەمیش دەنووسێت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Always on top"
 msgstr "هەمیشە لە سەرەوە"
@@ -233,13 +233,13 @@ msgid "Because of"
 msgstr "بەهۆی"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:378 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
 #, fuzzy
 msgid "CPU"
 msgstr "CPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:390
+#: app/src/win/mainwin.rs:392
 #, fuzzy
 msgid "CPU %"
 msgstr "CPU %"
@@ -269,7 +269,7 @@ msgid "CPU jumped by 50 points and stayed up"
 msgstr "CPU بە 50 خاڵ بەرز بووەوە و بەرز مایەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU jumps by 50 points and stays up"
 msgstr "CPU بە 50 خاڵ بەرز دەبێتەوە و بەرز دەمێنێتەوە"
@@ -281,7 +281,7 @@ msgid "CPU peaked at {0}"
 msgstr "بەرزترین ئاستی CPU {0} بوو"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU spike"
 msgstr "بەرزبوونەوەی لەناکاوی CPU"
@@ -341,19 +341,19 @@ msgid "Cause not found"
 msgstr "هۆکار نەدۆزرایەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:438
+#: app/src/win/mainwin.rs:440
 #, fuzzy
 msgid "Changes show at once. On a vertical taskbar, only the numbers show."
 msgstr "گۆڕانکارییەکان یەکسەر دەردەکەون. لەسەر تاسکباری ستوونی تەنها ژمارەکان دەردەکەون."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:529
+#: app/src/win/mainwin.rs:532
 #, fuzzy
 msgid "Check for updates"
 msgstr "پشکنینی نوێکردنەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#: app/src/win/mainwin.rs:534 app/src/win/updateui.rs:94
 #, fuzzy
 msgid "Check now"
 msgstr "ئێستا بپشکنە"
@@ -371,7 +371,7 @@ msgid "Checking..."
 msgstr "دەپشکنرێت..."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#: app/src/win/mainwin.rs:533 app/src/win/mod.rs:393 app/src/win/mod.rs:704
 #, fuzzy
 msgid "Checks GitHub for a new version"
 msgstr "لە GitHub بەدوای وەشانی نوێدا دەگەڕێت"
@@ -383,7 +383,7 @@ msgid "Clear my support data"
 msgstr "داتای پشتگیرییەکەم بسڕەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:924
+#: app/src/win/mainwin.rs:927
 #, fuzzy
 msgid "Click a drive to see its folders, largest first."
 msgstr "کلیک لە درایڤێک بکە بۆ بینینی فۆڵدەرەکانی، گەورەترین یەکەم."
@@ -401,7 +401,7 @@ msgid "Click to see details."
 msgstr "بۆ وردەکاری کلیک بکە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Click-through"
 msgstr "تێپەڕاندنی کلیک"
@@ -419,7 +419,7 @@ msgid "Click-through is on"
 msgstr "تێپەڕاندنی کلیک هەڵکراوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
 msgstr "کلیکەکان دەچن بۆ پەنجەرەی ژێرەوە. Ctrl+Shift+M دەیکوژێنێتەوە."
@@ -437,7 +437,7 @@ msgid "Close"
 msgstr "داخستن"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#: app/src/win/mainwin.rs:507 app/src/win/support.rs:121 app/src/win/support.rs:373
 #, fuzzy
 msgid "Contact support"
 msgstr "پەیوەندی بە پشتگیری"
@@ -539,7 +539,7 @@ msgid "Counting... {0} of {1} folders done."
 msgstr "دەژمێردرێت... {0} لە {1} فۆڵدەر تەواو بوون."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:45
+#: crates/core/src/feedback.rs:44
 #, fuzzy
 msgid "Design or ease of use"
 msgstr "دیزاین یان ئاسانی بەکارهێنان"
@@ -551,7 +551,7 @@ msgid "Desktop widget"
 msgstr "ویجێتی دێسکتۆپ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
 #, fuzzy
 msgid "Disk"
 msgstr "دیسک"
@@ -569,7 +569,7 @@ msgid "Display modes"
 msgstr "شێوازەکانی پیشاندان"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Display {0}"
 msgstr "شاشەی {0}"
@@ -623,25 +623,25 @@ msgid "Drives"
 msgstr "درایڤەکان"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:497
+#: app/src/win/mainwin.rs:499
 #, fuzzy
 msgid "Drives to monitor"
 msgstr "درایڤەکان بۆ چاودێری"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Each drive has its own check box on the Disks screen."
 msgstr "لە شاشەی دیسکەکان هەر درایڤێک چوارگۆشەی نیشانکردنی خۆی هەیە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Edge"
 msgstr "لێوار"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#: app/src/win/mainwin.rs:814 crates/core/src/tasks.rs:759
 #, fuzzy
 msgid "End task"
 msgstr "کۆتایی بە ئەرک بهێنە"
@@ -665,7 +665,7 @@ msgid "Exit"
 msgstr "دەرچوون"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:44
+#: crates/core/src/feedback.rs:43
 #, fuzzy
 msgid "Feature request"
 msgstr "داواکاری تایبەتمەندی"
@@ -701,7 +701,7 @@ msgid "Folders in {0}"
 msgstr "فۆڵدەرەکانی ناو {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:470
+#: app/src/win/mainwin.rs:472
 #, fuzzy
 msgid "Follows your Windows display language"
 msgstr "زمانی پیشاندانی Windowsەکەت پەیڕەو دەکات"
@@ -713,7 +713,7 @@ msgid "Free RAM"
 msgstr "RAMی بەتاڵ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Free RAM falls by 3 GB within a minute"
 msgstr "RAMی بەتاڵ لە ماوەی خولەکێکدا 3 GB کەم دەبێتەوە"
@@ -761,31 +761,31 @@ msgid "From how much each app wrote during this time. Naming the exact app needs
 msgstr "لەوەی هەر ئەپێک لەم ماوەیەدا چەندی نووسیوە. ناساندنی ئەپی ڕاستەقینە مافی ئەدمینی پێویستە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:488
+#: app/src/win/mainwin.rs:490
 #, fuzzy
 msgid "GB within"
 msgstr "GB لە ماوەی"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "GNU AGPL 3.0, so anyone can check what the app does"
 msgstr "GNU AGPL 3.0، بۆیە هەر کەسێک دەتوانێت بپشکنێت ئەپەکە چی دەکات"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:378 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
 #, fuzzy
 msgid "GPU"
 msgstr "GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:472
+#: app/src/win/mainwin.rs:474
 #, fuzzy
 msgid "GPU and temperature"
 msgstr "GPU و پلەی گەرمی"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:457
+#: app/src/win/mainwin.rs:459
 #, fuzzy
 msgid "GPU and temperature need turning on in Settings first."
 msgstr "GPU و پلەی گەرمی پێویستە سەرەتا لە ڕێکخستنەکان هەڵبکرێن."
@@ -803,25 +803,25 @@ msgid "GPU {0}"
 msgstr "GPU {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:463
+#: app/src/win/mainwin.rs:465
 #, fuzzy
 msgid "General"
 msgstr "گشتی"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:46
+#: crates/core/src/feedback.rs:45
 #, fuzzy
 msgid "General comment"
 msgstr "ڕای گشتی"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Get beta versions"
 msgstr "وەشانی بێتا وەربگرە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:503
+#: app/src/win/mainwin.rs:505
 #, fuzzy
 msgid "Get help"
 msgstr "یارمەتی وەربگرە"
@@ -869,25 +869,25 @@ msgid "Highest use"
 msgstr "زۆرترین بەکارهێنان"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#: app/src/win/mainwin.rs:420 app/src/win/welcome.rs:252
 #, fuzzy
 msgid "How do you want to see your numbers?"
 msgstr "دەتەوێت ژمارەکانت چۆن ببینیت؟"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:507
+#: app/src/win/mainwin.rs:510
 #, fuzzy
 msgid "How is Mecres Resource Monitor working for you?"
 msgstr "Mecres Resource Monitor چۆن بۆت کار دەکات؟"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "How often the numbers refresh"
 msgstr "ژمارەکان چەند جار نوێ دەبنەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "How see-through the widget is"
 msgstr "ویجێتەکە چەندە ڕوونە"
@@ -899,19 +899,19 @@ msgid "How we know"
 msgstr "چۆن دەزانین"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "How your data is handled"
 msgstr "داتاکەت چۆن مامەڵەی لەگەڵ دەکرێت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:394
+#: app/src/win/mainwin.rs:396
 #, fuzzy
 msgid "Icon only"
 msgstr "تەنها ئایکۆن"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Ideas, bugs, anything you'd change."
 msgstr "بیرۆکە، هەڵە، هەر شتێک کە دەتەوێت بیگۆڕیت."
@@ -947,7 +947,7 @@ msgid "Install and restart"
 msgstr "دامەزراندن و دەستپێکردنەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "Install updates automatically"
 msgstr "نوێکردنەوەکان بە شێوەی خۆکار دابمەزرێنە"
@@ -971,7 +971,7 @@ msgid "Kill process"
 msgstr "کوشتنی پرۆسێس"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:812
+#: app/src/win/mainwin.rs:815
 #, fuzzy
 msgid "Kill process (Del)"
 msgstr "کوشتنی پرۆسێس (Del)"
@@ -983,7 +983,7 @@ msgid "Kill process tree"
 msgstr "کوشتنی درەختی پرۆسێس"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:813
+#: app/src/win/mainwin.rs:816
 #, fuzzy
 msgid "Kill process tree (Shift+Del)"
 msgstr "کوشتنی درەختی پرۆسێس (Shift+Del)"
@@ -1001,7 +1001,7 @@ msgid "Kill process {0}?"
 msgstr "پرۆسێسی {0} بکوژرێت؟"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:923
+#: app/src/win/mainwin.rs:926
 #, fuzzy
 msgid "Language: {0}"
 msgstr "زمان: {0}"
@@ -1067,7 +1067,7 @@ msgid "Local Disk ({0})"
 msgstr "دیسکی ناوخۆیی ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:447 app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Main display"
 msgstr "شاشەی سەرەکی"
@@ -1097,13 +1097,13 @@ msgid "Mecres Support"
 msgstr "پشتگیری Mecres"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:378 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
 #, fuzzy
 msgid "Memory"
 msgstr "میمۆری"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:391
+#: app/src/win/mainwin.rs:393
 #, fuzzy
 msgid "Memory %"
 msgstr "میمۆری %"
@@ -1115,7 +1115,7 @@ msgid "Memory over your {0}% limit"
 msgstr "میمۆری لە سەرووی سنووری {0}%ی تۆوەیە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Memory spike"
 msgstr "بەرزبوونەوەی لەناکاوی میمۆری"
@@ -1169,13 +1169,13 @@ msgid "Mostly {0}, at {1}"
 msgstr "زۆربەی {0}، لە {1}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#: app/src/win/mainwin.rs:508 app/src/win/mainwin.rs:1052 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
 #, fuzzy
 msgid "My tickets"
 msgstr "تیکێتەکانم"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1049
+#: app/src/win/mainwin.rs:1052
 #, fuzzy
 msgid "My tickets ({0} new)"
 msgid_plural "My tickets ({0} new)"
@@ -1183,19 +1183,19 @@ msgstr[0] "تیکێتەکانم ({0} نوێ)"
 msgstr[1] "تیکێتەکانم ({0} نوێ)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:394 app/src/win/readout.rs:146
 #, fuzzy
 msgid "Network"
 msgstr "تۆڕ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:406
+#: app/src/win/mainwin.rs:408
 #, fuzzy
 msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
 msgstr "هەرگیز نانێردرێت: ناوی فایل، فۆڵدەر یان ئەپ، هەر شتێک کە دەینووسیت، یان هەر زانیارییەکی کەسی یان دارایی."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "New versions come from GitHub Releases"
 msgstr "وەشانە نوێیەکان لە GitHub Releases دێن"
@@ -1207,7 +1207,7 @@ msgid "Next"
 msgstr "دواتر"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1411
+#: app/src/win/mainwin.rs:1414
 #, fuzzy
 msgid "No alerts here yet. Alerts you get show up in the list."
 msgstr "هێشتا لێرە هیچ ئاگادارییەک نییە. ئەو ئاگادارییانەی وەریدەگریت لە لیستەکەدا دەردەکەون."
@@ -1261,7 +1261,7 @@ msgid "No network use"
 msgstr "تۆڕ بەکارنایەت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "No notifications for 1 hour"
 msgstr "بۆ 1 کاتژمێر هیچ ئاگادارکردنەوەیەک نییە"
@@ -1417,7 +1417,7 @@ msgid "On: alert when a folder grows by {0} GB within {1}."
 msgstr "هەڵکراوە: ئاگاداری کاتێک فۆڵدەرێک لە ماوەی {1}دا {0} GB گەورە دەبێت."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "One or two numbers on the taskbar, next to the clock."
 msgstr "یەک یان دوو ژمارە لەسەر تاسکبار، لە تەنیشت کاتژمێر."
@@ -1429,13 +1429,13 @@ msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing co
 msgstr "یەک یان دوو ژمارە کە خۆت هەڵیاندەبژێریت، لەسەر تاسکبار لە تەنیشت کاتژمێر. هیچ شتێک دێسکتۆپەکەت داناپۆشێت. Windows 11 شوێنێکی فەرمی بۆ ئەمە نییە، بۆیە پەنجەرەیەکی بچووکە کە لەسەر تاسکبار دانراوە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "Opacity"
 msgstr "ڕوونی"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Open Disks"
 msgstr "کردنەوەی دیسکەکان"
@@ -1447,7 +1447,7 @@ msgid "Open Mecres Resource Monitor"
 msgstr "کردنەوەی Mecres Resource Monitor"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:538
+#: app/src/win/mainwin.rs:541
 #, fuzzy
 msgid "Open source"
 msgstr "سەرچاوە کراوە"
@@ -1477,19 +1477,19 @@ msgid "Open the Network screen"
 msgstr "کردنەوەی شاشەی تۆڕ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Opens mecres.com in your browser"
 msgstr "mecres.com لە وێبگەڕەکەتدا دەکاتەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Opens to the tray when you sign in"
 msgstr "کاتێک دەچیتە ژوورەوە لە ترەی دەکرێتەوە"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:47
+#: crates/core/src/feedback.rs:46
 #, fuzzy
 msgid "Other"
 msgstr "تر"
@@ -1537,19 +1537,19 @@ msgid "Path: {0}"
 msgstr "ڕێڕەو: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:479 app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Pause"
 msgstr "وەستاندن"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "Pause alerts"
 msgstr "وەستاندنی ئاگادارییەکان"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1412
+#: app/src/win/mainwin.rs:1415
 #, fuzzy
 msgid "Pick an alert to see its details."
 msgstr "ئاگادارییەک هەڵبژێرە بۆ بینینی وردەکارییەکانی."
@@ -1567,7 +1567,7 @@ msgid "Please add your email so we can reply."
 msgstr "تکایە ئیمەیڵەکەت زیاد بکە بۆ ئەوەی وەڵامت بدەینەوە."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:207
+#: crates/core/src/feedback.rs:206
 #, fuzzy
 msgid "Please write your feedback first."
 msgstr "تکایە سەرەتا ڕاکەت بنووسە."
@@ -1591,13 +1591,13 @@ msgid "Pressing Send sends your message, email, app version and Windows version 
 msgstr "داگرتنی «ناردن» نامەکەت، ئیمەیڵ، وەشانی ئەپ و وەشانی Windows بۆ Mecres دەنێرێت."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:499
+#: app/src/win/mainwin.rs:501
 #, fuzzy
 msgid "Privacy"
 msgstr "نهێنیپارێزی"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Privacy policy"
 msgstr "سیاسەتی نهێنیپارێزی"
@@ -1675,13 +1675,13 @@ msgid "Removable ({0})"
 msgstr "لابراو ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Replies from Mecres Support show here."
 msgstr "وەڵامەکانی پشتگیری Mecres لێرە دەردەکەون."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "Reserves a screen edge, so maximized windows don't cover it."
 msgstr "لێوارێکی شاشە تەرخان دەکات، بۆیە پەنجەرە گەورەکراوەکان دایناپۆشن."
@@ -1699,7 +1699,7 @@ msgid "Restart as administrator"
 msgstr "وەک ئەدمین دەستپێکردنەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Resume"
 msgstr "بەردەوامبوون"
@@ -1741,7 +1741,7 @@ msgid "Screen-edge strip"
 msgstr "شریتی لێواری شاشە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:534
+#: app/src/win/mainwin.rs:537
 #, fuzzy
 msgid "Security"
 msgstr "ئاسایش"
@@ -1759,7 +1759,7 @@ msgid "Send"
 msgstr "ناردن"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "Send a support request"
 msgstr "ناردنی داواکاری پشتگیری"
@@ -1807,7 +1807,7 @@ msgid "Share data"
 msgstr "هاوبەشکردنی داتا"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:500
+#: app/src/win/mainwin.rs:502
 #, fuzzy
 msgid "Share usage and diagnostic data"
 msgstr "هاوبەشکردنی داتای بەکارهێنان و دەستنیشانکردن"
@@ -1819,25 +1819,25 @@ msgid "Share usage and diagnostic data?"
 msgstr "داتای بەکارهێنان و دەستنیشانکردن هاوبەش بکرێت؟"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:473
+#: app/src/win/mainwin.rs:475
 #, fuzzy
 msgid "Show GPU use"
 msgstr "پیشاندانی بەکارهێنانی GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "Show Windows notifications"
 msgstr "پیشاندانی ئاگادارکردنەوەکانی Windows"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:815
+#: app/src/win/mainwin.rs:818
 #, fuzzy
 msgid "Show all processes"
 msgstr "پیشاندانی هەموو پرۆسێسەکان"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:474
+#: app/src/win/mainwin.rs:476
 #, fuzzy
 msgid "Show temperature"
 msgstr "پیشاندانی پلەی گەرمی"
@@ -1879,19 +1879,13 @@ msgid "Space freed"
 msgstr "شوێنی بەتاڵکراو"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:43
-#, fuzzy
-msgid "Speed or battery"
-msgstr "خێرایی یان پاتری"
-
-#. Machine translation: needs review by a native speaker
 #: crates/core/src/logtext.rs:89
 #, fuzzy
 msgid "Spikes"
 msgstr "بەرزبوونەوە لەناکاوەکان"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Start with Windows"
 msgstr "دەستپێکردن لەگەڵ Windows"
@@ -1903,7 +1897,7 @@ msgid "Started by: {0}"
 msgstr "دەستپێکراو لەلایەن: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Stays above other windows"
 msgstr "لەسەر پەنجەرەکانی تر دەمێنێتەوە"
@@ -1915,13 +1909,13 @@ msgid "Still measuring folder sizes. Try again in a few minutes."
 msgstr "هێشتا قەبارەی فۆڵدەرەکان دەپێورێت. دوای چەند خولەکێک دووبارە هەوڵ بدەرەوە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:483
+#: app/src/win/mainwin.rs:485
 #, fuzzy
 msgid "Storage spike: a folder suddenly grows"
 msgstr "پڕبوونی لەناکاو: فۆڵدەرێک لەناکاو گەورە دەبێت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Submit feedback"
 msgstr "ناردنی ڕا"
@@ -1951,13 +1945,13 @@ msgid "Taskbar readout"
 msgstr "ژمارە لە تاسکبار"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:435
+#: app/src/win/mainwin.rs:437
 #, fuzzy
 msgid "Taskbar readout shows (pick up to two)"
 msgstr "ژمارەکانی تاسکبار (تا دوانیان هەڵبژێرە)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Tell us what you think"
 msgstr "ڕاکەتمان پێ بڵێ"
@@ -1969,7 +1963,7 @@ msgid "Tell us what's wrong. We reply by email."
 msgstr "پێمان بڵێ چی هەڵەیە. بە ئیمەیڵ وەڵام دەدەینەوە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:395 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
 #, fuzzy
 msgid "Temperature"
 msgstr "پلەی گەرمی"
@@ -1987,7 +1981,7 @@ msgid "That email address doesn't look right."
 msgstr "ئەو ناونیشانی ئیمەیڵە دروست دیار نییە."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:208
+#: crates/core/src/feedback.rs:207
 #, fuzzy
 msgid "That email address doesn't look right. Fix it or leave it blank."
 msgstr "ئەو ناونیشانی ئیمەیڵە دروست دیار نییە. چاکی بکە یان بەتاڵی بهێڵەوە."
@@ -2113,7 +2107,7 @@ msgid "The download was empty. The app will try again later."
 msgstr "داگیراوەکە بەتاڵ بوو. ئەپەکە دواتر دووبارە هەوڵ دەداتەوە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "The full code is public"
 msgstr "هەموو کۆدەکە گشتییە"
@@ -2133,7 +2127,7 @@ msgstr[0] "دوایین {0} خوێندنەوە"
 msgstr[1] "دوایین {0} خوێندنەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "The live number next to the clock"
 msgstr "ژمارەی ڕاستەوخۆ لە تەنیشت کاتژمێر"
@@ -2181,7 +2175,7 @@ msgid "The update didn't finish. The app will try again later."
 msgstr "نوێکردنەوەکە تەواو نەبوو. ئەپەکە دواتر دووبارە هەوڵ دەداتەوە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:493
+#: app/src/win/mainwin.rs:495
 #, fuzzy
 msgid "There are no network alerts."
 msgstr "هیچ ئاگادارییەکی تۆڕ نییە."
@@ -2363,19 +2357,19 @@ msgid "Top network"
 msgstr "زۆرترین تۆڕ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "Tray icon shows"
 msgstr "ئایکۆنی ترەی پیشان دەدات"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Try new features before everyone else"
 msgstr "تایبەتمەندییە نوێیەکان پێش هەمووان تاقی بکەرەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Turn drives on or off"
 msgstr "هەڵکردن یان کوژاندنەوەی درایڤەکان"
@@ -2411,7 +2405,7 @@ msgid "Unsaved work in it may be lost."
 msgstr "کاری پاشەکەوتنەکراو تێیدا لەوانەیە لەدەست بچێت."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:818
+#: app/src/win/mainwin.rs:821
 #, fuzzy
 msgid "Up one folder"
 msgstr "فۆڵدەرێک بۆ سەرەوە"
@@ -2423,19 +2417,19 @@ msgid "Up to date."
 msgstr "نوێیە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "Update every"
 msgstr "ماوەی نوێکردنەوە"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:520
+#: app/src/win/mainwin.rs:523
 #, fuzzy
 msgid "Updates"
 msgstr "نوێکردنەوەکان"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:523
+#: app/src/win/mainwin.rs:526
 #, fuzzy
 msgid "Updates arrive through the Microsoft Store"
 msgstr "نوێکردنەوەکان لە ڕێگەی Microsoft Store دێن"
@@ -2501,7 +2495,7 @@ msgid "Version {0} is ready to install."
 msgstr "وەشانی {0} ئامادەی دامەزراندنە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "View code"
 msgstr "بینینی کۆد"
@@ -2519,7 +2513,7 @@ msgid "We need your email because our replies go there. They also appear in My t
 msgstr "پێویستمان بە ئیمەیڵەکەتە چونکە وەڵامەکانمان دەچنە ئەوێ. لە «تیکێتەکانم»یش دەردەکەون."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "We reply by email."
 msgstr "بە ئیمەیڵ وەڵام دەدەینەوە."
@@ -2555,25 +2549,25 @@ msgid "What would you like to tell us?"
 msgstr "دەتەوێت چیمان پێ بڵێیت؟"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1404
+#: app/src/win/mainwin.rs:1407
 #, fuzzy
 msgid "What you can do"
 msgstr "چی دەتوانیت بکەیت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "When a limit below is crossed"
 msgstr "کاتێک سنوورێکی خوارەوە تێدەپەڕێت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgid "Which screen it sits on"
 msgstr "لەسەر کام شاشە دەبێت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Which side of the screen"
 msgstr "کام لای شاشە"
@@ -2585,19 +2579,19 @@ msgid "Who used it"
 msgstr "کێ بەکاریهێنا"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Wider fits longer drive names"
 msgstr "پانتر ناوی درێژتری درایڤەکان دەگرێت"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:454
+#: app/src/win/mainwin.rs:456
 #, fuzzy
 msgid "Widget and strip show"
 msgstr "ویجێت و شریت پیشان دەدەن"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Width"
 msgstr "پانی"
@@ -2729,7 +2723,7 @@ msgid "Your support message couldn't be sent. Open Contact support: the text is 
 msgstr "نامەی پشتگیرییەکەت نەنێردرا. «پەیوەندی بە پشتگیری» بکەرەوە: دەقەکە هێشتا لەوێیە."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Your support requests"
 msgstr "داواکارییەکانی پشتگیریت"
@@ -2843,7 +2837,7 @@ msgid "free"
 msgstr "بەتاڵ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgctxt "monitor"
 msgid "Display"
@@ -2934,14 +2928,14 @@ msgid "Sep"
 msgstr "ئەیلوول"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:77
+#: crates/core/src/feedback.rs:76
 #, fuzzy
 msgctxt "mood"
 msgid "Angry"
 msgstr "تووڕە"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:76
+#: crates/core/src/feedback.rs:75
 #, fuzzy
 msgctxt "mood"
 msgid "Happy"
@@ -2954,14 +2948,14 @@ msgid "peak {0}"
 msgstr "لووتکە {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:388
+#: app/src/win/mainwin.rs:390
 #, fuzzy
 msgctxt "screen edge"
 msgid "Left"
 msgstr "چەپ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:389
+#: app/src/win/mainwin.rs:391
 #, fuzzy
 msgctxt "screen edge"
 msgid "Right"
@@ -3250,7 +3244,7 @@ msgstr[0] "{0} پرۆسێس"
 msgstr[1] "{0} پرۆسێس"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:398
+#: app/src/win/mainwin.rs:400
 #, fuzzy
 msgid "{0} px"
 msgstr "{0} px"
@@ -3370,7 +3364,7 @@ msgid "{0}: this drive's folders haven't all been counted yet"
 msgstr "{0}: هێشتا هەموو فۆڵدەرەکانی ئەم درایڤە نەژمێردراون"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1399
+#: app/src/win/mainwin.rs:1402
 #, fuzzy
 msgid "{0}: {1}"
 msgstr "{0}: {1}"

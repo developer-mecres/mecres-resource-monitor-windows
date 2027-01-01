@@ -15,13 +15,13 @@ msgid "+{0}"
 msgstr "+{0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "1 · Desktop widget"
 msgstr "1 · Darbvirsmas logrīks"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "2 · Taskbar readout"
 msgstr "2 · Rādījums uzdevumjoslā"
@@ -33,7 +33,7 @@ msgid "24 hours"
 msgstr "24 stundas"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "3 · Screen-edge strip"
 msgstr "3 · Josla ekrāna malā"
@@ -69,7 +69,7 @@ msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep
 msgstr "Neliels panelis, kas atrodas uz darbvirsmas. Velciet to jebkur. Varat to turēt virs citiem logiem, padarīt caurspīdīgu vai ļaut klikšķiem iet tam cauri uz logu apakšā (Ctrl+Shift+M to izslēdz)."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "A small panel you can drag anywhere on the desktop."
 msgstr "Neliels panelis, ko varat pārvilkt jebkur uz darbvirsmas."
@@ -99,43 +99,43 @@ msgid "Activity"
 msgstr "Aktivitāte"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:408
+#: app/src/win/mainwin.rs:410
 #, fuzzy
 msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
 msgstr "Pievieno GPU sadaļu, grafiku sadaļā Pārskats un izvēli logrīkam un uzdevumjoslai."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:409
+#: app/src/win/mainwin.rs:411
 #, fuzzy
 msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
 msgstr "Pievieno grafiku sadaļā Pārskats un izvēli logrīkam, uzdevumjoslai un paziņojumu apgabala ikonai."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:479
+#: app/src/win/mainwin.rs:481
 #, fuzzy
 msgid "Alert me when CPU is above, 1 minute"
 msgstr "Brīdināt, ja CPU 1 minūti pārsniedz"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:480
+#: app/src/win/mainwin.rs:482
 #, fuzzy
 msgid "Alert me when a drive is fuller than"
 msgstr "Brīdināt, ja disks ir aizpildīts vairāk nekā par"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:478
+#: app/src/win/mainwin.rs:480
 #, fuzzy
 msgid "Alert me when memory use goes above"
 msgstr "Brīdināt, ja atmiņas lietojums pārsniedz"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:484
+#: app/src/win/mainwin.rs:486
 #, fuzzy
 msgid "Alert when it grows by"
 msgstr "Brīdināt, ja tā pieaug par"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin/pages.rs:306
 #, fuzzy
 msgid "Alerts"
 msgstr "Brīdinājumi"
@@ -153,7 +153,7 @@ msgid "All apps together"
 msgstr "Visas lietotnes kopā"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1360
+#: app/src/win/mainwin.rs:1363
 #, fuzzy
 msgid "All drives"
 msgstr "Visi diski"
@@ -195,7 +195,7 @@ msgid "Also writing"
 msgstr "Arī raksta"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Always on top"
 msgstr "Vienmēr virspusē"
@@ -234,13 +234,13 @@ msgid "Because of"
 msgstr "Iemesls"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:378 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
 #, fuzzy
 msgid "CPU"
 msgstr "CPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:390
+#: app/src/win/mainwin.rs:392
 #, fuzzy
 msgid "CPU %"
 msgstr "CPU %"
@@ -270,7 +270,7 @@ msgid "CPU jumped by 50 points and stayed up"
 msgstr "CPU pieauga par 50 punktiem un palika augsts"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU jumps by 50 points and stays up"
 msgstr "CPU pieaug par 50 punktiem un paliek augsts"
@@ -282,7 +282,7 @@ msgid "CPU peaked at {0}"
 msgstr "CPU maksimums: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU spike"
 msgstr "CPU lēciens"
@@ -342,19 +342,19 @@ msgid "Cause not found"
 msgstr "Cēlonis nav atrasts"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:438
+#: app/src/win/mainwin.rs:440
 #, fuzzy
 msgid "Changes show at once. On a vertical taskbar, only the numbers show."
 msgstr "Izmaiņas redzamas uzreiz. Vertikālā uzdevumjoslā redzami tikai skaitļi."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:529
+#: app/src/win/mainwin.rs:532
 #, fuzzy
 msgid "Check for updates"
 msgstr "Meklēt atjauninājumus"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#: app/src/win/mainwin.rs:534 app/src/win/updateui.rs:94
 #, fuzzy
 msgid "Check now"
 msgstr "Pārbaudīt tūlīt"
@@ -372,7 +372,7 @@ msgid "Checking..."
 msgstr "Pārbauda..."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#: app/src/win/mainwin.rs:533 app/src/win/mod.rs:393 app/src/win/mod.rs:704
 #, fuzzy
 msgid "Checks GitHub for a new version"
 msgstr "Meklē jaunu versiju GitHub"
@@ -384,7 +384,7 @@ msgid "Clear my support data"
 msgstr "Notīrīt manus atbalsta datus"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:924
+#: app/src/win/mainwin.rs:927
 #, fuzzy
 msgid "Click a drive to see its folders, largest first."
 msgstr "Noklikšķiniet uz diska, lai redzētu tā mapes, sākot ar lielāko."
@@ -402,7 +402,7 @@ msgid "Click to see details."
 msgstr "Noklikšķiniet, lai skatītu sīkāk."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Click-through"
 msgstr "Klikšķu caurlaide"
@@ -420,7 +420,7 @@ msgid "Click-through is on"
 msgstr "Klikšķu caurlaide ir ieslēgta"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
 msgstr "Klikšķi nonāk logā apakšā. Ctrl+Shift+M to izslēdz."
@@ -438,7 +438,7 @@ msgid "Close"
 msgstr "Aizvērt"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#: app/src/win/mainwin.rs:507 app/src/win/support.rs:121 app/src/win/support.rs:373
 #, fuzzy
 msgid "Contact support"
 msgstr "Sazināties ar atbalstu"
@@ -540,7 +540,7 @@ msgid "Counting... {0} of {1} folders done."
 msgstr "Skaita... pabeigtas {0} no {1} mapēm."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:45
+#: crates/core/src/feedback.rs:44
 #, fuzzy
 msgid "Design or ease of use"
 msgstr "Dizains vai lietošanas ērtums"
@@ -552,7 +552,7 @@ msgid "Desktop widget"
 msgstr "Darbvirsmas logrīks"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
 #, fuzzy
 msgid "Disk"
 msgstr "Disks"
@@ -570,7 +570,7 @@ msgid "Display modes"
 msgstr "Attēlojuma režīmi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Display {0}"
 msgstr "Displejs {0}"
@@ -624,25 +624,25 @@ msgid "Drives"
 msgstr "Diski"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:497
+#: app/src/win/mainwin.rs:499
 #, fuzzy
 msgid "Drives to monitor"
 msgstr "Uzraugāmie diski"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Each drive has its own check box on the Disks screen."
 msgstr "Katram diskam sadaļā Diski ir sava izvēles rūtiņa."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Edge"
 msgstr "Mala"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#: app/src/win/mainwin.rs:814 crates/core/src/tasks.rs:759
 #, fuzzy
 msgid "End task"
 msgstr "Beigt uzdevumu"
@@ -666,7 +666,7 @@ msgid "Exit"
 msgstr "Iziet"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:44
+#: crates/core/src/feedback.rs:43
 #, fuzzy
 msgid "Feature request"
 msgstr "Funkcijas pieprasījums"
@@ -702,7 +702,7 @@ msgid "Folders in {0}"
 msgstr "Mapes: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:470
+#: app/src/win/mainwin.rs:472
 #, fuzzy
 msgid "Follows your Windows display language"
 msgstr "Atbilst Windows displeja valodai"
@@ -714,7 +714,7 @@ msgid "Free RAM"
 msgstr "Brīvā RAM"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Free RAM falls by 3 GB within a minute"
 msgstr "Brīvā RAM minūtes laikā samazinās par 3 GB"
@@ -762,31 +762,31 @@ msgid "From how much each app wrote during this time. Naming the exact app needs
 msgstr "Pēc tā, cik katra lietotne šajā laikā ierakstīja. Lai nosauktu precīzu lietotni, nepieciešamas administratora tiesības"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:488
+#: app/src/win/mainwin.rs:490
 #, fuzzy
 msgid "GB within"
 msgstr "GB laika posmā"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "GNU AGPL 3.0, so anyone can check what the app does"
 msgstr "GNU AGPL 3.0, tāpēc ikviens var pārbaudīt, ko lietotne dara"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:378 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
 #, fuzzy
 msgid "GPU"
 msgstr "GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:472
+#: app/src/win/mainwin.rs:474
 #, fuzzy
 msgid "GPU and temperature"
 msgstr "GPU un temperatūra"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:457
+#: app/src/win/mainwin.rs:459
 #, fuzzy
 msgid "GPU and temperature need turning on in Settings first."
 msgstr "GPU un temperatūra vispirms jāieslēdz sadaļā Iestatījumi."
@@ -804,25 +804,25 @@ msgid "GPU {0}"
 msgstr "GPU {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:463
+#: app/src/win/mainwin.rs:465
 #, fuzzy
 msgid "General"
 msgstr "Vispārīgi"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:46
+#: crates/core/src/feedback.rs:45
 #, fuzzy
 msgid "General comment"
 msgstr "Vispārīgs komentārs"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Get beta versions"
 msgstr "Saņemt beta versijas"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:503
+#: app/src/win/mainwin.rs:505
 #, fuzzy
 msgid "Get help"
 msgstr "Saņemt palīdzību"
@@ -870,25 +870,25 @@ msgid "Highest use"
 msgstr "Lielākais lietojums"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#: app/src/win/mainwin.rs:420 app/src/win/welcome.rs:252
 #, fuzzy
 msgid "How do you want to see your numbers?"
 msgstr "Kā vēlaties redzēt savus skaitļus?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:507
+#: app/src/win/mainwin.rs:510
 #, fuzzy
 msgid "How is Mecres Resource Monitor working for you?"
 msgstr "Kā jums patīk Mecres Resource Monitor?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "How often the numbers refresh"
 msgstr "Cik bieži atjaunināt skaitļus"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "How see-through the widget is"
 msgstr "Cik caurspīdīgs ir logrīks"
@@ -900,19 +900,19 @@ msgid "How we know"
 msgstr "Kā mēs to zinām"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "How your data is handled"
 msgstr "Kā tiek apstrādāti jūsu dati"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:394
+#: app/src/win/mainwin.rs:396
 #, fuzzy
 msgid "Icon only"
 msgstr "Tikai ikona"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Ideas, bugs, anything you'd change."
 msgstr "Idejas, kļūdas, jebkas, ko jūs mainītu."
@@ -948,7 +948,7 @@ msgid "Install and restart"
 msgstr "Instalēt un restartēt"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "Install updates automatically"
 msgstr "Automātiski instalēt atjauninājumus"
@@ -972,7 +972,7 @@ msgid "Kill process"
 msgstr "Pārtraukt procesu"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:812
+#: app/src/win/mainwin.rs:815
 #, fuzzy
 msgid "Kill process (Del)"
 msgstr "Pārtraukt procesu (Del)"
@@ -984,7 +984,7 @@ msgid "Kill process tree"
 msgstr "Pārtraukt procesu koku"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:813
+#: app/src/win/mainwin.rs:816
 #, fuzzy
 msgid "Kill process tree (Shift+Del)"
 msgstr "Pārtraukt procesu koku (Shift+Del)"
@@ -1002,7 +1002,7 @@ msgid "Kill process {0}?"
 msgstr "Vai pārtraukt procesu {0}?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:923
+#: app/src/win/mainwin.rs:926
 #, fuzzy
 msgid "Language: {0}"
 msgstr "Valoda: {0}"
@@ -1068,7 +1068,7 @@ msgid "Local Disk ({0})"
 msgstr "Lokālais disks ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:447 app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Main display"
 msgstr "Galvenais displejs"
@@ -1098,13 +1098,13 @@ msgid "Mecres Support"
 msgstr "Mecres atbalsts"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:378 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
 #, fuzzy
 msgid "Memory"
 msgstr "Atmiņa"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:391
+#: app/src/win/mainwin.rs:393
 #, fuzzy
 msgid "Memory %"
 msgstr "Atmiņa %"
@@ -1116,7 +1116,7 @@ msgid "Memory over your {0}% limit"
 msgstr "Atmiņa pārsniedz jūsu {0}% robežu"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Memory spike"
 msgstr "Atmiņas lēciens"
@@ -1170,13 +1170,13 @@ msgid "Mostly {0}, at {1}"
 msgstr "Galvenokārt {0}, {1}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#: app/src/win/mainwin.rs:508 app/src/win/mainwin.rs:1052 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
 #, fuzzy
 msgid "My tickets"
 msgstr "Mani pieprasījumi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1049
+#: app/src/win/mainwin.rs:1052
 #, fuzzy
 msgid "My tickets ({0} new)"
 msgid_plural "My tickets ({0} new)"
@@ -1185,19 +1185,19 @@ msgstr[1] "Mani pieprasījumi ({0} jauns)"
 msgstr[2] "Mani pieprasījumi ({0} jauni)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:394 app/src/win/readout.rs:146
 #, fuzzy
 msgid "Network"
 msgstr "Tīkls"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:406
+#: app/src/win/mainwin.rs:408
 #, fuzzy
 msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
 msgstr "Nekad netiek sūtīti: failu, mapju vai lietotņu nosaukumi, nekas, ko ierakstāt, un nekāda personiska vai finanšu informācija."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "New versions come from GitHub Releases"
 msgstr "Jaunās versijas nāk no GitHub Releases"
@@ -1209,7 +1209,7 @@ msgid "Next"
 msgstr "Tālāk"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1411
+#: app/src/win/mainwin.rs:1414
 #, fuzzy
 msgid "No alerts here yet. Alerts you get show up in the list."
 msgstr "Šeit vēl nav brīdinājumu. Saņemtie brīdinājumi būs redzami sarakstā."
@@ -1263,7 +1263,7 @@ msgid "No network use"
 msgstr "Tīkls netiek lietots"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "No notifications for 1 hour"
 msgstr "Bez paziņojumiem 1 stundu"
@@ -1419,7 +1419,7 @@ msgid "On: alert when a folder grows by {0} GB within {1}."
 msgstr "Ieslēgts: brīdināt, ja mape {1} laikā pieaug par {0} GB."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "One or two numbers on the taskbar, next to the clock."
 msgstr "Viens vai divi skaitļi uzdevumjoslā blakus pulkstenim."
@@ -1431,13 +1431,13 @@ msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing co
 msgstr "Viens vai divi jūsu izvēlēti skaitļi uzdevumjoslā blakus pulkstenim. Nekas neaizsedz darbvirsmu. Operētājsistēmā Windows 11 tam nav oficiālas vietas, tāpēc tas ir neliels logs, novietots uz uzdevumjoslas."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "Opacity"
 msgstr "Necaurspīdīgums"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Open Disks"
 msgstr "Atvērt Diskus"
@@ -1449,7 +1449,7 @@ msgid "Open Mecres Resource Monitor"
 msgstr "Atvērt Mecres Resource Monitor"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:538
+#: app/src/win/mainwin.rs:541
 #, fuzzy
 msgid "Open source"
 msgstr "Atvērtais kods"
@@ -1479,19 +1479,19 @@ msgid "Open the Network screen"
 msgstr "Atvērt sadaļu Tīkls"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Opens mecres.com in your browser"
 msgstr "Atver mecres.com pārlūkā"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Opens to the tray when you sign in"
 msgstr "Pierakstoties atveras paziņojumu apgabalā"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:47
+#: crates/core/src/feedback.rs:46
 #, fuzzy
 msgid "Other"
 msgstr "Cits"
@@ -1539,19 +1539,19 @@ msgid "Path: {0}"
 msgstr "Ceļš: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:479 app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Pause"
 msgstr "Pauzēt"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "Pause alerts"
 msgstr "Pauzēt brīdinājumus"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1412
+#: app/src/win/mainwin.rs:1415
 #, fuzzy
 msgid "Pick an alert to see its details."
 msgstr "Izvēlieties brīdinājumu, lai redzētu sīkāk."
@@ -1569,7 +1569,7 @@ msgid "Please add your email so we can reply."
 msgstr "Lūdzu, norādiet savu e-pasta adresi, lai mēs varētu atbildēt."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:207
+#: crates/core/src/feedback.rs:206
 #, fuzzy
 msgid "Please write your feedback first."
 msgstr "Lūdzu, vispirms uzrakstiet savas atsauksmes."
@@ -1593,13 +1593,13 @@ msgid "Pressing Send sends your message, email, app version and Windows version 
 msgstr "Nospiežot Sūtīt, jūsu ziņojums, e-pasta adrese, lietotnes versija un Windows versija tiek nosūtīti uzņēmumam Mecres."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:499
+#: app/src/win/mainwin.rs:501
 #, fuzzy
 msgid "Privacy"
 msgstr "Privātums"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Privacy policy"
 msgstr "Privātuma politika"
@@ -1677,13 +1677,13 @@ msgid "Removable ({0})"
 msgstr "Noņemams disks ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Replies from Mecres Support show here."
 msgstr "Šeit redzamas Mecres atbalsta atbildes."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "Reserves a screen edge, so maximized windows don't cover it."
 msgstr "Aizņem ekrāna malu, tāpēc maksimizēti logi to neaizsedz."
@@ -1701,7 +1701,7 @@ msgid "Restart as administrator"
 msgstr "Restartēt kā administratoram"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Resume"
 msgstr "Turpināt"
@@ -1743,7 +1743,7 @@ msgid "Screen-edge strip"
 msgstr "Josla ekrāna malā"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:534
+#: app/src/win/mainwin.rs:537
 #, fuzzy
 msgid "Security"
 msgstr "Drošība"
@@ -1761,7 +1761,7 @@ msgid "Send"
 msgstr "Sūtīt"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "Send a support request"
 msgstr "Sūtīt atbalsta pieprasījumu"
@@ -1809,7 +1809,7 @@ msgid "Share data"
 msgstr "Kopīgot datus"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:500
+#: app/src/win/mainwin.rs:502
 #, fuzzy
 msgid "Share usage and diagnostic data"
 msgstr "Kopīgot lietojuma un diagnostikas datus"
@@ -1821,25 +1821,25 @@ msgid "Share usage and diagnostic data?"
 msgstr "Vai kopīgot lietojuma un diagnostikas datus?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:473
+#: app/src/win/mainwin.rs:475
 #, fuzzy
 msgid "Show GPU use"
 msgstr "Rādīt GPU lietojumu"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "Show Windows notifications"
 msgstr "Rādīt Windows paziņojumus"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:815
+#: app/src/win/mainwin.rs:818
 #, fuzzy
 msgid "Show all processes"
 msgstr "Rādīt visus procesus"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:474
+#: app/src/win/mainwin.rs:476
 #, fuzzy
 msgid "Show temperature"
 msgstr "Rādīt temperatūru"
@@ -1881,19 +1881,13 @@ msgid "Space freed"
 msgstr "Atbrīvotā vieta"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:43
-#, fuzzy
-msgid "Speed or battery"
-msgstr "Ātrums vai akumulators"
-
-#. Machine translation: needs review by a native speaker
 #: crates/core/src/logtext.rs:89
 #, fuzzy
 msgid "Spikes"
 msgstr "Lēcieni"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Start with Windows"
 msgstr "Palaist kopā ar Windows"
@@ -1905,7 +1899,7 @@ msgid "Started by: {0}"
 msgstr "Palaida: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Stays above other windows"
 msgstr "Paliek virs citiem logiem"
@@ -1917,13 +1911,13 @@ msgid "Still measuring folder sizes. Try again in a few minutes."
 msgstr "Mapju lielumi joprojām tiek mērīti. Mēģiniet vēlreiz pēc dažām minūtēm."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:483
+#: app/src/win/mainwin.rs:485
 #, fuzzy
 msgid "Storage spike: a folder suddenly grows"
 msgstr "Krātuves lēciens: mape pēkšņi pieaug"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Submit feedback"
 msgstr "Sūtīt atsauksmes"
@@ -1953,13 +1947,13 @@ msgid "Taskbar readout"
 msgstr "Rādījums uzdevumjoslā"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:435
+#: app/src/win/mainwin.rs:437
 #, fuzzy
 msgid "Taskbar readout shows (pick up to two)"
 msgstr "Rādījums uzdevumjoslā (ne vairāk kā divi)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Tell us what you think"
 msgstr "Pastāstiet, ko domājat"
@@ -1971,7 +1965,7 @@ msgid "Tell us what's wrong. We reply by email."
 msgstr "Pastāstiet, kas nav kārtībā. Mēs atbildam pa e-pastu."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:395 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
 #, fuzzy
 msgid "Temperature"
 msgstr "Temperatūra"
@@ -1989,7 +1983,7 @@ msgid "That email address doesn't look right."
 msgstr "Šī e-pasta adrese neizskatās pareiza."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:208
+#: crates/core/src/feedback.rs:207
 #, fuzzy
 msgid "That email address doesn't look right. Fix it or leave it blank."
 msgstr "Šī e-pasta adrese neizskatās pareiza. Izlabojiet to vai atstājiet tukšu."
@@ -2115,7 +2109,7 @@ msgid "The download was empty. The app will try again later."
 msgstr "Lejupielāde bija tukša. Lietotne mēģinās vēlreiz vēlāk."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "The full code is public"
 msgstr "Viss kods ir publisks"
@@ -2136,7 +2130,7 @@ msgstr[1] "Pēdējais {0} mērījums"
 msgstr[2] "Pēdējie {0} mērījumi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "The live number next to the clock"
 msgstr "Pašreizējais skaitlis blakus pulkstenim"
@@ -2184,7 +2178,7 @@ msgid "The update didn't finish. The app will try again later."
 msgstr "Atjaunināšana netika pabeigta. Lietotne mēģinās vēlreiz vēlāk."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:493
+#: app/src/win/mainwin.rs:495
 #, fuzzy
 msgid "There are no network alerts."
 msgstr "Tīkla brīdinājumu nav."
@@ -2367,19 +2361,19 @@ msgid "Top network"
 msgstr "Visvairāk tīkla"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "Tray icon shows"
 msgstr "Paziņojumu apgabala ikona rāda"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Try new features before everyone else"
 msgstr "Izmēģiniet jaunas funkcijas pirms visiem citiem"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Turn drives on or off"
 msgstr "Ieslēgt vai izslēgt diskus"
@@ -2415,7 +2409,7 @@ msgid "Unsaved work in it may be lost."
 msgstr "Nesaglabātais darbs tajā var tikt zaudēts."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:818
+#: app/src/win/mainwin.rs:821
 #, fuzzy
 msgid "Up one folder"
 msgstr "Vienu mapi augstāk"
@@ -2427,19 +2421,19 @@ msgid "Up to date."
 msgstr "Atjaunināts."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "Update every"
 msgstr "Atjaunināt ik pēc"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:520
+#: app/src/win/mainwin.rs:523
 #, fuzzy
 msgid "Updates"
 msgstr "Atjauninājumi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:523
+#: app/src/win/mainwin.rs:526
 #, fuzzy
 msgid "Updates arrive through the Microsoft Store"
 msgstr "Atjauninājumi tiek saņemti no Microsoft Store"
@@ -2505,7 +2499,7 @@ msgid "Version {0} is ready to install."
 msgstr "Versija {0} ir gatava instalēšanai."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "View code"
 msgstr "Skatīt kodu"
@@ -2523,7 +2517,7 @@ msgid "We need your email because our replies go there. They also appear in My t
 msgstr "Mums vajag jūsu e-pasta adresi, jo uz to sūtām atbildes. Tās redzamas arī sadaļā Mani pieprasījumi."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "We reply by email."
 msgstr "Mēs atbildam pa e-pastu."
@@ -2559,25 +2553,25 @@ msgid "What would you like to tell us?"
 msgstr "Ko vēlaties mums pastāstīt?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1404
+#: app/src/win/mainwin.rs:1407
 #, fuzzy
 msgid "What you can do"
 msgstr "Ko varat darīt"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "When a limit below is crossed"
 msgstr "Kad tiek pārsniegta kāda no tālāk norādītajām robežām"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgid "Which screen it sits on"
 msgstr "Kurā ekrānā tas atrodas"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Which side of the screen"
 msgstr "Kurā ekrāna pusē"
@@ -2589,19 +2583,19 @@ msgid "Who used it"
 msgstr "Kas to izmantoja"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Wider fits longer drive names"
 msgstr "Platākā ietilpst garāki disku nosaukumi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:454
+#: app/src/win/mainwin.rs:456
 #, fuzzy
 msgid "Widget and strip show"
 msgstr "Logrīkā un joslā redzams"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Width"
 msgstr "Platums"
@@ -2733,7 +2727,7 @@ msgid "Your support message couldn't be sent. Open Contact support: the text is 
 msgstr "Jūsu ziņojumu atbalstam neizdevās nosūtīt. Atveriet Sazināties ar atbalstu: teksts joprojām ir tur."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Your support requests"
 msgstr "Jūsu atbalsta pieprasījumi"
@@ -2849,7 +2843,7 @@ msgid "free"
 msgstr "brīva"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgctxt "monitor"
 msgid "Display"
@@ -2940,14 +2934,14 @@ msgid "Sep"
 msgstr "sept."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:77
+#: crates/core/src/feedback.rs:76
 #, fuzzy
 msgctxt "mood"
 msgid "Angry"
 msgstr "Neapmierinātība"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:76
+#: crates/core/src/feedback.rs:75
 #, fuzzy
 msgctxt "mood"
 msgid "Happy"
@@ -2960,14 +2954,14 @@ msgid "peak {0}"
 msgstr "maksimums {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:388
+#: app/src/win/mainwin.rs:390
 #, fuzzy
 msgctxt "screen edge"
 msgid "Left"
 msgstr "Pa kreisi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:389
+#: app/src/win/mainwin.rs:391
 #, fuzzy
 msgctxt "screen edge"
 msgid "Right"
@@ -3268,7 +3262,7 @@ msgstr[1] "{0} process"
 msgstr[2] "{0} procesi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:398
+#: app/src/win/mainwin.rs:400
 #, fuzzy
 msgid "{0} px"
 msgstr "{0} px"
@@ -3391,7 +3385,7 @@ msgid "{0}: this drive's folders haven't all been counted yet"
 msgstr "{0}: ne visas šī diska mapes vēl ir saskaitītas"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1399
+#: app/src/win/mainwin.rs:1402
 #, fuzzy
 msgid "{0}: {1}"
 msgstr "{0}: {1}"

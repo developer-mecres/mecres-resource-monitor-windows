@@ -15,13 +15,13 @@ msgid "+{0}"
 msgstr "+{0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "1 · Desktop widget"
 msgstr "1 · ਡੈਸਕਟਾਪ ਵਿਜੇਟ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "2 · Taskbar readout"
 msgstr "2 · ਟਾਸਕਬਾਰ 'ਤੇ ਅੰਕੜੇ"
@@ -33,7 +33,7 @@ msgid "24 hours"
 msgstr "24 ਘੰਟੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "3 · Screen-edge strip"
 msgstr "3 · ਸਕ੍ਰੀਨ ਦੇ ਕਿਨਾਰੇ ਪੱਟੀ"
@@ -69,7 +69,7 @@ msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep
 msgstr "ਡੈਸਕਟਾਪ 'ਤੇ ਤੈਰਦਾ ਇੱਕ ਛੋਟਾ ਪੈਨਲ। ਇਸਨੂੰ ਕਿਤੇ ਵੀ ਖਿੱਚ ਕੇ ਰੱਖੋ। ਤੁਸੀਂ ਇਸਨੂੰ ਦੂਜੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਉੱਪਰ ਰੱਖ ਸਕਦੇ ਹੋ, ਆਰ-ਪਾਰ ਦਿਸਣ ਵਾਲਾ ਬਣਾ ਸਕਦੇ ਹੋ, ਜਾਂ ਕਲਿੱਕ ਨੂੰ ਇਸਦੇ ਹੇਠਾਂ ਵਾਲੀ ਵਿੰਡੋ ਤੱਕ ਜਾਣ ਦੇ ਸਕਦੇ ਹੋ (Ctrl+Shift+M ਨਾਲ ਇਹ ਬੰਦ ਹੁੰਦਾ ਹੈ)।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "A small panel you can drag anywhere on the desktop."
 msgstr "ਇੱਕ ਛੋਟਾ ਪੈਨਲ, ਜਿਸਨੂੰ ਡੈਸਕਟਾਪ 'ਤੇ ਕਿਤੇ ਵੀ ਖਿੱਚ ਕੇ ਰੱਖ ਸਕਦੇ ਹੋ।"
@@ -99,43 +99,43 @@ msgid "Activity"
 msgstr "ਗਤੀਵਿਧੀ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:408
+#: app/src/win/mainwin.rs:410
 #, fuzzy
 msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
 msgstr "GPU ਸਕ੍ਰੀਨ, ਓਵਰਵਿਊ ਗ੍ਰਾਫ਼, ਅਤੇ ਵਿਜੇਟ ਤੇ ਟਾਸਕਬਾਰ ਵਿੱਚ GPU ਦਾ ਵਿਕਲਪ ਜੋੜਦਾ ਹੈ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:409
+#: app/src/win/mainwin.rs:411
 #, fuzzy
 msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
 msgstr "ਓਵਰਵਿਊ ਗ੍ਰਾਫ਼, ਅਤੇ ਵਿਜੇਟ, ਟਾਸਕਬਾਰ ਤੇ ਟ੍ਰੇ ਆਈਕਨ ਵਿੱਚ ਇਸਦਾ ਵਿਕਲਪ ਜੋੜਦਾ ਹੈ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:479
+#: app/src/win/mainwin.rs:481
 #, fuzzy
 msgid "Alert me when CPU is above, 1 minute"
 msgstr "CPU 1 ਮਿੰਟ ਤੱਕ ਇਸ ਤੋਂ ਉੱਪਰ ਰਹੇ ਤਾਂ ਅਲਰਟ ਦਿਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:480
+#: app/src/win/mainwin.rs:482
 #, fuzzy
 msgid "Alert me when a drive is fuller than"
 msgstr "ਕੋਈ ਡਰਾਈਵ ਇਸ ਤੋਂ ਵੱਧ ਭਰ ਜਾਵੇ ਤਾਂ ਅਲਰਟ ਦਿਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:478
+#: app/src/win/mainwin.rs:480
 #, fuzzy
 msgid "Alert me when memory use goes above"
 msgstr "ਮੈਮੋਰੀ ਦੀ ਵਰਤੋਂ ਇਸ ਤੋਂ ਉੱਪਰ ਜਾਵੇ ਤਾਂ ਅਲਰਟ ਦਿਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:484
+#: app/src/win/mainwin.rs:486
 #, fuzzy
 msgid "Alert when it grows by"
 msgstr "ਇੰਨਾ ਵਧਣ 'ਤੇ ਅਲਰਟ ਦਿਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin/pages.rs:306
 #, fuzzy
 msgid "Alerts"
 msgstr "ਅਲਰਟ"
@@ -153,7 +153,7 @@ msgid "All apps together"
 msgstr "ਸਾਰੀਆਂ ਐਪਾਂ ਮਿਲਾ ਕੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1360
+#: app/src/win/mainwin.rs:1363
 #, fuzzy
 msgid "All drives"
 msgstr "ਸਾਰੀਆਂ ਡਰਾਈਵਾਂ"
@@ -195,7 +195,7 @@ msgid "Also writing"
 msgstr "ਇਹ ਵੀ ਲਿਖ ਰਹੇ ਹਨ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Always on top"
 msgstr "ਹਮੇਸ਼ਾ ਸਭ ਤੋਂ ਉੱਪਰ"
@@ -233,13 +233,13 @@ msgid "Because of"
 msgstr "ਵਜ੍ਹਾ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:378 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
 #, fuzzy
 msgid "CPU"
 msgstr "CPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:390
+#: app/src/win/mainwin.rs:392
 #, fuzzy
 msgid "CPU %"
 msgstr "CPU %"
@@ -269,7 +269,7 @@ msgid "CPU jumped by 50 points and stayed up"
 msgstr "CPU 50 ਪੁਆਇੰਟ ਉੱਛਲਿਆ ਅਤੇ ਉੱਪਰ ਹੀ ਰਿਹਾ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU jumps by 50 points and stays up"
 msgstr "CPU 50 ਪੁਆਇੰਟ ਉੱਛਲਦਾ ਹੈ ਅਤੇ ਉੱਪਰ ਹੀ ਰਹਿੰਦਾ ਹੈ"
@@ -281,7 +281,7 @@ msgid "CPU peaked at {0}"
 msgstr "CPU ਸਭ ਤੋਂ ਵੱਧ {0} ਤੱਕ ਗਿਆ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU spike"
 msgstr "CPU ਵਿੱਚ ਅਚਾਨਕ ਉਛਾਲ"
@@ -341,19 +341,19 @@ msgid "Cause not found"
 msgstr "ਕਾਰਨ ਨਹੀਂ ਮਿਲਿਆ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:438
+#: app/src/win/mainwin.rs:440
 #, fuzzy
 msgid "Changes show at once. On a vertical taskbar, only the numbers show."
 msgstr "ਬਦਲਾਅ ਤੁਰੰਤ ਦਿਸਦੇ ਹਨ। ਖੜ੍ਹੇ ਟਾਸਕਬਾਰ 'ਤੇ ਸਿਰਫ਼ ਨੰਬਰ ਦਿਸਦੇ ਹਨ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:529
+#: app/src/win/mainwin.rs:532
 #, fuzzy
 msgid "Check for updates"
 msgstr "ਅੱਪਡੇਟ ਦੇਖੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#: app/src/win/mainwin.rs:534 app/src/win/updateui.rs:94
 #, fuzzy
 msgid "Check now"
 msgstr "ਹੁਣੇ ਦੇਖੋ"
@@ -371,7 +371,7 @@ msgid "Checking..."
 msgstr "ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ..."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#: app/src/win/mainwin.rs:533 app/src/win/mod.rs:393 app/src/win/mod.rs:704
 #, fuzzy
 msgid "Checks GitHub for a new version"
 msgstr "GitHub 'ਤੇ ਨਵਾਂ ਵਰਜ਼ਨ ਦੇਖਦਾ ਹੈ"
@@ -383,7 +383,7 @@ msgid "Clear my support data"
 msgstr "ਮੇਰਾ ਸਪੋਰਟ ਡੇਟਾ ਮਿਟਾਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:924
+#: app/src/win/mainwin.rs:927
 #, fuzzy
 msgid "Click a drive to see its folders, largest first."
 msgstr "ਕਿਸੇ ਡਰਾਈਵ 'ਤੇ ਕਲਿੱਕ ਕਰੋ, ਉਸਦੇ ਫੋਲਡਰ ਦਿਸਣਗੇ, ਸਭ ਤੋਂ ਵੱਡੇ ਪਹਿਲਾਂ।"
@@ -401,7 +401,7 @@ msgid "Click to see details."
 msgstr "ਵੇਰਵੇ ਦੇਖਣ ਲਈ ਕਲਿੱਕ ਕਰੋ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Click-through"
 msgstr "ਕਲਿੱਕ ਆਰ-ਪਾਰ ਜਾਣ ਦਿਓ"
@@ -419,7 +419,7 @@ msgid "Click-through is on"
 msgstr "ਕਲਿੱਕ ਆਰ-ਪਾਰ ਚਾਲੂ ਹੈ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
 msgstr "ਕਲਿੱਕ ਹੇਠਾਂ ਵਾਲੀ ਵਿੰਡੋ 'ਤੇ ਜਾਂਦੇ ਹਨ। Ctrl+Shift+M ਨਾਲ ਇਹ ਬੰਦ ਹੁੰਦਾ ਹੈ।"
@@ -437,7 +437,7 @@ msgid "Close"
 msgstr "ਬੰਦ ਕਰੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#: app/src/win/mainwin.rs:507 app/src/win/support.rs:121 app/src/win/support.rs:373
 #, fuzzy
 msgid "Contact support"
 msgstr "ਸਪੋਰਟ ਨਾਲ ਸੰਪਰਕ ਕਰੋ"
@@ -539,7 +539,7 @@ msgid "Counting... {0} of {1} folders done."
 msgstr "ਗਿਣਤੀ ਹੋ ਰਹੀ ਹੈ... {1} ਵਿੱਚੋਂ {0} ਫੋਲਡਰ ਹੋ ਗਏ।"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:45
+#: crates/core/src/feedback.rs:44
 #, fuzzy
 msgid "Design or ease of use"
 msgstr "ਡਿਜ਼ਾਈਨ ਜਾਂ ਵਰਤਣ ਵਿੱਚ ਸੌਖ"
@@ -551,7 +551,7 @@ msgid "Desktop widget"
 msgstr "ਡੈਸਕਟਾਪ ਵਿਜੇਟ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
 #, fuzzy
 msgid "Disk"
 msgstr "ਡਿਸਕ"
@@ -569,7 +569,7 @@ msgid "Display modes"
 msgstr "ਦਿਖਾਉਣ ਦੇ ਤਰੀਕੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Display {0}"
 msgstr "ਡਿਸਪਲੇ {0}"
@@ -623,25 +623,25 @@ msgid "Drives"
 msgstr "ਡਰਾਈਵਾਂ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:497
+#: app/src/win/mainwin.rs:499
 #, fuzzy
 msgid "Drives to monitor"
 msgstr "ਕਿਹੜੀਆਂ ਡਰਾਈਵਾਂ 'ਤੇ ਨਜ਼ਰ ਰੱਖੀਏ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Each drive has its own check box on the Disks screen."
 msgstr "ਡਿਸਕ ਸਕ੍ਰੀਨ 'ਤੇ ਹਰ ਡਰਾਈਵ ਦਾ ਆਪਣਾ ਚੈੱਕ ਬਾਕਸ ਹੈ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Edge"
 msgstr "ਕਿਨਾਰਾ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#: app/src/win/mainwin.rs:814 crates/core/src/tasks.rs:759
 #, fuzzy
 msgid "End task"
 msgstr "ਟਾਸਕ ਬੰਦ ਕਰੋ"
@@ -665,7 +665,7 @@ msgid "Exit"
 msgstr "ਬਾਹਰ ਜਾਓ"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:44
+#: crates/core/src/feedback.rs:43
 #, fuzzy
 msgid "Feature request"
 msgstr "ਨਵੀਂ ਸਹੂਲਤ ਦੀ ਬੇਨਤੀ"
@@ -701,7 +701,7 @@ msgid "Folders in {0}"
 msgstr "{0} ਦੇ ਫੋਲਡਰ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:470
+#: app/src/win/mainwin.rs:472
 #, fuzzy
 msgid "Follows your Windows display language"
 msgstr "ਤੁਹਾਡੀ Windows ਡਿਸਪਲੇ ਭਾਸ਼ਾ ਮੁਤਾਬਕ"
@@ -713,7 +713,7 @@ msgid "Free RAM"
 msgstr "ਖਾਲੀ RAM"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Free RAM falls by 3 GB within a minute"
 msgstr "ਖਾਲੀ RAM ਇੱਕ ਮਿੰਟ ਵਿੱਚ 3 GB ਘੱਟ ਜਾਵੇ"
@@ -761,31 +761,31 @@ msgid "From how much each app wrote during this time. Naming the exact app needs
 msgstr "ਇਸ ਸਮੇਂ ਦੌਰਾਨ ਹਰ ਐਪ ਨੇ ਕਿੰਨਾ ਲਿਖਿਆ, ਉਸ ਦੇ ਆਧਾਰ 'ਤੇ। ਸਹੀ ਐਪ ਦਾ ਨਾਮ ਦੱਸਣ ਲਈ ਐਡਮਿਨ ਅਧਿਕਾਰ ਚਾਹੀਦੇ ਹਨ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:488
+#: app/src/win/mainwin.rs:490
 #, fuzzy
 msgid "GB within"
 msgstr "GB, ਇੰਨੇ ਸਮੇਂ ਵਿੱਚ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "GNU AGPL 3.0, so anyone can check what the app does"
 msgstr "GNU AGPL 3.0, ਤਾਂ ਜੋ ਕੋਈ ਵੀ ਦੇਖ ਸਕੇ ਕਿ ਐਪ ਕੀ ਕਰਦੀ ਹੈ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:378 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
 #, fuzzy
 msgid "GPU"
 msgstr "GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:472
+#: app/src/win/mainwin.rs:474
 #, fuzzy
 msgid "GPU and temperature"
 msgstr "GPU ਅਤੇ ਤਾਪਮਾਨ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:457
+#: app/src/win/mainwin.rs:459
 #, fuzzy
 msgid "GPU and temperature need turning on in Settings first."
 msgstr "GPU ਅਤੇ ਤਾਪਮਾਨ ਨੂੰ ਪਹਿਲਾਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਚਾਲੂ ਕਰਨਾ ਪਵੇਗਾ।"
@@ -803,25 +803,25 @@ msgid "GPU {0}"
 msgstr "GPU {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:463
+#: app/src/win/mainwin.rs:465
 #, fuzzy
 msgid "General"
 msgstr "ਆਮ"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:46
+#: crates/core/src/feedback.rs:45
 #, fuzzy
 msgid "General comment"
 msgstr "ਆਮ ਰਾਇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Get beta versions"
 msgstr "ਬੀਟਾ ਵਰਜ਼ਨ ਲਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:503
+#: app/src/win/mainwin.rs:505
 #, fuzzy
 msgid "Get help"
 msgstr "ਮਦਦ ਲਓ"
@@ -869,25 +869,25 @@ msgid "Highest use"
 msgstr "ਸਭ ਤੋਂ ਵੱਧ ਵਰਤੋਂ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#: app/src/win/mainwin.rs:420 app/src/win/welcome.rs:252
 #, fuzzy
 msgid "How do you want to see your numbers?"
 msgstr "ਤੁਸੀਂ ਆਪਣੇ ਅੰਕੜੇ ਕਿਵੇਂ ਦੇਖਣਾ ਚਾਹੁੰਦੇ ਹੋ?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:507
+#: app/src/win/mainwin.rs:510
 #, fuzzy
 msgid "How is Mecres Resource Monitor working for you?"
 msgstr "Mecres Resource Monitor ਤੁਹਾਡੇ ਲਈ ਕਿਵੇਂ ਚੱਲ ਰਿਹਾ ਹੈ?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "How often the numbers refresh"
 msgstr "ਅੰਕੜੇ ਕਿੰਨੀ ਵਾਰ ਰਿਫ੍ਰੈਸ਼ ਹੋਣ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "How see-through the widget is"
 msgstr "ਵਿਜੇਟ ਕਿੰਨਾ ਆਰ-ਪਾਰ ਦਿਸੇ"
@@ -899,19 +899,19 @@ msgid "How we know"
 msgstr "ਸਾਨੂੰ ਕਿਵੇਂ ਪਤਾ ਲੱਗਾ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "How your data is handled"
 msgstr "ਤੁਹਾਡਾ ਡੇਟਾ ਕਿਵੇਂ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:394
+#: app/src/win/mainwin.rs:396
 #, fuzzy
 msgid "Icon only"
 msgstr "ਸਿਰਫ਼ ਆਈਕਨ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Ideas, bugs, anything you'd change."
 msgstr "ਸੁਝਾਅ, ਬੱਗ, ਕੁਝ ਵੀ ਜੋ ਤੁਸੀਂ ਬਦਲਣਾ ਚਾਹੋ।"
@@ -947,7 +947,7 @@ msgid "Install and restart"
 msgstr "ਇੰਸਟਾਲ ਕਰਕੇ ਰੀਸਟਾਰਟ ਕਰੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "Install updates automatically"
 msgstr "ਅੱਪਡੇਟ ਆਪਣੇ-ਆਪ ਇੰਸਟਾਲ ਕਰੋ"
@@ -971,7 +971,7 @@ msgid "Kill process"
 msgstr "ਪ੍ਰੋਸੈਸ ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:812
+#: app/src/win/mainwin.rs:815
 #, fuzzy
 msgid "Kill process (Del)"
 msgstr "ਪ੍ਰੋਸੈਸ ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੋ (Del)"
@@ -983,7 +983,7 @@ msgid "Kill process tree"
 msgstr "ਪ੍ਰੋਸੈਸ ਟ੍ਰੀ ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:813
+#: app/src/win/mainwin.rs:816
 #, fuzzy
 msgid "Kill process tree (Shift+Del)"
 msgstr "ਪ੍ਰੋਸੈਸ ਟ੍ਰੀ ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੋ (Shift+Del)"
@@ -1001,7 +1001,7 @@ msgid "Kill process {0}?"
 msgstr "ਪ੍ਰੋਸੈਸ {0} ਜ਼ਬਰਦਸਤੀ ਬੰਦ ਕਰੀਏ?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:923
+#: app/src/win/mainwin.rs:926
 #, fuzzy
 msgid "Language: {0}"
 msgstr "ਭਾਸ਼ਾ: {0}"
@@ -1067,7 +1067,7 @@ msgid "Local Disk ({0})"
 msgstr "ਲੋਕਲ ਡਿਸਕ ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:447 app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Main display"
 msgstr "ਮੁੱਖ ਡਿਸਪਲੇ"
@@ -1097,13 +1097,13 @@ msgid "Mecres Support"
 msgstr "Mecres ਸਪੋਰਟ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:378 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
 #, fuzzy
 msgid "Memory"
 msgstr "ਮੈਮੋਰੀ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:391
+#: app/src/win/mainwin.rs:393
 #, fuzzy
 msgid "Memory %"
 msgstr "ਮੈਮੋਰੀ %"
@@ -1115,7 +1115,7 @@ msgid "Memory over your {0}% limit"
 msgstr "ਮੈਮੋਰੀ ਤੁਹਾਡੀ {0}% ਹੱਦ ਤੋਂ ਉੱਪਰ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Memory spike"
 msgstr "ਮੈਮੋਰੀ ਵਿੱਚ ਅਚਾਨਕ ਉਛਾਲ"
@@ -1169,13 +1169,13 @@ msgid "Mostly {0}, at {1}"
 msgstr "ਜ਼ਿਆਦਾਤਰ {0}, {1} 'ਤੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#: app/src/win/mainwin.rs:508 app/src/win/mainwin.rs:1052 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
 #, fuzzy
 msgid "My tickets"
 msgstr "ਮੇਰੀਆਂ ਟਿਕਟਾਂ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1049
+#: app/src/win/mainwin.rs:1052
 #, fuzzy
 msgid "My tickets ({0} new)"
 msgid_plural "My tickets ({0} new)"
@@ -1183,19 +1183,19 @@ msgstr[0] "ਮੇਰੀਆਂ ਟਿਕਟਾਂ ({0} ਨਵੀਂ)"
 msgstr[1] "ਮੇਰੀਆਂ ਟਿਕਟਾਂ ({0} ਨਵੀਆਂ)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:394 app/src/win/readout.rs:146
 #, fuzzy
 msgid "Network"
 msgstr "ਨੈੱਟਵਰਕ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:406
+#: app/src/win/mainwin.rs:408
 #, fuzzy
 msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
 msgstr "ਕਦੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ: ਫ਼ਾਈਲ, ਫੋਲਡਰ ਜਾਂ ਐਪ ਦੇ ਨਾਮ, ਤੁਸੀਂ ਜੋ ਵੀ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਜਾਂ ਕੋਈ ਵੀ ਨਿੱਜੀ ਜਾਂ ਵਿੱਤੀ ਜਾਣਕਾਰੀ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "New versions come from GitHub Releases"
 msgstr "ਨਵੇਂ ਵਰਜ਼ਨ GitHub Releases ਤੋਂ ਆਉਂਦੇ ਹਨ"
@@ -1207,7 +1207,7 @@ msgid "Next"
 msgstr "ਅੱਗੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1411
+#: app/src/win/mainwin.rs:1414
 #, fuzzy
 msgid "No alerts here yet. Alerts you get show up in the list."
 msgstr "ਇੱਥੇ ਅਜੇ ਕੋਈ ਅਲਰਟ ਨਹੀਂ। ਤੁਹਾਨੂੰ ਮਿਲਣ ਵਾਲੇ ਅਲਰਟ ਸੂਚੀ ਵਿੱਚ ਦਿਸਣਗੇ।"
@@ -1261,7 +1261,7 @@ msgid "No network use"
 msgstr "ਨੈੱਟਵਰਕ ਦੀ ਵਰਤੋਂ ਨਹੀਂ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "No notifications for 1 hour"
 msgstr "1 ਘੰਟੇ ਲਈ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ"
@@ -1417,7 +1417,7 @@ msgid "On: alert when a folder grows by {0} GB within {1}."
 msgstr "ਚਾਲੂ: ਕੋਈ ਫੋਲਡਰ {1} ਵਿੱਚ {0} GB ਵਧੇ ਤਾਂ ਅਲਰਟ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "One or two numbers on the taskbar, next to the clock."
 msgstr "ਟਾਸਕਬਾਰ 'ਤੇ ਘੜੀ ਦੇ ਕੋਲ ਇੱਕ ਜਾਂ ਦੋ ਨੰਬਰ।"
@@ -1429,13 +1429,13 @@ msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing co
 msgstr "ਤੁਹਾਡੇ ਚੁਣੇ ਇੱਕ ਜਾਂ ਦੋ ਨੰਬਰ, ਟਾਸਕਬਾਰ 'ਤੇ ਘੜੀ ਦੇ ਕੋਲ। ਡੈਸਕਟਾਪ 'ਤੇ ਕੁਝ ਨਹੀਂ ਢਕਦਾ। Windows 11 ਵਿੱਚ ਇਸ ਲਈ ਕੋਈ ਅਧਿਕਾਰਤ ਥਾਂ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਇਹ ਟਾਸਕਬਾਰ 'ਤੇ ਰੱਖੀ ਇੱਕ ਛੋਟੀ ਵਿੰਡੋ ਹੈ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "Opacity"
 msgstr "ਪਾਰਦਰਸ਼ਤਾ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Open Disks"
 msgstr "ਡਿਸਕ ਖੋਲ੍ਹੋ"
@@ -1447,7 +1447,7 @@ msgid "Open Mecres Resource Monitor"
 msgstr "Mecres Resource Monitor ਖੋਲ੍ਹੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:538
+#: app/src/win/mainwin.rs:541
 #, fuzzy
 msgid "Open source"
 msgstr "ਓਪਨ ਸੋਰਸ"
@@ -1477,19 +1477,19 @@ msgid "Open the Network screen"
 msgstr "ਨੈੱਟਵਰਕ ਸਕ੍ਰੀਨ ਖੋਲ੍ਹੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Opens mecres.com in your browser"
 msgstr "ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ mecres.com ਖੋਲ੍ਹਦਾ ਹੈ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Opens to the tray when you sign in"
 msgstr "ਸਾਈਨ ਇਨ ਕਰਨ 'ਤੇ ਟ੍ਰੇ ਵਿੱਚ ਖੁੱਲ੍ਹਦਾ ਹੈ"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:47
+#: crates/core/src/feedback.rs:46
 #, fuzzy
 msgid "Other"
 msgstr "ਹੋਰ"
@@ -1537,19 +1537,19 @@ msgid "Path: {0}"
 msgstr "ਪਾਥ: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:479 app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Pause"
 msgstr "ਰੋਕੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "Pause alerts"
 msgstr "ਅਲਰਟ ਰੋਕੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1412
+#: app/src/win/mainwin.rs:1415
 #, fuzzy
 msgid "Pick an alert to see its details."
 msgstr "ਵੇਰਵੇ ਦੇਖਣ ਲਈ ਕੋਈ ਅਲਰਟ ਚੁਣੋ।"
@@ -1567,7 +1567,7 @@ msgid "Please add your email so we can reply."
 msgstr "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਈਮੇਲ ਪਾਓ ਤਾਂ ਜੋ ਅਸੀਂ ਜਵਾਬ ਦੇ ਸਕੀਏ।"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:207
+#: crates/core/src/feedback.rs:206
 #, fuzzy
 msgid "Please write your feedback first."
 msgstr "ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾਂ ਆਪਣੀ ਫ਼ੀਡਬੈਕ ਲਿਖੋ।"
@@ -1591,13 +1591,13 @@ msgid "Pressing Send sends your message, email, app version and Windows version 
 msgstr "ਭੇਜੋ ਦਬਾਉਣ 'ਤੇ ਤੁਹਾਡਾ ਸੁਨੇਹਾ, ਈਮੇਲ, ਐਪ ਦਾ ਵਰਜ਼ਨ ਅਤੇ Windows ਵਰਜ਼ਨ Mecres ਨੂੰ ਭੇਜਿਆ ਜਾਂਦਾ ਹੈ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:499
+#: app/src/win/mainwin.rs:501
 #, fuzzy
 msgid "Privacy"
 msgstr "ਪਰਦੇਦਾਰੀ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Privacy policy"
 msgstr "ਪਰਦੇਦਾਰੀ ਨੀਤੀ"
@@ -1675,13 +1675,13 @@ msgid "Removable ({0})"
 msgstr "ਰਿਮੂਵੇਬਲ ਡਿਸਕ ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Replies from Mecres Support show here."
 msgstr "Mecres ਸਪੋਰਟ ਦੇ ਜਵਾਬ ਇੱਥੇ ਦਿਸਦੇ ਹਨ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "Reserves a screen edge, so maximized windows don't cover it."
 msgstr "ਸਕ੍ਰੀਨ ਦਾ ਇੱਕ ਕਿਨਾਰਾ ਰਾਖਵਾਂ ਕਰਦੀ ਹੈ, ਤਾਂ ਜੋ ਮੈਕਸੀਮਾਈਜ਼ ਕੀਤੀਆਂ ਵਿੰਡੋਆਂ ਇਸਨੂੰ ਨਾ ਢਕਣ।"
@@ -1699,7 +1699,7 @@ msgid "Restart as administrator"
 msgstr "ਐਡਮਿਨਿਸਟ੍ਰੇਟਰ ਵਜੋਂ ਰੀਸਟਾਰਟ ਕਰੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Resume"
 msgstr "ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ"
@@ -1741,7 +1741,7 @@ msgid "Screen-edge strip"
 msgstr "ਸਕ੍ਰੀਨ ਦੇ ਕਿਨਾਰੇ ਪੱਟੀ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:534
+#: app/src/win/mainwin.rs:537
 #, fuzzy
 msgid "Security"
 msgstr "ਸੁਰੱਖਿਆ"
@@ -1759,7 +1759,7 @@ msgid "Send"
 msgstr "ਭੇਜੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "Send a support request"
 msgstr "ਸਪੋਰਟ ਬੇਨਤੀ ਭੇਜੋ"
@@ -1807,7 +1807,7 @@ msgid "Share data"
 msgstr "ਡੇਟਾ ਸਾਂਝਾ ਕਰੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:500
+#: app/src/win/mainwin.rs:502
 #, fuzzy
 msgid "Share usage and diagnostic data"
 msgstr "ਵਰਤੋਂ ਅਤੇ ਡਾਇਗਨੌਸਟਿਕ ਡੇਟਾ ਸਾਂਝਾ ਕਰੋ"
@@ -1819,25 +1819,25 @@ msgid "Share usage and diagnostic data?"
 msgstr "ਵਰਤੋਂ ਅਤੇ ਡਾਇਗਨੌਸਟਿਕ ਡੇਟਾ ਸਾਂਝਾ ਕਰੀਏ?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:473
+#: app/src/win/mainwin.rs:475
 #, fuzzy
 msgid "Show GPU use"
 msgstr "GPU ਵਰਤੋਂ ਦਿਖਾਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "Show Windows notifications"
 msgstr "Windows ਸੂਚਨਾਵਾਂ ਦਿਖਾਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:815
+#: app/src/win/mainwin.rs:818
 #, fuzzy
 msgid "Show all processes"
 msgstr "ਸਾਰੇ ਪ੍ਰੋਸੈਸ ਦਿਖਾਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:474
+#: app/src/win/mainwin.rs:476
 #, fuzzy
 msgid "Show temperature"
 msgstr "ਤਾਪਮਾਨ ਦਿਖਾਓ"
@@ -1879,19 +1879,13 @@ msgid "Space freed"
 msgstr "ਖਾਲੀ ਹੋਈ ਥਾਂ"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:43
-#, fuzzy
-msgid "Speed or battery"
-msgstr "ਸਪੀਡ ਜਾਂ ਬੈਟਰੀ"
-
-#. Machine translation: needs review by a native speaker
 #: crates/core/src/logtext.rs:89
 #, fuzzy
 msgid "Spikes"
 msgstr "ਅਚਾਨਕ ਉਛਾਲ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Start with Windows"
 msgstr "Windows ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ"
@@ -1903,7 +1897,7 @@ msgid "Started by: {0}"
 msgstr "ਕਿਸਨੇ ਸ਼ੁਰੂ ਕੀਤਾ: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Stays above other windows"
 msgstr "ਦੂਜੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਉੱਪਰ ਰਹਿੰਦਾ ਹੈ"
@@ -1915,13 +1909,13 @@ msgid "Still measuring folder sizes. Try again in a few minutes."
 msgstr "ਫੋਲਡਰਾਂ ਦੇ ਸਾਈਜ਼ ਅਜੇ ਵੀ ਮਾਪੇ ਜਾ ਰਹੇ ਹਨ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:483
+#: app/src/win/mainwin.rs:485
 #, fuzzy
 msgid "Storage spike: a folder suddenly grows"
 msgstr "ਸਟੋਰੇਜ ਵਿੱਚ ਅਚਾਨਕ ਉਛਾਲ: ਕੋਈ ਫੋਲਡਰ ਅਚਾਨਕ ਵਧੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Submit feedback"
 msgstr "ਫ਼ੀਡਬੈਕ ਭੇਜੋ"
@@ -1951,13 +1945,13 @@ msgid "Taskbar readout"
 msgstr "ਟਾਸਕਬਾਰ 'ਤੇ ਅੰਕੜੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:435
+#: app/src/win/mainwin.rs:437
 #, fuzzy
 msgid "Taskbar readout shows (pick up to two)"
 msgstr "ਟਾਸਕਬਾਰ 'ਤੇ ਦਿਸੇ (ਵੱਧ ਤੋਂ ਵੱਧ ਦੋ ਚੁਣੋ)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Tell us what you think"
 msgstr "ਸਾਨੂੰ ਆਪਣੀ ਰਾਇ ਦੱਸੋ"
@@ -1969,7 +1963,7 @@ msgid "Tell us what's wrong. We reply by email."
 msgstr "ਸਾਨੂੰ ਦੱਸੋ ਕੀ ਗੜਬੜ ਹੈ। ਅਸੀਂ ਈਮੇਲ ਰਾਹੀਂ ਜਵਾਬ ਦਿੰਦੇ ਹਾਂ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:395 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
 #, fuzzy
 msgid "Temperature"
 msgstr "ਤਾਪਮਾਨ"
@@ -1987,7 +1981,7 @@ msgid "That email address doesn't look right."
 msgstr "ਇਹ ਈਮੇਲ ਪਤਾ ਠੀਕ ਨਹੀਂ ਲੱਗਦਾ।"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:208
+#: crates/core/src/feedback.rs:207
 #, fuzzy
 msgid "That email address doesn't look right. Fix it or leave it blank."
 msgstr "ਇਹ ਈਮੇਲ ਪਤਾ ਠੀਕ ਨਹੀਂ ਲੱਗਦਾ। ਇਸਨੂੰ ਠੀਕ ਕਰੋ ਜਾਂ ਖਾਲੀ ਛੱਡ ਦਿਓ।"
@@ -2113,7 +2107,7 @@ msgid "The download was empty. The app will try again later."
 msgstr "ਡਾਊਨਲੋਡ ਖਾਲੀ ਸੀ। ਐਪ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੇਗੀ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "The full code is public"
 msgstr "ਪੂਰਾ ਕੋਡ ਸਭ ਲਈ ਖੁੱਲ੍ਹਾ ਹੈ"
@@ -2133,7 +2127,7 @@ msgstr[0] "ਪਿਛਲੀ {0} ਰੀਡਿੰਗ"
 msgstr[1] "ਪਿਛਲੀਆਂ {0} ਰੀਡਿੰਗਾਂ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "The live number next to the clock"
 msgstr "ਘੜੀ ਦੇ ਕੋਲ ਲਾਈਵ ਨੰਬਰ"
@@ -2181,7 +2175,7 @@ msgid "The update didn't finish. The app will try again later."
 msgstr "ਅੱਪਡੇਟ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ। ਐਪ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੇਗੀ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:493
+#: app/src/win/mainwin.rs:495
 #, fuzzy
 msgid "There are no network alerts."
 msgstr "ਨੈੱਟਵਰਕ ਦੇ ਕੋਈ ਅਲਰਟ ਨਹੀਂ ਹਨ।"
@@ -2363,19 +2357,19 @@ msgid "Top network"
 msgstr "ਸਭ ਤੋਂ ਵੱਧ ਨੈੱਟਵਰਕ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "Tray icon shows"
 msgstr "ਟ੍ਰੇ ਆਈਕਨ ਵਿੱਚ ਦਿਸੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Try new features before everyone else"
 msgstr "ਨਵੀਆਂ ਸਹੂਲਤਾਂ ਸਭ ਤੋਂ ਪਹਿਲਾਂ ਅਜ਼ਮਾਓ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Turn drives on or off"
 msgstr "ਡਰਾਈਵਾਂ ਚਾਲੂ ਜਾਂ ਬੰਦ ਕਰੋ"
@@ -2411,7 +2405,7 @@ msgid "Unsaved work in it may be lost."
 msgstr "ਇਸ ਵਿੱਚ ਬਿਨਾਂ ਸੇਵ ਕੀਤਾ ਕੰਮ ਗੁੰਮ ਹੋ ਸਕਦਾ ਹੈ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:818
+#: app/src/win/mainwin.rs:821
 #, fuzzy
 msgid "Up one folder"
 msgstr "ਇੱਕ ਫੋਲਡਰ ਉੱਪਰ"
@@ -2423,19 +2417,19 @@ msgid "Up to date."
 msgstr "ਅੱਪ ਟੂ ਡੇਟ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "Update every"
 msgstr "ਹਰ ਇੰਨੇ ਸਮੇਂ ਬਾਅਦ ਅੱਪਡੇਟ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:520
+#: app/src/win/mainwin.rs:523
 #, fuzzy
 msgid "Updates"
 msgstr "ਅੱਪਡੇਟ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:523
+#: app/src/win/mainwin.rs:526
 #, fuzzy
 msgid "Updates arrive through the Microsoft Store"
 msgstr "ਅੱਪਡੇਟ Microsoft Store ਰਾਹੀਂ ਆਉਂਦੇ ਹਨ"
@@ -2501,7 +2495,7 @@ msgid "Version {0} is ready to install."
 msgstr "ਵਰਜ਼ਨ {0} ਇੰਸਟਾਲ ਲਈ ਤਿਆਰ ਹੈ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "View code"
 msgstr "ਕੋਡ ਦੇਖੋ"
@@ -2519,7 +2513,7 @@ msgid "We need your email because our replies go there. They also appear in My t
 msgstr "ਸਾਨੂੰ ਤੁਹਾਡੀ ਈਮੇਲ ਚਾਹੀਦੀ ਹੈ ਕਿਉਂਕਿ ਸਾਡੇ ਜਵਾਬ ਉੱਥੇ ਹੀ ਜਾਂਦੇ ਹਨ। ਉਹ ਮੇਰੀਆਂ ਟਿਕਟਾਂ ਵਿੱਚ ਵੀ ਦਿਸਦੇ ਹਨ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "We reply by email."
 msgstr "ਅਸੀਂ ਈਮੇਲ ਰਾਹੀਂ ਜਵਾਬ ਦਿੰਦੇ ਹਾਂ।"
@@ -2555,25 +2549,25 @@ msgid "What would you like to tell us?"
 msgstr "ਤੁਸੀਂ ਸਾਨੂੰ ਕੀ ਦੱਸਣਾ ਚਾਹੋਗੇ?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1404
+#: app/src/win/mainwin.rs:1407
 #, fuzzy
 msgid "What you can do"
 msgstr "ਤੁਸੀਂ ਕੀ ਕਰ ਸਕਦੇ ਹੋ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "When a limit below is crossed"
 msgstr "ਜਦੋਂ ਹੇਠਾਂ ਦਿੱਤੀ ਕੋਈ ਹੱਦ ਪਾਰ ਹੋਵੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgid "Which screen it sits on"
 msgstr "ਇਹ ਕਿਸ ਸਕ੍ਰੀਨ 'ਤੇ ਰਹੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Which side of the screen"
 msgstr "ਸਕ੍ਰੀਨ ਦਾ ਕਿਹੜਾ ਪਾਸਾ"
@@ -2585,19 +2579,19 @@ msgid "Who used it"
 msgstr "ਕਿਸਨੇ ਵਰਤਿਆ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Wider fits longer drive names"
 msgstr "ਵੱਧ ਚੌੜਾਈ ਵਿੱਚ ਡਰਾਈਵਾਂ ਦੇ ਲੰਬੇ ਨਾਮ ਆ ਜਾਂਦੇ ਹਨ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:454
+#: app/src/win/mainwin.rs:456
 #, fuzzy
 msgid "Widget and strip show"
 msgstr "ਵਿਜੇਟ ਅਤੇ ਪੱਟੀ ਵਿੱਚ ਦਿਸੇ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Width"
 msgstr "ਚੌੜਾਈ"
@@ -2729,7 +2723,7 @@ msgid "Your support message couldn't be sent. Open Contact support: the text is 
 msgstr "ਤੁਹਾਡਾ ਸਪੋਰਟ ਸੁਨੇਹਾ ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਸਪੋਰਟ ਨਾਲ ਸੰਪਰਕ ਕਰੋ ਖੋਲ੍ਹੋ: ਟੈਕਸਟ ਅਜੇ ਵੀ ਉੱਥੇ ਹੈ।"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Your support requests"
 msgstr "ਤੁਹਾਡੀਆਂ ਸਪੋਰਟ ਬੇਨਤੀਆਂ"
@@ -2843,7 +2837,7 @@ msgid "free"
 msgstr "ਖਾਲੀ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgctxt "monitor"
 msgid "Display"
@@ -2934,14 +2928,14 @@ msgid "Sep"
 msgstr "ਸਤੰ"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:77
+#: crates/core/src/feedback.rs:76
 #, fuzzy
 msgctxt "mood"
 msgid "Angry"
 msgstr "ਨਾਰਾਜ਼"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:76
+#: crates/core/src/feedback.rs:75
 #, fuzzy
 msgctxt "mood"
 msgid "Happy"
@@ -2954,14 +2948,14 @@ msgid "peak {0}"
 msgstr "ਸਭ ਤੋਂ ਵੱਧ {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:388
+#: app/src/win/mainwin.rs:390
 #, fuzzy
 msgctxt "screen edge"
 msgid "Left"
 msgstr "ਖੱਬਾ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:389
+#: app/src/win/mainwin.rs:391
 #, fuzzy
 msgctxt "screen edge"
 msgid "Right"
@@ -3250,7 +3244,7 @@ msgstr[0] "{0} ਪ੍ਰੋਸੈਸ"
 msgstr[1] "{0} ਪ੍ਰੋਸੈਸ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:398
+#: app/src/win/mainwin.rs:400
 #, fuzzy
 msgid "{0} px"
 msgstr "{0} px"
@@ -3370,7 +3364,7 @@ msgid "{0}: this drive's folders haven't all been counted yet"
 msgstr "{0}: ਇਸ ਡਰਾਈਵ ਦੇ ਸਾਰੇ ਫੋਲਡਰ ਅਜੇ ਗਿਣੇ ਨਹੀਂ ਗਏ"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1399
+#: app/src/win/mainwin.rs:1402
 #, fuzzy
 msgid "{0}: {1}"
 msgstr "{0}: {1}"

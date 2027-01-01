@@ -38,16 +38,15 @@ pub const Q_EMAIL: &str = "3f7f4b89-abd5-4965-b1dd-285aa74c2fa0";
 
 /// What the feedback is about. The English text is what is sent; the form
 /// shows it with `i18n::tr`.
-pub const CATEGORIES: [&str; 6] = [
+pub const CATEGORIES: [&str; 5] = [
     n_("Something isn't working"),
-    n_("Speed or battery"),
     n_("Feature request"),
     n_("Design or ease of use"),
     n_("General comment"),
     n_("Other"),
 ];
 /// Picked until the person picks another.
-pub const DEFAULT_CATEGORY: usize = 4;
+pub const DEFAULT_CATEGORY: usize = 3;
 
 /// "Windows 11 26300", from the build number.
 pub fn os_label(build: u32) -> String {
@@ -303,10 +302,10 @@ mod tests {
     fn categories_are_the_shared_six() {
         assert_eq!(
             CATEGORIES,
-            ["Something isn't working", "Speed or battery", "Feature request", "Design or ease of use", "General comment", "Other"]
+            ["Something isn't working", "Feature request", "Design or ease of use", "General comment", "Other"]
         );
         assert_eq!(check_("hi", "").unwrap().category, "General comment");
-        assert_eq!(check(Kind::Feedback, 2, "hi", "").unwrap().category, "Feature request");
+        assert_eq!(check(Kind::Feedback, 1, "hi", "").unwrap().category, "Feature request");
         assert_eq!(check(Kind::Feedback, 99, "hi", "").unwrap().category, "General comment");
     }
 
@@ -343,7 +342,7 @@ mod tests {
         assert_eq!(p["$survey_id"], RATING_SURVEY_ID);
         assert_eq!(p["$survey_submission_id"], "r");
         assert_eq!(answer(&p, Q_RATING), Some("Angry"));
-        assert_eq!(answer(&p, Q_CATEGORY), Some("Speed or battery"));
+        assert_eq!(answer(&p, Q_CATEGORY), Some("Feature request"));
         assert_eq!(answer(&p, Q_MESSAGE), Some("slow"));
         tap.submitted();
         assert!(tap.close("c".into(), 1, V).is_none(), "never a second rating response");

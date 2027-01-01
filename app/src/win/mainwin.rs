@@ -187,6 +187,8 @@ const ID_LANGUAGE: i32 = 457;
 pub const ID_SUPPORT: i32 = 460;
 pub const ID_TICKETS_BTN: i32 = 465;
 pub const ID_FEEDBACK: i32 = 461;
+/// Width of the Help page's buttons (px): the same for each, so they line up.
+const HELP_BUTTON_W: i32 = 170;
 pub const ID_LIKE: i32 = 462;
 pub const ID_DISLIKE: i32 = 463;
 
@@ -501,9 +503,10 @@ fn layout_table(mode: DisplayMode) -> Layout {
 
     b.page(P_HELP);
     b.head(tr("Get help"));
-    b.button(ID_SUPPORT, tr("Contact support"), tr("Send a support request"), tr("We reply by email."), 150);
-    b.button(ID_TICKETS_BTN, tr("My tickets"), tr("Your support requests"), tr("Replies from Mecres Support show here."), 170);
-    b.button(ID_FEEDBACK, tr("Submit feedback"), tr("Tell us what you think"), tr("Ideas, bugs, anything you'd change."), 150);
+    // All three buttons on this page share one width, so they line up.
+    b.button(ID_SUPPORT, tr("Contact support"), tr("Send a support request"), tr("We reply by email."), HELP_BUTTON_W);
+    b.button(ID_TICKETS_BTN, tr("My tickets"), tr("Your support requests"), tr("Replies from Mecres Support show here."), HELP_BUTTON_W);
+    b.button(ID_FEEDBACK, tr("Submit feedback"), tr("Tell us what you think"), tr("Ideas, bugs, anything you'd change."), HELP_BUTTON_W);
     b.head(tr("How is Mecres Resource Monitor working for you?"));
     b.card(52);
     let y = b.y;

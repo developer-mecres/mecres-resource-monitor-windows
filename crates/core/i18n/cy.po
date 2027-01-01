@@ -15,13 +15,13 @@ msgid "+{0}"
 msgstr "+{0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "1 · Desktop widget"
 msgstr "1 · Teclyn bwrdd gwaith"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "2 · Taskbar readout"
 msgstr "2 · Rhifau ar y bar tasgau"
@@ -33,7 +33,7 @@ msgid "24 hours"
 msgstr "24 awr"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "3 · Screen-edge strip"
 msgstr "3 · Stribed ar ymyl y sgrin"
@@ -69,7 +69,7 @@ msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep
 msgstr "Panel bach sy'n arnofio ar eich bwrdd gwaith. Llusgwch ef i unrhyw le. Gallwch ei gadw uwchben ffenestri eraill, ei wneud yn dryloyw, neu adael i gliciau fynd drwyddo i'r ffenestr oddi tano (mae Ctrl+Shift+M yn diffodd hynny)."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:423
+#: app/src/win/mainwin.rs:425
 #, fuzzy
 msgid "A small panel you can drag anywhere on the desktop."
 msgstr "Panel bach y gallwch ei lusgo i unrhyw le ar y bwrdd gwaith."
@@ -99,43 +99,43 @@ msgid "Activity"
 msgstr "Gweithgaredd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:408
+#: app/src/win/mainwin.rs:410
 #, fuzzy
 msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
 msgstr "Yn ychwanegu sgrin GPU, graff ar y Trosolwg a dewis ar gyfer y teclyn a'r bar tasgau."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:409
+#: app/src/win/mainwin.rs:411
 #, fuzzy
 msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
 msgstr "Yn ychwanegu graff ar y Trosolwg a dewis ar gyfer y teclyn, y bar tasgau ac eicon yr ardal hysbysu."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:479
+#: app/src/win/mainwin.rs:481
 #, fuzzy
 msgid "Alert me when CPU is above, 1 minute"
 msgstr "Rhybuddio fi pan fydd y CPU am 1 munud uwchlaw"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:480
+#: app/src/win/mainwin.rs:482
 #, fuzzy
 msgid "Alert me when a drive is fuller than"
 msgstr "Rhybuddio fi pan fydd gyriant yn llawnach na"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:478
+#: app/src/win/mainwin.rs:480
 #, fuzzy
 msgid "Alert me when memory use goes above"
 msgstr "Rhybuddio fi pan fydd defnydd y cof yn mynd uwchlaw"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:484
+#: app/src/win/mainwin.rs:486
 #, fuzzy
 msgid "Alert when it grows by"
 msgstr "Rhybuddio pan fydd yn tyfu"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:475 app/src/win/mainwin/pages.rs:306
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin/pages.rs:306
 #, fuzzy
 msgid "Alerts"
 msgstr "Rhybuddion"
@@ -153,7 +153,7 @@ msgid "All apps together"
 msgstr "Pob ap gyda'i gilydd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1360
+#: app/src/win/mainwin.rs:1363
 #, fuzzy
 msgid "All drives"
 msgstr "Pob gyriant"
@@ -195,7 +195,7 @@ msgid "Also writing"
 msgstr "Yn ysgrifennu hefyd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Always on top"
 msgstr "Bob amser ar ben"
@@ -237,13 +237,13 @@ msgid "Because of"
 msgstr "Oherwydd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:376 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:378 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
 #, fuzzy
 msgid "CPU"
 msgstr "CPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:390
+#: app/src/win/mainwin.rs:392
 #, fuzzy
 msgid "CPU %"
 msgstr "CPU %"
@@ -273,7 +273,7 @@ msgid "CPU jumped by 50 points and stayed up"
 msgstr "Neidiodd y CPU 50 pwynt ac arhosodd yn uchel"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU jumps by 50 points and stays up"
 msgstr "Mae'r CPU yn neidio 50 pwynt ac yn aros yn uchel"
@@ -285,7 +285,7 @@ msgid "CPU peaked at {0}"
 msgstr "Uchafbwynt y CPU oedd {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:492
+#: app/src/win/mainwin.rs:494
 #, fuzzy
 msgid "CPU spike"
 msgstr "Naid CPU"
@@ -345,19 +345,19 @@ msgid "Cause not found"
 msgstr "Heb ganfod yr achos"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:438
+#: app/src/win/mainwin.rs:440
 #, fuzzy
 msgid "Changes show at once. On a vertical taskbar, only the numbers show."
 msgstr "Mae newidiadau i'w gweld ar unwaith. Ar far tasgau fertigol, dim ond y rhifau sy'n dangos."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:529
+#: app/src/win/mainwin.rs:532
 #, fuzzy
 msgid "Check for updates"
 msgstr "Chwilio am ddiweddariadau"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:531 app/src/win/updateui.rs:94
+#: app/src/win/mainwin.rs:534 app/src/win/updateui.rs:94
 #, fuzzy
 msgid "Check now"
 msgstr "Gwirio nawr"
@@ -375,7 +375,7 @@ msgid "Checking..."
 msgstr "Wrthi'n gwirio..."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:530 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#: app/src/win/mainwin.rs:533 app/src/win/mod.rs:393 app/src/win/mod.rs:704
 #, fuzzy
 msgid "Checks GitHub for a new version"
 msgstr "Yn chwilio GitHub am fersiwn newydd"
@@ -387,7 +387,7 @@ msgid "Clear my support data"
 msgstr "Clirio fy nata cymorth"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:924
+#: app/src/win/mainwin.rs:927
 #, fuzzy
 msgid "Click a drive to see its folders, largest first."
 msgstr "Cliciwch ar yriant i weld ei ffolderi, y mwyaf yn gyntaf."
@@ -405,7 +405,7 @@ msgid "Click to see details."
 msgstr "Cliciwch i weld y manylion."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Click-through"
 msgstr "Clicio drwodd"
@@ -423,7 +423,7 @@ msgid "Click-through is on"
 msgstr "Mae clicio drwodd ymlaen"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:426
+#: app/src/win/mainwin.rs:428
 #, fuzzy
 msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
 msgstr "Mae cliciau'n mynd i'r ffenestr oddi tano. Mae Ctrl+Shift+M yn ei ddiffodd."
@@ -441,7 +441,7 @@ msgid "Close"
 msgstr "Cau"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504 app/src/win/support.rs:121 app/src/win/support.rs:373
+#: app/src/win/mainwin.rs:507 app/src/win/support.rs:121 app/src/win/support.rs:373
 #, fuzzy
 msgid "Contact support"
 msgstr "Cysylltu â'r tîm cymorth"
@@ -543,7 +543,7 @@ msgid "Counting... {0} of {1} folders done."
 msgstr "Wrthi'n cyfrif... {0} o {1} ffolder wedi'u gwneud."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:45
+#: crates/core/src/feedback.rs:44
 #, fuzzy
 msgid "Design or ease of use"
 msgstr "Dyluniad neu hwylustod"
@@ -555,7 +555,7 @@ msgid "Desktop widget"
 msgstr "Teclyn bwrdd gwaith"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
 #, fuzzy
 msgid "Disk"
 msgstr "Disg"
@@ -573,7 +573,7 @@ msgid "Display modes"
 msgstr "Moddau dangos"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Display {0}"
 msgstr "Sgrin {0}"
@@ -627,25 +627,25 @@ msgid "Drives"
 msgstr "Gyriannau"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:497
+#: app/src/win/mainwin.rs:499
 #, fuzzy
 msgid "Drives to monitor"
 msgstr "Gyriannau i'w monitro"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Each drive has its own check box on the Disks screen."
 msgstr "Mae gan bob gyriant ei flwch ticio ei hun ar y sgrin Disgiau."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Edge"
 msgstr "Ymyl"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:811 crates/core/src/tasks.rs:759
+#: app/src/win/mainwin.rs:814 crates/core/src/tasks.rs:759
 #, fuzzy
 msgid "End task"
 msgstr "Gorffen y dasg"
@@ -669,7 +669,7 @@ msgid "Exit"
 msgstr "Gadael"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:44
+#: crates/core/src/feedback.rs:43
 #, fuzzy
 msgid "Feature request"
 msgstr "Cais am nodwedd"
@@ -705,7 +705,7 @@ msgid "Folders in {0}"
 msgstr "Ffolderi yn {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:470
+#: app/src/win/mainwin.rs:472
 #, fuzzy
 msgid "Follows your Windows display language"
 msgstr "Yn dilyn iaith dangos Windows"
@@ -717,7 +717,7 @@ msgid "Free RAM"
 msgstr "RAM rhydd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Free RAM falls by 3 GB within a minute"
 msgstr "Mae'r RAM rhydd yn gostwng 3 GB o fewn munud"
@@ -765,31 +765,31 @@ msgid "From how much each app wrote during this time. Naming the exact app needs
 msgstr "Yn ôl faint ysgrifennodd pob ap yn ystod yr amser hwn. Mae angen hawliau gweinyddwr i enwi'r union ap"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:488
+#: app/src/win/mainwin.rs:490
 #, fuzzy
 msgid "GB within"
 msgstr "GB o fewn"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "GNU AGPL 3.0, so anyone can check what the app does"
 msgstr "GNU AGPL 3.0, fel bod unrhyw un yn gallu gwirio beth mae'r ap yn ei wneud"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:376 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:378 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
 #, fuzzy
 msgid "GPU"
 msgstr "GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:472
+#: app/src/win/mainwin.rs:474
 #, fuzzy
 msgid "GPU and temperature"
 msgstr "GPU a thymheredd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:457
+#: app/src/win/mainwin.rs:459
 #, fuzzy
 msgid "GPU and temperature need turning on in Settings first."
 msgstr "Mae angen troi'r GPU a'r tymheredd ymlaen yn y Gosodiadau yn gyntaf."
@@ -807,25 +807,25 @@ msgid "GPU {0}"
 msgstr "GPU {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:463
+#: app/src/win/mainwin.rs:465
 #, fuzzy
 msgid "General"
 msgstr "Cyffredinol"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:46
+#: crates/core/src/feedback.rs:45
 #, fuzzy
 msgid "General comment"
 msgstr "Sylw cyffredinol"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Get beta versions"
 msgstr "Cael fersiynau beta"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:503
+#: app/src/win/mainwin.rs:505
 #, fuzzy
 msgid "Get help"
 msgstr "Cael help"
@@ -873,25 +873,25 @@ msgid "Highest use"
 msgstr "Defnydd uchaf"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:418 app/src/win/welcome.rs:252
+#: app/src/win/mainwin.rs:420 app/src/win/welcome.rs:252
 #, fuzzy
 msgid "How do you want to see your numbers?"
 msgstr "Sut hoffech chi weld eich rhifau?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:507
+#: app/src/win/mainwin.rs:510
 #, fuzzy
 msgid "How is Mecres Resource Monitor working for you?"
 msgstr "Sut mae Mecres Resource Monitor yn gweithio i chi?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "How often the numbers refresh"
 msgstr "Pa mor aml mae'r rhifau'n diweddaru"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "How see-through the widget is"
 msgstr "Pa mor dryloyw yw'r teclyn"
@@ -903,19 +903,19 @@ msgid "How we know"
 msgstr "Sut rydyn ni'n gwybod"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "How your data is handled"
 msgstr "Sut mae eich data'n cael ei drin"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:394
+#: app/src/win/mainwin.rs:396
 #, fuzzy
 msgid "Icon only"
 msgstr "Eicon yn unig"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Ideas, bugs, anything you'd change."
 msgstr "Syniadau, bygiau, unrhyw beth y byddech chi'n ei newid."
@@ -951,7 +951,7 @@ msgid "Install and restart"
 msgstr "Gosod ac ailgychwyn"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "Install updates automatically"
 msgstr "Gosod diweddariadau'n awtomatig"
@@ -975,7 +975,7 @@ msgid "Kill process"
 msgstr "Lladd y broses"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:812
+#: app/src/win/mainwin.rs:815
 #, fuzzy
 msgid "Kill process (Del)"
 msgstr "Lladd y broses (Del)"
@@ -987,7 +987,7 @@ msgid "Kill process tree"
 msgstr "Lladd coeden y broses"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:813
+#: app/src/win/mainwin.rs:816
 #, fuzzy
 msgid "Kill process tree (Shift+Del)"
 msgstr "Lladd coeden y broses (Shift+Del)"
@@ -1005,7 +1005,7 @@ msgid "Kill process {0}?"
 msgstr "Lladd y broses {0}?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:923
+#: app/src/win/mainwin.rs:926
 #, fuzzy
 msgid "Language: {0}"
 msgstr "Iaith: {0}"
@@ -1071,7 +1071,7 @@ msgid "Local Disk ({0})"
 msgstr "Disg Lleol ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445 app/src/win/mainwin.rs:1207
+#: app/src/win/mainwin.rs:447 app/src/win/mainwin.rs:1210
 #, fuzzy
 msgid "Main display"
 msgstr "Prif sgrin"
@@ -1101,13 +1101,13 @@ msgid "Mecres Support"
 msgstr "Cymorth Mecres"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:376 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:378 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
 #, fuzzy
 msgid "Memory"
 msgstr "Cof"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:391
+#: app/src/win/mainwin.rs:393
 #, fuzzy
 msgid "Memory %"
 msgstr "Cof %"
@@ -1119,7 +1119,7 @@ msgid "Memory over your {0}% limit"
 msgstr "Cof dros eich terfyn o {0}%"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:491
+#: app/src/win/mainwin.rs:493
 #, fuzzy
 msgid "Memory spike"
 msgstr "Naid cof"
@@ -1173,13 +1173,13 @@ msgid "Mostly {0}, at {1}"
 msgstr "{0} gan amlaf, am {1}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505 app/src/win/mainwin.rs:1049 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#: app/src/win/mainwin.rs:508 app/src/win/mainwin.rs:1052 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
 #, fuzzy
 msgid "My tickets"
 msgstr "Fy nhocynnau"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1049
+#: app/src/win/mainwin.rs:1052
 #, fuzzy
 msgid "My tickets ({0} new)"
 msgid_plural "My tickets ({0} new)"
@@ -1191,19 +1191,19 @@ msgstr[4] "Fy nhocynnau ({0} newydd)"
 msgstr[5] "Fy nhocynnau ({0} newydd)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:392 app/src/win/readout.rs:146
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:394 app/src/win/readout.rs:146
 #, fuzzy
 msgid "Network"
 msgstr "Rhwydwaith"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:406
+#: app/src/win/mainwin.rs:408
 #, fuzzy
 msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
 msgstr "Byth yn cael ei anfon: enwau ffeiliau, ffolderi nac apiau, unrhyw beth rydych chi'n ei deipio, nac unrhyw wybodaeth bersonol neu ariannol."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:526
+#: app/src/win/mainwin.rs:529
 #, fuzzy
 msgid "New versions come from GitHub Releases"
 msgstr "Daw fersiynau newydd o GitHub Releases"
@@ -1215,7 +1215,7 @@ msgid "Next"
 msgstr "Nesaf"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1411
+#: app/src/win/mainwin.rs:1414
 #, fuzzy
 msgid "No alerts here yet. Alerts you get show up in the list."
 msgstr "Dim rhybuddion yma eto. Bydd y rhybuddion a gewch chi'n ymddangos yn y rhestr."
@@ -1269,7 +1269,7 @@ msgid "No network use"
 msgstr "Dim defnydd rhwydwaith"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "No notifications for 1 hour"
 msgstr "Dim hysbysiadau am 1 awr"
@@ -1425,7 +1425,7 @@ msgid "On: alert when a folder grows by {0} GB within {1}."
 msgstr "Ymlaen: rhybuddio pan fydd ffolder yn tyfu {0} GB o fewn {1}."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:433
+#: app/src/win/mainwin.rs:435
 #, fuzzy
 msgid "One or two numbers on the taskbar, next to the clock."
 msgstr "Un neu ddau rif ar y bar tasgau, wrth ymyl y cloc."
@@ -1437,13 +1437,13 @@ msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing co
 msgstr "Un neu ddau rif o'ch dewis, ar y bar tasgau wrth ymyl y cloc. Does dim yn cuddio eich bwrdd gwaith. Does gan Windows 11 ddim lle swyddogol ar gyfer hyn, felly ffenestr fach wedi'i gosod ar y bar tasgau ydy hi."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:427
+#: app/src/win/mainwin.rs:429
 #, fuzzy
 msgid "Opacity"
 msgstr "Didreiddedd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Open Disks"
 msgstr "Agor Disgiau"
@@ -1455,7 +1455,7 @@ msgid "Open Mecres Resource Monitor"
 msgstr "Agor Mecres Resource Monitor"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:538
+#: app/src/win/mainwin.rs:541
 #, fuzzy
 msgid "Open source"
 msgstr "Cod agored"
@@ -1485,19 +1485,19 @@ msgid "Open the Network screen"
 msgstr "Agor y sgrin Rhwydwaith"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Opens mecres.com in your browser"
 msgstr "Yn agor mecres.com yn eich porwr"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Opens to the tray when you sign in"
 msgstr "Yn agor i'r ardal hysbysu pan fyddwch chi'n mewngofnodi"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:47
+#: crates/core/src/feedback.rs:46
 #, fuzzy
 msgid "Other"
 msgstr "Arall"
@@ -1545,19 +1545,19 @@ msgid "Path: {0}"
 msgstr "Llwybr: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477 app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:479 app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Pause"
 msgstr "Seibio"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:477
+#: app/src/win/mainwin.rs:479
 #, fuzzy
 msgid "Pause alerts"
 msgstr "Seibio rhybuddion"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1412
+#: app/src/win/mainwin.rs:1415
 #, fuzzy
 msgid "Pick an alert to see its details."
 msgstr "Dewiswch rybudd i weld ei fanylion."
@@ -1575,7 +1575,7 @@ msgid "Please add your email so we can reply."
 msgstr "Ychwanegwch eich e-bost er mwyn i ni allu ateb."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:207
+#: crates/core/src/feedback.rs:206
 #, fuzzy
 msgid "Please write your feedback first."
 msgstr "Ysgrifennwch eich adborth yn gyntaf."
@@ -1599,13 +1599,13 @@ msgid "Pressing Send sends your message, email, app version and Windows version 
 msgstr "Wrth bwyso Anfon, caiff eich neges, yr e-bost, fersiwn yr ap a fersiwn Windows eu hanfon at Mecres."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:499
+#: app/src/win/mainwin.rs:501
 #, fuzzy
 msgid "Privacy"
 msgstr "Preifatrwydd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:540
+#: app/src/win/mainwin.rs:543
 #, fuzzy
 msgid "Privacy policy"
 msgstr "Polisi preifatrwydd"
@@ -1683,13 +1683,13 @@ msgid "Removable ({0})"
 msgstr "Symudadwy ({0})"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Replies from Mecres Support show here."
 msgstr "Mae atebion gan Gymorth Mecres yn ymddangos yma."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:441
+#: app/src/win/mainwin.rs:443
 #, fuzzy
 msgid "Reserves a screen edge, so maximized windows don't cover it."
 msgstr "Yn cadw ymyl o'r sgrin, fel nad yw ffenestri wedi'u mwyhau yn ei chuddio."
@@ -1707,7 +1707,7 @@ msgid "Restart as administrator"
 msgstr "Ailgychwyn fel gweinyddwr"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1044
+#: app/src/win/mainwin.rs:1047
 #, fuzzy
 msgid "Resume"
 msgstr "Ailddechrau"
@@ -1749,7 +1749,7 @@ msgid "Screen-edge strip"
 msgstr "Stribed ar ymyl y sgrin"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:534
+#: app/src/win/mainwin.rs:537
 #, fuzzy
 msgid "Security"
 msgstr "Diogelwch"
@@ -1767,7 +1767,7 @@ msgid "Send"
 msgstr "Anfon"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "Send a support request"
 msgstr "Anfon cais am gymorth"
@@ -1815,7 +1815,7 @@ msgid "Share data"
 msgstr "Rhannu data"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:500
+#: app/src/win/mainwin.rs:502
 #, fuzzy
 msgid "Share usage and diagnostic data"
 msgstr "Rhannu data defnydd a diagnosteg"
@@ -1827,25 +1827,25 @@ msgid "Share usage and diagnostic data?"
 msgstr "Rhannu data defnydd a diagnosteg?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:473
+#: app/src/win/mainwin.rs:475
 #, fuzzy
 msgid "Show GPU use"
 msgstr "Dangos defnydd y GPU"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "Show Windows notifications"
 msgstr "Dangos hysbysiadau Windows"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:815
+#: app/src/win/mainwin.rs:818
 #, fuzzy
 msgid "Show all processes"
 msgstr "Dangos pob proses"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:474
+#: app/src/win/mainwin.rs:476
 #, fuzzy
 msgid "Show temperature"
 msgstr "Dangos y tymheredd"
@@ -1887,19 +1887,13 @@ msgid "Space freed"
 msgstr "Lle a ryddhawyd"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:43
-#, fuzzy
-msgid "Speed or battery"
-msgstr "Cyflymder neu fatri"
-
-#. Machine translation: needs review by a native speaker
 #: crates/core/src/logtext.rs:89
 #, fuzzy
 msgid "Spikes"
 msgstr "Neidiau"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:465
+#: app/src/win/mainwin.rs:467
 #, fuzzy
 msgid "Start with Windows"
 msgstr "Dechrau gyda Windows"
@@ -1911,7 +1905,7 @@ msgid "Started by: {0}"
 msgstr "Wedi'i ddechrau gan: {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:425
+#: app/src/win/mainwin.rs:427
 #, fuzzy
 msgid "Stays above other windows"
 msgstr "Yn aros uwchben ffenestri eraill"
@@ -1923,13 +1917,13 @@ msgid "Still measuring folder sizes. Try again in a few minutes."
 msgstr "Wrthi'n mesur meintiau ffolderi o hyd. Rhowch gynnig arall arni ymhen ychydig funudau."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:483
+#: app/src/win/mainwin.rs:485
 #, fuzzy
 msgid "Storage spike: a folder suddenly grows"
 msgstr "Naid storfa: mae ffolder yn tyfu'n sydyn"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Submit feedback"
 msgstr "Anfon adborth"
@@ -1959,13 +1953,13 @@ msgid "Taskbar readout"
 msgstr "Rhifau ar y bar tasgau"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:435
+#: app/src/win/mainwin.rs:437
 #, fuzzy
 msgid "Taskbar readout shows (pick up to two)"
 msgstr "Rhifau ar y bar tasgau (dewiswch hyd at ddau)"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:506
+#: app/src/win/mainwin.rs:509
 #, fuzzy
 msgid "Tell us what you think"
 msgstr "Dywedwch wrthym beth rydych chi'n ei feddwl"
@@ -1977,7 +1971,7 @@ msgid "Tell us what's wrong. We reply by email."
 msgstr "Dywedwch wrthym beth sydd o'i le. Rydyn ni'n ateb drwy e-bost."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:376 app/src/win/mainwin.rs:393 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:395 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
 #, fuzzy
 msgid "Temperature"
 msgstr "Tymheredd"
@@ -1995,7 +1989,7 @@ msgid "That email address doesn't look right."
 msgstr "Dydy'r cyfeiriad e-bost yna ddim yn edrych yn iawn."
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:208
+#: crates/core/src/feedback.rs:207
 #, fuzzy
 msgid "That email address doesn't look right. Fix it or leave it blank."
 msgstr "Dydy'r cyfeiriad e-bost yna ddim yn edrych yn iawn. Cywirwch ef neu ei adael yn wag."
@@ -2121,7 +2115,7 @@ msgid "The download was empty. The app will try again later."
 msgstr "Roedd y ffeil a lwythwyd i lawr yn wag. Bydd yr ap yn rhoi cynnig arall arni nes ymlaen."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "The full code is public"
 msgstr "Mae'r cod llawn yn gyhoeddus"
@@ -2145,7 +2139,7 @@ msgstr[4] "Y {0} darlleniad diwethaf"
 msgstr[5] "Y {0} darlleniad diwethaf"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "The live number next to the clock"
 msgstr "Y rhif byw wrth ymyl y cloc"
@@ -2193,7 +2187,7 @@ msgid "The update didn't finish. The app will try again later."
 msgstr "Wnaeth y diweddariad ddim gorffen. Bydd yr ap yn rhoi cynnig arall arni nes ymlaen."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:493
+#: app/src/win/mainwin.rs:495
 #, fuzzy
 msgid "There are no network alerts."
 msgstr "Does dim rhybuddion rhwydwaith."
@@ -2379,19 +2373,19 @@ msgid "Top network"
 msgstr "Rhwydwaith uchaf"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:466
+#: app/src/win/mainwin.rs:468
 #, fuzzy
 msgid "Tray icon shows"
 msgstr "Mae eicon yr ardal hysbysu yn dangos"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:527
+#: app/src/win/mainwin.rs:530
 #, fuzzy
 msgid "Try new features before everyone else"
 msgstr "Rhowch gynnig ar nodweddion newydd cyn pawb arall"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:498
+#: app/src/win/mainwin.rs:500
 #, fuzzy
 msgid "Turn drives on or off"
 msgstr "Troi gyriannau ymlaen neu i ffwrdd"
@@ -2427,7 +2421,7 @@ msgid "Unsaved work in it may be lost."
 msgstr "Gallai gwaith heb ei gadw ynddo gael ei golli."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:818
+#: app/src/win/mainwin.rs:821
 #, fuzzy
 msgid "Up one folder"
 msgstr "I fyny un ffolder"
@@ -2439,19 +2433,19 @@ msgid "Up to date."
 msgstr "Yn gyfredol."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:464
+#: app/src/win/mainwin.rs:466
 #, fuzzy
 msgid "Update every"
 msgstr "Diweddaru bob"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:520
+#: app/src/win/mainwin.rs:523
 #, fuzzy
 msgid "Updates"
 msgstr "Diweddariadau"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:523
+#: app/src/win/mainwin.rs:526
 #, fuzzy
 msgid "Updates arrive through the Microsoft Store"
 msgstr "Daw diweddariadau drwy'r Microsoft Store"
@@ -2517,7 +2511,7 @@ msgid "Version {0} is ready to install."
 msgstr "Mae fersiwn {0} yn barod i'w gosod."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:539
+#: app/src/win/mainwin.rs:542
 #, fuzzy
 msgid "View code"
 msgstr "Gweld y cod"
@@ -2535,7 +2529,7 @@ msgid "We need your email because our replies go there. They also appear in My t
 msgstr "Mae angen eich e-bost arnom gan mai yno mae ein hatebion yn mynd. Maen nhw hefyd yn ymddangos yn Fy nhocynnau."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:504
+#: app/src/win/mainwin.rs:507
 #, fuzzy
 msgid "We reply by email."
 msgstr "Rydyn ni'n ateb drwy e-bost."
@@ -2571,25 +2565,25 @@ msgid "What would you like to tell us?"
 msgstr "Beth hoffech chi ei ddweud wrthym?"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1404
+#: app/src/win/mainwin.rs:1407
 #, fuzzy
 msgid "What you can do"
 msgstr "Beth allwch chi ei wneud"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:476
+#: app/src/win/mainwin.rs:478
 #, fuzzy
 msgid "When a limit below is crossed"
 msgstr "Pan fydd terfyn isod yn cael ei groesi"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgid "Which screen it sits on"
 msgstr "Pa sgrin mae arni"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:443
+#: app/src/win/mainwin.rs:445
 #, fuzzy
 msgid "Which side of the screen"
 msgstr "Pa ochr i'r sgrin"
@@ -2601,19 +2595,19 @@ msgid "Who used it"
 msgstr "Pwy a'i defnyddiodd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Wider fits longer drive names"
 msgstr "Mae lled mwy yn ffitio enwau gyriannau hirach"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:454
+#: app/src/win/mainwin.rs:456
 #, fuzzy
 msgid "Widget and strip show"
 msgstr "Mae'r teclyn a'r stribed yn dangos"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:444
+#: app/src/win/mainwin.rs:446
 #, fuzzy
 msgid "Width"
 msgstr "Lled"
@@ -2745,7 +2739,7 @@ msgid "Your support message couldn't be sent. Open Contact support: the text is 
 msgstr "Methu anfon eich neges gymorth. Agorwch Cysylltu â'r tîm cymorth: mae'r testun yno o hyd."
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:505
+#: app/src/win/mainwin.rs:508
 #, fuzzy
 msgid "Your support requests"
 msgstr "Eich ceisiadau am gymorth"
@@ -2867,7 +2861,7 @@ msgid "free"
 msgstr "yn rhydd"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:445
+#: app/src/win/mainwin.rs:447
 #, fuzzy
 msgctxt "monitor"
 msgid "Display"
@@ -2958,14 +2952,14 @@ msgid "Sep"
 msgstr "Medi"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:77
+#: crates/core/src/feedback.rs:76
 #, fuzzy
 msgctxt "mood"
 msgid "Angry"
 msgstr "Blin"
 
 #. Machine translation: needs review by a native speaker
-#: crates/core/src/feedback.rs:76
+#: crates/core/src/feedback.rs:75
 #, fuzzy
 msgctxt "mood"
 msgid "Happy"
@@ -2978,14 +2972,14 @@ msgid "peak {0}"
 msgstr "brig {0}"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:388
+#: app/src/win/mainwin.rs:390
 #, fuzzy
 msgctxt "screen edge"
 msgid "Left"
 msgstr "Chwith"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:389
+#: app/src/win/mainwin.rs:391
 #, fuzzy
 msgctxt "screen edge"
 msgid "Right"
@@ -3322,7 +3316,7 @@ msgstr[4] "{0} proses"
 msgstr[5] "{0} proses"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:398
+#: app/src/win/mainwin.rs:400
 #, fuzzy
 msgid "{0} px"
 msgstr "{0} px"
@@ -3454,7 +3448,7 @@ msgid "{0}: this drive's folders haven't all been counted yet"
 msgstr "{0}: dydy holl ffolderi'r gyriant hwn ddim wedi'u cyfrif eto"
 
 #. Machine translation: needs review by a native speaker
-#: app/src/win/mainwin.rs:1399
+#: app/src/win/mainwin.rs:1402
 #, fuzzy
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
