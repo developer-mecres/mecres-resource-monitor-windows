@@ -98,7 +98,7 @@ pub(super) unsafe fn draw_nav_item(di: &DRAWITEMSTRUCT) {
     SetBkMode(dc, TRANSPARENT as i32);
     SetTextColor(dc, if hot { NAV_HOVER_TEXT } else { TEXT });
     let mut tr = RECT { left: inner.left + s(14) + icon + s(12), top: inner.top, right: inner.right - s(4), bottom: inner.bottom };
-    put_text(dc, PAGES.get(page).copied().unwrap_or(""), &mut tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+    put_text(dc, PAGES.get(page).map_or("", |p| super::tr(p)), &mut tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
     SelectObject(dc, of);
     DeleteObject(font);
     if di.itemState & ODS_FOCUS != 0 && GetFocus() == di.hwndItem {

@@ -38,19 +38,19 @@ pub fn taskbar_text(m: Metric, r: Reading, vertical: bool) -> String {
     match (r, vertical) {
         (Reading::Percent(v), true) => pct(v),
         (Reading::Percent(v), false) => {
-            let label = match m {
-                Metric::Cpu => "CPU",
-                Metric::Ram => "RAM",
-                Metric::Gpu => "GPU",
-                _ => "",
-            };
-            if label.is_empty() { pct(v) } else { format!("{label} {}", pct(v)) }
+            use crate::i18n::trf;
+            match m {
+                Metric::Cpu => trf("CPU {0}", &[&pct(v)]),
+                Metric::Ram => trf("RAM {0}", &[&pct(v)]),
+                Metric::Gpu => trf("GPU {0}", &[&pct(v)]),
+                _ => pct(v),
+            }
         }
         (Reading::Speed(bps), true) => {
             let v = (bps.max(0.0) * 8.0) / 1_000_000.0;
-            if v >= 100.0 { format!("{v:.0}") } else { format!("{v:.1}") }
+            crate::i18n::num(v, if v >= 100.0 { 0 } else { 1 })
         }
-        (Reading::Speed(bps), false) => format!("\u{2193} {}", crate::format::mbps(bps)),
+        (Reading::Speed(bps), false) => crate::i18n::trf("\u{2193} {0}", &[&crate::format::mbps(bps)]),
         (Reading::Drive(_, v), true) => pct(v),
         (Reading::Drive(id, v), false) => format!("{id} {}", pct(v)),
         (Reading::Celsius(c), true) => format!("{}\u{b0}", celsius_number(c)),

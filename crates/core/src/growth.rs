@@ -111,7 +111,12 @@ impl Growth {
     /// One short line for the notification: "Mostly Downloads (640 MB)."
     pub fn line(&self) -> Option<String> {
         let (p, b) = self.top.first()?;
-        Some(format!("{} {} ({}).", if self.top.len() > 1 { "Most in" } else { "In" }, last_part(p), format::bytes(*b)))
+        let (name, size) = (last_part(p), format::bytes(*b));
+        Some(if self.top.len() > 1 {
+            crate::i18n::trf("Most in {0} ({1}).", &[&name, &size])
+        } else {
+            crate::i18n::trf("In {0} ({1}).", &[&name, &size])
+        })
     }
 
     /// The folder that holds at least `share` of `grew`, if one does.
@@ -156,27 +161,27 @@ impl Growth {
         self
     }
 
-    /// The findings as detail rows. `grew` is the alert's own number.
+    /// The findings as detail rows, in English as the Activity log stores
+    /// them (`logtext` translates them when shown). `grew` is the alert's
+    /// own number.
     pub fn rows(&self, grew: u64) -> Vec<(&'static str, String)> {
+        use crate::format::en::bytes;
+        use crate::logtext::{en, t};
         let mut rows = Vec::new();
         for (i, (p, b)) in self.top.iter().enumerate() {
-            rows.push((if i == 0 { "Grew most" } else { "Also grew" }, format!("{p}, by {}", format::bytes(*b))));
+            rows.push((if i == 0 { "Grew most" } else { "Also grew" }, en(t::BY, &[p, &bytes(*b)])));
         }
         // Below a twentieth of the growth isn't worth a line.
         let small = grew / 20;
         if self.other > small {
-            rows.push(("Other folders", format!("{} in all", format::bytes(self.other))));
+            rows.push(("Other folders", en(t::IN_ALL, &[&bytes(self.other)])));
         }
         if self.unexplained > small {
-            let why = if self.partial {
-                "this drive's folders haven't all been counted yet"
-            } else {
-                "it can be in folders this app can't read, or in Windows' own files, such as restore points"
-            };
-            rows.push(("Not explained", format!("{}: {why}", format::bytes(self.unexplained))));
+            let why = if self.partial { t::NOT_COUNTED } else { t::UNREADABLE };
+            rows.push(("Not explained", en(why, &[&bytes(self.unexplained)])));
         }
         if self.older_by > SLACK_SECS && !self.top.is_empty() {
-            rows.push(("Note", format!("Folder sizes are compared with up to {} before that time, so they can include earlier growth", minutes(self.older_by))));
+            rows.push(("Note", en(t::COMPARED, &[&minutes(self.older_by)])));
         }
         rows
     }

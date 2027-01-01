@@ -15,12 +15,12 @@ impl Ui {
                 let on = c.monitors_volume(&v.id);
                 let pct = v.used_percent();
                 let level: isize = if pct >= c.disk_limit as f64 { 2 } else if pct >= c.disk_limit as f64 - 10.0 { 1 } else { 0 };
-                let text = format!("{}\t{} free of {}\t{}", v.label, format::bytes(v.free), format::bytes(v.total), format::percent(pct));
+                let text = format!("{}\t{}\t{}", v.label, trf("{0} free of {1}", &[&format::bytes(v.free), &format::bytes(v.total)]), format::percent(pct));
                 (text, (on as isize * ROW_ON) | (level << 5) | (((pct.clamp(0.0, 100.0) * 10.0) as isize) << 8))
             })
             .collect();
         if rows.is_empty() {
-            rows.push(("No drives found".to_string(), ROW_NOTE));
+            rows.push((tr("No drives found").to_string(), ROW_NOTE));
         }
         let sel = list_sel(self.drives_list).filter(|i| *i < ids.len());
         fill_list(self.drives_list, &rows, sel, true);
@@ -36,7 +36,7 @@ impl Ui {
             Some(t) => (t.path.clone(), folders::status(t), folders::parent(&t.path).is_some()),
             None => (String::new(), empty_text.to_string(), false),
         };
-        set_window_text(self.folder_path, &if path.is_empty() { "Folders".to_string() } else { format!("Folders in {path}") });
+        set_window_text(self.folder_path, &if path.is_empty() { tr("Folders").to_string() } else { trf("Folders in {0}", &[&path]) });
         set_window_text(self.folder_status, &status);
         let mut rows: Vec<(String, isize)> = Vec::new();
         let mut names: Vec<Option<String>> = Vec::new();
@@ -46,20 +46,20 @@ impl Ui {
             let bar = |b: u64| ((((b as f64 / top as f64) * 1000.0) as isize).clamp(0, 1000)) << 8;
             for f in sorted {
                 let (note, flag) = if f.denied {
-                    ("Can't be read without administrator rights".to_string(), ROW_DENIED)
+                    (tr("Can't be read without administrator rights").to_string(), ROW_DENIED)
                 } else if !f.done {
-                    ("Counting...".to_string(), ROW_COUNTING)
+                    (tr("Counting...").to_string(), ROW_COUNTING)
                 } else if f.unreadable > 0 {
-                    (format!("{} folders inside can't be read", f.unreadable), 0)
+                    (trn("{0} folder inside can't be read", "{0} folders inside can't be read", f.unreadable as u64), 0)
                 } else {
-                    (format!("{} files", f.files), 0)
+                    (trn("{0} file", "{0} files", f.files), 0)
                 };
                 let size = if f.denied { "-".to_string() } else { format::bytes(f.bytes) };
                 rows.push((format!("{}\t{}\t{}", f.name, size, note), flag | bar(f.bytes)));
                 names.push((!f.denied).then(|| f.name.clone()));
             }
             if t.loose_files > 0 {
-                rows.push((format!("Files in this folder\t{}\t{} files", format::bytes(t.loose_bytes), t.loose_files), ROW_LOOSE | bar(t.loose_bytes)));
+                rows.push((format!("{}\t{}\t{}", tr("Files in this folder"), format::bytes(t.loose_bytes), trn("{0} file", "{0} files", t.loose_files)), ROW_LOOSE | bar(t.loose_bytes)));
                 names.push(None);
             }
         }
@@ -89,7 +89,7 @@ impl Ui {
             // A group of several accounts says so.
             let whole = match g.members.first() {
                 Some(m) if !tasks::many_users(g.members.iter().map(|m| m.user.as_deref())) => owner(&m.user),
-                _ if users => "Several".to_string(),
+                _ if users => tr_ctx("user accounts\u{4}Several").to_string(),
                 _ => String::new(),
             };
             let os = if g.os { ROW_OS } else { 0 };
@@ -97,23 +97,24 @@ impl Ui {
             let start = g.start.as_ref().map(|s| s.to_string()).unwrap_or_default();
             if g.members.len() > 1 {
                 let is_open = open.contains(&g.key);
-                rows.push((format!("{}\t{} processes\t{}\t{whole}\t{start}", g.label, g.members.len(), format::bytes(g.mem)), ROW_GROUP | os | if is_open { ROW_OPEN } else { 0 }));
+                let count = trn("{0} process", "{0} processes", g.members.len() as u64);
+                rows.push((format!("{}\t{count}\t{}\t{whole}\t{start}", g.label, format::bytes(g.mem)), ROW_GROUP | os | if is_open { ROW_OPEN } else { 0 }));
                 map.push(Some(MemRow { key: g.key.clone(), pid: None, pids: pids.clone(), group: true }));
                 if is_open {
                     for m in &g.members {
                         let mem = m.mem.map(format::bytes).unwrap_or_else(|| "-".into());
-                        rows.push((format!("{}\tPID {}\t{}\t{}", tasks::titled(&m.name, m.runs.as_deref()), m.pid, mem, owner(&m.user)), ROW_CHILD | os));
+                        rows.push((format!("{}\t{}\t{}\t{}", tasks::titled(&m.name, m.runs.as_deref()), trf("PID {0}", &[&m.pid]), mem, owner(&m.user)), ROW_CHILD | os));
                         map.push(Some(MemRow { key: g.key.clone(), pid: Some(m.pid), pids: vec![m.pid], group: false }));
                     }
                 }
             } else if let Some(m) = g.members.first() {
                 let mem = m.mem.map(format::bytes).unwrap_or_else(|| "-".into());
-                rows.push((format!("{}\tPID {}\t{}\t{whole}\t{start}", g.label, m.pid, mem), os));
+                rows.push((format!("{}\t{}\t{}\t{whole}\t{start}", g.label, trf("PID {0}", &[&m.pid]), mem), os));
                 map.push(Some(MemRow { key: g.key.clone(), pid: Some(m.pid), pids, group: false }));
             }
         }
         if rows.is_empty() {
-            rows.push((if measuring { "Reading processes..." } else { "No processes could be read" }.to_string(), ROW_NOTE));
+            rows.push((if measuring { tr("Reading processes...") } else { tr("No processes could be read") }.to_string(), ROW_NOTE));
             map.push(None);
         }
         // Keep the picked row picked (by app and pid, not position).
@@ -136,17 +137,17 @@ impl Ui {
             .iter()
             .map(|r| {
                 let user = r.user.as_deref().filter(|_| users).unwrap_or("");
-                (format!("{}\tPID {}\t{}\t{user}", r.name, r.pid, tasks::cpu_text(r.pct)), 0)
+                (format!("{}\t{}\t{}\t{user}", r.name, trf("PID {0}", &[&r.pid]), tasks::cpu_text(r.pct)), 0)
             })
             .collect();
         let mut map: Vec<Option<(u32, Option<u64>)>> = list.iter().map(|r| Some((r.pid, r.created))).collect();
         if rows.is_empty() {
             let t = if measuring {
-                "Measuring..."
+                tr("Measuring...")
             } else if show_all {
-                "No processes could be read"
+                tr("No processes could be read")
             } else {
-                "Nothing is using more than 1% right now. Tick \"Show all processes\" to see every one."
+                tr("Nothing is using more than 1% right now. Tick \"Show all processes\" to see every one.")
             };
             rows.push((t.to_string(), ROW_NOTE));
             map.push(None);
@@ -168,12 +169,13 @@ impl Ui {
             .map(|r| {
                 let user = r.user.as_deref().filter(|_| users).unwrap_or("");
                 let name = if r.count > 1 { format!("{} ({})", r.name, r.count) } else { r.name.clone() };
-                (format!("{name}\t{}\t\u{2193} {}\t{user}\t\u{2191} {}", r.address, speed(r.down), speed(r.up)), 0)
+                let (down, up) = (trf("\u{2193} {0}", &[&speed(r.down)]), trf("\u{2191} {0}", &[&speed(r.up)]));
+                (format!("{name}\t{}\t{down}\t{user}\t{up}", r.address), 0)
             })
             .collect();
         let mut map: Vec<Option<(u32, Option<u64>)>> = list.iter().map(|r| Some((r.pid, r.created))).collect();
         if rows.is_empty() {
-            rows.push(("No program has an open connection right now.".to_string(), ROW_NOTE));
+            rows.push((tr("No program has an open connection right now.").to_string(), ROW_NOTE));
             map.push(None);
         }
         let keep = list_sel(self.net_list).and_then(|i| self.net_rows.get(i).copied().flatten());
@@ -183,6 +185,14 @@ impl Ui {
         fill_list(self.net_list, &rows, sel, true);
         self.net_rows = map;
     }
+}
+
+/// A control's text.
+pub(super) fn window_text(h: HWND) -> String {
+    let mut buf = [0u16; 512];
+    // SAFETY: our buffer and its length.
+    let n = unsafe { GetWindowTextW(h, buf.as_mut_ptr(), buf.len() as i32) };
+    String::from_utf16_lossy(&buf[..n.max(0) as usize])
 }
 
 pub(super) fn set_window_text(h: HWND, text: &str) {
@@ -368,7 +378,7 @@ pub(super) unsafe fn draw_row(di: &DRAWITEMSTRUCT) {
                 }
                 let tx = inner.left + cb + s(12);
                 let line1 = RECT { left: tx, top: r.top + s(6), right: inner.right, bottom: r.top + s(28) };
-                let sizes = if on { format!("{}   {} used", col(1), col(2)) } else { "Not monitored".to_string() };
+                let sizes = if on { format!("{}   {}", col(1), trf("{0} used", &[&col(2)])) } else { tr("Not monitored").to_string() };
                 let sw = text_width(dc, small, &sizes);
                 draw_text(dc, small, MUTED, RECT { left: line1.right - sw, ..line1 }, &sizes, DT_RIGHT);
                 draw_text(dc, bold, if on { TEXT } else { MUTED }, RECT { right: line1.right - sw - s(12), ..line1 }, col(0), DT_LEFT);

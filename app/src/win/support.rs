@@ -7,6 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
+use monitor_core::i18n::tr;
 use monitor_core::support::{self as sup, Outcome};
 use monitor_core::supportwait::{self, Waiting};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
@@ -48,6 +49,8 @@ thread_local! {
     static STAGE: Cell<Stage> = const { Cell::new(Stage::Editing) };
     static DONE: Cell<bool> = const { Cell::new(false) };
     static STATUS: RefCell<(String, u32)> = const { RefCell::new((String::new(), 0)) };
+    /// The status line is the "You can send another request in N min." text.
+    static WAIT_SHOWN: Cell<bool> = const { Cell::new(false) };
     static CTLS: Cell<[HWND; 4]> = const { Cell::new([std::ptr::null_mut(); 4]) }; // message, email, send, cancel
     /// The request id, and the text and time it was first used with.
     static RID: RefCell<(String, Option<(String, u64)>)> = const { RefCell::new((String::new(), None)) };
@@ -85,6 +88,7 @@ fn new_request_id() -> String {
 
 fn set_status(text: &str, color: u32) {
     STATUS.with(|s| *s.borrow_mut() = (text.to_string(), color));
+    WAIT_SHOWN.with(|w| w.set(false));
 }
 
 /// Seconds before another request may be sent from this PC.
@@ -114,7 +118,7 @@ pub fn ask(inst: HINSTANCE, owner: HWND) {
     let draft = draft.or_else(supportlater::take_held);
     let (typed, remembered) = draft.unwrap_or_else(|| (String::new(), tickets::load().email));
     let class = w(CLASS);
-    let caption = w("Contact support");
+    let caption = w(tr("Contact support"));
     // SAFETY: standard window creation and a local modal loop.
     unsafe {
         let hwnd = CreateWindowExW(WS_EX_CONTROLPARENT | WS_EX_DLGMODALFRAME, class.as_ptr(), caption.as_ptr(),
@@ -135,8 +139,10 @@ pub fn ask(inst: HINSTANCE, owner: HWND) {
         };
         let msg = make("EDIT", &typed, WS_TABSTOP | WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32, WS_EX_CLIENTEDGE, ID_MESSAGE, 24, 92, 472, 150);
         let mail = make("EDIT", &remembered, WS_TABSTOP | ES_AUTOHSCROLL as u32, WS_EX_CLIENTEDGE, ID_EMAIL, 24, 282, 472, 28);
-        let send = make("BUTTON", "Send", WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_SEND, 296, 448, 96, 32);
-        let cancel = make("BUTTON", "Cancel", WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 400, 448, 96, 32);
+        // Right-aligned, each as wide as its words ("Send" becomes "Close").
+        let (send_w, cancel_w) = (button_units(font, d, &[tr("Send"), tr("Close")], 96), button_units(font, d, &[tr("Cancel")], 96));
+        let send = make("BUTTON", tr("Send"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_SEND, 496 - cancel_w - 8 - send_w, 448, send_w, 32);
+        let cancel = make("BUTTON", tr("Cancel"), WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 496 - cancel_w, 448, cancel_w, 32);
         SendMessageW(msg, EM_SETLIMITTEXT, sup::MAX_MESSAGE, 0);
         SendMessageW(mail, EM_SETLIMITTEXT, sup::MAX_EMAIL, 0);
         CTLS.with(|c| c.set([msg, mail, send, cancel]));
@@ -187,13 +193,14 @@ unsafe fn sync_wait(hwnd: HWND) {
     let left = wait_left();
     if left > 0 {
         set_status(&sup::wait_text(left), RED);
+        WAIT_SHOWN.with(|w| w.set(true));
         EnableWindow(send_btn, 0);
         SetTimer(hwnd, TIMER_WAIT, 1000, None);
     } else {
         KillTimer(hwnd, TIMER_WAIT);
         EnableWindow(send_btn, 1);
         // Only the wait text is cleared, never an error the person still needs.
-        if STATUS.with(|s| s.borrow().0.starts_with("You can send another")) {
+        if WAIT_SHOWN.with(|w| w.get()) {
             set_status("", MUTED);
         }
     }
@@ -230,7 +237,7 @@ unsafe fn send(hwnd: HWND) {
     if let Ok(mut r) = RESULT.lock() {
         *r = None;
     }
-    set_status("Sending...", MUTED);
+    set_status(tr("Sending..."), MUTED);
     EnableWindow(send_btn, 0);
     for h in [msg, mail] {
         SendMessageW(h, EM_SETREADONLY, 1, 0);
@@ -274,7 +281,7 @@ unsafe fn close_only(text: &str) {
     RID.with(|r| *r.borrow_mut() = (new_request_id(), None));
     set_status(text, DISK_GREEN);
     SetWindowTextW(msg, w("").as_ptr());
-    SetWindowTextW(send_btn, w("Close").as_ptr());
+    SetWindowTextW(send_btn, w(tr("Close")).as_ptr());
     ShowWindow(cancel, SW_HIDE);
 }
 
@@ -288,11 +295,11 @@ unsafe fn finished(hwnd: HWND, outcome: Outcome, message: String, request: Optio
             close_only(&sup::sent_text(c.number));
         }
         // It goes by itself when the service answers again.
-        Outcome::Failed if request.is_some_and(supportlater::keep) => close_only(supportwait::SAVED),
+        Outcome::Failed if request.is_some_and(supportlater::keep) => close_only(tr(supportwait::SAVED)),
         Outcome::Failed => {
             // The typed text stays, so pressing Send tries again.
             STAGE.with(|s| s.set(Stage::Editing));
-            set_status(sup::FAILED, RED);
+            set_status(tr(sup::FAILED), RED);
             for h in [msg, mail] {
                 SendMessageW(h, EM_SETREADONLY, 0, 0);
             }
@@ -363,13 +370,13 @@ unsafe fn paint(hwnd: HWND) {
     let s = |v: i32| v * d / 96;
     let line = |y: i32, h: i32| RECT { left: s(24), top: s(y), right: rc.right - s(24), bottom: s(y + h) };
     c.fill(rc, PANEL);
-    c.text(c.title, TEXT, line(20, 36), "Contact support", 0);
-    c.text(c.body, MUTED, line(58, 24), "Tell us what's wrong. We reply by email.", 0);
-    c.text(c.strong, TEXT, line(252, 24), "Your email", 0);
-    c.text(c.small, MUTED, line(316, 36), sup::EMAIL_REASON, DT_WORDBREAK);
-    c.text(c.small, MUTED, line(356, 38), sup::PRIVACY_LINE, DT_WORDBREAK);
+    c.text(c.title, TEXT, line(20, 36), tr("Contact support"), 0);
+    c.text(c.body, MUTED, line(58, 24), tr("Tell us what's wrong. We reply by email."), 0);
+    c.text(c.strong, TEXT, line(252, 24), tr("Your email"), 0);
+    c.text(c.small, MUTED, line(316, 36), tr(sup::EMAIL_REASON), DT_WORDBREAK | DT_END_ELLIPSIS);
+    c.text(c.small, MUTED, line(356, 38), tr(sup::PRIVACY_LINE), DT_WORDBREAK | DT_END_ELLIPSIS);
     let (text, color) = STATUS.with(|st| st.borrow().clone());
-    c.text(c.body, color, line(396, 44), &text, DT_WORDBREAK);
+    c.text(c.body, color, line(396, 44), &text, DT_WORDBREAK | DT_END_ELLIPSIS);
     c.end(hdc);
     EndPaint(hwnd, &ps);
 }

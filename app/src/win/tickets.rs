@@ -8,6 +8,7 @@ use std::cell::{Cell, RefCell};
 use std::sync::Mutex;
 use std::time::Duration;
 
+use monitor_core::i18n::{tr, tr_ctx, trf, trn};
 use monitor_core::support::{self as sup, Message, Ticket};
 use windows_sys::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows_sys::Win32::Graphics::Gdi::*;
@@ -105,7 +106,7 @@ pub fn show(inst: HINSTANCE, owner: HWND) {
     }
     set_status("", MUTED);
     let class = w(CLASS);
-    let caption = w("My tickets");
+    let caption = w(tr("My tickets"));
     // SAFETY: standard window creation and a local modal loop.
     unsafe {
         let hwnd = CreateWindowExW(WS_EX_CONTROLPARENT | WS_EX_DLGMODALFRAME, class.as_ptr(), caption.as_ptr(),
@@ -127,9 +128,15 @@ pub fn show(inst: HINSTANCE, owner: HWND) {
         let list = make("LISTBOX", "", WS_TABSTOP | WS_VSCROLL | (LBS_NOTIFY | LBS_NOINTEGRALHEIGHT) as u32, WS_EX_CLIENTEDGE, ID_LIST, 24, 92, 552, 340);
         let view = make("EDIT", "", WS_TABSTOP | WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY) as u32, WS_EX_CLIENTEDGE, ID_VIEW, 24, 92, 552, 300);
         ShowWindow(view, SW_HIDE);
-        let clear = make("BUTTON", sup::CLEAR, WS_TABSTOP | BS_PUSHBUTTON as u32, 0, ID_CLEAR, 24, 488, 190, 32);
-        let open = make("BUTTON", "Open", WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_OPEN, 376, 488, 96, 32);
-        let close = make("BUTTON", "Close", WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 480, 488, 96, 32);
+        // Each as wide as its words; Open and Close stay at the right, and
+        // Clear gets what is left of the row at most.
+        let open_w = button_units(font, d, &[tr_ctx("ticket button\u{4}Open"), tr("Back")], 96);
+        let close_w = button_units(font, d, &[tr("Close")], 96);
+        let open_x = 576 - close_w - 8 - open_w;
+        let clear_w = button_units(font, d, &[tr(sup::CLEAR)], 190).min(open_x - 8 - 24);
+        let clear = make("BUTTON", tr(sup::CLEAR), WS_TABSTOP | BS_PUSHBUTTON as u32, 0, ID_CLEAR, 24, 488, clear_w, 32);
+        let open = make("BUTTON", tr_ctx("ticket button\u{4}Open"), WS_TABSTOP | BS_DEFPUSHBUTTON as u32, 0, ID_OPEN, open_x, 488, open_w, 32);
+        let close = make("BUTTON", tr("Close"), WS_TABSTOP | BS_PUSHBUTTON as u32, 0, IDCANCEL, 576 - close_w, 488, close_w, 32);
         CTLS.with(|c| c.set([list, view, open, clear, close]));
         refill(hwnd);
 
@@ -180,7 +187,7 @@ unsafe fn refill(hwnd: HWND) {
     set_status("", MUTED);
     ShowWindow(view, SW_HIDE);
     ShowWindow(list, if empty { SW_HIDE } else { SW_SHOW });
-    SetWindowTextW(open, w("Open").as_ptr());
+    SetWindowTextW(open, w(tr_ctx("ticket button\u{4}Open")).as_ptr());
     EnableWindow(open, (!empty) as i32);
     EnableWindow(clear, 1);
     InvalidateRect(hwnd, std::ptr::null(), 1);
@@ -196,11 +203,11 @@ unsafe fn open_selected(hwnd: HWND) {
     save(&store);
     MODE.with(|m| m.set(Mode::Ticket));
     CURRENT.with(|c| *c.borrow_mut() = Some((t.id.clone(), t.number, t.status.text())));
-    set_status("Loading...", MUTED);
+    set_status(tr("Loading..."), MUTED);
     SetWindowTextW(view, w("").as_ptr());
     ShowWindow(list, SW_HIDE);
     ShowWindow(view, SW_SHOW);
-    SetWindowTextW(open, w("Back").as_ptr());
+    SetWindowTextW(open, w(tr("Back")).as_ptr());
     SetFocus(view);
     if let Ok(mut f) = FETCHED.lock() {
         *f = None;
@@ -224,7 +231,7 @@ unsafe fn open_selected(hwnd: HWND) {
             *f = Some((String::new(), None));
         }
         // The id never matches; show the failure directly.
-        set_status("Couldn't load this ticket. Try again later.", RED);
+        set_status(tr("Couldn't load this ticket. Try again later."), RED);
     }
     SetTimer(hwnd, TIMER, 150, None);
     InvalidateRect(hwnd, std::ptr::null(), 0);
@@ -245,16 +252,16 @@ unsafe fn fetched(hwnd: HWND, id: String, messages: Option<Vec<Message>>) {
             let text = sup::render_thread(&m, &|at| local_time_text(at));
             SetWindowTextW(view, w(&text).as_ptr());
         }
-        None => set_status("Couldn't load this ticket. Try again later.", RED),
+        None => set_status(tr("Couldn't load this ticket. Try again later."), RED),
     }
     InvalidateRect(hwnd, std::ptr::null(), 0);
 }
 
 /// "Clear my support data" after a confirmation (No is the default).
 unsafe fn clear(hwnd: HWND) {
-    let text = w(sup::CLEAR_CONFIRM);
-    let title = w(sup::CLEAR);
-    if MessageBoxW(hwnd, text.as_ptr(), title.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES {
+    let text = w(tr(sup::CLEAR_CONFIRM));
+    let title = w(tr(sup::CLEAR));
+    if MessageBoxW(hwnd, text.as_ptr(), title.as_ptr(), MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2 | super::dialogs::mb_rtl()) != IDYES {
         return;
     }
     secret_store::delete();
@@ -319,20 +326,21 @@ unsafe fn paint(hwnd: HWND) {
     c.fill(rc, PANEL);
     match (MODE.with(|m| m.get()), CURRENT.with(|cur| cur.borrow().clone())) {
         (Mode::Ticket, Some((_, number, status))) => {
-            c.text(c.title, TEXT, line(20, 36), &format!("Ticket #{number}"), 0);
+            c.text(c.title, TEXT, line(20, 36), &trf("Ticket #{0}", &[&number]), 0);
             c.text(c.body, MUTED, line(58, 24), status, 0);
-            c.text(c.body, TEXT, line(400, 24), sup::REPLY_BY_EMAIL, 0);
+            c.text(c.body, TEXT, line(400, 24), tr(sup::REPLY_BY_EMAIL), 0);
             let (text, color) = STATUS.with(|st| st.borrow().clone());
-            c.text(c.body, color, line(432, 40), &text, DT_WORDBREAK);
+            c.text(c.body, color, line(432, 40), &text, DT_WORDBREAK | DT_END_ELLIPSIS);
         }
         _ => {
-            c.text(c.title, TEXT, line(20, 36), "My tickets", 0);
+            c.text(c.title, TEXT, line(20, 36), tr("My tickets"), 0);
             let empty = ROWS.with(|r| r.borrow().is_empty());
             if empty {
-                c.text(c.body, MUTED, line(100, 24), sup::TICKETS_EMPTY, 0);
+                c.text(c.body, MUTED, line(100, 24), tr(sup::TICKETS_EMPTY), 0);
             } else {
-                c.text(c.body, MUTED, line(58, 24), "Double-click a ticket to read it.", 0);
-                c.text(c.small, MUTED, line(440, 24), &format!("{} unread", ROWS.with(|r| r.borrow().iter().filter(|t| sup::unread(t)).count())), 0);
+                c.text(c.body, MUTED, line(58, 24), tr("Double-click a ticket to read it."), 0);
+                let unread = ROWS.with(|r| r.borrow().iter().filter(|t| sup::unread(t)).count());
+                c.text(c.small, MUTED, line(440, 24), &trn("{0} unread", "{0} unread", unread as u64), 0);
             }
         }
     }

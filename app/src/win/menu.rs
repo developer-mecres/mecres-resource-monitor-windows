@@ -60,7 +60,8 @@ pub fn show(owner: HWND, p: POINT, entries: &[Option<(u16, &str)>]) -> u16 {
             SetMenuInfo(m, &info);
         }
         SetForegroundWindow(owner);
-        let cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, owner, std::ptr::null());
+        let rtl = if monitor_core::i18n::is_rtl() { TPM_LAYOUTRTL } else { 0 };
+        let cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON | rtl, p.x, p.y, 0, owner, std::ptr::null());
         PostMessageW(owner, WM_NULL, 0, 0);
         DestroyMenu(m);
         DeleteObject(back);
@@ -163,8 +164,8 @@ pub unsafe fn draw(lp: LPARAM) -> bool {
     let old = SelectObject(dc, font);
     SetBkMode(dc, TRANSPARENT as i32);
     SetTextColor(dc, if hot { ACCENT } else { TEXT });
-    let mut tr = RECT { left: r.left + s(14), ..r };
-    DrawTextW(dc, item.text, item.chars as i32, &mut tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    let mut tr = RECT { left: r.left + s(14), right: r.right - s(8), ..r };
+    DrawTextW(dc, item.text, item.chars as i32, &mut tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS | super::style::rtl_flag());
     SelectObject(dc, old);
     DeleteObject(font);
     true

@@ -4,6 +4,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::alerts::{Alert, AlertKind};
+use crate::i18n::{tr, trf};
+use crate::logtext::{self, t};
 
 pub const MAX_ENTRIES: usize = 2000;
 pub const MAX_AGE_SECS: u64 = 90 * 24 * 3600;
@@ -136,8 +138,23 @@ pub fn shows_drive_picker(f: &str, choices: usize) -> bool {
 
 /// The title without the amount, which the list shows in a column of its
 /// own: "Windows page file grew by 9.8 GB in 5 minutes" is "Windows page
-/// file grew" there. A title that isn't ours is shown whole.
+/// file grew" there. In the language in use. A title that isn't ours is
+/// shown whole.
 pub fn short_title(e: &Entry) -> String {
+    let s = e.title.as_str();
+    let short = match e.kind {
+        AlertKind::StorageSpike => logtext::parse(t::GREW_TITLE, s).map(|a| trf("{0} grew", &[&logtext::value(a[0])])),
+        AlertKind::MemorySpike => logtext::parse(t::MEM_SPIKE_TITLE, s).map(|_| tr("Free RAM fell").to_string()),
+        AlertKind::Memory => logtext::parse(t::MEM_TITLE, s).map(|a| trf("Memory over your {0}% limit", &[&a[1]])),
+        AlertKind::Storage => logtext::parse(t::DISK_TITLE, s).map(|a| trf("{0} is nearly full", &[&a[0]])),
+        AlertKind::Cpu => logtext::parse(t::CPU_TITLE, s).map(|a| trf("CPU above {0}%", &[&a[0]])),
+        AlertKind::CpuSpike => logtext::parse(t::CPU_SPIKE_TITLE, s).map(|_| tr("CPU jumped by 50 points").to_string()),
+    };
+    short.unwrap_or_else(|| legacy_short_title(e))
+}
+
+/// The same for a title made by an older version, in English.
+fn legacy_short_title(e: &Entry) -> String {
     let t = e.title.as_str();
     let cut = |at: &str| t.find(at).map(|i| t[..i].to_string());
     match e.kind {
@@ -151,17 +168,20 @@ pub fn short_title(e: &Entry) -> String {
     .unwrap_or_else(|| t.to_string())
 }
 
-/// The line under an alert in the list: what or who was behind it.
+/// The line under an alert in the list: what or who was behind it, in the
+/// language in use.
 pub fn reason(e: &Entry) -> String {
     const KEYS: [&str; 8] = ["Because of", "Grew most", "Used most", "Uses most", "Written by", "Likely written by", "Folder", "Cause"];
-    let rows = KEYS.iter().filter_map(|k| e.detail(k)).filter(|v| !v.is_empty() && *v != "Unknown app");
+    let rows = KEYS.iter().filter_map(|k| e.detail(k).map(|v| (*k, v))).filter(|(_, v)| !v.is_empty() && *v != t::UNKNOWN_APP);
     match (rows.into_iter().next(), e.kind) {
-        (Some(v), _) => v.to_string(),
-        (None, AlertKind::Storage) => e.detail("Free").map(|f| format!("{f} free")).unwrap_or_default(),
-        (None, AlertKind::Memory | AlertKind::MemorySpike) => {
-            e.detail("Free RAM").or(e.detail("Free RAM now")).map(|f| format!("{f} of memory was free")).unwrap_or_default()
-        }
-        (None, AlertKind::StorageSpike) => "Cause not found".into(),
+        (Some((k, v)), _) => logtext::value_of(k, v),
+        (None, AlertKind::Storage) => e.detail("Free").map(|f| trf("{0} free", &[&logtext::value(f)])).unwrap_or_default(),
+        (None, AlertKind::Memory | AlertKind::MemorySpike) => e
+            .detail("Free RAM")
+            .or(e.detail("Free RAM now"))
+            .map(|f| trf("{0} of memory was free", &[&logtext::value(f)]))
+            .unwrap_or_default(),
+        (None, AlertKind::StorageSpike) => tr("Cause not found").into(),
         _ => String::new(),
     }
 }
@@ -179,11 +199,11 @@ pub enum Action {
 impl Action {
     pub fn label(self) -> &'static str {
         match self {
-            Action::OpenMemory => "Open the Memory screen",
-            Action::OpenCpu => "Open the CPU screen",
-            Action::OpenDisks => "Open the Disks screen",
-            Action::OpenNetwork => "Open the Network screen",
-            Action::RestartAsAdmin => "Restart as administrator",
+            Action::OpenMemory => tr("Open the Memory screen"),
+            Action::OpenCpu => tr("Open the CPU screen"),
+            Action::OpenDisks => tr("Open the Disks screen"),
+            Action::OpenNetwork => tr("Open the Network screen"),
+            Action::RestartAsAdmin => tr("Restart as administrator"),
         }
     }
 }
@@ -198,10 +218,9 @@ pub struct Suggestion {
 
 /// The owner's words (21 Dec), with the repository link filled in.
 pub fn admin_text(repo: &str) -> String {
-    format!(
-        "If you want to see which folder grew, or which app caused it, run this app as administrator. \
-         This app never changes any setting on your computer. Its source code is public at {repo} \
-         and is scanned with Semgrep before every release."
+    trf(
+        "If you want to see which folder grew, or which app caused it, run this app as administrator. This app never changes any setting on your computer. Its source code is public at {0} and is scanned with Semgrep before every release.",
+        &[&repo],
     )
 }
 
@@ -219,7 +238,7 @@ pub fn lacks_source(e: &Entry) -> bool {
             let app = e
                 .details
                 .iter()
-                .any(|(k, v)| (k == "Written by" || k == "Likely written by") && !v.is_empty() && v != "Unknown app");
+                .any(|(k, v)| (k == "Written by" || k == "Likely written by") && !v.is_empty() && v != t::UNKNOWN_APP);
             !(folder && app)
         }
         _ => false,
@@ -234,18 +253,13 @@ pub fn suggestion(e: &Entry, elevated: bool, repo: &str) -> Suggestion {
 /// What the Network tab says where the others show an alert: there are no
 /// network alerts, and how to see each app's part.
 pub fn network_help(elevated: bool) -> Suggestion {
-    let mut text = String::from("There are no network alerts. The Network screen shows who uses the network now.\r\n");
+    let mut text = String::from(tr("There are no network alerts. The Network screen shows who uses the network now."));
+    text.push_str("\r\n");
     let mut actions = vec![Action::OpenNetwork];
     if elevated {
-        text.push_str(
-            "Windows doesn't count every kind of traffic per app (some video calls and games, and \
-             very short connections). That part is under \"Everything else\".",
-        );
+        text.push_str(tr("Windows doesn't count every kind of traffic per app (some video calls and games, and very short connections). That part is under \"Everything else\"."));
     } else {
-        text.push_str(
-            "To see how much each app uses from now on, run this app as administrator: Windows \
-             lets only administrators measure that.",
-        );
+        text.push_str(tr("To see how much each app uses from now on, run this app as administrator: Windows lets only administrators measure that."));
         actions.push(Action::RestartAsAdmin);
     }
     Suggestion { text, actions }
@@ -259,10 +273,10 @@ pub fn suggestion_for(key: &str, drive_full: bool, lacks: bool, elevated: bool, 
     match key {
         "storage" => {
             if drive_full {
-                text.push_str("To find what fills the drive, open the Disks screen and click the drive: its folders are listed largest first.");
+                text.push_str(tr("To find what fills the drive, open the Disks screen and click the drive: its folders are listed largest first."));
                 actions.push(Action::OpenDisks);
             } else {
-                text.push_str("To see what is filling the drive now, open the Disks screen and click the drive.");
+                text.push_str(tr("To see what is filling the drive now, open the Disks screen and click the drive."));
                 actions.push(Action::OpenDisks);
             }
             if lacks && !elevated {
@@ -272,21 +286,15 @@ pub fn suggestion_for(key: &str, drive_full: bool, lacks: bool, elevated: bool, 
             }
         }
         "memory" => {
-            text.push_str(
-                "The Memory screen lists the apps using the most memory right now. Closing or restarting \
-                 the biggest one frees its memory; save your work in it first.",
-            );
+            text.push_str(tr("The Memory screen lists the apps using the most memory right now. Closing or restarting the biggest one frees its memory; save your work in it first."));
             actions.push(Action::OpenMemory);
         }
         "cpu" => {
-            text.push_str(
-                "The CPU screen lists the apps keeping the processor busy right now. If one stays high \
-                 while you aren't using it, closing or restarting it usually helps.",
-            );
+            text.push_str(tr("The CPU screen lists the apps keeping the processor busy right now. If one stays high while you aren't using it, closing or restarting it usually helps."));
             actions.push(Action::OpenCpu);
         }
         _ => {
-            text.push_str("This app doesn't alert on network use, so there's nothing to do here.");
+            text.push_str(tr("This app doesn't alert on network use, so there's nothing to do here."));
         }
     }
     Suggestion { text, actions }

@@ -9,6 +9,7 @@
 //! Support requests do not go here: they go to the support relay (see `support`).
 
 use serde_json::json;
+use crate::i18n::n_;
 
 use crate::outtray::Item;
 
@@ -35,9 +36,15 @@ pub const Q_CATEGORY: &str = "5a0c7b3e-8f1d-4c62-9b7a-2e4d6f8a1c35";
 pub const Q_MESSAGE: &str = "7db2e846-2fab-426e-a593-cc825af1a5f2";
 pub const Q_EMAIL: &str = "3f7f4b89-abd5-4965-b1dd-285aa74c2fa0";
 
-/// What the feedback is about. The English text is what is sent.
-pub const CATEGORIES: [&str; 5] =
-    ["Something isn't working", "Feature request", "Design or ease of use", "General comment", "Other"];
+/// What the feedback is about. The English text is what is sent; the form
+/// shows it with `i18n::tr`.
+pub const CATEGORIES: [&str; 5] = [
+    n_("Something isn't working"),
+    n_("Feature request"),
+    n_("Design or ease of use"),
+    n_("General comment"),
+    n_("Other"),
+];
 /// Picked until the person picks another.
 pub const DEFAULT_CATEGORY: usize = 3;
 
@@ -54,11 +61,19 @@ pub enum Rating {
 }
 
 impl Rating {
-    /// The choice text stored in the survey response.
+    /// The choice text stored in the survey response (English, always).
     pub fn answer(self) -> &'static str {
         match self {
             Rating::Up => "Happy",
             Rating::Down => "Angry",
+        }
+    }
+
+    /// The same, to show, in the language in use.
+    pub fn label(self) -> &'static str {
+        match self {
+            Rating::Up => crate::i18n::tr_ctx("mood\u{4}Happy"),
+            Rating::Down => crate::i18n::tr_ctx("mood\u{4}Angry"),
         }
     }
 
@@ -188,8 +203,8 @@ pub enum Problem {
 impl Problem {
     pub fn text(self) -> &'static str {
         match self {
-            Problem::Empty => "Please write your feedback first.",
-            Problem::BadEmail => "That email address doesn't look right. Fix it or leave it blank.",
+            Problem::Empty => crate::i18n::tr("Please write your feedback first."),
+            Problem::BadEmail => crate::i18n::tr("That email address doesn't look right. Fix it or leave it blank."),
         }
     }
 }

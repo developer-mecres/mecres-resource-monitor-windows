@@ -14,6 +14,7 @@ use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus, VK_DOWN, VK_LEFT, VK_RIGHT, VK_UP};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
+use monitor_core::i18n::{n_, num, tr, trf};
 use monitor_core::settings::DisplayMode;
 
 use super::style::*;
@@ -30,22 +31,19 @@ thread_local! {
 }
 
 pub fn title(i: usize) -> &'static str {
-    ["Desktop widget", "Taskbar readout", "Screen-edge strip"][i]
+    tr([n_("Desktop widget"), n_("Taskbar readout"), n_("Screen-edge strip")][i])
 }
 
 fn summary(i: usize) -> &'static str {
-    ["A small panel on your desktop", "Numbers next to the clock", "A strip that reserves a screen edge"][i]
+    tr([n_("A small panel on your desktop"), n_("Numbers next to the clock"), n_("A strip that reserves a screen edge")][i])
 }
 
 pub fn explain(i: usize) -> &'static str {
-    [
-        "A small panel that floats on your desktop. Drag it anywhere. You can keep it on top of other windows, \
-         make it see-through, or let clicks pass through it to the window below (Ctrl+Shift+M turns that off).",
-        "One or two numbers you pick, on the taskbar next to the clock. Nothing covers your desktop. Windows 11 \
-         has no official place for this, so it is a small window placed on the taskbar.",
-        "A strip along the left or right edge of a screen. Windows reserves its space, so maximized windows stop \
-         at the strip instead of covering it. Works best on a wide screen or a second screen.",
-    ][i]
+    tr([
+        n_("A small panel that floats on your desktop. Drag it anywhere. You can keep it on top of other windows, make it see-through, or let clicks pass through it to the window below (Ctrl+Shift+M turns that off)."),
+        n_("One or two numbers you pick, on the taskbar next to the clock. Nothing covers your desktop. Windows 11 has no official place for this, so it is a small window placed on the taskbar."),
+        n_("A strip along the left or right edge of a screen. Windows reserves its space, so maximized windows stop at the strip instead of covering it. Works best on a wide screen or a second screen."),
+    ][i])
 }
 
 pub fn register_class(inst: HINSTANCE) {
@@ -71,7 +69,7 @@ pub fn ask(inst: HINSTANCE, current: DisplayMode, owner: HWND) -> Option<Display
     PICK.with(|p| p.set(MODES.iter().position(|m| *m == current).unwrap_or(0)));
     DONE.with(|d| d.set(None));
     let class = w(CLASS);
-    let caption = w("Welcome to Mecres Resource Monitor");
+    let caption = w(tr("Welcome to Mecres Resource Monitor"));
     // SAFETY: standard window creation and a local modal loop.
     unsafe {
         let hwnd = CreateWindowExW(WS_EX_CONTROLPARENT | WS_EX_DLGMODALFRAME, class.as_ptr(), caption.as_ptr(),
@@ -88,7 +86,7 @@ pub fn ask(inst: HINSTANCE, current: DisplayMode, owner: HWND) -> Option<Display
         SetWindowPos(hwnd, std::ptr::null_mut(), wa.left + (wa.right - wa.left - ww) / 2,
             wa.top + (wa.bottom - wa.top - wh) / 2, ww, wh, SWP_NOZORDER);
         let bc = w("BUTTON");
-        let bt = w("Next");
+        let bt = w(tr("Next"));
         let next = CreateWindowExW(0, bc.as_ptr(), bt.as_ptr(), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON as u32,
             0, 0, 10, 10, hwnd, ID_NEXT as isize as _, inst, std::ptr::null());
         NEXT.with(|n| n.set(next));
@@ -251,9 +249,9 @@ unsafe fn paint(hwnd: HWND) {
     let s = &g.s;
     c.fill(rc, PANEL);
     let pick = PICK.with(|p| p.get());
-    c.text(c.title, TEXT, RECT { left: s(32), top: s(28), right: rc.right - s(32), bottom: s(70) }, "How do you want to see your numbers?", 0);
+    c.text(c.title, TEXT, RECT { left: s(32), top: s(28), right: rc.right - s(32), bottom: s(70) }, tr("How do you want to see your numbers?"), 0);
     c.text(c.body, MUTED, RECT { left: s(32), top: s(70), right: rc.right - s(32), bottom: s(96) },
-        "Pick one to see what it looks like. You can change it any time under Display.", 0);
+        tr("Pick one to see what it looks like. You can change it any time under Display."), 0);
     for (i, r) in g.cards.iter().enumerate() {
         let on = i == pick;
         c.card(*r, if on { 0x00FF_FFFF } else { PANEL }, if on { ACCENT } else { BORDER }, if on { 2 } else { 1 });
@@ -271,7 +269,7 @@ unsafe fn paint(hwnd: HWND) {
     let inner = RECT { left: g.preview.left + s(12), top: g.preview.top + s(12), right: g.preview.right - s(12), bottom: g.preview.bottom - s(12) };
     preview(&c, inner, pick, d);
     c.text(c.strong, TEXT, RECT { left: g.text.left, top: g.text.top, right: g.text.right, bottom: g.text.top + s(24) }, title(pick), 0);
-    c.text(c.body, TEXT, RECT { left: g.text.left, top: g.text.top + s(28), right: g.text.right, bottom: g.text.bottom }, explain(pick), DT_WORDBREAK);
+    c.text(c.body, TEXT, RECT { left: g.text.left, top: g.text.top + s(28), right: g.text.right, bottom: g.text.bottom }, explain(pick), DT_WORDBREAK | DT_END_ELLIPSIS);
     c.end(hdc);
     EndPaint(hwnd, &ps);
 }
@@ -295,6 +293,9 @@ pub unsafe fn preview(c: &Canvas, r: RECT, mode: usize, d: i32) {
     }
     c.text(c.small, TEXT, RECT { left: tb.right - s(60), top: tb.top, right: tb.right - s(8), bottom: tb.bottom }, "12:30", DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
     let desk = RECT { left: r.left, top: r.top, right: r.right, bottom: tb.top };
+    // Sample numbers, written as the readout writes them.
+    let (cpu, ram) = (format!("{}  {}", tr("CPU"), trf("{0}%", &[&23])), format!("{}  {}", tr("RAM"), trf("{0}%", &[&61])));
+    let (c_used, ram_free) = (format!("C:  {}", trf("{0} used", &[&trf("{0}%", &[&72])])), trf("{0} free", &[&trf("{0} GB", &[&num(6.2, 1)])]));
     let readout = |area: RECT, lines: &[&str]| {
         c.round(area, 0x0030_241F, s(6));
         let lh = ((area.bottom - area.top - s(8)) / lines.len().max(1) as i32).max(1);
@@ -306,24 +307,25 @@ pub unsafe fn preview(c: &Canvas, r: RECT, mode: usize, d: i32) {
     let app_window = |area: RECT, label: &str| {
         c.card(area, 0x00FF_FFFF, BORDER, 1);
         c.fill(RECT { left: area.left + 1, top: area.top + 1, right: area.right - 1, bottom: area.top + s(18) }, WINDOW_BG);
-        c.text(c.small, MUTED, RECT { left: area.left + s(8), top: area.top + s(24), right: area.right - s(8), bottom: area.bottom }, label, DT_WORDBREAK);
+        c.text(c.small, MUTED, RECT { left: area.left + s(8), top: area.top + s(24), right: area.right - s(8), bottom: area.bottom }, label, DT_WORDBREAK | DT_END_ELLIPSIS);
     };
     match mode {
         0 => {
-            app_window(RECT { left: desk.left + w_ / 12, top: desk.top + s(16), right: desk.left + w_ * 7 / 12, bottom: desk.bottom - s(18) }, "Your apps");
+            app_window(RECT { left: desk.left + w_ / 12, top: desk.top + s(16), right: desk.left + w_ * 7 / 12, bottom: desk.bottom - s(18) }, tr("Your apps"));
             let ww = (w_ * 30 / 100).max(s(110));
             let wh = s(84).min(desk.bottom - desk.top - s(24));
             readout(RECT { left: desk.right - ww - s(14), top: desk.top + s(14), right: desk.right - s(14), bottom: desk.top + s(14) + wh },
-                &["CPU  23%", "RAM  61%   6.2 GB free", "C:  72% used"]);
+                &[&cpu, &format!("{ram}   {ram_free}"), &c_used]);
         }
         1 => {
-            app_window(RECT { left: desk.left + w_ / 10, top: desk.top + s(16), right: desk.right - w_ / 10, bottom: desk.bottom - s(16) }, "Your apps keep the whole screen");
+            app_window(RECT { left: desk.left + w_ / 10, top: desk.top + s(16), right: desk.right - w_ / 10, bottom: desk.bottom - s(16) }, tr("Your apps keep the whole screen"));
             // Its own smaller text, centred in two equal rows: nothing cut.
             let area = RECT { left: tb.right - s(128), top: tb.top + s(2), right: tb.right - s(66), bottom: tb.bottom - s(2) };
             c.round(area, 0x0030_241F, s(4));
             let small = ui_font(d, 10, 400);
             let half = (area.bottom - area.top) / 2;
-            for (i, l) in ["CPU 23%", "RAM 61%"].iter().enumerate() {
+            let compact = [trf("CPU {0}", &[&trf("{0}%", &[&23])]), trf("RAM {0}", &[&trf("{0}%", &[&61])])];
+            for (i, l) in compact.iter().enumerate() {
                 let top = area.top + i as i32 * half;
                 c.text(small, 0x00F2_EEEA, RECT { left: area.left + s(6), top, right: area.right, bottom: top + half }, l, DT_VCENTER | DT_SINGLELINE);
             }
@@ -332,8 +334,8 @@ pub unsafe fn preview(c: &Canvas, r: RECT, mode: usize, d: i32) {
         _ => {
             let sw = (w_ * 22 / 100).max(s(90));
             let strip = RECT { left: desk.right - sw, top: desk.top, right: desk.right, bottom: desk.bottom };
-            app_window(RECT { left: desk.left, top: desk.top, right: strip.left - s(2), bottom: desk.bottom }, "A maximized window stops at the strip");
-            readout(strip, &["CPU  23%", "RAM  61%", "6.2 GB free", "C:  72% used", "120 GB free"]);
+            app_window(RECT { left: desk.left, top: desk.top, right: strip.left - s(2), bottom: desk.bottom }, tr("A maximized window stops at the strip"));
+            readout(strip, &[&cpu, &ram, &ram_free, &c_used, &trf("{0} free", &[&trf("{0} GB", &[&120])])]);
         }
     }
 }

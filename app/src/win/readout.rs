@@ -18,19 +18,22 @@ impl App {
             TrayShows::IconOnly => String::new(),
         };
         let net = if s.net_connected {
-            format!("Down {}  Up {}", format::mbps(s.net_down_bps), format::mbps(s.net_up_bps))
+            trf("Down {0}  Up {1}", &[&format::mbps(s.net_down_bps), &format::mbps(s.net_up_bps)])
         } else {
-            "No network connection".to_string()
+            tr("No network connection").to_string()
         };
-        let mut tip = format!("Mecres Resource Monitor\nCPU {}  Memory {}\n{net}", format::percent(s.cpu_percent), format::percent(s.mem_percent()));
+        let mut tip = format!("Mecres Resource Monitor\n{}\n{net}", trf("CPU {0}  Memory {1}", &[&format::percent(s.cpu_percent), &format::percent(s.mem_percent())]));
         if let Some(g) = s.gpu_percent {
-            tip.push_str(&format!("\nGPU {}", format::percent(g)));
+            tip.push('\n');
+            tip.push_str(&trf("GPU {0}", &[&format::percent(g)]));
         }
         if let Some(t) = s.temp_c {
-            tip.push_str(&format!("\nTemperature {}", format::celsius(t)));
+            tip.push('\n');
+            tip.push_str(&trf("Temperature {0}", &[&format::celsius(t)]));
         }
         if self.paused_until.is_some_and(|p| p > s.at) {
-            tip.push_str("\nAlerts paused");
+            tip.push('\n');
+            tip.push_str(tr("Alerts paused"));
         }
         self.tray.update(&icon, &tip);
     }
@@ -39,7 +42,7 @@ impl App {
     pub(super) fn refresh_lines(&self) -> bool {
         let lines = match &self.last {
             None => {
-                let mut out = vec![Line::text("Reading...", 0)];
+                let mut out = vec![Line::text(tr("Reading..."), 0)];
                 if self.cfg.display_mode != DisplayMode::Taskbar {
                     out.push(Line::brand());
                 }
@@ -70,7 +73,7 @@ impl App {
                     metric_lines(*m, s, &self.cfg, compact, vertical, &mut out);
                 }
                 if metrics.is_empty() {
-                    out.push(Line::text("Nothing picked. Pick under Display.", 0));
+                    out.push(Line::text(tr("Nothing picked. Pick under Display."), 0));
                 }
                 // The widget and strip carry the app's name at the bottom.
                 if !compact {
@@ -134,40 +137,40 @@ pub(super) fn metric_lines(m: Metric, s: &Snapshot, c: &Settings, compact: bool,
     // The widget and the strip. Each number has its own row with the value
     // on the right, so nothing is cut off even on the 180 px strip.
     match m {
-        Metric::Cpu => out.push(Line::pair(Kind::Label, "CPU", format::percent(s.cpu_percent), level(s.cpu_percent, c.cpu_limit, color)).with_icon(mainwin::P_CPU)),
+        Metric::Cpu => out.push(Line::pair(Kind::Label, tr("CPU"), format::percent(s.cpu_percent), level(s.cpu_percent, c.cpu_limit, color)).with_icon(mainwin::P_CPU)),
         Metric::Ram => {
-            out.push(Line::pair(Kind::Label, "Memory", format::percent(s.mem_percent()), level(s.mem_percent(), c.mem_limit, color)).with_icon(mainwin::P_MEMORY));
-            out.push(Line::pair(Kind::Sub, "Free", format::bytes(s.mem_free()), 0));
+            out.push(Line::pair(Kind::Label, tr("Memory"), format::percent(s.mem_percent()), level(s.mem_percent(), c.mem_limit, color)).with_icon(mainwin::P_MEMORY));
+            out.push(Line::pair(Kind::Sub, tr_ctx("memory\u{4}Free"), format::bytes(s.mem_free()), 0));
         }
         Metric::Net => {
-            out.push(Line::pair(Kind::Label, "Network", "", 0).with_icon(mainwin::P_NETWORK));
+            out.push(Line::pair(Kind::Label, tr("Network"), "", 0).with_icon(mainwin::P_NETWORK));
             if s.net_connected {
-                out.push(Line::pair(Kind::Text, "\u{2193} Down", format::mbps(s.net_down_bps), 0));
-                out.push(Line::pair(Kind::Text, "\u{2191} Up", format::mbps(s.net_up_bps), 0));
+                out.push(Line::pair(Kind::Text, tr("\u{2193} Down"), format::mbps(s.net_down_bps), 0));
+                out.push(Line::pair(Kind::Text, tr("\u{2191} Up"), format::mbps(s.net_up_bps), 0));
             } else {
-                out.push(Line::pair(Kind::Sub, "No network", "", 0));
+                out.push(Line::pair(Kind::Sub, tr("No network"), "", 0));
             }
         }
         Metric::Disk => {
-            out.push(Line::pair(Kind::Label, "Disks", "", 0).with_icon(mainwin::P_DISKS));
+            out.push(Line::pair(Kind::Label, tr("Disks"), "", 0).with_icon(mainwin::P_DISKS));
             if s.volumes.is_empty() {
-                out.push(Line::pair(Kind::Sub, "None monitored", "", 0));
+                out.push(Line::pair(Kind::Sub, tr("None monitored"), "", 0));
             }
             for v in &s.volumes {
-                out.push(Line::pair(Kind::Text, v.id.clone(), format!("{} used", format::percent(v.used_percent())), level(v.used_percent(), c.disk_limit, color)));
-                out.push(Line::pair(Kind::Sub, "Free", format::bytes(v.free), 0));
+                out.push(Line::pair(Kind::Text, v.id.clone(), trf("{0} used", &[&format::percent(v.used_percent())]), level(v.used_percent(), c.disk_limit, color)));
+                out.push(Line::pair(Kind::Sub, tr_ctx("disk space\u{4}Free"), format::bytes(v.free), 0));
             }
         }
         Metric::Gpu => {
             let v = s.gpu_percent.map(format::percent).unwrap_or_else(|| "...".into());
-            out.push(Line::pair(Kind::Label, "GPU", v, 0));
+            out.push(Line::pair(Kind::Label, tr("GPU"), v, 0));
         }
         Metric::Temp => {
             let (v, lvl) = match s.temp_c {
                 Some(t) => (format::celsius(t), sensor_logic::temp_level(t)),
                 None => ("...".to_string(), 0),
             };
-            out.push(Line::pair(Kind::Label, "Temperature", v, lvl));
+            out.push(Line::pair(Kind::Label, tr("Temperature"), v, lvl));
         }
     }
 }

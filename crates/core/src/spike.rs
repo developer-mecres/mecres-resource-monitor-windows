@@ -98,9 +98,9 @@ impl SpikeInfo {
     /// One short line for the notification, naming the app if we can.
     pub fn app_line(&self) -> Option<String> {
         if let Some(a) = &self.app {
-            return Some(format!("Written by {a}."));
+            return Some(crate::i18n::trf("Written by {0}.", &[a]));
         }
-        self.likely.as_ref().map(|l| format!("Likely {}.", l.name))
+        self.likely.as_ref().map(|l| crate::i18n::trf("Likely {0}.", &[&l.name]))
     }
 }
 

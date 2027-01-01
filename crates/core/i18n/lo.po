@@ -1,0 +1,3399 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Mecres Resource Monitor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: lo\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Language-Name: Lao\n"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:418 crates/core/src/chart.rs:532
+#, fuzzy
+msgid "+{0}"
+msgstr "+{0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:425
+#, fuzzy
+msgid "1 · Desktop widget"
+msgstr "1 · ວິດເຈັດເທິງໜ້າຈໍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:435
+#, fuzzy
+msgid "2 · Taskbar readout"
+msgstr "2 · ຕົວເລກເທິງແຖບໜ້າວຽກ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:85
+#, fuzzy
+msgid "24 hours"
+msgstr "24 ຊົ່ວໂມງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:443
+#, fuzzy
+msgid "3 · Screen-edge strip"
+msgstr "3 · ແຖບຂອບຈໍ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:86
+#, fuzzy
+msgid "7 days"
+msgstr "7 ວັນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:337
+#, fuzzy
+msgid "A maximized window stops at the strip"
+msgstr "ໜ້າຕ່າງທີ່ຂະຫຍາຍເຕັມຈໍຈະຢຸດຢູ່ທີ່ແຖບນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:354
+#, fuzzy
+msgid "A secure connection to GitHub couldn't be made. A network filter or proxy may be in the way."
+msgstr "ເຊື່ອມຕໍ່ກັບ GitHub ແບບປອດໄພບໍ່ໄດ້ ອາດມີຕົວກັ່ນຕອງເຄືອຂ່າຍ ຫຼື ພຣັອກຊີກີດຂວາງຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "A small panel on your desktop"
+msgstr "ແຜງນ້ອຍໆ ເທິງໜ້າຈໍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:43
+#, fuzzy
+msgid "A small panel that floats on your desktop. Drag it anywhere. You can keep it on top of other windows, make it see-through, or let clicks pass through it to the window below (Ctrl+Shift+M turns that off)."
+msgstr "ແຜງນ້ອຍໆ ທີ່ລອຍຢູ່ເທິງໜ້າຈໍ ລາກໄປວາງບ່ອນໃດກໍໄດ້ ຈະໃຫ້ຢູ່ເທິງໜ້າຕ່າງອື່ນ, ເຮັດໃຫ້ໂປ່ງໃສ ຫຼື ໃຫ້ຄລິກທະລຸໄປຫາໜ້າຕ່າງທີ່ຢູ່ກ້ອງກໍໄດ້ (ກົດ Ctrl+Shift+M ເພື່ອປິດການຄລິກທະລຸ)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:425
+#, fuzzy
+msgid "A small panel you can drag anywhere on the desktop."
+msgstr "ແຜງນ້ອຍໆ ທີ່ລາກໄປວາງບ່ອນໃດເທິງໜ້າຈໍກໍໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:45
+#, fuzzy
+msgid "A strip along the left or right edge of a screen. Windows reserves its space, so maximized windows stop at the strip instead of covering it. Works best on a wide screen or a second screen."
+msgstr "ແຖບຕາມຂອບຊ້າຍ ຫຼື ຂວາຂອງຈໍ Windows ຈະກັນພື້ນທີ່ໄວ້ໃຫ້ ໜ້າຕ່າງທີ່ຂະຫຍາຍເຕັມຈໍຈຶ່ງຢຸດຢູ່ທີ່ແຖບແທນທີ່ຈະທັບມັນ ເໝາະກັບຈໍກວ້າງ ຫຼື ຈໍທີສອງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "A strip that reserves a screen edge"
+msgstr "ແຖບທີ່ກັນພື້ນທີ່ຂອບຈໍໄວ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:91 app/src/win/mod.rs:1157
+#, fuzzy
+msgid "About"
+msgstr "ກ່ຽວກັບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:83
+#, fuzzy
+msgid "Activity"
+msgstr "ກິດຈະກຳ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:410
+#, fuzzy
+msgid "Adds a GPU screen, an Overview graph and a widget and taskbar choice."
+msgstr "ເພີ່ມໜ້າ GPU, ກຣາຟໃນພາບລວມ ແລະ ຕົວເລືອກໃນວິດເຈັດ ແລະ ແຖບໜ້າວຽກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:411
+#, fuzzy
+msgid "Adds an Overview graph and a widget, taskbar and tray icon choice."
+msgstr "ເພີ່ມກຣາຟໃນພາບລວມ ແລະ ຕົວເລືອກໃນວິດເຈັດ, ແຖບໜ້າວຽກ ແລະ ໄອຄອນໃນຖາດລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:481
+#, fuzzy
+msgid "Alert me when CPU is above, 1 minute"
+msgstr "ແຈ້ງເຕືອນເມື່ອ CPU ເກີນ, ເປັນເວລາ 1 ນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:482
+#, fuzzy
+msgid "Alert me when a drive is fuller than"
+msgstr "ແຈ້ງເຕືອນເມື່ອໄດຣຟ໌ເຕັມເກີນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:480
+#, fuzzy
+msgid "Alert me when memory use goes above"
+msgstr "ແຈ້ງເຕືອນເມື່ອໃຊ້ໜ່ວຍຄວາມຈຳເກີນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:486
+#, fuzzy
+msgid "Alert when it grows by"
+msgstr "ແຈ້ງເຕືອນເມື່ອໃຫຍ່ຂຶ້ນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:477 app/src/win/mainwin/pages.rs:306
+#, fuzzy
+msgid "Alerts"
+msgstr "ການແຈ້ງເຕືອນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:36
+#, fuzzy
+msgid "Alerts paused"
+msgstr "ຢຸດແຈ້ງເຕືອນຊົ່ວຄາວ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:29
+#, fuzzy
+msgid "All apps together"
+msgstr "ທຸກແອັບລວມກັນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1363
+#, fuzzy
+msgid "All drives"
+msgstr "ທຸກໄດຣຟ໌"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:236
+#, fuzzy
+msgid "All processor cores together"
+msgstr "ທຸກຄໍຂອງໂປຣເຊສເຊີລວມກັນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:924
+#, fuzzy
+msgid "All unsaved work may be lost in:"
+msgstr "ວຽກທີ່ຍັງບໍ່ໄດ້ບັນທຶກທັງໝົດອາດເສຍໄປໃນ:"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:330
+#, fuzzy
+msgid "All within your limits"
+msgstr "ທຸກຢ່າງຢູ່ໃນຂີດທີ່ຕັ້ງໄວ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:9
+#, fuzzy
+msgid "Already checking..."
+msgstr "ກຳລັງກວດສອບຢູ່ແລ້ວ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:85
+#, fuzzy
+msgid "Also grew"
+msgstr "ທີ່ໃຫຍ່ຂຶ້ນນຳ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:82
+#, fuzzy
+msgid "Also writing"
+msgstr "ທີ່ຂຽນຂໍ້ມູນນຳ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:427
+#, fuzzy
+msgid "Always on top"
+msgstr "ຢູ່ເທິງສຸດສະເໝີ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/episodes.rs:175
+#, fuzzy
+msgid "And {0} more."
+msgid_plural "And {0} more."
+msgstr[0] "ແລະ ອີກ {0} ລາຍການ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:504
+#, fuzzy
+msgid "At {0}"
+msgstr "ເວລາ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:133 app/src/win/tickets.rs:210
+#, fuzzy
+msgid "Back"
+msgstr "ກັບຄືນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:292
+#, fuzzy
+msgid "Bad address."
+msgstr "ທີ່ຢູ່ບໍ່ຖືກຕ້ອງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:78
+#, fuzzy
+msgid "Because of"
+msgstr "ຍ້ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:85 app/src/win/mainwin.rs:378 app/src/win/readout.rs:140 app/src/win/welcome.rs:297
+#, fuzzy
+msgid "CPU"
+msgstr "CPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:392
+#, fuzzy
+msgid "CPU %"
+msgstr "CPU %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:150
+#, fuzzy
+msgid "CPU above {0}%"
+msgstr "CPU ເກີນ {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:28
+#, fuzzy
+msgid "CPU above {0}% for 1 minute"
+msgstr "CPU ເກີນ {0}% ເປັນເວລາ 1 ນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:151
+#, fuzzy
+msgid "CPU jumped by 50 points"
+msgstr "CPU ພຸ່ງຂຶ້ນ 50 ຈຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:31
+#, fuzzy
+msgid "CPU jumped by 50 points and stayed up"
+msgstr "CPU ພຸ່ງຂຶ້ນ 50 ຈຸດ ແລະ ຄ້າງຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:494
+#, fuzzy
+msgid "CPU jumps by 50 points and stays up"
+msgstr "CPU ພຸ່ງຂຶ້ນ 50 ຈຸດ ແລະ ຄ້າງຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:503
+#, fuzzy
+msgid "CPU peaked at {0}"
+msgstr "CPU ສູງສຸດທີ່ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:494
+#, fuzzy
+msgid "CPU spike"
+msgstr "CPU ພຸ່ງສູງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:327 app/src/win/mainwin/pages.rs:314 crates/core/src/picks.rs:43
+#, fuzzy
+msgid "CPU {0}"
+msgstr "CPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:25
+#, fuzzy
+msgid "CPU {0}  Memory {1}"
+msgstr "CPU {0}  ໜ່ວຍຄວາມຈຳ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:49
+#, fuzzy
+msgid "Can't be read without administrator rights"
+msgstr "ອ່ານບໍ່ໄດ້ຖ້າບໍ່ມີສິດຜູ້ເບິ່ງແຍງລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:769
+#, fuzzy
+msgid "Can't end task"
+msgstr "ປິດໜ້າວຽກບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:770
+#, fuzzy
+msgid "Can't kill process"
+msgstr "ບັງຄັບປິດໂປຣເຊສບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:771
+#, fuzzy
+msgid "Can't kill process tree"
+msgstr "ບັງຄັບປິດໂປຣເຊສ ແລະ ໂປຣເຊສຍ່ອຍບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:158 app/src/win/feedback.rs:158 app/src/win/feedback.rs:160 app/src/win/support.rs:143
+#, fuzzy
+msgid "Cancel"
+msgstr "ຍົກເລີກ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:77
+#, fuzzy
+msgid "Cause"
+msgstr "ສາເຫດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:184
+#, fuzzy
+msgid "Cause not found"
+msgstr "ບໍ່ພົບສາເຫດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:440
+#, fuzzy
+msgid "Changes show at once. On a vertical taskbar, only the numbers show."
+msgstr "ປ່ຽນແລ້ວເຫັນຜົນທັນທີ ເທິງແຖບໜ້າວຽກແນວຕັ້ງຈະສະແດງສະເພາະຕົວເລກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:532
+#, fuzzy
+msgid "Check for updates"
+msgstr "ກວດຫາອັບເດດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:534 app/src/win/updateui.rs:94
+#, fuzzy
+msgid "Check now"
+msgstr "ກວດສອບດຽວນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:18
+#, fuzzy
+msgid "Checking GitHub for a new version..."
+msgstr "ກຳລັງຊອກຫາເວີຊັນໃໝ່ຢູ່ GitHub..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:83
+#, fuzzy
+msgid "Checking..."
+msgstr "ກຳລັງກວດສອບ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:533 app/src/win/mod.rs:393 app/src/win/mod.rs:704
+#, fuzzy
+msgid "Checks GitHub for a new version"
+msgstr "ຊອກຫາເວີຊັນໃໝ່ຢູ່ GitHub"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:32
+#, fuzzy
+msgid "Clear my support data"
+msgstr "ລຶບຂໍ້ມູນການຕິດຕໍ່ຝ່າຍຊ່ວຍເຫຼືອຂອງຂ້ອຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:927
+#, fuzzy
+msgid "Click a drive to see its folders, largest first."
+msgstr "ຄລິກໄດຣຟ໌ເພື່ອເບິ່ງໂຟນເດີ ຮຽງຈາກໃຫຍ່ສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:436
+#, fuzzy
+msgid "Click its icon next to the clock to open it, or right-click for options. If it's hidden, click the ^ arrow."
+msgstr "ຄລິກໄອຄອນຂ້າງໂມງເພື່ອເປີດ ຫຼື ຄລິກຂວາເພື່ອເບິ່ງຕົວເລືອກ ຖ້າໄອຄອນເຊື່ອງຢູ່ ໃຫ້ຄລິກລູກສອນ ^"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/episodes.rs:178
+#, fuzzy
+msgid "Click to see details."
+msgstr "ຄລິກເພື່ອເບິ່ງລາຍລະອຽດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:428
+#, fuzzy
+msgid "Click-through"
+msgstr "ຄລິກທະລຸ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1388
+#, fuzzy
+msgid "Click-through is off"
+msgstr "ປິດການຄລິກທະລຸແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1386
+#, fuzzy
+msgid "Click-through is on"
+msgstr "ເປີດການຄລິກທະລຸແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:428
+#, fuzzy
+msgid "Clicks go to the window below. Ctrl+Shift+M turns it off."
+msgstr "ຄລິກແລ້ວຈະໄປທີ່ໜ້າຕ່າງຂ້າງກ້ອງ ກົດ Ctrl+Shift+M ເພື່ອປິດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1386
+#, fuzzy
+msgid "Clicks now go to the window under the widget. Press Ctrl+Shift+M to turn it off."
+msgstr "ຕອນນີ້ຄລິກແລ້ວຈະໄປທີ່ໜ້າຕ່າງກ້ອງວິດເຈັດ ກົດ Ctrl+Shift+M ເພື່ອປິດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:199 app/src/win/feedback.rs:158 app/src/win/feedback.rs:242 app/src/win/support.rs:143
+#, fuzzy
+msgid "Close"
+msgstr "ປິດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:507 app/src/win/support.rs:121 app/src/win/support.rs:373
+#, fuzzy
+msgid "Contact support"
+msgstr "ຕິດຕໍ່ຝ່າຍຊ່ວຍເຫຼືອ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:166
+#, fuzzy
+msgid "Couldn't check the download."
+msgstr "ກວດສອບໄຟລ໌ທີ່ດາວໂຫຼດບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:351
+#, fuzzy
+msgid "Couldn't connect to GitHub. Check the internet connection."
+msgstr "ເຊື່ອມຕໍ່ GitHub ບໍ່ໄດ້ ກວດສອບການເຊື່ອມຕໍ່ອິນເຕີເນັດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:205
+#, fuzzy
+msgid "Couldn't end every process."
+msgstr "ປິດໂປຣເຊສໄດ້ບໍ່ຄົບທຸກອັນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:349
+#, fuzzy
+msgid "Couldn't find GitHub. The computer may be offline."
+msgstr "ຊອກບໍ່ເຫັນ GitHub ຄອມພິວເຕີອາດອອບລາຍຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:142
+#, fuzzy
+msgid "Couldn't find where the app is."
+msgstr "ຊອກບໍ່ເຫັນບ່ອນທີ່ແອັບຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:234 app/src/win/tickets.rs:255
+#, fuzzy
+msgid "Couldn't load this ticket. Try again later."
+msgstr "ໂຫຼດຄຳຮ້ອງນີ້ບໍ່ໄດ້ ລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:202
+#, fuzzy
+msgid "Couldn't put the new version in place."
+msgstr "ເອົາເວີຊັນໃໝ່ໄປວາງແທນບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:357
+#, fuzzy
+msgid "Couldn't reach GitHub. Check the internet connection."
+msgstr "ຕິດຕໍ່ GitHub ບໍ່ໄດ້ ກວດສອບການເຊື່ອມຕໍ່ອິນເຕີເນັດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:475
+#, fuzzy
+msgid "Couldn't read the list of releases."
+msgstr "ອ່ານລາຍການເວີຊັນທີ່ເຜີຍແຜ່ບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:199
+#, fuzzy
+msgid "Couldn't replace the app file."
+msgstr "ແທນທີ່ໄຟລ໌ແອັບບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:302
+#, fuzzy
+msgid "Couldn't restart as administrator."
+msgstr "ເປີດໃໝ່ໃນຖານະຜູ້ເບິ່ງແຍງລະບົບບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:29
+#, fuzzy
+msgid "Couldn't send it. Check your internet connection and try again."
+msgstr "ສົ່ງບໍ່ສຳເລັດ ກວດສອບການເຊື່ອມຕໍ່ອິນເຕີເນັດແລ້ວລອງອີກຄັ້ງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:212
+#, fuzzy
+msgid "Couldn't start the new version."
+msgstr "ເປີດເວີຊັນໃໝ່ບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:29
+#, fuzzy
+msgid "Couldn't update"
+msgstr "ອັບເດດບໍ່ສຳເລັດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:51
+#, fuzzy
+msgid "Counting..."
+msgstr "ກຳລັງນັບ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:202
+#, fuzzy
+msgid "Counting... {0} of {1} folders done."
+msgstr "ກຳລັງນັບ... ແລ້ວ {0} ໃນ {1} ໂຟນເດີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:44
+#, fuzzy
+msgid "Design or ease of use"
+msgstr "ການອອກແບບ ຫຼື ຄວາມງ່າຍໃນການໃຊ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Desktop widget"
+msgstr "ວິດເຈັດເທິງໜ້າຈໍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:240 crates/core/src/chart.rs:48
+#, fuzzy
+msgid "Disk"
+msgstr "ດິສກ໌"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:88 app/src/win/readout.rs:155
+#, fuzzy
+msgid "Disks"
+msgstr "ດິສກ໌"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:89 app/src/win/mainwin/pages.rs:225
+#, fuzzy
+msgid "Display modes"
+msgstr "ຮູບແບບການສະແດງຜົນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1210
+#, fuzzy
+msgid "Display {0}"
+msgstr "ຈໍ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101
+#, fuzzy
+msgid "Don't share"
+msgstr "ບໍ່ແບ່ງປັນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:158
+#, fuzzy
+msgid "Don't show this again"
+msgstr "ບໍ່ຕ້ອງສະແດງອີກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:341
+#, fuzzy
+msgid "Double-click a ticket to read it."
+msgstr "ຄລິກສອງເທື່ອທີ່ຄຳຮ້ອງເພື່ອອ່ານ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:21
+#, fuzzy
+msgid "Down {0}  Up {1}"
+msgstr "ດາວໂຫຼດ {0}  ອັບໂຫຼດ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:218
+#, fuzzy
+msgid "Downloading the update..."
+msgstr "ກຳລັງດາວໂຫຼດອັບເດດ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:12
+#, fuzzy
+msgid "Downloading version {0}..."
+msgstr "ກຳລັງດາວໂຫຼດເວີຊັນ {0}..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:74
+#, fuzzy
+msgid "Drive"
+msgstr "ໄດຣຟ໌"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:286
+#, fuzzy
+msgid "Drives"
+msgstr "ໄດຣຟ໌"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:499
+#, fuzzy
+msgid "Drives to monitor"
+msgstr "ໄດຣຟ໌ທີ່ຈະຕິດຕາມ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:500
+#, fuzzy
+msgid "Each drive has its own check box on the Disks screen."
+msgstr "ແຕ່ລະໄດຣຟ໌ມີຊ່ອງໝາຍຂອງມັນເອງໃນໜ້າດິສກ໌"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445
+#, fuzzy
+msgid "Edge"
+msgstr "ຂອບຈໍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:814 crates/core/src/tasks.rs:759
+#, fuzzy
+msgid "End task"
+msgstr "ປິດໜ້າວຽກ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:916
+#, fuzzy
+msgid "End task {0}?"
+msgstr "ປິດໜ້າວຽກ {0} ບໍ?"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:27
+#, fuzzy
+msgid "Everything else"
+msgstr "ອື່ນໆ ທັງໝົດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1159
+#, fuzzy
+msgid "Exit"
+msgstr "ອອກ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:43
+#, fuzzy
+msgid "Feature request"
+msgstr "ຂໍຟີເຈີໃໝ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:62
+#, fuzzy
+msgid "Files in this folder"
+msgstr "ໄຟລ໌ໃນໂຟນເດີນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:79
+#, fuzzy
+msgid "Folder"
+msgstr "ໂຟນເດີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:49
+#, fuzzy
+msgid "Folder sizes are compared with up to {0} before that time, so they can include earlier growth"
+msgstr "ຂະໜາດໂຟນເດີຖືກທຽບກັບຂໍ້ມູນກ່ອນໜ້ານັ້ນສູງສຸດ {0} ຈຶ່ງອາດລວມສ່ວນທີ່ໃຫຍ່ຂຶ້ນກ່ອນໜ້ານັ້ນນຳ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:39
+#, fuzzy
+msgid "Folders"
+msgstr "ໂຟນເດີ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:39
+#, fuzzy
+msgid "Folders in {0}"
+msgstr "ໂຟນເດີໃນ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:472
+#, fuzzy
+msgid "Follows your Windows display language"
+msgstr "ໃຊ້ພາສາດຽວກັບທີ່ສະແດງໃນ Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:81 app/src/win/mainwin/pages.rs:237 crates/core/src/logtext.rs:70
+#, fuzzy
+msgid "Free RAM"
+msgstr "RAM ຫວ່າງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:493
+#, fuzzy
+msgid "Free RAM falls by 3 GB within a minute"
+msgstr "RAM ຫວ່າງຫຼຸດລົງ 3 GB ພາຍໃນໜຶ່ງນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:147
+#, fuzzy
+msgid "Free RAM fell"
+msgstr "RAM ຫວ່າງຫຼຸດລົງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:30
+#, fuzzy
+msgid "Free RAM fell by {0} in 1 minute"
+msgstr "RAM ຫວ່າງຫຼຸດລົງ {0} ໃນ 1 ນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:72
+#, fuzzy
+msgid "Free RAM now"
+msgstr "RAM ຫວ່າງຕອນນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space grew by {0}"
+msgstr "ພື້ນທີ່ຫວ່າງເພີ່ມຂຶ້ນ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space hardly changed"
+msgstr "ພື້ນທີ່ຫວ່າງເກືອບບໍ່ປ່ຽນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:482
+#, fuzzy
+msgid "Free space shrank by {0}"
+msgstr "ພື້ນທີ່ຫວ່າງຫຼຸດລົງ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:42
+#, fuzzy
+msgid "From how much each app wrote during this time. Naming the exact app needs admin rights"
+msgstr "ເບິ່ງຈາກປະລິມານທີ່ແຕ່ລະແອັບຂຽນໃນຊ່ວງນີ້ ການລະບຸແອັບທີ່ແນ່ນອນຕ້ອງໃຊ້ສິດຜູ້ເບິ່ງແຍງລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:490
+#, fuzzy
+msgid "GB within"
+msgstr "GB ພາຍໃນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:542
+#, fuzzy
+msgid "GNU AGPL 3.0, so anyone can check what the app does"
+msgstr "GNU AGPL 3.0 ໃຜໆ ກໍກວດສອບໄດ້ວ່າແອັບເຮັດຫຍັງແດ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:86 app/src/win/mainwin.rs:378 app/src/win/readout.rs:166 app/src/win/mainwin/pages.rs:83
+#, fuzzy
+msgid "GPU"
+msgstr "GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:474
+#, fuzzy
+msgid "GPU and temperature"
+msgstr "GPU ແລະ ອຸນຫະພູມ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:459
+#, fuzzy
+msgid "GPU and temperature need turning on in Settings first."
+msgstr "ຕ້ອງເປີດ GPU ແລະ ອຸນຫະພູມໃນການຕັ້ງຄ່າກ່ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:432
+#, fuzzy
+msgid "GPU use"
+msgstr "ການໃຊ້ GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:28 crates/core/src/picks.rs:45
+#, fuzzy
+msgid "GPU {0}"
+msgstr "GPU {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:465
+#, fuzzy
+msgid "General"
+msgstr "ທົ່ວໄປ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:45
+#, fuzzy
+msgid "General comment"
+msgstr "ຄຳຄິດເຫັນທົ່ວໄປ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:530
+#, fuzzy
+msgid "Get beta versions"
+msgstr "ຮັບເວີຊັນເບຕ້າ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:505
+#, fuzzy
+msgid "Get help"
+msgstr "ຂໍຄວາມຊ່ວຍເຫຼືອ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:358
+#, fuzzy
+msgid "GitHub answered with error {0}."
+msgstr "GitHub ຕອບກັບດ້ວຍຂໍ້ຜິດພາດ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:350
+#, fuzzy
+msgid "GitHub didn't answer in time. The app will try again later."
+msgstr "GitHub ບໍ່ຕອບກັບທັນເວລາ ແອັບຈະລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:356
+#, fuzzy
+msgid "GitHub is limiting requests right now. The app will try again later."
+msgstr "ຕອນນີ້ GitHub ກຳລັງຈຳກັດຈຳນວນຄຳຂໍ ແອັບຈະລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:355
+#, fuzzy
+msgid "GitHub says the releases can't be found. The repository may still be private."
+msgstr "GitHub ແຈ້ງວ່າບໍ່ພົບເວີຊັນທີ່ເຜີຍແຜ່ ບ່ອນເກັບໂຄ້ດອາດຍັງເປັນແບບສ່ວນຕົວຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:84
+#, fuzzy
+msgid "Grew most"
+msgstr "ໃຫຍ່ຂຶ້ນຫຼາຍສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:90 app/src/win/mod.rs:1156
+#, fuzzy
+msgid "Help and support"
+msgstr "ຄວາມຊ່ວຍເຫຼືອ ແລະ ການສະໜັບສະໜູນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:514
+#, fuzzy
+msgid "Highest use"
+msgstr "ໃຊ້ສູງສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:420 app/src/win/welcome.rs:252
+#, fuzzy
+msgid "How do you want to see your numbers?"
+msgstr "ຢາກເບິ່ງຕົວເລກແບບໃດ?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:510
+#, fuzzy
+msgid "How is Mecres Resource Monitor working for you?"
+msgstr "Mecres Resource Monitor ໃຊ້ງານເປັນແນວໃດແດ່?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:466
+#, fuzzy
+msgid "How often the numbers refresh"
+msgstr "ຄວາມຖີ່ໃນການໂຫຼດຕົວເລກໃໝ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:429
+#, fuzzy
+msgid "How see-through the widget is"
+msgstr "ຄວາມໂປ່ງໃສຂອງວິດເຈັດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:83
+#, fuzzy
+msgid "How we know"
+msgstr "ພວກເຮົາຮູ້ໄດ້ແນວໃດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:543
+#, fuzzy
+msgid "How your data is handled"
+msgstr "ພວກເຮົາຈັດການຂໍ້ມູນຂອງທ່ານແນວໃດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:396
+#, fuzzy
+msgid "Icon only"
+msgstr "ໄອຄອນຢ່າງດຽວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:509
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change."
+msgstr "ໄອເດຍ, ບັກ ຫຼື ຫຍັງກໍຕາມທີ່ຢາກໃຫ້ປ່ຽນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:357
+#, fuzzy
+msgid "Ideas, bugs, anything you'd change. We read every message."
+msgstr "ໄອເດຍ, ບັກ ຫຼື ຫຍັງກໍຕາມທີ່ຢາກໃຫ້ປ່ຽນ ພວກເຮົາອ່ານທຸກຂໍ້ຄວາມ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:221
+#, fuzzy
+msgid "If you want to see which folder grew, or which app caused it, run this app as administrator. This app never changes any setting on your computer. Its source code is public at {0} and is scanned with Semgrep before every release."
+msgstr "ຖ້າຢາກຮູ້ວ່າໂຟນເດີໃດໃຫຍ່ຂຶ້ນ ຫຼື ແອັບໃດເປັນຕົ້ນເຫດ ໃຫ້ເປີດແອັບນີ້ໃນຖານະຜູ້ເບິ່ງແຍງລະບົບ ແອັບນີ້ບໍ່ປ່ຽນການຕັ້ງຄ່າໃດໆ ໃນຄອມພິວເຕີຂອງທ່ານ ຊອດໂຄ້ດເປີດເຜີຍຢູ່ທີ່ {0} ແລະ ຖືກສະແກນດ້ວຍ Semgrep ກ່ອນເຜີຍແຜ່ທຸກຄັ້ງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/growth.rs:118
+#, fuzzy
+msgid "In {0} ({1})."
+msgstr "ໃນ {0} ({1})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:94
+#, fuzzy
+msgid "Install"
+msgstr "ຕິດຕັ້ງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:215
+#, fuzzy
+msgid "Install and restart"
+msgstr "ຕິດຕັ້ງ ແລະ ເປີດໃໝ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:529
+#, fuzzy
+msgid "Install updates automatically"
+msgstr "ຕິດຕັ້ງອັບເດດອັດຕະໂນມັດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:74
+#, fuzzy
+msgid "Installing version {0}..."
+msgstr "ກຳລັງຕິດຕັ້ງເວີຊັນ {0}..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:247
+#, fuzzy
+msgid "It couldn't be sent. Check your internet connection and press Send to try again."
+msgstr "ສົ່ງບໍ່ສຳເລັດ ກວດສອບການເຊື່ອມຕໍ່ອິນເຕີເນັດແລ້ວກົດ \"ສົ່ງ\" ເພື່ອລອງອີກຄັ້ງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:760
+#, fuzzy
+msgid "Kill process"
+msgstr "ບັງຄັບປິດໂປຣເຊສ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:815
+#, fuzzy
+msgid "Kill process (Del)"
+msgstr "ບັງຄັບປິດໂປຣເຊສ (Del)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:761
+#, fuzzy
+msgid "Kill process tree"
+msgstr "ບັງຄັບປິດໂປຣເຊສ ແລະ ໂປຣເຊສຍ່ອຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:816
+#, fuzzy
+msgid "Kill process tree (Shift+Del)"
+msgstr "ບັງຄັບປິດໂປຣເຊສ ແລະ ໂປຣເຊສຍ່ອຍ (Shift+Del)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:918
+#, fuzzy
+msgid "Kill process tree {0}?"
+msgstr "ບັງຄັບປິດໂປຣເຊສ ແລະ ໂປຣເຊສຍ່ອຍຂອງ {0} ບໍ?"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:917
+#, fuzzy
+msgid "Kill process {0}?"
+msgstr "ບັງຄັບປິດໂປຣເຊສ {0} ບໍ?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:926
+#, fuzzy
+msgid "Language: {0}"
+msgstr "ພາສາ: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:340
+#, fuzzy
+msgid "Last alert, {0}"
+msgstr "ແຈ້ງເຕືອນລ່າສຸດ, {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:84
+#, fuzzy
+msgid "Last hour"
+msgstr "1 ຊົ່ວໂມງລ່າສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:215
+#, fuzzy
+msgid "Later"
+msgstr "ໄວ້ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/episode.rs:230
+#, fuzzy
+msgid "Likely because {0} needed more memory."
+msgstr "ໜ້າຈະເປັນຍ້ອນ {0} ຕ້ອງການໜ່ວຍຄວາມຈຳເພີ່ມ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:81
+#, fuzzy
+msgid "Likely written by"
+msgstr "ໜ້າຈະຂຽນໂດຍ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/spike.rs:103
+#, fuzzy
+msgid "Likely {0}."
+msgstr "ໜ້າຈະເປັນ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:36
+#, fuzzy
+msgid "Likely {0}: its memory use grew by {1}"
+msgstr "ໜ້າຈະເປັນ {0}: ໃຊ້ໜ່ວຍຄວາມຈຳເພີ່ມຂຶ້ນ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:221
+#, fuzzy
+msgid "Links to other places aren't counted."
+msgstr "ບໍ່ນັບລິ້ງທີ່ຊີ້ໄປບ່ອນອື່ນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:206
+#, fuzzy
+msgid "Loading..."
+msgstr "ກຳລັງໂຫຼດ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/sampler.rs:189
+#, fuzzy
+msgid "Local Disk ({0})"
+msgstr "ດິສກ໌ໃນເຄື່ອງ ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:447 app/src/win/mainwin.rs:1210
+#, fuzzy
+msgid "Main display"
+msgstr "ຈໍຫຼັກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:146 crates/core/src/procs.rs:113
+#, fuzzy
+msgid "Measuring..."
+msgstr "ກຳລັງວັດ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:435
+#, fuzzy
+msgid "Mecres Resource Monitor is running"
+msgstr "Mecres Resource Monitor ກຳລັງເຮັດວຽກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:429
+#, fuzzy
+msgid "Mecres Resource Monitor was updated"
+msgstr "ອັບເດດ Mecres Resource Monitor ແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:34
+#, fuzzy
+msgid "Mecres Support"
+msgstr "ຝ່າຍຊ່ວຍເຫຼືອ Mecres"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:84 app/src/win/mainwin.rs:378 app/src/win/readout.rs:142 crates/core/src/chart.rs:49
+#, fuzzy
+msgid "Memory"
+msgstr "ໜ່ວຍຄວາມຈຳ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:393
+#, fuzzy
+msgid "Memory %"
+msgstr "ໜ່ວຍຄວາມຈຳ %"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:148
+#, fuzzy
+msgid "Memory over your {0}% limit"
+msgstr "ໜ່ວຍຄວາມຈຳເກີນຂີດ {0}% ທີ່ທ່ານຕັ້ງໄວ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:493
+#, fuzzy
+msgid "Memory spike"
+msgstr "ໜ່ວຍຄວາມຈຳພຸ່ງສູງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use fell by {0}"
+msgstr "ການໃຊ້ໜ່ວຍຄວາມຈຳຫຼຸດລົງ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use grew by {0}"
+msgstr "ການໃຊ້ໜ່ວຍຄວາມຈຳເພີ່ມຂຶ້ນ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:486
+#, fuzzy
+msgid "Memory use hardly changed"
+msgstr "ການໃຊ້ໜ່ວຍຄວາມຈຳເກືອບບໍ່ປ່ຽນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:27
+#, fuzzy
+msgid "Memory use is {0}, over your {1}% limit"
+msgstr "ໃຊ້ໜ່ວຍຄວາມຈຳ {0}, ເກີນຂີດ {1}% ທີ່ທ່ານຕັ້ງໄວ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:311
+#, fuzzy
+msgid "Memory {0}"
+msgstr "ໜ່ວຍຄວາມຈຳ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:330
+#, fuzzy
+msgid "Memory, CPU and drives are fine."
+msgstr "ໜ່ວຍຄວາມຈຳ, CPU ແລະ ໄດຣຟ໌ປົກກະຕິດີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/growth.rs:116
+#, fuzzy
+msgid "Most in {0} ({1})."
+msgstr "ສ່ວນຫຼາຍຢູ່ໃນ {0} ({1})"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:504
+#, fuzzy
+msgid "Mostly {0}, at {1}"
+msgstr "ສ່ວນຫຼາຍແມ່ນ {0}, ເວລາ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:508 app/src/win/mainwin.rs:1052 app/src/win/tickets.rs:109 app/src/win/tickets.rs:336
+#, fuzzy
+msgid "My tickets"
+msgstr "ຄຳຮ້ອງຂອງຂ້ອຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1052
+#, fuzzy
+msgid "My tickets ({0} new)"
+msgid_plural "My tickets ({0} new)"
+msgstr[0] "ຄຳຮ້ອງຂອງຂ້ອຍ ({0} ໃໝ່)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:87 app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:394 app/src/win/readout.rs:146
+#, fuzzy
+msgid "Network"
+msgstr "ເຄືອຂ່າຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:408
+#, fuzzy
+msgid "Never sent: file, folder or app names, anything you type, or any personal or financial information."
+msgstr "ບໍ່ສົ່ງເດັດຂາດ: ຊື່ໄຟລ໌, ໂຟນເດີ ຫຼື ແອັບ, ສິ່ງທີ່ທ່ານພິມ ຫຼື ຂໍ້ມູນສ່ວນຕົວ ຫຼື ຂໍ້ມູນການເງິນໃດໆ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:529
+#, fuzzy
+msgid "New versions come from GitHub Releases"
+msgstr "ເວີຊັນໃໝ່ມາຈາກ GitHub Releases"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:89
+#, fuzzy
+msgid "Next"
+msgstr "ຕໍ່ໄປ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1414
+#, fuzzy
+msgid "No alerts here yet. Alerts you get show up in the list."
+msgstr "ຍັງບໍ່ມີການແຈ້ງເຕືອນຢູ່ນີ້ ການແຈ້ງເຕືອນທີ່ໄດ້ຮັບຈະສະແດງໃນລາຍການ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:177
+#, fuzzy
+msgid "No app stood out."
+msgstr "ບໍ່ມີແອັບໃດໂດດເດັ່ນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:23
+#, fuzzy
+msgid "No drives found"
+msgstr "ບໍ່ພົບໄດຣຟ໌"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:242
+#, fuzzy
+msgid "No drives monitored"
+msgstr "ບໍ່ໄດ້ຕິດຕາມໄດຣຟ໌ໃດເລີຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:301
+#, fuzzy
+msgid "No drives monitored. Turn them on on the Disks screen."
+msgstr "ບໍ່ໄດ້ຕິດຕາມໄດຣຟ໌ໃດເລີຍ ເປີດໄດ້ໃນໜ້າດິສກ໌"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:198
+#, fuzzy
+msgid "No folders here."
+msgstr "ບໍ່ມີໂຟນເດີຢູ່ນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:151
+#, fuzzy
+msgid "No network"
+msgstr "ບໍ່ມີເຄືອຂ່າຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:23 crates/core/src/format.rs:28
+#, fuzzy
+msgid "No network connection"
+msgstr "ບໍ່ມີການເຊື່ອມຕໍ່ເຄືອຂ່າຍ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:491
+#, fuzzy
+msgid "No network use"
+msgstr "ບໍ່ມີການໃຊ້ເຄືອຂ່າຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:479
+#, fuzzy
+msgid "No notifications for 1 hour"
+msgstr "ບໍ່ມີການແຈ້ງເຕືອນ 1 ຊົ່ວໂມງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:117 app/src/win/mainwin/rows.rs:148
+#, fuzzy
+msgid "No processes could be read"
+msgstr "ອ່ານໂປຣເຊສບໍ່ໄດ້ເລີຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:178
+#, fuzzy
+msgid "No program has an open connection right now."
+msgstr "ຕອນນີ້ບໍ່ມີໂປຣແກຣມໃດເປີດການເຊື່ອມຕໍ່ຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:377
+#, fuzzy
+msgid "No program has an open connection."
+msgstr "ບໍ່ມີໂປຣແກຣມໃດເປີດການເຊື່ອມຕໍ່ຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:44
+#, fuzzy
+msgid "No update needed"
+msgstr "ບໍ່ຕ້ອງອັບເດດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:157
+#, fuzzy
+msgid "None monitored"
+msgstr "ບໍ່ໄດ້ຕິດຕາມ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:291
+#, fuzzy
+msgid "Not an https address."
+msgstr "ບໍ່ແມ່ນທີ່ຢູ່ https"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:124
+#, fuzzy
+msgid "Not available"
+msgstr "ບໍ່ມີຂໍ້ມູນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:195 app/src/win/dialogs.rs:205
+#, fuzzy
+msgid "Not ended: {0}."
+msgstr "ຍັງບໍ່ໄດ້ປິດ: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:87
+#, fuzzy
+msgid "Not explained"
+msgstr "ບໍ່ມີຄຳອະທິບາຍ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:39
+#, fuzzy
+msgid "Not found yet"
+msgstr "ຍັງບໍ່ພົບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:381
+#, fuzzy
+msgid "Not monitored"
+msgstr "ບໍ່ໄດ້ຕິດຕາມ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:88
+#, fuzzy
+msgid "Note"
+msgstr "ໝາຍເຫດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:114
+#, fuzzy
+msgid "Nothing busy"
+msgstr "ບໍ່ມີຫຍັງເຮັດວຽກໜັກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:150
+#, fuzzy
+msgid "Nothing is using more than 1% right now. Tick \"Show all processes\" to see every one."
+msgstr "ຕອນນີ້ບໍ່ມີຫຍັງໃຊ້ເກີນ 1% ໝາຍ \"ສະແດງໂປຣເຊສທັງໝົດ\" ເພື່ອເບິ່ງທຸກອັນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:104
+#, fuzzy
+msgid "Nothing measured yet."
+msgstr "ຍັງບໍ່ໄດ້ວັດຫຍັງເລີຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:76
+#, fuzzy
+msgid "Nothing picked. Pick under Display."
+msgstr "ຍັງບໍ່ໄດ້ເລືອກ ເລືອກໄດ້ທີ່ໜ້າການສະແດງຜົນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:351
+#, fuzzy
+msgid "Nothing to show yet."
+msgstr "ຍັງບໍ່ມີຫຍັງໃຫ້ສະແດງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:38
+#, fuzzy
+msgid "Numbers next to the clock"
+msgstr "ຕົວເລກຂ້າງໂມງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:143
+#, fuzzy
+msgid "OK"
+msgstr "ຕົກລົງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:799
+#, fuzzy
+msgid "Off."
+msgstr "ປິດຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:41
+#, fuzzy
+msgid "On. GPU use now: {0}."
+msgstr "ເປີດຢູ່ ຕອນນີ້ໃຊ້ GPU: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:43
+#, fuzzy
+msgid "On. Reading GPU use..."
+msgstr "ເປີດຢູ່ ກຳລັງອ່ານການໃຊ້ GPU..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:49
+#, fuzzy
+msgid "On. Reading the temperature..."
+msgstr "ເປີດຢູ່ ກຳລັງອ່ານອຸນຫະພູມ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:47
+#, fuzzy
+msgid "On. The hottest sensor is at {0} now."
+msgstr "ເປີດຢູ່ ຕອນນີ້ເຊັນເຊີທີ່ຮ້ອນທີ່ສຸດຢູ່ທີ່ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:797
+#, fuzzy
+msgid "On: alert when a folder grows by {0} GB within {1}."
+msgstr "ເປີດຢູ່: ແຈ້ງເຕືອນເມື່ອໂຟນເດີໃຫຍ່ຂຶ້ນ {0} GB ພາຍໃນ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:435
+#, fuzzy
+msgid "One or two numbers on the taskbar, next to the clock."
+msgstr "ຕົວເລກໜຶ່ງ ຫຼື ສອງຕົວເທິງແຖບໜ້າວຽກ ຂ້າງໂມງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:44
+#, fuzzy
+msgid "One or two numbers you pick, on the taskbar next to the clock. Nothing covers your desktop. Windows 11 has no official place for this, so it is a small window placed on the taskbar."
+msgstr "ຕົວເລກໜຶ່ງ ຫຼື ສອງຕົວທີ່ທ່ານເລືອກ ສະແດງເທິງແຖບໜ້າວຽກຂ້າງໂມງ ບໍ່ບັງໜ້າຈໍ Windows 11 ບໍ່ມີບ່ອນທາງການສຳລັບສິ່ງນີ້ ຈຶ່ງໃຊ້ໜ້າຕ່າງນ້ອຍໆ ວາງໄວ້ເທິງແຖບໜ້າວຽກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:429
+#, fuzzy
+msgid "Opacity"
+msgstr "ຄວາມທຶບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:500
+#, fuzzy
+msgid "Open Disks"
+msgstr "ເປີດໜ້າດິສກ໌"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1155
+#, fuzzy
+msgid "Open Mecres Resource Monitor"
+msgstr "ເປີດ Mecres Resource Monitor"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:541
+#, fuzzy
+msgid "Open source"
+msgstr "ໂອເພນຊອດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:203
+#, fuzzy
+msgid "Open the CPU screen"
+msgstr "ເປີດໜ້າ CPU"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:204
+#, fuzzy
+msgid "Open the Disks screen"
+msgstr "ເປີດໜ້າດິສກ໌"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:202
+#, fuzzy
+msgid "Open the Memory screen"
+msgstr "ເປີດໜ້າໜ່ວຍຄວາມຈຳ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:205
+#, fuzzy
+msgid "Open the Network screen"
+msgstr "ເປີດໜ້າເຄືອຂ່າຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:543
+#, fuzzy
+msgid "Opens mecres.com in your browser"
+msgstr "ເປີດ mecres.com ໃນບຣາວເຊີ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:467
+#, fuzzy
+msgid "Opens to the tray when you sign in"
+msgstr "ເປີດໄວ້ໃນຖາດລະບົບເມື່ອທ່ານເຂົ້າສູ່ລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:46
+#, fuzzy
+msgid "Other"
+msgstr "ອື່ນໆ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:539
+#, fuzzy
+msgid "Other apps freed"
+msgstr "ແອັບອື່ນຄືນໜ່ວຍຄວາມຈຳ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:86
+#, fuzzy
+msgid "Other folders"
+msgstr "ໂຟນເດີອື່ນໆ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:311 app/src/win/mainwin/pages.rs:314 app/src/win/mainwin/pages.rs:318
+#, fuzzy
+msgid "Over your {0}% limit"
+msgstr "ເກີນຂີດ {0}% ທີ່ທ່ານຕັ້ງໄວ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:82
+#, fuzzy
+msgid "Overview"
+msgstr "ພາບລວມ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:106 app/src/win/mainwin/rows.rs:112 app/src/win/mainwin/rows.rs:140
+#, fuzzy
+msgid "PID {0}"
+msgstr "PID {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:32
+#, fuzzy
+msgid "Path can't be read"
+msgstr "ອ່ານເສັ້ນທາງບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:120
+#, fuzzy
+msgid "Path: {0}"
+msgstr "ເສັ້ນທາງ: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:479 app/src/win/mainwin.rs:1047
+#, fuzzy
+msgid "Pause"
+msgstr "ຢຸດຊົ່ວຄາວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:479
+#, fuzzy
+msgid "Pause alerts"
+msgstr "ຢຸດແຈ້ງເຕືອນຊົ່ວຄາວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1415
+#, fuzzy
+msgid "Pick an alert to see its details."
+msgstr "ເລືອກການແຈ້ງເຕືອນເພື່ອເບິ່ງລາຍລະອຽດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:254
+#, fuzzy
+msgid "Pick one to see what it looks like. You can change it any time under Display."
+msgstr "ເລືອກແບບໃດແບບໜຶ່ງເພື່ອເບິ່ງໜ້າຕາ ປ່ຽນໄດ້ທຸກເວລາໃນໜ້າການສະແດງຜົນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:58
+#, fuzzy
+msgid "Please add your email so we can reply."
+msgstr "ກະລຸນາໃສ່ອີເມວເພື່ອໃຫ້ພວກເຮົາຕອບກັບໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:206
+#, fuzzy
+msgid "Please write your feedback first."
+msgstr "ກະລຸນາຂຽນຄຳຕິຊົມກ່ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:56
+#, fuzzy
+msgid "Please write your message first."
+msgstr "ກະລຸນາຂຽນຂໍ້ຄວາມກ່ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:364
+#, fuzzy
+msgid "Pressing Send sends this text, its category, the email, the app version and your Windows version over HTTPS to Mecres. Nothing else about you or your computer is sent."
+msgstr "ເມື່ອກົດ \"ສົ່ງ\" ຈະສົ່ງຂໍ້ຄວາມນີ້, ໝວດໝູ່, ອີເມວ, ເວີຊັນແອັບ ແລະ ເວີຊັນ Windows ຂອງທ່ານໄປຫາ Mecres ຜ່ານ HTTPS ຈະບໍ່ສົ່ງຂໍ້ມູນອື່ນໃດກ່ຽວກັບຕົວທ່ານ ຫຼື ຄອມພິວເຕີຂອງທ່ານ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:28
+#, fuzzy
+msgid "Pressing Send sends your message, email, app version and Windows version to Mecres."
+msgstr "ເມື່ອກົດ \"ສົ່ງ\" ຈະສົ່ງຂໍ້ຄວາມ, ອີເມວ, ເວີຊັນແອັບ ແລະ ເວີຊັນ Windows ຂອງທ່ານໄປຫາ Mecres"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:501
+#, fuzzy
+msgid "Privacy"
+msgstr "ຄວາມເປັນສ່ວນຕົວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:543
+#, fuzzy
+msgid "Privacy policy"
+msgstr "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:421
+#, fuzzy
+msgid "Programs with open connections, their speed and who they talk to. Only administrators can measure speed."
+msgstr "ໂປຣແກຣມທີ່ເປີດການເຊື່ອມຕໍ່ຢູ່, ຄວາມໄວ ແລະ ປາຍທາງທີ່ຕິດຕໍ່ ສະເພາະຜູ້ເບິ່ງແຍງລະບົບເທົ່ານັ້ນທີ່ວັດຄວາມໄວໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:120
+#, fuzzy
+msgid "Publisher: {0}"
+msgstr "ຜູ້ເຜີຍແຜ່: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:297
+#, fuzzy
+msgid "RAM"
+msgstr "RAM"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:327 crates/core/src/picks.rs:44
+#, fuzzy
+msgid "RAM {0}"
+msgstr "RAM {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:117
+#, fuzzy
+msgid "Reading processes..."
+msgstr "ກຳລັງອ່ານໂປຣເຊສ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:231
+#, fuzzy
+msgid "Reading your PC..."
+msgstr "ກຳລັງອ່ານຂໍ້ມູນ PC ຂອງທ່ານ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:425 app/src/win/readout.rs:45 app/src/win/mainwin/pages.rs:429
+#, fuzzy
+msgid "Reading..."
+msgstr "ກຳລັງອ່ານ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:154
+#, fuzzy
+msgid "Recording what each app uses. The graph appears here within a few minutes."
+msgstr "ກຳລັງບັນທຶກວ່າແຕ່ລະແອັບໃຊ້ຫຍັງໄປແດ່ ກຣາຟຈະສະແດງຢູ່ນີ້ພາຍໃນບໍ່ເທົ່າໃດນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:477
+#, fuzzy
+msgid "Release {0} has a download of the wrong size."
+msgstr "ເວີຊັນ {0} ມີໄຟລ໌ດາວໂຫຼດຂະໜາດບໍ່ຖືກຕ້ອງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:476
+#, fuzzy
+msgid "Release {0} has no Windows app to download."
+msgstr "ເວີຊັນ {0} ບໍ່ມີແອັບ Windows ໃຫ້ດາວໂຫຼດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:478
+#, fuzzy
+msgid "Release {0} has no checksum, so it isn't installed."
+msgstr "ເວີຊັນ {0} ບໍ່ມີ checksum ຈຶ່ງບໍ່ຕິດຕັ້ງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/sampler.rs:190
+#, fuzzy
+msgid "Removable ({0})"
+msgstr "ໄດຣຟ໌ຖອດໄດ້ ({0})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:508
+#, fuzzy
+msgid "Replies from Mecres Support show here."
+msgstr "ຄຳຕອບຈາກຝ່າຍຊ່ວຍເຫຼືອ Mecres ຈະສະແດງຢູ່ນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:443
+#, fuzzy
+msgid "Reserves a screen edge, so maximized windows don't cover it."
+msgstr "ກັນຂອບຈໍໄວ້ ໜ້າຕ່າງທີ່ຂະຫຍາຍເຕັມຈໍຈະບໍ່ທັບມັນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:183
+#, fuzzy
+msgid "Resolved"
+msgstr "ແກ້ໄຂແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:199 crates/core/src/activity.rs:206
+#, fuzzy
+msgid "Restart as administrator"
+msgstr "ເປີດໃໝ່ໃນຖານະຜູ້ເບິ່ງແຍງລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1047
+#, fuzzy
+msgid "Resume"
+msgstr "ສືບຕໍ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:393
+#, fuzzy
+msgid "Run as admin to see all processes"
+msgstr "ເປີດໃນຖານະຜູ້ເບິ່ງແຍງລະບົບເພື່ອເບິ່ງໂປຣເຊສທັງໝົດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:417
+#, fuzzy
+msgid "Run as admin to see each speed"
+msgstr "ເປີດໃນຖານະຜູ້ເບິ່ງແຍງລະບົບເພື່ອເບິ່ງຄວາມໄວຂອງແຕ່ລະອັນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:50
+#, fuzzy
+msgid "Runs: {0}"
+msgstr "ແລ່ນ: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/supportwait.rs:20
+#, fuzzy
+msgid "Saved. It will be sent by itself when you're online, and then appears in My tickets."
+msgstr "ບັນທຶກແລ້ວ ຈະສົ່ງເອງເມື່ອທ່ານອອນລາຍ ແລ້ວຈະສະແດງໃນຄຳຮ້ອງຂອງຂ້ອຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:235
+#, fuzzy
+msgid "Saved. It will be sent by itself when you're online."
+msgstr "ບັນທຶກແລ້ວ ຈະສົ່ງເອງເມື່ອທ່ານອອນລາຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Screen-edge strip"
+msgstr "ແຖບຂອບຈໍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:537
+#, fuzzy
+msgid "Security"
+msgstr "ຄວາມປອດໄພ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1281
+#, fuzzy
+msgid "Security scanned with Semgrep. This version was scanned on {0} before release. No high-risk findings."
+msgstr "ສະແກນຄວາມປອດໄພດ້ວຍ Semgrep ເວີຊັນນີ້ຖືກສະແກນເມື່ອ {0} ກ່ອນເຜີຍແຜ່ ບໍ່ພົບບັນຫາຄວາມສ່ຽງສູງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:158 app/src/win/feedback.rs:159 app/src/win/support.rs:143 app/src/win/support.rs:144
+#, fuzzy
+msgid "Send"
+msgstr "ສົ່ງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:507
+#, fuzzy
+msgid "Send a support request"
+msgstr "ສົ່ງຄຳຮ້ອງຂໍຄວາມຊ່ວຍເຫຼືອ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:94
+#, fuzzy
+msgid "Send feedback"
+msgstr "ສົ່ງຄຳຕິຊົມ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:197 app/src/win/support.rs:240
+#, fuzzy
+msgid "Sending..."
+msgstr "ກຳລັງສົ່ງ..."
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:233
+#, fuzzy
+msgid "Sent. Thank you, it helps us a lot."
+msgstr "ສົ່ງແລ້ວ ຂອບໃຈຫຼາຍ ຊ່ວຍພວກເຮົາໄດ້ຫຼາຍແທ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:37
+#, fuzzy
+msgid "Sent. Your ticket number is {0}."
+msgstr "ສົ່ງແລ້ວ ເລກຄຳຮ້ອງຂອງທ່ານແມ່ນ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:92
+#, fuzzy
+msgid "Settings"
+msgstr "ການຕັ້ງຄ່າ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:426 app/src/win/mod.rs:484
+#, fuzzy
+msgid "Settings can't be saved"
+msgstr "ບັນທຶກການຕັ້ງຄ່າບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101
+#, fuzzy
+msgid "Share data"
+msgstr "ແບ່ງປັນຂໍ້ມູນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:502
+#, fuzzy
+msgid "Share usage and diagnostic data"
+msgstr "ແບ່ງປັນຂໍ້ມູນການໃຊ້ງານ ແລະ ຂໍ້ມູນວິນິດໄສ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:101 app/src/win/dialogs.rs:107
+#, fuzzy
+msgid "Share usage and diagnostic data?"
+msgstr "ແບ່ງປັນຂໍ້ມູນການໃຊ້ງານ ແລະ ຂໍ້ມູນວິນິດໄສບໍ?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:475
+#, fuzzy
+msgid "Show GPU use"
+msgstr "ສະແດງການໃຊ້ GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:478
+#, fuzzy
+msgid "Show Windows notifications"
+msgstr "ສະແດງການແຈ້ງເຕືອນຂອງ Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:818
+#, fuzzy
+msgid "Show all processes"
+msgstr "ສະແດງໂປຣເຊສທັງໝົດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:476
+#, fuzzy
+msgid "Show temperature"
+msgstr "ສະແດງອຸນຫະພູມ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:495
+#, fuzzy
+msgid "Since {0}. {1} downloaded, {2} uploaded"
+msgstr "ຕັ້ງແຕ່ {0} ດາວໂຫຼດ {1}, ອັບໂຫຼດ {2}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:487
+#, fuzzy
+msgid "Since {0}. {1} in use then, {2} of {3} now"
+msgstr "ຕັ້ງແຕ່ {0} ຕອນນັ້ນໃຊ້ {1}, ຕອນນີ້ {2} ຈາກ {3}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:212
+#, fuzzy
+msgid "Sizes from {0}, updating..."
+msgstr "ຂະໜາດເມື່ອ {0}, ກຳລັງອັບເດດ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:214
+#, fuzzy
+msgid "Sizes from {0}."
+msgstr "ຂະໜາດເມື່ອ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:42
+#, fuzzy
+msgid "Something isn't working"
+msgstr "ມີບາງຢ່າງໃຊ້ບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:539
+#, fuzzy
+msgid "Space freed"
+msgstr "ພື້ນທີ່ທີ່ຫວ່າງຂຶ້ນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:89
+#, fuzzy
+msgid "Spikes"
+msgstr "ພຸ່ງສູງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:467
+#, fuzzy
+msgid "Start with Windows"
+msgstr "ເລີ່ມພ້ອມ Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:51
+#, fuzzy
+msgid "Started by: {0}"
+msgstr "ເລີ່ມໂດຍ: {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:427
+#, fuzzy
+msgid "Stays above other windows"
+msgstr "ຢູ່ເທິງໜ້າຕ່າງອື່ນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:95
+#, fuzzy
+msgid "Still measuring folder sizes. Try again in a few minutes."
+msgstr "ຍັງວັດຂະໜາດໂຟນເດີບໍ່ແລ້ວ ລອງໃໝ່ໃນອີກບໍ່ເທົ່າໃດນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:485
+#, fuzzy
+msgid "Storage spike: a folder suddenly grows"
+msgstr "ພື້ນທີ່ພຸ່ງສູງ: ໂຟນເດີໃຫຍ່ຂຶ້ນກະທັນຫັນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:509
+#, fuzzy
+msgid "Submit feedback"
+msgstr "ສົ່ງຄຳຕິຊົມ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:184
+#, fuzzy
+msgid "Sudden growth alerts: {0}  A drive fuller than {1}% also alerts."
+msgstr "ແຈ້ງເຕືອນເມື່ອໃຫຍ່ຂຶ້ນກະທັນຫັນ: {0}  ໄດຣຟ໌ທີ່ເຕັມເກີນ {1}% ກໍຈະແຈ້ງເຕືອນນຳ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/workers.rs:61
+#, fuzzy
+msgid "Support message not sent"
+msgstr "ສົ່ງຂໍ້ຄວາມຫາຝ່າຍຊ່ວຍເຫຼືອບໍ່ສຳເລັດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/workers.rs:57
+#, fuzzy
+msgid "Support message sent"
+msgstr "ສົ່ງຂໍ້ຄວາມຫາຝ່າຍຊ່ວຍເຫຼືອແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:34
+#, fuzzy
+msgid "Taskbar readout"
+msgstr "ຕົວເລກເທິງແຖບໜ້າວຽກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:437
+#, fuzzy
+msgid "Taskbar readout shows (pick up to two)"
+msgstr "ຕົວເລກເທິງແຖບໜ້າວຽກສະແດງ (ເລືອກໄດ້ສູງສຸດສອງຢ່າງ)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:509
+#, fuzzy
+msgid "Tell us what you think"
+msgstr "ບອກພວກເຮົາວ່າທ່ານຄິດແນວໃດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/support.rs:374
+#, fuzzy
+msgid "Tell us what's wrong. We reply by email."
+msgstr "ບອກພວກເຮົາວ່າມີບັນຫາຫຍັງ ພວກເຮົາຈະຕອບກັບທາງອີເມວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:378 app/src/win/mainwin.rs:395 app/src/win/readout.rs:173 app/src/win/mainwin/pages.rs:86
+#, fuzzy
+msgid "Temperature"
+msgstr "ອຸນຫະພູມ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:32
+#, fuzzy
+msgid "Temperature {0}"
+msgstr "ອຸນຫະພູມ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:59
+#, fuzzy
+msgid "That email address doesn't look right."
+msgstr "ທີ່ຢູ່ອີເມວນັ້ນເບິ່ງຄືບໍ່ຖືກຕ້ອງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:207
+#, fuzzy
+msgid "That email address doesn't look right. Fix it or leave it blank."
+msgstr "ທີ່ຢູ່ອີເມວນັ້ນເບິ່ງຄືບໍ່ຖືກຕ້ອງ ແກ້ໄຂ ຫຼື ປ່ອຍຫວ່າງໄວ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:57
+#, fuzzy
+msgid "That message is too long. Please shorten it."
+msgstr "ຂໍ້ຄວາມຍາວເກີນໄປ ກະລຸນາຫຍໍ້ໃຫ້ສັ້ນລົງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:813
+#, fuzzy
+msgid "That process isn't running any more."
+msgstr "ໂປຣເຊສນັ້ນບໍ່ໄດ້ເຮັດວຽກແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:293
+#, fuzzy
+msgid "The CPU screen lists the apps keeping the processor busy right now. If one stays high while you aren't using it, closing or restarting it usually helps."
+msgstr "ໜ້າ CPU ສະແດງແອັບທີ່ເຮັດໃຫ້ໂປຣເຊສເຊີເຮັດວຽກໜັກຢູ່ຕອນນີ້ ຖ້າແອັບໃດໃຊ້ສູງຄ້າງໄວ້ທັງທີ່ທ່ານບໍ່ໄດ້ໃຊ້ ການປິດ ຫຼື ເປີດແອັບນັ້ນໃໝ່ມັກຈະຊ່ວຍໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:289
+#, fuzzy
+msgid "The Memory screen lists the apps using the most memory right now. Closing or restarting the biggest one frees its memory; save your work in it first."
+msgstr "ໜ້າໜ່ວຍຄວາມຈຳສະແດງແອັບທີ່ໃຊ້ໜ່ວຍຄວາມຈຳຫຼາຍທີ່ສຸດໃນຕອນນີ້ ການປິດ ຫຼື ເປີດແອັບທີ່ໃຊ້ຫຼາຍທີ່ສຸດໃໝ່ຈະຄືນໜ່ວຍຄວາມຈຳຂອງມັນ ບັນທຶກວຽກໃນແອັບນັ້ນກ່ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:302
+#, fuzzy
+msgid "The app keeps running as it is."
+msgstr "ແອັບຍັງເຮັດວຽກຕໍ່ຄືເກົ່າ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:214
+#, fuzzy
+msgid "The app restarts in a second or two. Your settings and Activity list stay as they are."
+msgstr "ແອັບຈະເປີດໃໝ່ພາຍໃນໜຶ່ງຫາສອງວິນາທີ ການຕັ້ງຄ່າ ແລະ ລາຍການກິດຈະກຳຂອງທ່ານຍັງຢູ່ຄືເກົ່າ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:426 app/src/win/mod.rs:484
+#, fuzzy
+msgid "The app's data folder can't be written. Changes last until you quit."
+msgstr "ຂຽນໂຟນເດີຂໍ້ມູນຂອງແອັບບໍ່ໄດ້ ການປ່ຽນແປງຈະຢູ່ຈົນກວ່າທ່ານຈະປິດແອັບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:181
+#, fuzzy
+msgid "The app's folder can't be written, so it can't update itself. Download the new version from GitHub."
+msgstr "ຂຽນໂຟນເດີຂອງແອັບບໍ່ໄດ້ ແອັບຈຶ່ງອັບເດດຕົວເອງບໍ່ໄດ້ ດາວໂຫຼດເວີຊັນໃໝ່ຈາກ GitHub"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:250
+#, fuzzy
+msgid "The busiest part of the GPU"
+msgstr "ສ່ວນທີ່ເຮັດວຽກໜັກທີ່ສຸດຂອງ GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:157
+#, fuzzy
+msgid "The checksum file can't be read."
+msgstr "ອ່ານໄຟລ໌ checksum ບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:158
+#, fuzzy
+msgid "The checksum file doesn't list the app."
+msgstr "ໄຟລ໌ checksum ບໍ່ມີລາຍຊື່ແອັບນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:384
+#, fuzzy
+msgid "The connection is too slow to finish. The app will try again later."
+msgstr "ການເຊື່ອມຕໍ່ຊ້າເກີນກວ່າຈະແລ້ວ ແອັບຈະລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:352
+#, fuzzy
+msgid "The connection to GitHub was lost. The app will try again later."
+msgstr "ການເຊື່ອມຕໍ່ກັບ GitHub ຂາດ ແອັບຈະລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:229 crates/core/src/update.rs:262
+#, fuzzy
+msgid "The download doesn't match its checksum."
+msgstr "ໄຟລ໌ທີ່ດາວໂຫຼດບໍ່ກົງກັບ checksum"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:379 app/src/win/updater.rs:394 crates/core/src/update.rs:259
+#, fuzzy
+msgid "The download is bigger than expected, so it was stopped."
+msgstr "ໄຟລ໌ທີ່ດາວໂຫຼດໃຫຍ່ກວ່າທີ່ຄວນ ຈຶ່ງຢຸດດາວໂຫຼດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:260
+#, fuzzy
+msgid "The download is the wrong size (it may have been cut off). The app will try again later."
+msgstr "ໄຟລ໌ທີ່ດາວໂຫຼດຂະໜາດບໍ່ຖືກຕ້ອງ (ອາດດາວໂຫຼດບໍ່ຄົບ) ແອັບຈະລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:226
+#, fuzzy
+msgid "The download is the wrong size."
+msgstr "ໄຟລ໌ທີ່ດາວໂຫຼດຂະໜາດບໍ່ຖືກຕ້ອງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:232 crates/core/src/update.rs:263
+#, fuzzy
+msgid "The download isn't a Windows program."
+msgstr "ໄຟລ໌ທີ່ດາວໂຫຼດບໍ່ແມ່ນໂປຣແກຣມ Windows"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:300
+#, fuzzy
+msgid "The download stopped. The app will try again later."
+msgstr "ການດາວໂຫຼດຢຸດລົງ ແອັບຈະລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:258
+#, fuzzy
+msgid "The download was empty. The app will try again later."
+msgstr "ໄຟລ໌ທີ່ດາວໂຫຼດຫວ່າງເປົ່າ ແອັບຈະລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:542
+#, fuzzy
+msgid "The full code is public"
+msgstr "ໂຄ້ດທັງໝົດເປີດເຜີຍຕໍ່ສາທາລະນະ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:257
+#, fuzzy
+msgid "The hottest sensor"
+msgstr "ເຊັນເຊີທີ່ຮ້ອນທີ່ສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:365
+#, fuzzy
+msgid "The last {0} reading"
+msgid_plural "The last {0} readings"
+msgstr[0] "{0} ຄ່າລ່າສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:468
+#, fuzzy
+msgid "The live number next to the clock"
+msgstr "ຕົວເລກສົດຂ້າງໂມງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:310
+#, fuzzy
+msgid "The network answered with a web page instead of GitHub. If this Wi-Fi needs you to sign in, open a browser first."
+msgstr "ເຄືອຂ່າຍຕອບກັບມາເປັນໜ້າເວັບແທນທີ່ຈະເປັນ GitHub ຖ້າ Wi-Fi ນີ້ຕ້ອງເຂົ້າສູ່ລະບົບ ໃຫ້ເປີດບຣາວເຊີກ່ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:365
+#, fuzzy
+msgid "The network sent the app to another site instead of GitHub (a Wi-Fi sign-in page or a filter). Nothing was installed."
+msgstr "ເຄືອຂ່າຍພາແອັບໄປເວັບອື່ນແທນ GitHub (ໜ້າເຂົ້າສູ່ລະບົບ Wi-Fi ຫຼື ຕົວກັ່ນຕອງ) ບໍ່ມີການຕິດຕັ້ງຫຍັງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:357
+#, fuzzy
+msgid "The proxy asks for a sign-in, so GitHub can't be reached. The app will try again later."
+msgstr "ພຣັອກຊີຕ້ອງໃຫ້ເຂົ້າສູ່ລະບົບ ຈຶ່ງຕິດຕໍ່ GitHub ບໍ່ໄດ້ ແອັບຈະລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:356
+#, fuzzy
+msgid "The proxy settings couldn't be used to reach GitHub."
+msgstr "ໃຊ້ການຕັ້ງຄ່າພຣັອກຊີເພື່ອຕິດຕໍ່ GitHub ບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/update.rs:261
+#, fuzzy
+msgid "The release's checksums don't agree, so it isn't installed."
+msgstr "checksum ຂອງເວີຊັນນີ້ບໍ່ກົງກັນ ຈຶ່ງບໍ່ຕິດຕັ້ງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:187
+#, fuzzy
+msgid "The saved download doesn't match its checksum."
+msgstr "ໄຟລ໌ທີ່ດາວໂຫຼດໄວ້ບໍ່ກົງກັບ checksum"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:81
+#, fuzzy
+msgid "The update didn't finish. The app will try again later."
+msgstr "ອັບເດດບໍ່ແລ້ວ ແອັບຈະລອງໃໝ່ພາຍຫຼັງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:495
+#, fuzzy
+msgid "There are no network alerts."
+msgstr "ບໍ່ມີການແຈ້ງເຕືອນເຄືອຂ່າຍ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:256
+#, fuzzy
+msgid "There are no network alerts. The Network screen shows who uses the network now."
+msgstr "ບໍ່ມີການແຈ້ງເຕືອນເຄືອຂ່າຍ ໜ້າເຄືອຂ່າຍສະແດງວ່າຕອນນີ້ໃຜໃຊ້ເຄືອຂ່າຍຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:278
+#, fuzzy
+msgid "These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them."
+msgstr "ນີ້ແມ່ນໂປຣເຊສຂອງ Windows ເອງ ການປິດມັນອາດເຮັດໃຫ້ Windows ຢຸດເຮັດວຽກ ຫຼື ເປີດໃໝ່ ແອັບນີ້ຈຶ່ງບໍ່ປິດໃຫ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:42
+#, fuzzy
+msgid "This PC doesn't report GPU use the app can read, so GPU isn't shown."
+msgstr "PC ເຄື່ອງນີ້ບໍ່ໄດ້ລາຍງານການໃຊ້ GPU ທີ່ແອັບອ່ານໄດ້ ຈຶ່ງບໍ່ສະແດງ GPU"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:815
+#, fuzzy
+msgid "This PC doesn't report GPU use the app can read."
+msgstr "PC ເຄື່ອງນີ້ບໍ່ໄດ້ລາຍງານການໃຊ້ GPU ທີ່ແອັບອ່ານໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:816 app/src/win/procpages.rs:48
+#, fuzzy
+msgid "This PC doesn't report a temperature the app can read."
+msgstr "PC ເຄື່ອງນີ້ບໍ່ໄດ້ລາຍງານອຸນຫະພູມທີ່ແອັບອ່ານໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:946
+#, fuzzy
+msgid "This also ends the programs it started:"
+msgstr "ຈະປິດໂປຣແກຣມທີ່ມັນເປີດໄວ້ນຳ:"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:297
+#, fuzzy
+msgid "This app doesn't alert on network use, so there's nothing to do here."
+msgstr "ແອັບນີ້ບໍ່ແຈ້ງເຕືອນເລື່ອງການໃຊ້ເຄືອຂ່າຍ ຈຶ່ງບໍ່ມີຫຍັງຕ້ອງເຮັດຢູ່ນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1282
+#, fuzzy
+msgid "This copy was built on your own computer, so it wasn't security scanned. Release builds are."
+msgstr "ສະບັບນີ້ສ້າງເທິງຄອມພິວເຕີຂອງທ່ານເອງ ຈຶ່ງບໍ່ໄດ້ສະແກນຄວາມປອດໄພ ເວີຊັນທີ່ເຜີຍແຜ່ຈະຖືກສະແກນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:959
+#, fuzzy
+msgid "This ends {0} process."
+msgid_plural "This ends {0} processes."
+msgstr[0] "ຈະປິດ {0} ໂປຣເຊສ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:192
+#, fuzzy
+msgid "This folder can't be read right now. If it's on a removable drive, check that the drive is plugged in."
+msgstr "ຕອນນີ້ອ່ານໂຟນເດີນີ້ບໍ່ໄດ້ ຖ້າຢູ່ໃນໄດຣຟ໌ຖອດໄດ້ ໃຫ້ກວດເບິ່ງວ່າສຽບໄດຣຟ໌ຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:189
+#, fuzzy
+msgid "This folder can't be read without administrator rights."
+msgstr "ອ່ານໂຟນເດີນີ້ບໍ່ໄດ້ຖ້າບໍ່ມີສິດຜູ້ເບິ່ງແຍງລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:7
+#, fuzzy
+msgid ""
+"This helps us fix crashes and see which features people use. It never sends file, folder or app names, anything you type, or any personal or financial information.\n"
+"\n"
+"The app is open source, so anyone can check the code:\n"
+"{0}\n"
+"\n"
+"You can change this later in the app under Settings."
+msgstr ""
+"ຂໍ້ມູນນີ້ຊ່ວຍໃຫ້ພວກເຮົາແກ້ບັນຫາແອັບຂັດຂ້ອງ ແລະ ຮູ້ວ່າຜູ້ໃຊ້ໃຊ້ຟີເຈີໃດແດ່ ແອັບຈະບໍ່ສົ່ງຊື່ໄຟລ໌, ໂຟນເດີ ຫຼື ແອັບ, ສິ່ງທີ່ທ່ານພິມ ຫຼື ຂໍ້ມູນສ່ວນຕົວ ຫຼື ຂໍ້ມູນການເງິນໃດໆ ເດັດຂາດ\n"
+"\n"
+"ແອັບນີ້ເປັນໂອເພນຊອດ ໃຜໆ ກໍກວດສອບໂຄ້ດໄດ້:\n"
+"{0}\n"
+"\n"
+"ທ່ານປ່ຽນການຕັ້ງຄ່ານີ້ໄດ້ພາຍຫຼັງໃນແອັບ ທີ່ໜ້າການຕັ້ງຄ່າ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:33
+#, fuzzy
+msgid "This removes your email and ticket list from this device. Tickets already sent are not deleted."
+msgstr "ການນີ້ຈະລຶບອີເມວ ແລະ ລາຍການຄຳຮ້ອງຂອງທ່ານອອກຈາກອຸປະກອນນີ້ ຄຳຮ້ອງທີ່ສົ່ງໄປແລ້ວຈະບໍ່ຖືກລຶບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:180
+#, fuzzy
+msgid "Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it."
+msgstr "ໝາຍໄດຣຟ໌ເພື່ອຕິດຕາມ ຄລິກໄດຣຟ໌ເພື່ອເບິ່ງໂຟນເດີ, ໃຫຍ່ສຸດກ່ອນ ຄລິກສອງເທື່ອທີ່ໂຟນເດີເພື່ອເປີດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:329
+#, fuzzy
+msgid "Ticket #{0}"
+msgstr "ຄຳຮ້ອງ #{0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:30
+#, fuzzy
+msgid "To answer, reply to our email."
+msgstr "ຖ້າຈະຕອບ ໃຫ້ຕອບກັບອີເມວຂອງພວກເຮົາ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:812
+#, fuzzy
+msgid "To close Mecres Resource Monitor, right-click its tray icon and pick Exit."
+msgstr "ຖ້າຈະປິດ Mecres Resource Monitor ໃຫ້ຄລິກຂວາທີ່ໄອຄອນໃນຖາດລະບົບແລ້ວເລືອກ \"ອອກ\""
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:276
+#, fuzzy
+msgid "To find what fills the drive, open the Disks screen and click the drive: its folders are listed largest first."
+msgstr "ຖ້າຢາກຮູ້ວ່າຫຍັງເຮັດໃຫ້ໄດຣຟ໌ເຕັມ ໃຫ້ເປີດໜ້າດິສກ໌ແລ້ວຄລິກໄດຣຟ໌: ໂຟນເດີຈະຮຽງຈາກໃຫຍ່ສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:57
+#, fuzzy
+msgid "To install it, open the app, go to About and click Install."
+msgstr "ຖ້າຈະຕິດຕັ້ງ ໃຫ້ເປີດແອັບ, ໄປທີ່ \"ກ່ຽວກັບ\" ແລ້ວຄລິກ \"ຕິດຕັ້ງ\""
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:262
+#, fuzzy
+msgid "To see how much each app uses from now on, run this app as administrator: Windows lets only administrators measure that."
+msgstr "ຖ້າຢາກເບິ່ງວ່າແຕ່ລະແອັບໃຊ້ເທົ່າໃດນັບແຕ່ນີ້ໄປ ໃຫ້ເປີດແອັບນີ້ໃນຖານະຜູ້ເບິ່ງແຍງລະບົບ: Windows ໃຫ້ສະເພາະຜູ້ເບິ່ງແຍງລະບົບວັດຄ່ານີ້ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:279
+#, fuzzy
+msgid "To see what is filling the drive now, open the Disks screen and click the drive."
+msgstr "ຖ້າຢາກເບິ່ງວ່າຕອນນີ້ຫຍັງເຮັດໃຫ້ໄດຣຟ໌ເຕັມ ໃຫ້ເປີດໜ້າດິສກ໌ແລ້ວຄລິກໄດຣຟ໌"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:88 crates/core/src/procs.rs:111
+#, fuzzy
+msgid "Top CPU"
+msgstr "CPU ສູງສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:113 crates/core/src/procs.rs:93
+#, fuzzy
+msgid "Top folders of yours"
+msgstr "ໂຟນເດີຂອງທ່ານທີ່ໃຫຍ່ທີ່ສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hoverinfo.rs:95 app/src/win/hoverinfo.rs:104 crates/core/src/procs.rs:92
+#, fuzzy
+msgid "Top installed software"
+msgstr "ຊອບແວທີ່ຕິດຕັ້ງທີ່ໃຫຍ່ທີ່ສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/hovertip.rs:120 crates/core/src/procs.rs:89 crates/core/src/procs.rs:122
+#, fuzzy
+msgid "Top memory"
+msgstr "ໜ່ວຍຄວາມຈຳສູງສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:351 crates/core/src/procs.rs:90
+#, fuzzy
+msgid "Top memory, apps"
+msgstr "ໜ່ວຍຄວາມຈຳສູງສຸດ, ແຍກຕາມແອັບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:377 crates/core/src/procs.rs:91
+#, fuzzy
+msgid "Top network"
+msgstr "ເຄືອຂ່າຍສູງສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:468
+#, fuzzy
+msgid "Tray icon shows"
+msgstr "ໄອຄອນໃນຖາດລະບົບສະແດງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:530
+#, fuzzy
+msgid "Try new features before everyone else"
+msgstr "ລອງຟີເຈີໃໝ່ກ່ອນໃຜ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:500
+#, fuzzy
+msgid "Turn drives on or off"
+msgstr "ເປີດ ຫຼື ປິດໄດຣຟ໌"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:38
+#, fuzzy
+msgid "Unknown app"
+msgstr "ແອັບທີ່ບໍ່ຮູ້ຈັກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:72 crates/core/src/origin.rs:91
+#, fuzzy
+msgid "Unknown publisher"
+msgstr "ຜູ້ເຜີຍແຜ່ທີ່ບໍ່ຮູ້ຈັກ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:90
+#, fuzzy
+msgid "Unknown publisher (couldn't be checked)"
+msgstr "ຜູ້ເຜີຍແຜ່ທີ່ບໍ່ຮູ້ຈັກ (ກວດສອບບໍ່ໄດ້)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:89
+#, fuzzy
+msgid "Unknown publisher (not signed)"
+msgstr "ຜູ້ເຜີຍແຜ່ທີ່ບໍ່ຮູ້ຈັກ (ບໍ່ໄດ້ລົງລາຍເຊັນ)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:922
+#, fuzzy
+msgid "Unsaved work in it may be lost."
+msgstr "ວຽກທີ່ຍັງບໍ່ໄດ້ບັນທຶກໃນນັ້ນອາດເສຍໄປ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:821
+#, fuzzy
+msgid "Up one folder"
+msgstr "ຂຶ້ນໄປໜຶ່ງໂຟນເດີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:213
+#, fuzzy
+msgid "Up to date."
+msgstr "ເປັນປັດຈຸບັນແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:466
+#, fuzzy
+msgid "Update every"
+msgstr "ອັບເດດທຸກ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:523
+#, fuzzy
+msgid "Updates"
+msgstr "ອັບເດດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:526
+#, fuzzy
+msgid "Updates arrive through the Microsoft Store"
+msgstr "ອັບເດດມາທາງ Microsoft Store"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updater.rs:294
+#, fuzzy
+msgid "Updates come only from GitHub."
+msgstr "ອັບເດດມາຈາກ GitHub ເທົ່ານັ້ນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:226
+#, fuzzy
+msgid "Updates every {0} s"
+msgstr "ອັບເດດທຸກ {0} ວິ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:211
+#, fuzzy
+msgid "Updating..."
+msgstr "ກຳລັງອັບເດດ..."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:90
+#, fuzzy
+msgid "Used most"
+msgstr "ໃຊ້ຫຼາຍສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:91
+#, fuzzy
+msgid "Uses most"
+msgstr "ໃຊ້ຫຼາຍສຸດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1273
+#, fuzzy
+msgid "Version {0} (beta)"
+msgstr "ເວີຊັນ {0} (ເບຕ້າ)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1275
+#, fuzzy
+msgid "Version {0} (stable)"
+msgstr "ເວີຊັນ {0} (ໝັ້ນຄົງ)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:56
+#, fuzzy
+msgid "Version {0} is available"
+msgstr "ມີເວີຊັນ {0} ແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:213
+#, fuzzy
+msgid "Version {0} is ready to install"
+msgstr "ເວີຊັນ {0} ພ້ອມຕິດຕັ້ງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:50
+#, fuzzy
+msgid "Version {0} is ready to install."
+msgstr "ເວີຊັນ {0} ພ້ອມຕິດຕັ້ງແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:542
+#, fuzzy
+msgid "View code"
+msgstr "ເບິ່ງໂຄ້ດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:182
+#, fuzzy
+msgid "Waiting for you"
+msgstr "ລໍຖ້າທ່ານຕອບ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:27
+#, fuzzy
+msgid "We need your email because our replies go there. They also appear in My tickets."
+msgstr "ພວກເຮົາຕ້ອງການອີເມວຂອງທ່ານເພາະຄຳຕອບຈະສົ່ງໄປທີ່ນັ້ນ ແລະ ຈະສະແດງໃນຄຳຮ້ອງຂອງຂ້ອຍນຳ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:507
+#, fuzzy
+msgid "We reply by email."
+msgstr "ພວກເຮົາຈະຕອບກັບທາງອີເມວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:72
+#, fuzzy
+msgid "Welcome to Mecres Resource Monitor"
+msgstr "ຍິນດີຕ້ອນຮັບສູ່ Mecres Resource Monitor"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:513
+#, fuzzy
+msgid "What added to it"
+msgstr "ຫຍັງເຮັດໃຫ້ເພີ່ມຂຶ້ນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:360
+#, fuzzy
+msgid "What is your feedback about?"
+msgstr "ຄຳຕິຊົມຂອງທ່ານກ່ຽວກັບເລື່ອງຫຍັງ?"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:512
+#, fuzzy
+msgid "What took the space"
+msgstr "ຫຍັງກິນພື້ນທີ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:361
+#, fuzzy
+msgid "What would you like to tell us?"
+msgstr "ຢາກບອກຫຍັງພວກເຮົາ?"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1407
+#, fuzzy
+msgid "What you can do"
+msgstr "ສິ່ງທີ່ທ່ານເຮັດໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:478
+#, fuzzy
+msgid "When a limit below is crossed"
+msgstr "ເມື່ອເກີນຂີດຂ້າງລຸ່ມ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:447
+#, fuzzy
+msgid "Which screen it sits on"
+msgstr "ສະແດງເທິງຈໍໃດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:445
+#, fuzzy
+msgid "Which side of the screen"
+msgstr "ດ້ານໃດຂອງຈໍ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:515
+#, fuzzy
+msgid "Who used it"
+msgstr "ໃຜໃຊ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:446
+#, fuzzy
+msgid "Wider fits longer drive names"
+msgstr "ກວ້າງຂຶ້ນຈະສະແດງຊື່ໄດຣຟ໌ຍາວໆ ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:456
+#, fuzzy
+msgid "Widget and strip show"
+msgstr "ວິດເຈັດ ແລະ ແຖບຂອບຈໍສະແດງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:446
+#, fuzzy
+msgid "Width"
+msgstr "ຄວາມກວ້າງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:260
+#, fuzzy
+msgid "Windows doesn't count every kind of traffic per app (some video calls and games, and very short connections). That part is under \"Everything else\"."
+msgstr "Windows ບໍ່ໄດ້ນັບການຮັບສົ່ງຂໍ້ມູນທຸກປະເພດແຍກຕາມແອັບ (ເຊັ່ນ ວິດີໂອຄອນ ແລະ ເກມບາງອັນ ແລະ ການເຊື່ອມຕໍ່ສັ້ນໆ) ສ່ວນນັ້ນຈະຢູ່ໃນ \"ອື່ນໆ ທັງໝົດ\""
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:37
+#, fuzzy
+msgid "Windows needed more memory than was free"
+msgstr "Windows ຕ້ອງການໜ່ວຍຄວາມຈຳຫຼາຍກວ່າທີ່ຫວ່າງຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/episode.rs:231
+#, fuzzy
+msgid "Windows needed more memory than was free."
+msgstr "Windows ຕ້ອງການໜ່ວຍຄວາມຈຳຫຼາຍກວ່າທີ່ຫວ່າງຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:194
+#, fuzzy
+msgid "Windows needs administrator rights to end this process."
+msgstr "Windows ຕ້ອງໃຊ້ສິດຜູ້ເບິ່ງແຍງລະບົບເພື່ອປິດໂປຣເຊສນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:159
+#, fuzzy
+msgid "Windows operating system"
+msgstr "ລະບົບປະຕິບັດການ Windows"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:34
+#, fuzzy
+msgid "Windows page file"
+msgstr "ໄຟລ໌ໜ້າ (page file) ຂອງ Windows"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:80
+#, fuzzy
+msgid "Written by"
+msgstr "ຂຽນໂດຍ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/spike.rs:101
+#, fuzzy
+msgid "Written by {0}."
+msgstr "ຂຽນໂດຍ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/dialogs.rs:106
+#, fuzzy
+msgid "Yes shares data. No doesn't."
+msgstr "\"ແມ່ນ\" ຄືແບ່ງປັນຂໍ້ມູນ \"ບໍ່\" ຄືບໍ່ແບ່ງປັນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:1388
+#, fuzzy
+msgid "You can drag the widget again."
+msgstr "ລາກວິດເຈັດໄດ້ອີກແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:42
+#, fuzzy
+msgid "You can send another request in {0} min."
+msgstr "ສົ່ງຄຳຮ້ອງໃໝ່ໄດ້ໃນອີກ {0} ນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:31
+#, fuzzy
+msgid "You have no support tickets yet."
+msgstr "ທ່ານຍັງບໍ່ມີຄຳຮ້ອງຂໍຄວາມຊ່ວຍເຫຼືອ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/updateui.rs:41
+#, fuzzy
+msgid "You have the newest version, {0}."
+msgstr "ທ່ານໃຊ້ເວີຊັນລ່າສຸດແລ້ວ ຄື {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:430
+#, fuzzy
+msgid "You now have version {0}."
+msgstr "ຕອນນີ້ທ່ານໃຊ້ເວີຊັນ {0} ແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:356
+#, fuzzy
+msgid "You picked {0}. Closing without Send shares only that."
+msgstr "ທ່ານເລືອກ {0} ຖ້າປິດໂດຍບໍ່ກົດສົ່ງ ຈະແບ່ງປັນແຕ່ສ່ວນນັ້ນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:314
+#, fuzzy
+msgid "Your apps"
+msgstr "ແອັບຂອງທ່ານ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:321
+#, fuzzy
+msgid "Your apps keep the whole screen"
+msgstr "ແອັບຂອງທ່ານໃຊ້ໄດ້ເຕັມຈໍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/support.rs:375
+#, fuzzy
+msgid "Your email"
+msgstr "ອີເມວຂອງທ່ານ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/feedback.rs:362
+#, fuzzy
+msgid "Your email (optional, only if you'd like a reply)"
+msgstr "ອີເມວຂອງທ່ານ (ບໍ່ບັງຄັບ, ໃສ່ສະເພາະຖ້າຢາກໄດ້ຄຳຕອບ)"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:201
+#, fuzzy
+msgid "Your limit"
+msgstr "ຂີດຈຳກັດຂອງທ່ານ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/supportwait.rs:21
+#, fuzzy
+msgid "Your support message couldn't be sent. Open Contact support: the text is still there."
+msgstr "ສົ່ງຂໍ້ຄວາມຫາຝ່າຍຊ່ວຍເຫຼືອບໍ່ສຳເລັດ ເປີດ \"ຕິດຕໍ່ຝ່າຍຊ່ວຍເຫຼືອ\": ຂໍ້ຄວາມຍັງຢູ່ທີ່ນັ້ນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:508
+#, fuzzy
+msgid "Your support requests"
+msgstr "ຄຳຮ້ອງຂໍຄວາມຊ່ວຍເຫຼືອຂອງທ່ານ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:350
+#, fuzzy
+msgid "a program that has closed"
+msgstr "ໂປຣແກຣມທີ່ປິດໄປແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:382
+#, fuzzy
+msgid "alert above {0}%"
+msgstr "ແຈ້ງເຕືອນເມື່ອເກີນ {0}%"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:388
+#, fuzzy
+msgid "alert above {0}% for 1 minute"
+msgstr "ແຈ້ງເຕືອນເມື່ອເກີນ {0}% ເປັນເວລາ 1 ນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:386
+#, fuzzy
+msgid "all processor cores together"
+msgstr "ທຸກຄໍຂອງໂປຣເຊສເຊີລວມກັນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:953
+#, fuzzy
+msgid "and {0} more"
+msgid_plural "and {0} more"
+msgstr[0] "ແລະ ອີກ {0} ລາຍການ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:937
+#, fuzzy
+msgid "and {0} more window"
+msgid_plural "and {0} more windows"
+msgstr[0] "ແລະ ອີກ {0} ໜ້າຕ່າງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:70
+#, fuzzy
+msgctxt "date"
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:75
+#, fuzzy
+msgctxt "date"
+msgid "{0} {1} {2}"
+msgstr "{0} {1} {2}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/util.rs:110
+#, fuzzy
+msgctxt "date and time"
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:76
+#, fuzzy
+msgctxt "disk size"
+msgid "Total"
+msgstr "ທັງໝົດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:161 crates/core/src/logtext.rs:75
+#, fuzzy
+msgctxt "disk space"
+msgid "Free"
+msgstr "ຫວ່າງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:26
+#, fuzzy
+msgid "down  ·  ↑ {0} up"
+msgstr "ດາວໂຫຼດ  ·  ↑ {0} ອັບໂຫຼດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:242
+#, fuzzy
+msgid "free of {0} on {1}"
+msgstr "ຫວ່າງຈາກ {0} ໃນ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:143 crates/core/src/i18n.rs:617 crates/core/src/i18n.rs:663
+#, fuzzy
+msgctxt "memory"
+msgid "Free"
+msgstr "ຫວ່າງ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:71
+#, fuzzy
+msgctxt "memory"
+msgid "In use"
+msgstr "ກຳລັງໃຊ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:380
+#, fuzzy
+msgctxt "memory, after the amount"
+msgid "free"
+msgstr "ຫວ່າງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:447
+#, fuzzy
+msgctxt "monitor"
+msgid "Display"
+msgstr "ຈໍ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:52
+#, fuzzy
+msgctxt "month"
+msgid "Apr"
+msgstr "ມ.ສ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:56
+#, fuzzy
+msgctxt "month"
+msgid "Aug"
+msgstr "ສ.ຫ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:60
+#, fuzzy
+msgctxt "month"
+msgid "Dec"
+msgstr "ທ.ວ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:50
+#, fuzzy
+msgctxt "month"
+msgid "Feb"
+msgstr "ກ.ພ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:49
+#, fuzzy
+msgctxt "month"
+msgid "Jan"
+msgstr "ມ.ກ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:55
+#, fuzzy
+msgctxt "month"
+msgid "Jul"
+msgstr "ກ.ລ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:54
+#, fuzzy
+msgctxt "month"
+msgid "Jun"
+msgstr "ມິ.ຖ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:51
+#, fuzzy
+msgctxt "month"
+msgid "Mar"
+msgstr "ມ.ນ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:53
+#, fuzzy
+msgctxt "month"
+msgid "May"
+msgstr "ພ.ພ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:59
+#, fuzzy
+msgctxt "month"
+msgid "Nov"
+msgstr "ພ.ຈ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:58
+#, fuzzy
+msgctxt "month"
+msgid "Oct"
+msgstr "ຕ.ລ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:57
+#, fuzzy
+msgctxt "month"
+msgid "Sep"
+msgstr "ກ.ຍ."
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:76
+#, fuzzy
+msgctxt "mood"
+msgid "Angry"
+msgstr "ບໍ່ພໍໃຈ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/feedback.rs:75
+#, fuzzy
+msgctxt "mood"
+msgid "Happy"
+msgstr "ພໍໃຈ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:531
+#, fuzzy
+msgid "peak {0}"
+msgstr "ສູງສຸດ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:390
+#, fuzzy
+msgctxt "screen edge"
+msgid "Left"
+msgstr "ຊ້າຍ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:391
+#, fuzzy
+msgctxt "screen edge"
+msgid "Right"
+msgstr "ຂວາ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:89
+#, fuzzy
+msgid "started by a program that has closed"
+msgstr "ເປີດໂດຍໂປຣແກຣມທີ່ປິດໄປແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:87
+#, fuzzy
+msgid "started by {0}"
+msgstr "ເປີດໂດຍ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:88
+#, fuzzy
+msgid "started by {0}, now closed"
+msgstr "ເປີດໂດຍ {0}, ປິດໄປແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:428
+#, fuzzy
+msgid "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it"
+msgstr "ສ່ວນທີ່ເຮັດວຽກໜັກທີ່ສຸດຂອງ GPU (3D, ວິດີໂອ, ສຳເນົາ...) ແບບດຽວກັບທີ່ຕົວຈັດການໜ້າວຽກສະແດງ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/netinfo.rs:220
+#, fuzzy
+msgid "this PC"
+msgstr "PC ເຄື່ອງນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:133 app/src/win/tickets.rs:138 app/src/win/tickets.rs:190
+#, fuzzy
+msgctxt "ticket button"
+msgid "Open"
+msgstr "ເປີດ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:181
+#, fuzzy
+msgctxt "ticket status"
+msgid "Open"
+msgstr "ເປີດຢູ່"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/users.rs:14
+#, fuzzy
+msgctxt "user account"
+msgid "System"
+msgstr "ລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:92
+#, fuzzy
+msgctxt "user accounts"
+msgid "Several"
+msgstr "ຫຼາຍຜູ້ໃຊ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:73
+#, fuzzy
+msgctxt "value at this moment"
+msgid "Now"
+msgstr "ຕອນນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/support.rs:458
+#, fuzzy
+msgctxt "who wrote a message"
+msgid "You"
+msgstr "ທ່ານ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/origin.rs:88
+#, fuzzy
+msgid "{0} (driver tested by Microsoft)"
+msgstr "{0} (ໄດຣເວີທີ່ Microsoft ທົດສອບແລ້ວ)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:104 crates/core/src/logtext.rs:197
+#, fuzzy
+msgid "{0} B"
+msgstr "{0} B"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:298 app/src/win/welcome.rs:338 crates/core/src/chart.rs:464 crates/core/src/format.rs:98
+#, fuzzy
+msgid "{0} GB"
+msgstr "{0} GB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:102 crates/core/src/logtext.rs:196
+#, fuzzy
+msgid "{0} KB"
+msgstr "{0} KB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:460 crates/core/src/format.rs:100 crates/core/src/logtext.rs:195
+#, fuzzy
+msgid "{0} MB"
+msgstr "{0} MB"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:110
+#, fuzzy
+msgid "{0} Mbps"
+msgstr "{0} Mbps"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:96 crates/core/src/logtext.rs:193
+#, fuzzy
+msgid "{0} TB"
+msgstr "{0} TB"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:149
+#, fuzzy
+msgid "{0} can't be read without administrator rights"
+msgid_plural "{0} can't be read without administrator rights"
+msgstr[0] "{0} ອ່ານບໍ່ໄດ້ຖ້າບໍ່ມີສິດຜູ້ເບິ່ງແຍງລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:373
+#, fuzzy
+msgid "{0} connection"
+msgid_plural "{0} connections"
+msgstr[0] "{0} ການເຊື່ອມຕໍ່"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:218
+#, fuzzy
+msgid "{0} couldn't be fully read without administrator rights."
+msgid_plural "{0} couldn't be fully read without administrator rights."
+msgstr[0] "{0} ອ່ານໄດ້ບໍ່ຄົບຖ້າບໍ່ມີສິດຜູ້ເບິ່ງແຍງລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:182
+#, fuzzy
+msgid "{0} day ago"
+msgid_plural "{0} days ago"
+msgstr[0] "{0} ມື້ກ່ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:55 app/src/win/mainwin/rows.rs:62
+#, fuzzy
+msgid "{0} file"
+msgid_plural "{0} files"
+msgstr[0] "{0} ໄຟລ໌"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:53
+#, fuzzy
+msgid "{0} folder inside can't be read"
+msgid_plural "{0} folders inside can't be read"
+msgstr[0] "ມີ {0} ໂຟນເດີຂ້າງໃນທີ່ອ່ານບໍ່ໄດ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:199
+#, fuzzy
+msgid "{0} folder, largest first."
+msgid_plural "{0} folders, largest first."
+msgstr[0] "{0} ໂຟນເດີ, ໃຫຍ່ສຸດກ່ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/welcome.rs:298 app/src/win/welcome.rs:338 crates/core/src/activity.rs:178
+#, fuzzy
+msgid "{0} free"
+msgstr "ຫວ່າງ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:293 app/src/win/mainwin/rows.rs:18
+#, fuzzy
+msgid "{0} free of {1}"
+msgstr "ຫວ່າງ {0} ຈາກ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:146
+#, fuzzy
+msgid "{0} grew"
+msgstr "{0} ໃຫຍ່ຂຶ້ນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:32
+#, fuzzy
+msgid "{0} grew by {1} in {2}"
+msgstr "{0} ໃຫຍ່ຂຶ້ນ {1} ໃນ {2}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:181
+#, fuzzy
+msgid "{0} hour ago"
+msgid_plural "{0} hours ago"
+msgstr[0] "{0} ຊົ່ວໂມງກ່ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:218
+#, fuzzy
+msgid "{0} in a row"
+msgid_plural "{0} in a row"
+msgstr[0] "{0} ຄັ້ງຕິດກັນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:46
+#, fuzzy
+msgid "{0} in all"
+msgstr "ລວມ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:149
+#, fuzzy
+msgid "{0} is nearly full"
+msgstr "{0} ໃກ້ເຕັມແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:808
+#, fuzzy
+msgid "{0} is part of Windows. Ending it could make Windows stop working or restart, so this app won't end it."
+msgstr "{0} ເປັນສ່ວນໜຶ່ງຂອງ Windows ການປິດມັນອາດເຮັດໃຫ້ Windows ຢຸດເຮັດວຽກ ຫຼື ເປີດໃໝ່ ແອັບນີ້ຈຶ່ງບໍ່ປິດໃຫ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:29
+#, fuzzy
+msgid "{0} is {1} full"
+msgstr "{0} ເຕັມ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:120 crates/core/src/logtext.rs:183
+#, fuzzy
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0} ນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/folders.rs:180
+#, fuzzy
+msgid "{0} minute ago"
+msgid_plural "{0} minutes ago"
+msgstr[0] "{0} ນາທີກ່ອນ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:493
+#, fuzzy
+msgid "{0} moved over the network"
+msgstr "ຮັບສົ່ງຂໍ້ມູນຜ່ານເຄືອຂ່າຍ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/activity.rs:182
+#, fuzzy
+msgid "{0} of memory was free"
+msgstr "ໜ່ວຍຄວາມຈຳຫວ່າງ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:380
+#, fuzzy
+msgid "{0} of {1} in use"
+msgstr "ໃຊ້ {0} ຈາກ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:237
+#, fuzzy
+msgid "{0} of {1} in use ({2})"
+msgstr "ໃຊ້ {0} ຈາກ {1} ({2})"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/procpages.rs:146 app/src/win/mainwin/rows.rs:100 crates/core/src/tasks.rs:913
+#, fuzzy
+msgid "{0} process"
+msgid_plural "{0} processes"
+msgstr[0] "{0} ໂປຣເຊສ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:400
+#, fuzzy
+msgid "{0} px"
+msgstr "{0} px"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:119 crates/core/src/logtext.rs:182
+#, fuzzy
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] "{0} ວິນາທີ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:483
+#, fuzzy
+msgid "{0} since {1}. {2} free then, {3} now"
+msgstr "{0} ຕັ້ງແຕ່ {1} ຕອນນັ້ນຫວ່າງ {2}, ຕອນນີ້ {3}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/procs.rs:132
+#, fuzzy
+msgid "{0} system process can't be read without admin rights."
+msgid_plural "{0} system processes can't be read without admin rights."
+msgstr[0] "ອ່ານໂປຣເຊສລະບົບ {0} ອັນບໍ່ໄດ້ຖ້າບໍ່ມີສິດຜູ້ເບິ່ງແຍງລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/tickets.rs:343
+#, fuzzy
+msgid "{0} unread"
+msgid_plural "{0} unread"
+msgstr[0] "ຍັງບໍ່ໄດ້ອ່ານ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:160 app/src/win/welcome.rs:298 app/src/win/mainwin/pages.rs:276 app/src/win/mainwin/rows.rs:381
+#, fuzzy
+msgid "{0} used"
+msgstr "ໃຊ້ແລ້ວ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:318
+#, fuzzy
+msgid "{0} {1} full"
+msgstr "{0} ເຕັມ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/format.rs:38
+#, fuzzy
+msgid "{0} °C"
+msgstr "{0} °C"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/activitypage.rs:198 app/src/win/welcome.rs:297 app/src/win/welcome.rs:297 app/src/win/welcome.rs:298
+#, fuzzy
+msgid "{0}%"
+msgstr "{0}%"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:44
+#, fuzzy
+msgid "{0}, +{1}"
+msgstr "{0}, +{1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:45
+#, fuzzy
+msgid "{0}, by {1}"
+msgstr "{0}, ໂດຍ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:35
+#, fuzzy
+msgid "{0}, grew by {1}"
+msgstr "{0}, ໃຫຍ່ຂຶ້ນ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:349
+#, fuzzy
+msgid "{0}, now closed"
+msgstr "{0}, ປິດໄປແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:354
+#, fuzzy
+msgid "{0}, through a program that has closed"
+msgstr "{0}, ຜ່ານໂປຣແກຣມທີ່ປິດໄປແລ້ວ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:41
+#, fuzzy
+msgid "{0}, wrote {1} in this time"
+msgstr "{0}, ຂຽນ {1} ໃນຊ່ວງນີ້"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:43
+#, fuzzy
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:40
+#, fuzzy
+msgid "{0}, {1} free"
+msgstr "{0}, ຫວ່າງ {1}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:48
+#, fuzzy
+msgid "{0}: it can be in folders this app can't read, or in Windows' own files, such as restore points"
+msgstr "{0}: ອາດຢູ່ໃນໂຟນເດີທີ່ແອັບນີ້ອ່ານບໍ່ໄດ້ ຫຼື ໃນໄຟລ໌ຂອງ Windows ເອງ ເຊັ່ນ ຈຸດກູ້ຄືນລະບົບ"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/logtext.rs:47
+#, fuzzy
+msgid "{0}: this drive's folders haven't all been counted yet"
+msgstr "{0}: ຍັງນັບໂຟນເດີໃນໄດຣຟ໌ນີ້ບໍ່ຄົບ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin.rs:1402
+#, fuzzy
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mod.rs:589
+#, fuzzy
+msgid "{0}: {1}."
+msgstr "{0}: {1}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/proctip.rs:119 crates/core/src/logtext.rs:213
+#, fuzzy
+msgid "{1} ({0} process)"
+msgid_plural "{1} ({0} processes)"
+msgstr[0] "{1} ({0} ໂປຣເຊສ)"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/tasks.rs:973
+#, fuzzy
+msgid "{1}, {0} process"
+msgid_plural "{1}, {0} processes"
+msgstr[0] "{1}, {0} ໂປຣເຊສ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:149
+#, fuzzy
+msgid "↑ Up"
+msgstr "↑ ອັບໂຫຼດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/rows.rs:172
+#, fuzzy
+msgid "↑ {0}"
+msgstr "↑ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/readout.rs:148
+#, fuzzy
+msgid "↓ Down"
+msgstr "↓ ດາວໂຫຼດ"
+
+#. Machine translation: needs review by a native speaker
+#: app/src/win/mainwin/pages.rs:238 app/src/win/mainwin/pages.rs:419 app/src/win/mainwin/rows.rs:172 crates/core/src/picks.rs:53
+#, fuzzy
+msgid "↓ {0}"
+msgstr "↓ {0}"
+
+#. Machine translation: needs review by a native speaker
+#: crates/core/src/chart.rs:540
+#, fuzzy
+msgid "−{0}"
+msgstr "−{0}"

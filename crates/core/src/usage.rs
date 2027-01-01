@@ -39,7 +39,7 @@ const VERSION: u32 = 1;
 
 /// The page file's place in the name table (`History::names`).
 pub const PAGE_FILE: u32 = 0;
-pub const PAGE_FILE_NAME: &str = "Windows page file";
+pub const PAGE_FILE_NAME: &str = crate::logtext::t::PAGE_FILE;
 
 /// One process at one moment, with its totals since it started.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -380,24 +380,26 @@ impl History {
     }
 
     /// The app behind a memory or CPU alert that fired now, as (what it did,
-    /// app and amount) for the alert's details.
+    /// app and amount) for the alert's details, in English as the Activity
+    /// log stores them (`logtext` translates them when shown).
     pub fn cause(&self, memory: bool, cores: usize) -> Option<(&'static str, String)> {
-        use crate::format;
+        use crate::format::en as format;
+        use crate::logtext::{en, t};
         if !memory {
             // The current minute, or the last one while this has just begun.
             let live = if self.now.secs >= FINE_SECS / 2 { self.busy(cores) } else { Vec::new() };
             let (app, pct) = live.first().or_else(|| self.fine.last()?.cpu_apps.first()).copied()?;
-            return Some(("Used most", format!("{}, {}", self.name(app), format::percent(pct))));
+            return Some(("Used most", en(t::NAME_AMOUNT, &[&self.name(app), &format::percent(pct)])));
         }
         // Compared with two minutes ago, so a jump just now is seen whole.
         let before = self.fine.iter().rev().nth(1).or(self.fine.last());
         let was = |app: u32| before.and_then(|b| b.mem_apps.iter().find(|m| m.0 == app)).map_or(0, |m| m.1);
         let grew = biggest(self.mem_now.iter().map(|(a, m)| (*a, m.saturating_sub(was(*a)))), 1024 * MB, 1);
         if let (Some((app, bytes)), true) = (grew.first(), before.is_some()) {
-            return Some(("Grew most", format!("{}, +{}", self.name(*app), format::bytes(*bytes))));
+            return Some(("Grew most", en(t::NAME_PLUS, &[&self.name(*app), &format::bytes(*bytes)])));
         }
         let (app, bytes) = biggest(self.mem_now.iter().map(|(a, m)| (*a, *m)), MEM_MIN, 1).first().copied()?;
-        Some(("Uses most", format!("{}, {}", self.name(app), format::bytes(bytes))))
+        Some(("Uses most", en(t::NAME_AMOUNT, &[&self.name(app), &format::bytes(bytes)])))
     }
 
     /// The file's text. Names no bucket uses any more are dropped first.

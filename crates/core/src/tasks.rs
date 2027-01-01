@@ -84,9 +84,9 @@ pub enum Start {
 impl std::fmt::Display for Start {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Start::By(a) => write!(f, "started by {a}"),
-            Start::Closed(n) => write!(f, "started by {n}, now closed"),
-            Start::Unknown => write!(f, "started by a program that has closed"),
+            Start::By(a) => f.write_str(&crate::i18n::trf("started by {0}", &[a])),
+            Start::Closed(n) => f.write_str(&crate::i18n::trf("started by {0}, now closed", &[n])),
+            Start::Unknown => f.write_str(crate::i18n::tr("started by a program that has closed")),
         }
     }
 }
@@ -156,7 +156,7 @@ impl OsPaths {
     }
 }
 
-pub const OS_LABEL: &str = "Windows operating system";
+pub const OS_LABEL: &str = crate::i18n::n_("Windows operating system");
 
 /// Windows' own processes that have no readable path, or that must never be
 /// ended because Windows stops or restarts when they do. Lower case.
@@ -346,12 +346,12 @@ pub fn starter_names(procs: &[Proc]) -> HashMap<u32, String> {
         .filter_map(|(p, up)| {
             let text = match (up, &p.closed_starter) {
                 (Some(j), _) => exe_stem(&procs[*j].name).to_string(),
-                (None, Some(n)) => format!("{}, now closed", exe_stem(n)),
-                (None, None) if p.starter_unknown => "a program that has closed".to_string(),
+                (None, Some(n)) => crate::i18n::trf("{0}, now closed", &[&exe_stem(n)]),
+                (None, None) if p.starter_unknown => crate::i18n::tr("a program that has closed").to_string(),
                 // Known by its settings only (see `inherited`).
                 (None, None) => {
                     let app = p.starter.and_then(|s| procs.iter().find(|q| q.pid == s.0 && q.created == Some(s.1)))?;
-                    format!("{}, through a program that has closed", exe_stem(&app.name))
+                    crate::i18n::trf("{0}, through a program that has closed", &[&exe_stem(&app.name)])
                 }
             };
             Some((p.pid, text))
@@ -636,7 +636,7 @@ pub fn group_memory(procs: &[Proc], paths: &OsPaths) -> Vec<Group> {
     for g in &mut groups {
         g.members.sort_by(|a, b| b.mem.unwrap_or(0).cmp(&a.mem.unwrap_or(0)).then(a.pid.cmp(&b.pid)));
         g.label = if g.os {
-            OS_LABEL.to_string()
+            crate::i18n::tr(OS_LABEL).to_string()
         } else {
             // What the app started doesn't change its name.
             let mut own = g.members.iter().filter(|m| !m.joined);
@@ -736,7 +736,7 @@ pub fn visible_cpu(rows: Vec<CpuRow>, show_all: bool) -> Vec<CpuRow> {
 /// CPU on that screen is shown in whole numbers (owner, 21 Dec).
 pub fn cpu_text(pct: Option<f64>) -> String {
     match pct {
-        Some(v) => format!("{:.0}%", v.clamp(0.0, 100.0)),
+        Some(v) => crate::i18n::trf("{0}%", &[&format!("{:.0}", v.clamp(0.0, 100.0))]),
         None => "-".to_string(),
     }
 }
@@ -754,10 +754,21 @@ pub enum KillAction {
 
 impl KillAction {
     pub fn label(self) -> &'static str {
+        use crate::i18n::tr;
         match self {
-            KillAction::EndTask => "End task",
-            KillAction::Kill => "Kill process",
-            KillAction::KillTree => "Kill process tree",
+            KillAction::EndTask => tr("End task"),
+            KillAction::Kill => tr("Kill process"),
+            KillAction::KillTree => tr("Kill process tree"),
+        }
+    }
+
+    /// The heading when the action is refused: "Can't end task".
+    pub fn refused(self) -> &'static str {
+        use crate::i18n::tr;
+        match self {
+            KillAction::EndTask => tr("Can't end task"),
+            KillAction::Kill => tr("Can't kill process"),
+            KillAction::KillTree => tr("Can't kill process tree"),
         }
     }
 }
@@ -794,11 +805,12 @@ pub enum Refusal {
 
 pub fn refusal_text(r: &Refusal) -> String {
     match r {
-        Refusal::Windows(name) => format!(
-            "{name} is part of Windows. Ending it could make Windows stop working or restart, so this app won't end it."
+        Refusal::Windows(name) => crate::i18n::trf(
+            "{0} is part of Windows. Ending it could make Windows stop working or restart, so this app won't end it.",
+            &[name],
         ),
-        Refusal::Itself => "To close Mecres Resource Monitor, right-click its tray icon and pick Exit.".to_string(),
-        Refusal::Gone => "That process isn't running any more.".to_string(),
+        Refusal::Itself => crate::i18n::tr("To close Mecres Resource Monitor, right-click its tray icon and pick Exit.").to_string(),
+        Refusal::Gone => crate::i18n::tr("That process isn't running any more.").to_string(),
     }
 }
 
@@ -894,17 +906,23 @@ pub fn steps(action: KillAction, targets: &[Target], with_windows: &HashSet<u32>
 /// The warning shown before ending: which windows may lose unsaved work,
 /// as "Window title - process name" lines (owner, 21 Dec).
 pub fn warning(action: KillAction, targets: &[Target], windows: &[(String, String)]) -> (String, String) {
+    use crate::i18n::{tr, trf, trn};
     const MAX_LINES: usize = 12;
     let what = match targets {
         [one] => one.name.clone(),
-        many => format!("{} processes", many.len()),
+        many => trn("{0} process", "{0} processes", many.len() as u64),
     };
-    let main = format!("{} {what}?", action.label());
+    let main = match action {
+        KillAction::EndTask => trf("End task {0}?", &[&what]),
+        KillAction::Kill => trf("Kill process {0}?", &[&what]),
+        KillAction::KillTree => trf("Kill process tree {0}?", &[&what]),
+    };
     let mut body = String::new();
     if windows.is_empty() {
-        body.push_str("Unsaved work in it may be lost.");
+        body.push_str(tr("Unsaved work in it may be lost."));
     } else {
-        body.push_str("All unsaved work may be lost in:\n");
+        body.push_str(tr("All unsaved work may be lost in:"));
+        body.push('\n');
         let mut seen = HashSet::new();
         let lines: Vec<String> = windows
             .iter()
@@ -916,24 +934,29 @@ pub fn warning(action: KillAction, targets: &[Target], windows: &[(String, Strin
             body.push('\n');
         }
         if lines.len() > MAX_LINES {
-            body.push_str(&format!("and {} more windows\n", lines.len() - MAX_LINES));
+            body.push_str(&trn("and {0} more window", "and {0} more windows", (lines.len() - MAX_LINES) as u64));
+            body.push('\n');
         }
     }
     // End task only closes the windows, when there are any.
     let ends_all = action != KillAction::EndTask || windows.is_empty();
     let background = counted(targets.iter().filter_map(|t| t.background.as_deref()));
     if ends_all && !background.is_empty() && targets.iter().any(|t| t.background.is_none()) {
-        body.push_str("\n\nThis also ends the programs it started:\n");
+        body.push_str("\n\n");
+        body.push_str(tr("This also ends the programs it started:"));
+        body.push('\n');
         for l in background.iter().take(MAX_LINES) {
             body.push_str(l);
             body.push('\n');
         }
         if background.len() > MAX_LINES {
-            body.push_str(&format!("and {} more\n", background.len() - MAX_LINES));
+            body.push_str(&trn("and {0} more", "and {0} more", (background.len() - MAX_LINES) as u64));
+            body.push('\n');
         }
     }
     if action == KillAction::KillTree && targets.len() > 1 {
-        body.push_str(&format!("\nThis ends {} processes.", targets.len()));
+        body.push('\n');
+        body.push_str(&trn("This ends {0} process.", "This ends {0} processes.", targets.len() as u64));
     }
     (main, body.trim_end().to_string())
 }
@@ -947,7 +970,7 @@ fn counted<'a>(names: impl Iterator<Item = &'a str>) -> Vec<String> {
             None => out.push((n, 1)),
         }
     }
-    out.into_iter().map(|(n, c)| if c > 1 { format!("{n}, {c} processes") } else { n.to_string() }).collect()
+    out.into_iter().map(|(n, c)| if c > 1 { crate::i18n::trn_args("{1}, {0} process", "{1}, {0} processes", c as u64, &[&c, &n]) } else { n.to_string() }).collect()
 }
 
 /// A window title on one line, at most 80 characters.

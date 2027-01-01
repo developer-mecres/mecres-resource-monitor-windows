@@ -13,6 +13,8 @@ use std::collections::HashMap;
 use crate::activity::Entry;
 use crate::alerts::AlertKind;
 use crate::format;
+use crate::i18n::{n_, num, tr, trf};
+use crate::logtext;
 use crate::usage::{Bucket, History, NetUse, COARSE_SECS, GAP_SECS, MEM_APPS, PAGE_FILE};
 
 const GB: f64 = 1024.0 * 1024.0 * 1024.0;
@@ -22,9 +24,9 @@ pub const NAMED: usize = 4;
 pub const REST: usize = NAMED;
 /// The colour kept for the page file.
 const PAGE_FILE_COLOR: usize = 0;
-const REST_NAME: &str = "Everything else";
+const REST_NAME: &str = n_("Everything else");
 /// The only layer of the network graph when no app could be measured.
-const TOGETHER_NAME: &str = "All apps together";
+const TOGETHER_NAME: &str = n_("All apps together");
 const MB: f64 = 1024.0 * 1024.0;
 /// A layer thinner than this share of the graph isn't worth a name.
 const MIN_SHARE: f64 = 0.02;
@@ -43,10 +45,10 @@ impl Metric {
 
     pub fn label(self) -> &'static str {
         match self {
-            Metric::Disk => "Disk",
-            Metric::Memory => "Memory",
-            Metric::Cpu => "CPU",
-            Metric::Network => "Network",
+            Metric::Disk => tr("Disk"),
+            Metric::Memory => tr("Memory"),
+            Metric::Cpu => tr("CPU"),
+            Metric::Network => tr("Network"),
         }
     }
 
@@ -79,9 +81,9 @@ impl Range {
 
     pub fn label(self) -> &'static str {
         match self {
-            Range::Hour => "Last hour",
-            Range::Day => "24 hours",
-            Range::Week => "7 days",
+            Range::Hour => tr("Last hour"),
+            Range::Day => tr("24 hours"),
+            Range::Week => tr("7 days"),
         }
     }
 
@@ -380,13 +382,13 @@ pub fn chart(h: &History, colors: &mut Colors, metric: Metric, range: Range, dri
     let mut layers: Vec<Layer> = top
         .iter()
         .zip(colors.pick(&names))
-        .map(|((app, _), color)| Layer { name: h.name(*app).to_string(), color, values: stack.remove(app).unwrap_or_default() })
+        .map(|((app, _), color)| Layer { name: logtext::value(h.name(*app)), color, values: stack.remove(app).unwrap_or_default() })
         .collect();
     for v in stack.values() {
         rest.iter_mut().zip(v).for_each(|(r, x)| *r += x);
     }
     if peak(&rest) > tallest * MIN_SHARE {
-        layers.push(Layer { name: if nobody { TOGETHER_NAME } else { REST_NAME }.into(), color: REST, values: rest });
+        layers.push(Layer { name: tr(if nobody { TOGETHER_NAME } else { REST_NAME }).into(), color: REST, values: rest });
     }
 
     Some(Chart {
@@ -410,8 +412,15 @@ pub fn chart(h: &History, colors: &mut Colors, metric: Metric, range: Range, dri
 }
 
 /// "+10.3 GB", or "96%", for an alert: from its title, which this app wrote,
-/// so alerts from before this version have it too.
+/// so alerts from before this version have it too. In the language in use.
 pub fn amount(e: &Entry) -> Option<String> {
+    amount_en(e).map(|v| match v.strip_prefix('+') {
+        Some(rest) => trf("+{0}", &[&logtext::value(rest)]),
+        None => logtext::value(&v),
+    })
+}
+
+fn amount_en(e: &Entry) -> Option<String> {
     let between = |a: &str, b: &str| {
         let s = &e.title[e.title.find(a)? + a.len()..];
         Some(s[..s.find(b)?].trim().to_string()).filter(|s| !s.is_empty() && s.len() < 12)
@@ -445,17 +454,14 @@ impl Chart {
 
     pub fn tick_label(&self, v: f64) -> String {
         if self.metric == Metric::Cpu {
-            return format!("{v:.0}%");
+            return trf("{0}%", &[&format!("{v:.0}")]);
         }
         if self.metric == Metric::Network && self.top() < GB {
-            return format!("{:.0} MB", v / MB);
+            return trf("{0} MB", &[&num(v / MB, 0)]);
         }
         let gb = v / GB;
-        if gb.fract() == 0.0 {
-            format!("{gb:.0} GB")
-        } else {
-            format!("{gb:.2}").trim_end_matches('0').to_string() + " GB"
-        }
+        let n = if gb.fract() == 0.0 { num(gb, 0) } else { num(gb, 2).trim_end_matches('0').to_string() };
+        trf("{0} GB", &[&n])
     }
 
     /// The line above the graph and the smaller one under it. `total`: the
@@ -463,25 +469,30 @@ impl Chart {
     pub fn title(&self, total: u64, time: impl Fn(u64) -> String) -> (String, String) {
         let since = time(self.times.first().copied().unwrap_or(self.from));
         let size = |v: f64| format::bytes(v.max(0.0) as u64);
-        let change = |up: f64, more: &str, less: &str, same: &str| {
+        // (grew, fell, about the same): each a whole sentence to translate.
+        let change = |up: f64, texts: (&'static str, &'static str, &'static str)| {
             if up.abs() < 0.05 * GB {
-                same.to_string()
+                tr(texts.2).to_string()
             } else {
-                format!("{} by {}", if up > 0.0 { more } else { less }, size(up.abs()))
+                crate::i18n::fill(tr(if up > 0.0 { texts.0 } else { texts.1 }), &[&size(up.abs())])
             }
         };
         match self.metric {
             Metric::Disk => (
-                change(self.first - self.last, "Free space shrank", "Free space grew", "Free space hardly changed"),
-                format!("{} since {since}. {} free then, {} now", self.drive, size(self.first), size(self.last)),
+                change(self.first - self.last, (n_("Free space shrank by {0}"), n_("Free space grew by {0}"), n_("Free space hardly changed"))),
+                trf("{0} since {1}. {2} free then, {3} now", &[&self.drive, &since, &size(self.first), &size(self.last)]),
             ),
             Metric::Memory => (
-                change(self.last - self.first, "Memory use grew", "Memory use fell", "Memory use hardly changed"),
-                format!("Since {since}. {} in use then, {} of {} now", size(self.first), size(self.last), format::bytes(total)),
+                change(self.last - self.first, (n_("Memory use grew by {0}"), n_("Memory use fell by {0}"), n_("Memory use hardly changed"))),
+                trf("Since {0}. {1} in use then, {2} of {3} now", &[&since, &size(self.first), &size(self.last), &format::bytes(total)]),
             ),
             Metric::Network => (
-                if self.first + self.last < 1.0 { "No network use".into() } else { format!("{} moved over the network", size(self.first + self.last)) },
-                format!("Since {since}. {} downloaded, {} uploaded", size(self.first), size(self.last)),
+                if self.first + self.last < 1.0 {
+                    tr("No network use").into()
+                } else {
+                    trf("{0} moved over the network", &[&size(self.first + self.last)])
+                },
+                trf("Since {0}. {1} downloaded, {2} uploaded", &[&since, &size(self.first), &size(self.last)]),
             ),
             Metric::Cpu => {
                 let sum = |i: usize| self.layers.iter().map(|l| l.values[i]).sum::<f64>();
@@ -489,8 +500,8 @@ impl Chart {
                 let most = self.layers.iter().filter(|l| l.color != REST).max_by(|a, b| a.values[i].total_cmp(&b.values[i])).filter(|l| l.values[i] > 0.0);
                 let when = time(self.times[i]);
                 (
-                    format!("CPU peaked at {}", format::percent(sum(i))),
-                    most.map_or(format!("At {when}"), |l| format!("Mostly {}, at {when}", l.name)),
+                    trf("CPU peaked at {0}", &[&format::percent(sum(i))]),
+                    most.map_or(trf("At {0}", &[&when]), |l| trf("Mostly {0}, at {1}", &[&l.name, &when])),
                 )
             }
         }
@@ -498,10 +509,10 @@ impl Chart {
 
     pub fn legend_title(&self) -> &'static str {
         match self.metric {
-            Metric::Disk => "What took the space",
-            Metric::Memory => "What added to it",
-            Metric::Cpu => "Highest use",
-            Metric::Network => "Who used it",
+            Metric::Disk => tr("What took the space"),
+            Metric::Memory => tr("What added to it"),
+            Metric::Cpu => tr("Highest use"),
+            Metric::Network => tr("Who used it"),
         }
     }
 
@@ -517,16 +528,16 @@ impl Chart {
                 Metric::Network => (l, l.end(), size(l.end())),
                 // It took a lot and gave most of it back: the peak is what
                 // the graph shows.
-                _ if l.end() < l.peak() * 0.5 => (l, l.end(), format!("peak {}", size(l.peak()))),
-                _ => (l, l.end(), format!("+{}", size(l.end()))),
+                _ if l.end() < l.peak() * 0.5 => (l, l.end(), trf("peak {0}", &[&size(l.peak())])),
+                _ => (l, l.end(), trf("+{0}", &[&size(l.end())])),
             })
             .collect();
         rows.sort_by(|a, b| (a.0.color == REST).cmp(&(b.0.color == REST)).then(b.1.total_cmp(&a.1)));
         let mut out: Vec<LegendRow> =
             rows.into_iter().map(|(l, _, value)| LegendRow { color: Some(l.color), name: l.name.clone(), value }).collect();
         if self.metric != Metric::Cpu && self.freed >= 0.05 * GB {
-            let name = if self.metric == Metric::Disk { "Space freed" } else { "Other apps freed" };
-            out.push(LegendRow { color: None, name: name.into(), value: format!("\u{2212}{}", size(self.freed)) });
+            let name = if self.metric == Metric::Disk { tr("Space freed") } else { tr("Other apps freed") };
+            out.push(LegendRow { color: None, name: name.into(), value: trf("\u{2212}{0}", &[&size(self.freed)]) });
         }
         out
     }

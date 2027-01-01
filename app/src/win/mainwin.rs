@@ -29,6 +29,9 @@ use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 use monitor_core::activity::{self, Action, Entry, Suggestion};
 use monitor_core::chart;
+use monitor_core::logtext;
+use monitor_core::feedback::Rating;
+use monitor_core::i18n::{n_, tr, tr_ctx, trf, trn};
 use monitor_core::folders::{self, Totals};
 use monitor_core::settings::{DisplayMode, Edge, Metric, Settings, TrayShows, REFRESH_CHOICES, SPIKE_WINDOWS};
 use monitor_core::tasks::{self, CpuRow, Group, KillAction};
@@ -74,8 +77,19 @@ const CLASS: &str = "MecresResourceMonitorMain2";
 const PANEL_CLASS: &str = "MecresResourceMonitorPanelHost";
 
 pub const N_PAGES: usize = 11;
+/// The screens' names, in English; shown with `tr`.
 pub const PAGES: [&str; N_PAGES] = [
-    "Overview", "Activity", "Memory", "CPU", "GPU", "Network", "Disks", "Display modes", "Help and support", "About", "Settings",
+    n_("Overview"),
+    n_("Activity"),
+    n_("Memory"),
+    n_("CPU"),
+    n_("GPU"),
+    n_("Network"),
+    n_("Disks"),
+    n_("Display modes"),
+    n_("Help and support"),
+    n_("About"),
+    n_("Settings"),
 ];
 /// Page names as sent in usage events (identifiers, same order as PAGES).
 pub const PAGE_IDS: [&str; N_PAGES] =
@@ -168,6 +182,8 @@ pub const ID_SOURCE: i32 = 453;
 pub const ID_POLICY: i32 = 459;
 const ID_ABOUT_VERSION: i32 = 454;
 const ID_ABOUT_SCAN: i32 = 455;
+/// Settings > General: the language in use (it follows Windows).
+const ID_LANGUAGE: i32 = 457;
 pub const ID_SUPPORT: i32 = 460;
 pub const ID_TICKETS_BTN: i32 = 465;
 pub const ID_FEEDBACK: i32 = 461;
@@ -359,17 +375,40 @@ impl B {
     /// The six numbers, three to a row.
     fn metrics(&mut self, first: i32) {
         self.card(76);
-        for (i, t) in ["CPU", "Memory", "Network", "Disk", "GPU", "Temperature"].iter().enumerate() {
+        for (i, t) in [n_("CPU"), n_("Memory"), n_("Network"), n_("Disk"), n_("GPU"), n_("Temperature")].iter().enumerate() {
             let (col, row) = (i as i32 % 3, i as i32 / 3);
-            self.sp(Kind::Check, first + i as i32, t, 16 + col * 132, self.y + 10 + row * 30, 124, 24);
+            self.sp(Kind::Check, first + i as i32, tr(t), 16 + col * 132, self.y + 10 + row * 30, 124, 24);
         }
         self.y += 80;
     }
 }
 
-const NEVER_SENT: &str = "Never sent: file, folder or app names, anything you type, or any personal or financial information.";
-pub const GPU_OFF_NOTE: &str = "Adds a GPU screen, an Overview graph and a widget and taskbar choice.";
-pub const TEMP_OFF_NOTE: &str = "Adds an Overview graph and a widget, taskbar and tray icon choice.";
+/// A drop-down's choice as `layout_table` writes it, in the language in
+/// use: "Left", "5 seconds", "85%", "240 px".
+fn combo_item(item: &str) -> String {
+    const ITEMS: &[&str] = &[
+        n_("screen edge\u{4}Left"),
+        n_("screen edge\u{4}Right"),
+        n_("CPU %"),
+        n_("Memory %"),
+        n_("Network"),
+        n_("Temperature"),
+        n_("Icon only"),
+    ];
+    let digits = |n: &str| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit());
+    if let Some(n) = item.strip_suffix(" px").filter(|n| digits(n)) {
+        return trf("{0} px", &[&n]);
+    }
+    if let Some(v) = monitor_core::logtext::amount(item) {
+        return v;
+    }
+    ITEMS.iter().find(|k| k.rsplit('\u{4}').next() == Some(item)).map_or_else(|| item.to_string(), |k| tr(k).to_string())
+}
+
+const NEVER_SENT: &str = n_("Never sent: file, folder or app names, anything you type, or any personal or financial information.");
+/// Shown with `tr`.
+pub const GPU_OFF_NOTE: &str = n_("Adds a GPU screen, an Overview graph and a widget and taskbar choice.");
+pub const TEMP_OFF_NOTE: &str = n_("Adds an Overview graph and a widget, taskbar and tray icon choice.");
 
 /// Every control of the settings-style pages. `mode`: the chosen display,
 /// whose options show under its choice. The order of the controls is the
@@ -378,34 +417,34 @@ fn layout_table(mode: DisplayMode) -> Layout {
     let mut b = B { page: 0, y: 0, indent: 0, hide: false, last: (0, 0), out: Layout { specs: Vec::new(), cards: Vec::new(), bottoms: [0; N_PAGES] } };
 
     b.page(P_DISPLAY);
-    b.head("How do you want to see your numbers?");
+    b.head(tr("How do you want to see your numbers?"));
     // The widget and the strip share one choice of numbers: room is left for
     // it under whichever is chosen, and it is placed there at the end.
     const SHARED: i32 = 30 + 80 + 22;
     let mut shared_at = 0;
-    b.radio(ID_MODE_WIDGET, "1 \u{b7} Desktop widget", "A small panel you can drag anywhere on the desktop.");
+    b.radio(ID_MODE_WIDGET, tr("1 \u{b7} Desktop widget"), tr("A small panel you can drag anywhere on the desktop."));
     b.block(mode == DisplayMode::Widget, |b| {
-        b.check(ID_ONTOP, "Always on top", "Stays above other windows");
-        b.check(ID_CLICK, "Click-through", "Clicks go to the window below. Ctrl+Shift+M turns it off.");
-        b.combo(ID_OPACITY, "Opacity", "How see-through the widget is", "100%|85%|70%|50%", 120);
+        b.check(ID_ONTOP, tr("Always on top"), tr("Stays above other windows"));
+        b.check(ID_CLICK, tr("Click-through"), tr("Clicks go to the window below. Ctrl+Shift+M turns it off."));
+        b.combo(ID_OPACITY, tr("Opacity"), tr("How see-through the widget is"), "100%|85%|70%|50%", 120);
         if mode == DisplayMode::Widget {
             shared_at = b.y;
             b.y += SHARED;
         }
     });
-    b.radio(ID_MODE_TASKBAR, "2 \u{b7} Taskbar readout", "One or two numbers on the taskbar, next to the clock.");
+    b.radio(ID_MODE_TASKBAR, tr("2 \u{b7} Taskbar readout"), tr("One or two numbers on the taskbar, next to the clock."));
     b.block(mode == DisplayMode::Taskbar, |b| {
-        b.sp(Kind::Head, 0, "Taskbar readout shows (pick up to two)", 0, b.y, -1, 24);
+        b.sp(Kind::Head, 0, tr("Taskbar readout shows (pick up to two)"), 0, b.y, -1, 24);
         b.y += 30;
         b.metrics(ID_TB_CPU);
-        b.sp(Kind::Sub, 0, "Changes show at once. On a vertical taskbar, only the numbers show.", 0, b.y, -1, 18);
+        b.sp(Kind::Sub, 0, tr("Changes show at once. On a vertical taskbar, only the numbers show."), 0, b.y, -1, 18);
         b.y += 22;
     });
-    b.radio(ID_MODE_STRIP, "3 \u{b7} Screen-edge strip", "Reserves a screen edge, so maximized windows don't cover it.");
+    b.radio(ID_MODE_STRIP, tr("3 \u{b7} Screen-edge strip"), tr("Reserves a screen edge, so maximized windows don't cover it."));
     b.block(mode == DisplayMode::Sidebar, |b| {
-        b.combo(ID_EDGE, "Edge", "Which side of the screen", "Left|Right", 120);
-        b.combo(ID_WIDTH, "Width", "Wider fits longer drive names", "180 px|240 px|300 px|360 px", 120);
-        b.combo(ID_MONITOR, "Display", "Which screen it sits on", "Main display", 180);
+        b.combo(ID_EDGE, tr("Edge"), tr("Which side of the screen"), "Left|Right", 120);
+        b.combo(ID_WIDTH, tr("Width"), tr("Wider fits longer drive names"), "180 px|240 px|300 px|360 px", 120);
+        b.combo(ID_MONITOR, tr_ctx("monitor\u{4}Display"), tr("Which screen it sits on"), tr("Main display"), 180);
         if mode == DisplayMode::Sidebar {
             shared_at = b.y;
             b.y += SHARED;
@@ -414,60 +453,65 @@ fn layout_table(mode: DisplayMode) -> Layout {
     let end = b.y;
     b.y = shared_at;
     b.block(mode != DisplayMode::Taskbar, |b| {
-        b.sp(Kind::Head, 0, "Widget and strip show", 0, b.y, -1, 24);
+        b.sp(Kind::Head, 0, tr("Widget and strip show"), 0, b.y, -1, 24);
         b.y += 30;
         b.metrics(ID_SHOW_CPU);
-        b.sp(Kind::Sub, 0, "GPU and temperature need turning on in Settings first.", 0, b.y, -1, 18);
+        b.sp(Kind::Sub, 0, tr("GPU and temperature need turning on in Settings first."), 0, b.y, -1, 18);
         b.y += 22;
     });
     b.y = end;
 
     b.page(P_SETTINGS);
-    b.head("General");
-    b.combo(ID_REFRESH, "Update every", "How often the numbers refresh", "1 second|3 seconds|5 seconds|10 seconds", 140);
-    b.check(ID_STARTUP, "Start with Windows", "Opens to the tray when you sign in");
-    b.combo(ID_TRAY, "Tray icon shows", "The live number next to the clock", "CPU %|Memory %|Network|Temperature|Icon only", 140);
-    b.head("GPU and temperature");
-    b.check_with(ID_SHOW_GPU, "Show GPU use", ID_GPU_NOTE, GPU_OFF_NOTE);
-    b.check_with(ID_SHOW_TEMP, "Show temperature", ID_TEMP_NOTE, TEMP_OFF_NOTE);
-    b.head("Alerts");
-    b.check(ID_NOTIFY, "Show Windows notifications", "When a limit below is crossed");
-    b.button(ID_PAUSE_ALERTS, "Pause", "Pause alerts", "No notifications for 1 hour", 100);
-    b.number(ID_MEM_ON, "Alert me when memory use goes above", ID_MEM_LIMIT, "%");
-    b.number(ID_CPU_ON, "Alert me when CPU is above, 1 minute", ID_CPU_LIMIT, "%");
-    b.number(ID_DISK_ON, "Alert me when a drive is fuller than", ID_DISK_LIMIT, "%");
+    b.head(tr("General"));
+    b.combo(ID_REFRESH, tr("Update every"), tr("How often the numbers refresh"), "1 second|3 seconds|5 seconds|10 seconds", 140);
+    b.check(ID_STARTUP, tr("Start with Windows"), tr("Opens to the tray when you sign in"));
+    b.combo(ID_TRAY, tr("Tray icon shows"), tr("The live number next to the clock"), "CPU %|Memory %|Network|Temperature|Icon only", 140);
+    // Read-only: the app follows Windows' display language (no picker).
+    b.card(60);
+    b.sp(Kind::Label, ID_LANGUAGE, "", 16, b.y + 10, -1, 22);
+    b.sp(Kind::Sub, 0, tr("Follows your Windows display language"), 16, b.y + 32, -1, 18);
+    b.y += 64;
+    b.head(tr("GPU and temperature"));
+    b.check_with(ID_SHOW_GPU, tr("Show GPU use"), ID_GPU_NOTE, tr(GPU_OFF_NOTE));
+    b.check_with(ID_SHOW_TEMP, tr("Show temperature"), ID_TEMP_NOTE, tr(TEMP_OFF_NOTE));
+    b.head(tr("Alerts"));
+    b.check(ID_NOTIFY, tr("Show Windows notifications"), tr("When a limit below is crossed"));
+    b.button(ID_PAUSE_ALERTS, tr("Pause"), tr("Pause alerts"), tr("No notifications for 1 hour"), 100);
+    b.number(ID_MEM_ON, tr("Alert me when memory use goes above"), ID_MEM_LIMIT, "%");
+    b.number(ID_CPU_ON, tr("Alert me when CPU is above, 1 minute"), ID_CPU_LIMIT, "%");
+    b.number(ID_DISK_ON, tr("Alert me when a drive is fuller than"), ID_DISK_LIMIT, "%");
     b.card(84);
     let y = b.y;
-    b.sp(Kind::Check, ID_SPIKE_ON, "Storage spike: a folder suddenly grows", 16, y + 10, -1, 24);
-    b.sp(Kind::Sub, 0, "Alert when it grows by", 37, y + 50, 140, 18);
+    b.sp(Kind::Check, ID_SPIKE_ON, tr("Storage spike: a folder suddenly grows"), 16, y + 10, -1, 24);
+    b.sp(Kind::Sub, 0, tr("Alert when it grows by"), 37, y + 50, 140, 18);
     b.sp(Kind::Button, STEP_BASE + 6, "\u{2212}", 180, y + 44, 30, 30);
     b.sp(Kind::Edit, ID_SPIKE_GB, "", 214, y + 46, 48, 26);
     b.sp(Kind::Button, STEP_BASE + 7, "+", 266, y + 44, 30, 30);
-    b.sp(Kind::Label, 0, "GB within", 304, y + 50, 70, 20);
+    b.sp(Kind::Label, 0, tr("GB within"), 304, y + 50, 70, 20);
     b.sp(Kind::Combo, ID_SPIKE_WIN, "30 seconds|1 minute|5 minutes", 378, y + 46, 130, 300);
     b.y += 88;
-    b.check(ID_MEMSPIKE, "Memory spike", "Free RAM falls by 3 GB within a minute");
-    b.check(ID_CPUSPIKE, "CPU spike", "CPU jumps by 50 points and stays up");
-    b.sp(Kind::Sub, 0, "There are no network alerts.", 0, b.y + 2, -1, 18);
+    b.check(ID_MEMSPIKE, tr("Memory spike"), tr("Free RAM falls by 3 GB within a minute"));
+    b.check(ID_CPUSPIKE, tr("CPU spike"), tr("CPU jumps by 50 points and stays up"));
+    b.sp(Kind::Sub, 0, tr("There are no network alerts."), 0, b.y + 2, -1, 18);
     b.y += 24;
     // The drive switches moved to the Disks screen, where people look for
     // them (owner, 21 Dec). This points there.
-    b.head("Drives to monitor");
-    b.button(ID_OPEN_DISKS, "Open Disks", "Turn drives on or off", "Each drive has its own check box on the Disks screen.", 120);
-    b.head("Privacy");
-    b.check(ID_SHARE, "Share usage and diagnostic data", NEVER_SENT);
+    b.head(tr("Drives to monitor"));
+    b.button(ID_OPEN_DISKS, tr("Open Disks"), tr("Turn drives on or off"), tr("Each drive has its own check box on the Disks screen."), 120);
+    b.head(tr("Privacy"));
+    b.check(ID_SHARE, tr("Share usage and diagnostic data"), tr(NEVER_SENT));
 
     b.page(P_HELP);
-    b.head("Get help");
+    b.head(tr("Get help"));
     // All three buttons on this page share one width, so they line up.
-    b.button(ID_SUPPORT, "Contact support", "Send a support request", "We reply by email.", HELP_BUTTON_W);
-    b.button(ID_TICKETS_BTN, "My tickets", "Your support requests", "Replies from Mecres Support show here.", HELP_BUTTON_W);
-    b.button(ID_FEEDBACK, "Submit feedback", "Tell us what you think", "Ideas, bugs, anything you'd change.", HELP_BUTTON_W);
-    b.head("How is Mecres Resource Monitor working for you?");
+    b.button(ID_SUPPORT, tr("Contact support"), tr("Send a support request"), tr("We reply by email."), HELP_BUTTON_W);
+    b.button(ID_TICKETS_BTN, tr("My tickets"), tr("Your support requests"), tr("Replies from Mecres Support show here."), HELP_BUTTON_W);
+    b.button(ID_FEEDBACK, tr("Submit feedback"), tr("Tell us what you think"), tr("Ideas, bugs, anything you'd change."), HELP_BUTTON_W);
+    b.head(tr("How is Mecres Resource Monitor working for you?"));
     b.card(52);
     let y = b.y;
-    b.sp(Kind::Button, ID_LIKE, "Happy", 12, y + 10, 96, 32);
-    b.sp(Kind::Button, ID_DISLIKE, "Angry", 116, y + 10, 96, 32);
+    b.sp(Kind::Button, ID_LIKE, Rating::Up.label(), 12, y + 10, 96, 32);
+    b.sp(Kind::Button, ID_DISLIKE, Rating::Down.label(), 116, y + 10, 96, 32);
     b.y += 56;
 
     b.page(P_ABOUT);
@@ -476,27 +520,27 @@ fn layout_table(mode: DisplayMode) -> Layout {
     // The name is painted beside the icon.
     b.sp(Kind::Sub, ID_ABOUT_VERSION, "", 94, y + 50, -1, 20);
     b.y += 96;
-    b.head("Updates");
+    b.head(tr("Updates"));
     if super::system::packaged() {
         b.card(48);
-        b.sp(Kind::Label, 0, "Updates arrive through the Microsoft Store", 16, b.y + 13, -1, 22);
+        b.sp(Kind::Label, 0, tr("Updates arrive through the Microsoft Store"), 16, b.y + 13, -1, 22);
         b.y += 52;
     } else {
-        b.check(ID_AUTO_UPDATE, "Install updates automatically", "New versions come from GitHub Releases");
-        b.check(ID_BETA, "Get beta versions", "Try new features before everyone else");
+        b.check(ID_AUTO_UPDATE, tr("Install updates automatically"), tr("New versions come from GitHub Releases"));
+        b.check(ID_BETA, tr("Get beta versions"), tr("Try new features before everyone else"));
         b.card(60);
-        b.sp(Kind::Label, 0, "Check for updates", 16, b.y + 10, 0, 22);
-        b.sp(Kind::Sub, ID_UPDATE_STATUS, "Checks GitHub for a new version", 16, b.y + 32, 0, 18);
-        b.sp(Kind::Button, ID_CHECK_UPDATES, "Check now", -(120 + 16), b.y + 14, 120, 32);
+        b.sp(Kind::Label, 0, tr("Check for updates"), 16, b.y + 10, 0, 22);
+        b.sp(Kind::Sub, ID_UPDATE_STATUS, tr("Checks GitHub for a new version"), 16, b.y + 32, 0, 18);
+        b.sp(Kind::Button, ID_CHECK_UPDATES, tr("Check now"), -(120 + 16), b.y + 14, 120, 32);
         b.y += 64;
     }
-    b.head("Security");
+    b.head(tr("Security"));
     b.card(60);
     b.sp(Kind::Label, ID_ABOUT_SCAN, "", 16, b.y + 10, -1, 42);
     b.y += 64;
-    b.head("Open source");
-    b.button(ID_SOURCE, "View code", "The full code is public", "GNU AGPL 3.0, so anyone can check what the app does", 120);
-    b.button(ID_POLICY, "Privacy policy", "How your data is handled", "Opens mecres.com in your browser", 120);
+    b.head(tr("Open source"));
+    b.button(ID_SOURCE, tr("View code"), tr("The full code is public"), tr("GNU AGPL 3.0, so anyone can check what the app does"), 120);
+    b.button(ID_POLICY, tr("Privacy policy"), tr("How your data is handled"), tr("Opens mecres.com in your browser"), 120);
     b.sp(Kind::Sub, 0, "\u{a9} 2026 Mecres LLC", 0, b.y + 8, -1, 18);
     b.y += 30;
     for p in 0..N_PAGES {
@@ -767,14 +811,14 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         let cpu_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_CPU_LIST);
         let net_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_NET_LIST);
         let kill_btns = [
-            mk(panel, "BUTTON", "End task", btn, 0, ID_END_TASK),
-            mk(panel, "BUTTON", "Kill process (Del)", btn, 0, ID_KILL),
-            mk(panel, "BUTTON", "Kill process tree (Shift+Del)", btn, 0, ID_KILL_TREE),
+            mk(panel, "BUTTON", tr("End task"), btn, 0, ID_END_TASK),
+            mk(panel, "BUTTON", tr("Kill process (Del)"), btn, 0, ID_KILL),
+            mk(panel, "BUTTON", tr("Kill process tree (Shift+Del)"), btn, 0, ID_KILL_TREE),
         ];
-        let show_all = mk(panel, "BUTTON", "Show all processes", BS_AUTOCHECKBOX as u32 | WS_TABSTOP | WS_GROUP, 0, ID_SHOW_ALL);
+        let show_all = mk(panel, "BUTTON", tr("Show all processes"), BS_AUTOCHECKBOX as u32 | WS_TABSTOP | WS_GROUP, 0, ID_SHOW_ALL);
         let drives_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_DRIVES);
         let folder_path = mk(panel, "STATIC", "", SS_LEFT | SS_NOPREFIX | SS_ENDELLIPSIS, 0, ID_FOLDER_PATH);
-        let folder_up = mk(panel, "BUTTON", "Up one folder", btn, 0, ID_FOLDER_UP);
+        let folder_up = mk(panel, "BUTTON", tr("Up one folder"), btn, 0, ID_FOLDER_UP);
         let folder_status = mk(panel, "STATIC", "", SS_LEFT | SS_NOPREFIX | SS_ENDELLIPSIS, 0, ID_FOLDER_STATUS);
         let folders_list = mk(panel, "LISTBOX", "", rows, WS_EX_CLIENTEDGE, ID_FOLDERS);
         // Grey status line (user data bit 1).
@@ -790,7 +834,12 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         let mut first_radio = true;
         for sp in &table.specs {
             let (cls, style, ex) = match sp.kind {
-                Kind::Head | Kind::Label | Kind::Sub => ("STATIC", SS_LEFT | SS_NOPREFIX | WS_GROUP, 0),
+                // One line each, cut with "..." when a translation is longer
+                // than the room; the taller ones wrap.
+                Kind::Head | Kind::Label | Kind::Sub => {
+                    let cut = if sp.h <= 24 { SS_ENDELLIPSIS } else { 0 };
+                    ("STATIC", SS_LEFT | SS_NOPREFIX | WS_GROUP | cut, 0)
+                }
                 // Every control but the radio buttons starts a group, so the
                 // three display choices form one group of their own.
                 Kind::Check => ("BUTTON", BS_AUTOCHECKBOX as u32 | WS_TABSTOP | WS_GROUP, 0),
@@ -811,7 +860,7 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
             let h = mk(panel, cls, shown, style, ex, sp.id);
             if sp.kind == Kind::Combo {
                 for item in sp.text.split('|') {
-                    let t = w(item);
+                    let t = w(&combo_item(item));
                     SendMessageW(h, CB_ADDSTRING, 0, t.as_ptr() as LPARAM);
                 }
             }
@@ -874,7 +923,8 @@ pub fn create(inst: HINSTANCE, version_text: &str, scan_text: &str) -> Option<Ui
         ui.apply_fonts();
         ui.set_text(ID_ABOUT_VERSION, version_text);
         ui.set_text(ID_ABOUT_SCAN, scan_text);
-        ui.show_folders(None, "Click a drive to see its folders, largest first.");
+        ui.set_text(ID_LANGUAGE, &trf("Language: {0}", &[&monitor_core::i18n::language().native]));
+        ui.show_folders(None, tr("Click a drive to see its folders, largest first."));
         ui.set_page(P_OVERVIEW);
         OPEN.with(|o| o.set(hwnd));
         Some(ui)
@@ -927,7 +977,7 @@ impl Ui {
             SendMessageW(self.nav, WM_SETREDRAW, 0, 0);
             SendMessageW(self.nav, LB_RESETCONTENT, 0, 0);
             for (i, it) in items.iter().enumerate() {
-                let l = w(it.map(|p| PAGES[p]).unwrap_or(""));
+                let l = w(it.map(|p| tr(PAGES[p])).unwrap_or(""));
                 SendMessageW(self.nav, LB_ADDSTRING, 0, l.as_ptr() as LPARAM);
                 if it.is_some() {
                     SendMessageW(self.nav, LB_SETITEMHEIGHT, i, (NAV_ITEM * d / 96) as LPARAM);
@@ -980,8 +1030,12 @@ impl Ui {
     }
 
     fn set_text(&self, id: i32, text: &str) {
-        if let Some(h) = self.ctl(id) {
-            set_window_text(h, text);
+        let Some(c) = self.ctls.iter().find(|c| c.id == id) else { return };
+        // A right-aligned button is as wide as its words: new words, new place.
+        let resize = c.kind == Kind::Button && c.spec.0 < 0 && c.spec.2 > 0 && window_text(c.hwnd) != text;
+        set_window_text(c.hwnd, text);
+        if resize {
+            self.layout();
         }
     }
 
@@ -990,12 +1044,12 @@ impl Ui {
     pub fn set_paused(&mut self, paused: bool) {
         if paused != self.paused_shown {
             self.paused_shown = paused;
-            self.set_text(ID_PAUSE_ALERTS, if paused { "Resume" } else { "Pause" });
+            self.set_text(ID_PAUSE_ALERTS, if paused { tr("Resume") } else { tr("Pause") });
         }
     }
 
     pub fn set_tickets_label(&self, unread: usize) {
-        let text = if unread > 0 { format!("My tickets ({unread} new)") } else { "My tickets".to_string() };
+        let text = if unread > 0 { trn("My tickets ({0} new)", "My tickets ({0} new)", unread as u64) } else { tr("My tickets").to_string() };
         self.set_text(ID_TICKETS_BTN, &text);
     }
 
@@ -1153,7 +1207,7 @@ impl Ui {
                 if n != self.monitors_shown || SendMessageW(h, CB_GETCOUNT, 0, 0) as usize != n {
                     SendMessageW(h, CB_RESETCONTENT, 0, 0);
                     for i in 0..n {
-                        let t = w(&if i == 0 { "Main display".to_string() } else { format!("Display {}", i + 1) });
+                        let t = w(&if i == 0 { tr("Main display").to_string() } else { trf("Display {0}", &[&(i + 1)]) });
                         SendMessageW(h, CB_ADDSTRING, 0, t.as_ptr() as LPARAM);
                     }
                     self.monitors_shown = n;
@@ -1173,7 +1227,7 @@ impl Ui {
             num(self, ID_DISK_LIMIT, c.disk_limit);
             check(self, ID_SPIKE_ON, c.storage_spike);
             if self.ctl(ID_SPIKE_GB).is_some_and(|h| h != focus) {
-            self.set_text(ID_SPIKE_GB, &c.spike_gb.to_string());
+            self.set_text(ID_SPIKE_GB, &monitor_core::i18n::num(c.spike_gb, if c.spike_gb.fract() == 0.0 { 0 } else { 1 }));
         }
             combo(self, ID_SPIKE_WIN, SPIKE_WINDOWS.iter().position(|x| *x == c.spike_window_secs).unwrap_or(0));
             check(self, ID_MEMSPIKE, c.mem_spike);
@@ -1306,7 +1360,7 @@ impl Ui {
             // SAFETY: our combo box; strings live through each call.
             unsafe {
                 SendMessageW(self.drive_filter, CB_RESETCONTENT, 0, 0);
-                let all = w("All drives");
+                let all = w(tr("All drives"));
                 SendMessageW(self.drive_filter, CB_ADDSTRING, 0, all.as_ptr() as LPARAM);
                 for c in &choices {
                     let t = w(c);
@@ -1342,19 +1396,23 @@ impl Ui {
     pub fn show_details(&mut self, e: Option<&Entry>, empty: bool, sug: Option<&Suggestion>) {
         let text = match e {
             Some(e) => {
-                let mut s = format!("{}\r\n{}\r\n\r\n", e.title, local_time_text(e.at));
+                // Stored in English; shown in the language in use.
+                let mut s = format!("{}\r\n{}\r\n\r\n", logtext::title(&e.title), local_time_text(e.at));
                 for (k, v) in &e.details {
-                    s.push_str(&format!("{k}: {v}\r\n"));
+                    s.push_str(&trf("{0}: {1}", &[&logtext::label(k), &logtext::value_of(k, v)]));
+                    s.push_str("\r\n");
                 }
                 if let Some(g) = sug {
-                    s.push_str("\r\nWhat you can do\r\n");
+                    s.push_str("\r\n");
+                    s.push_str(tr("What you can do"));
+                    s.push_str("\r\n");
                     s.push_str(&g.text.replace("\r\n", "\n").replace('\n', "\r\n"));
                 }
                 s
             }
             None if sug.is_some() => sug.map(|g| g.text.replace("\r\n", "\n").replace('\n', "\r\n")).unwrap_or_default(),
-            None if empty => "No alerts here yet. Alerts you get show up in the list.".to_string(),
-            None => "Pick an alert to see its details.".to_string(),
+            None if empty => tr("No alerts here yet. Alerts you get show up in the list.").to_string(),
+            None => tr("Pick an alert to see its details.").to_string(),
         };
         set_window_text(self.details, &text);
         let actions: Vec<Action> = sug.map(|g| g.actions.iter().copied().take(2).collect()).unwrap_or_default();

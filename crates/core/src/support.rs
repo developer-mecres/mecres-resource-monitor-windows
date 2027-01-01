@@ -6,6 +6,7 @@
 //! anywhere; this module has no logging at all.
 
 use serde_json::{json, Value};
+use crate::i18n::{n_, tr, tr_ctx, trf};
 
 /// The relay's address (no scheme-specific path). The one place it is written.
 pub const RELAY_BASE: &str = "https://support-api.mecres.com";
@@ -21,23 +22,24 @@ pub const MAX_TICKETS: usize = 50;
 pub const MAX_LIST: usize = 20;
 pub const OWNER: &str = "local";
 
-// The English texts (shared client contract 3.7).
-pub const EMAIL_REASON: &str = "We need your email because our replies go there. They also appear in My tickets.";
-pub const PRIVACY_LINE: &str = "Pressing Send sends your message, email, app version and Windows version to Mecres.";
-pub const FAILED: &str = "Couldn't send it. Check your internet connection and try again.";
-pub const REPLY_BY_EMAIL: &str = "To answer, reply to our email.";
-pub const TICKETS_EMPTY: &str = "You have no support tickets yet.";
-pub const CLEAR: &str = "Clear my support data";
-pub const CLEAR_CONFIRM: &str = "This removes your email and ticket list from this device. Tickets already sent are not deleted.";
-pub const SENDER: &str = "Mecres Support";
+// The English texts (shared client contract 3.7). Marked for translation:
+// show them with `i18n::tr`.
+pub const EMAIL_REASON: &str = n_("We need your email because our replies go there. They also appear in My tickets.");
+pub const PRIVACY_LINE: &str = n_("Pressing Send sends your message, email, app version and Windows version to Mecres.");
+pub const FAILED: &str = n_("Couldn't send it. Check your internet connection and try again.");
+pub const REPLY_BY_EMAIL: &str = n_("To answer, reply to our email.");
+pub const TICKETS_EMPTY: &str = n_("You have no support tickets yet.");
+pub const CLEAR: &str = n_("Clear my support data");
+pub const CLEAR_CONFIRM: &str = n_("This removes your email and ticket list from this device. Tickets already sent are not deleted.");
+pub const SENDER: &str = n_("Mecres Support");
 
 pub fn sent_text(number: u64) -> String {
-    format!("Sent. Your ticket number is {number}.")
+    trf("Sent. Your ticket number is {0}.", &[&number])
 }
 
 /// "You can send another request in N min." (rounded up, at least 1).
 pub fn wait_text(secs: u64) -> String {
-    format!("You can send another request in {} min.", secs.div_ceil(60).max(1))
+    trf("You can send another request in {0} min.", &[&secs.div_ceil(60).max(1)])
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -51,10 +53,10 @@ pub enum Problem {
 impl Problem {
     pub fn text(self) -> &'static str {
         match self {
-            Problem::Empty => "Please write your message first.",
-            Problem::TooLong => "That message is too long. Please shorten it.",
-            Problem::NeedEmail => "Please add your email so we can reply.",
-            Problem::BadEmail => "That email address doesn't look right.",
+            Problem::Empty => tr("Please write your message first."),
+            Problem::TooLong => tr("That message is too long. Please shorten it."),
+            Problem::NeedEmail => tr("Please add your email so we can reply."),
+            Problem::BadEmail => tr("That email address doesn't look right."),
         }
     }
 }
@@ -176,9 +178,9 @@ impl Status {
     }
     pub fn text(self) -> &'static str {
         match self {
-            Status::Open => "Open",
-            Status::Waiting => "Waiting for you",
-            Status::Resolved => "Resolved",
+            Status::Open => tr_ctx("ticket status\u{4}Open"),
+            Status::Waiting => tr("Waiting for you"),
+            Status::Resolved => tr("Resolved"),
         }
     }
 }
@@ -221,13 +223,12 @@ pub fn parse_iso(s: &str) -> Option<u64> {
 
 /// "22 Dec 2026" for an ISO time, or "" when it can't be read.
 pub fn date_text(iso: &str) -> String {
-    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     if parse_iso(iso).is_none() {
         return String::new();
     }
     let month: usize = iso[5..7].parse().unwrap_or(1);
     let day: u32 = iso[8..10].parse().unwrap_or(1);
-    format!("{} {} {}", day, MONTHS[month.clamp(1, 12) - 1], &iso[0..4])
+    crate::format::day_month_year(&day.to_string(), month.clamp(1, 12), &iso[0..4])
 }
 
 /// `a` is later than `b` (by time when both read, else by text).
@@ -454,7 +455,7 @@ pub fn parse_messages(text: &str) -> Option<(Vec<Message>, bool)> {
 pub fn render_thread(messages: &[Message], when: &dyn Fn(u64) -> String) -> String {
     let mut out = String::new();
     for m in messages {
-        let who = if m.from_you { "You" } else { SENDER };
+        let who = if m.from_you { tr_ctx("who wrote a message\u{4}You") } else { tr(SENDER) };
         let at = parse_iso(&m.at).map(when).unwrap_or_default();
         out.push_str(who);
         if !at.is_empty() {

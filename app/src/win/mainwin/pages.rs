@@ -78,12 +78,12 @@ pub(super) unsafe fn display_preview(c: &Canvas) {
 
 /// The Overview's number cards, in order: (label, page they open).
 pub(super) fn overview_cards(v: &View) -> Vec<(&'static str, usize)> {
-    let mut c = vec![("CPU", P_CPU), ("Free RAM", P_MEMORY), ("Network", P_NETWORK), ("Disk", P_DISKS)];
+    let mut c = vec![(tr("CPU"), P_CPU), (tr("Free RAM"), P_MEMORY), (tr("Network"), P_NETWORK), (tr("Disk"), P_DISKS)];
     if v.show_gpu {
-        c.push(("GPU", P_GPU));
+        c.push((tr("GPU"), P_GPU));
     }
     if v.show_temp {
-        c.push(("Temperature", P_SETTINGS));
+        c.push((tr("Temperature"), P_SETTINGS));
     }
     c
 }
@@ -163,7 +163,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
         c.card(RECT { left: 0, top: s(8), right: rc.right + s(16), bottom: rc.bottom + s(16) }, PANEL, BORDER, 1);
         let page = current_page();
         let scroll = if painted(page) || page == P_ACTIVITY { 0 } else { SCROLL.with(|x| x.get()) };
-        c.text(c.title, TEXT, RECT { left: s(28), top: s(8 + 24) - scroll, right: rc.right - s(28), bottom: s(8 + 24 + 40) - scroll }, PAGES[page], 0);
+        c.text(c.title, TEXT, RECT { left: s(28), top: s(8 + 24) - scroll, right: rc.right - s(28), bottom: s(8 + 24 + 40) - scroll }, tr(PAGES[page]), 0);
         CARDS.with(|cards| {
             for r in cards.borrow().iter() {
                 c.card(*r, CARD, BORDER, 1);
@@ -177,11 +177,11 @@ pub(super) unsafe fn paint(hwnd: HWND) {
             P_GPU | P_NETWORK => metric_page(&c, &view, rc, page),
             P_DISKS => {
                 let help = RECT { top: s(8 + 24 + 40) - s(4), bottom: s(8 + 24 + 60), ..subtitle_r };
-                c.text(c.body, MUTED, help, "Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it.", 0);
+                c.text(c.body, MUTED, help, tr("Tick a drive to monitor it. Click a drive to see its folders, largest first; double-click a folder to open it."), 0);
                 let y = DISK_LINE.with(|l| l.get());
                 if y > 0 {
                     c.text(c.small, MUTED, RECT { left: s(28), top: y, right: rc.right - s(28), bottom: y + s(18) },
-                        &format!("Sudden growth alerts: {}  A drive fuller than {}% also alerts.", view.spike_text, view.disk_limit), 0);
+                        &trf("Sudden growth alerts: {0}  A drive fuller than {1}% also alerts.", &[&view.spike_text, &view.disk_limit]), 0);
                 }
             }
             P_ACTIVITY => activitypage::paint(&c, rc),
@@ -222,24 +222,24 @@ pub(super) unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
     let s = |x: i32| c.s(x);
     let names = overview_cards(v);
     let g = overview_geo(rc.right, rc.bottom, c.d, names.len());
-    c.button(g.display_button, "Display modes");
-    let upd = format!("Updates every {} s", v.refresh_secs.max(1));
+    c.button(g.display_button, tr("Display modes"));
+    let upd = trf("Updates every {0} s", &[&v.refresh_secs.max(1)]);
     let uw = c.measure(c.small, &upd);
     c.text(c.small, MUTED, RECT { left: g.display_button.left - uw - s(14), top: g.display_button.top, right: g.display_button.left - s(10), bottom: g.display_button.bottom },
         &upd, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
     let Some(snap) = &v.snap else {
-        c.text(c.body, MUTED, RECT { left: s(28), top: g.cards[0].top, right: rc.right, bottom: g.cards[0].top + s(24) }, "Reading your PC...", 0);
+        c.text(c.body, MUTED, RECT { left: s(28), top: g.cards[0].top, right: rc.right, bottom: g.cards[0].top + s(24) }, tr("Reading your PC..."), 0);
         return;
     };
     let main_disk = snap.volumes.iter().find(|x| x.id.eq_ignore_ascii_case("C:")).or(snap.volumes.first());
     let mut cards: Vec<OverviewCard> = vec![
-        ("CPU", format::percent(snap.cpu_percent), "All processor cores together".into(), hist(v, |h| h.cpu), Some(100.0), CPU_BLUE),
-        ("Free RAM", format::bytes(snap.mem_free()), format!("{} of {} in use ({})", format::bytes(snap.mem_used), format::bytes(snap.mem_total), format::percent(snap.mem_percent())), hist(v, |h| h.mem), Some(100.0), RAM_PURPLE),
-        ("Network", format!("\u{2193} {}", format::mbps(snap.net_down_bps)), format::net_detail(snap.net_connected, snap.net_up_bps), hist(v, |h| h.down), None, NET_ORANGE),
+        (tr("CPU"), format::percent(snap.cpu_percent), tr("All processor cores together").into(), hist(v, |h| h.cpu), Some(100.0), CPU_BLUE),
+        (tr("Free RAM"), format::bytes(snap.mem_free()), trf("{0} of {1} in use ({2})", &[&format::bytes(snap.mem_used), &format::bytes(snap.mem_total), &format::percent(snap.mem_percent())]), hist(v, |h| h.mem), Some(100.0), RAM_PURPLE),
+        (tr("Network"), trf("\u{2193} {0}", &[&format::mbps(snap.net_down_bps)]), format::net_detail(snap.net_connected, snap.net_up_bps), hist(v, |h| h.down), None, NET_ORANGE),
         (
-            "Disk",
+            tr("Disk"),
             main_disk.map(|x| format::bytes(x.free)).unwrap_or_else(|| "-".into()),
-            main_disk.map(|x| format!("free of {} on {}", format::bytes(x.total), x.id)).unwrap_or_else(|| "No drives monitored".into()),
+            main_disk.map(|x| trf("free of {0} on {1}", &[&format::bytes(x.total), &x.id])).unwrap_or_else(|| tr("No drives monitored").into()),
             Vec::new(),
             None,
             DISK_GREEN,
@@ -247,17 +247,17 @@ pub(super) unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
     ];
     if v.show_gpu {
         let (big, sub) = match snap.gpu_percent {
-            Some(p) => (format::percent(p), "The busiest part of the GPU".to_string()),
+            Some(p) => (format::percent(p), tr("The busiest part of the GPU").to_string()),
             None => ("-".to_string(), v.gpu_note.clone()),
         };
-        cards.push(("GPU", big, sub, hist(v, |h| h.gpu), Some(100.0), GPU_TEAL));
+        cards.push((tr("GPU"), big, sub, hist(v, |h| h.gpu), Some(100.0), GPU_TEAL));
     }
     if v.show_temp {
         let (big, sub) = match snap.temp_c {
-            Some(t) => (format::celsius(t), "The hottest sensor".to_string()),
+            Some(t) => (format::celsius(t), tr("The hottest sensor").to_string()),
             None => ("-".to_string(), v.temp_note.clone()),
         };
-        cards.push(("Temperature", big, sub, hist(v, |h| h.temp), Some(100.0), TEMP_RED));
+        cards.push((tr("Temperature"), big, sub, hist(v, |h| h.temp), Some(100.0), TEMP_RED));
     }
     let tall = names.len() <= 4;
     for (i, (label, big, sub, values, max, color)) in cards.iter().enumerate() {
@@ -273,7 +273,7 @@ pub(super) unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
             if let Some(dk) = main_disk {
                 let (bar_y, text_y) = if tall { (20, 34) } else { (8, 20) };
                 c.bar(ix, gr.top + s(bar_y), iw, dk.used_percent(), v.disk_limit, *color);
-                c.text(c.small, MUTED, RECT { left: ix, top: gr.top + s(text_y), right: ix + iw, bottom: gr.top + s(text_y + 18) }, &format!("{} used", format::percent(dk.used_percent())), 0);
+                c.text(c.small, MUTED, RECT { left: ix, top: gr.top + s(text_y), right: ix + iw, bottom: gr.top + s(text_y + 18) }, &trf("{0} used", &[&format::percent(dk.used_percent())]), 0);
             }
         } else {
             c.area(gr, values, *max, *color);
@@ -283,14 +283,14 @@ pub(super) unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
     // a long name (a Google Drive folder, say) is the part that gets cut.
     let r = g.disks;
     c.card(r, CARD, BORDER, 1);
-    c.text(c.h2, TEXT, RECT { left: r.left + s(16), top: r.top + s(14), right: r.right - s(16), bottom: r.top + s(38) }, "Drives", 0);
+    c.text(c.h2, TEXT, RECT { left: r.left + s(16), top: r.top + s(14), right: r.right - s(16), bottom: r.top + s(38) }, tr("Drives"), 0);
     let mut y = r.top + s(48);
     let iw = r.right - r.left - s(32);
     for vol in &snap.volumes {
         if y + s(36) > r.bottom {
             break;
         }
-        let right = format!("{} free of {}", format::bytes(vol.free), format::bytes(vol.total));
+        let right = trf("{0} free of {1}", &[&format::bytes(vol.free), &format::bytes(vol.total)]);
         let rw = c.measure(c.body, &right);
         c.text(c.body, MUTED, RECT { left: r.right - s(16) - rw, top: y, right: r.right - s(16), bottom: y + s(20) }, &right, DT_RIGHT | DT_SINGLELINE);
         c.text(c.body, TEXT, RECT { left: r.left + s(16), top: y, right: r.right - s(28) - rw, bottom: y + s(20) }, &vol.label, 0);
@@ -298,24 +298,24 @@ pub(super) unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
         y += s(42);
     }
     if snap.volumes.is_empty() {
-        c.text(c.body, MUTED, RECT { left: r.left + s(16), top: y, right: r.right, bottom: y + s(20) }, "No drives monitored. Turn them on on the Disks screen.", 0);
+        c.text(c.body, MUTED, RECT { left: r.left + s(16), top: y, right: r.right, bottom: y + s(20) }, tr("No drives monitored. Turn them on on the Disks screen."), 0);
     }
     // Alerts: what is over a limit right now, and the newest alert.
     let r = g.alerts;
     c.card(r, CARD, BORDER, 1);
-    c.text(c.h2, TEXT, RECT { left: r.left + s(16), top: r.top + s(14), right: r.right - s(16), bottom: r.top + s(38) }, "Alerts", 0);
+    c.text(c.h2, TEXT, RECT { left: r.left + s(16), top: r.top + s(14), right: r.right - s(16), bottom: r.top + s(38) }, tr("Alerts"), 0);
     // A short title and the limit on the line under it, so neither is cut
     // in the narrow Alerts card.
     let mut over: Vec<(String, String)> = Vec::new();
     if v.mem_on && snap.mem_percent() > v.mem_limit as f64 {
-        over.push((format!("Memory {}", format::percent(snap.mem_percent())), format!("Over your {}% limit", v.mem_limit)));
+        over.push((trf("Memory {0}", &[&format::percent(snap.mem_percent())]), trf("Over your {0}% limit", &[&v.mem_limit])));
     }
     if v.cpu_on && snap.cpu_percent > v.cpu_limit as f64 {
-        over.push((format!("CPU {}", format::percent(snap.cpu_percent)), format!("Over your {}% limit", v.cpu_limit)));
+        over.push((trf("CPU {0}", &[&format::percent(snap.cpu_percent)]), trf("Over your {0}% limit", &[&v.cpu_limit])));
     }
     if v.disk_on {
         for vol in snap.volumes.iter().filter(|x| x.used_percent() > v.disk_limit as f64) {
-            over.push((format!("{} {} full", vol.id, format::percent(vol.used_percent())), format!("Over your {}% limit", v.disk_limit)));
+            over.push((trf("{0} {1} full", &[&vol.id, &format::percent(vol.used_percent())]), trf("Over your {0}% limit", &[&v.disk_limit])));
         }
     }
     let mut y = r.top + s(48);
@@ -327,7 +327,7 @@ pub(super) unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
         c.text(c.small, MUTED, RECT { left: b.left + s(34), top: b.top + s(28), right: b.right - s(8), bottom: b.bottom - s(4) }, sub, 0);
     };
     if over.is_empty() {
-        box_(y, OK_BG, DISK_GREEN, "All within your limits", "Memory, CPU and drives are fine.");
+        box_(y, OK_BG, DISK_GREEN, tr("All within your limits"), tr("Memory, CPU and drives are fine."));
         y += s(62);
     } else {
         for (t, sub) in over.iter().take(2) {
@@ -337,7 +337,7 @@ pub(super) unsafe fn overview(c: &Canvas, v: &View, rc: RECT) {
     }
     if let Some((t, at)) = v.recent.first() {
         if y + s(40) < r.bottom {
-            c.text(c.small, MUTED, RECT { left: r.left + s(16), top: y + s(4), right: r.right - s(16), bottom: y + s(22) }, &format!("Last alert, {}", local_time_text(*at)), 0);
+            c.text(c.small, MUTED, RECT { left: r.left + s(16), top: y + s(4), right: r.right - s(16), bottom: y + s(22) }, &trf("Last alert, {0}", &[&local_time_text(*at)]), 0);
             // Up to three lines, so a long alert title is not cut off.
             let bottom = (y + s(22) + s(60)).min(r.bottom - s(8));
             c.text(c.body, TEXT, RECT { left: r.left + s(16), top: y + s(22), right: r.right - s(16), bottom }, t, DT_WORDBREAK | DT_END_ELLIPSIS);
@@ -362,7 +362,7 @@ pub(super) unsafe fn graph_card(c: &Canvas, r: RECT, label: &str, readings: usiz
     c.card(r, CARD, BORDER, 1);
     let (left, right) = (r.left + s(20), r.right - s(20));
     c.text(c.strong, TEXT, RECT { left, top: r.top + s(14), right, bottom: r.top + s(34) }, label, 0);
-    c.text(c.small, MUTED, RECT { left, top: r.top + s(34), right, bottom: r.top + s(52) }, &format!("The last {readings} readings"), 0);
+    c.text(c.small, MUTED, RECT { left, top: r.top + s(34), right, bottom: r.top + s(52) }, &trn("The last {0} reading", "The last {0} readings", readings as u64), 0);
     let inner = RECT { left: r.left + s(20), top: r.top + s(60), right: r.right - s(20), bottom: r.bottom - s(20) };
     if !values.is_empty() {
         c.area(inner, values, max, color);
@@ -376,15 +376,21 @@ pub(super) unsafe fn proc_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
     let g = list_geo(rc.right, rc.bottom, c.d, page);
     let Some(snap) = &v.snap else { return };
     if page == P_MEMORY {
-        let alert = if v.mem_on { format!("  \u{b7}  alert above {}%", v.mem_limit) } else { String::new() };
-        number_card(c, g.head, &format::bytes(snap.mem_free()),
-            &format!("free  \u{b7}  {} of {} in use{alert}", format::bytes(snap.mem_used), format::bytes(snap.mem_total)), RAM_PURPLE, Some(snap.mem_percent()), v.mem_limit);
+        // Phrases of their own, with a dot between them.
+        let mut parts = vec![tr_ctx("memory, after the amount\u{4}free").to_string(), trf("{0} of {1} in use", &[&format::bytes(snap.mem_used), &format::bytes(snap.mem_total)])];
+        if v.mem_on {
+            parts.push(trf("alert above {0}%", &[&v.mem_limit]));
+        }
+        number_card(c, g.head, &format::bytes(snap.mem_free()), &parts.join("  \u{b7}  "), RAM_PURPLE, Some(snap.mem_percent()), v.mem_limit);
     } else {
-        let alert = if v.cpu_on { format!("  \u{b7}  alert above {}% for 1 minute", v.cpu_limit) } else { String::new() };
-        number_card(c, g.head, &format::percent(snap.cpu_percent), &format!("all processor cores together{alert}"), CPU_BLUE, Some(snap.cpu_percent), v.cpu_limit);
+        let mut parts = vec![tr("all processor cores together").to_string()];
+        if v.cpu_on {
+            parts.push(trf("alert above {0}% for 1 minute", &[&v.cpu_limit]));
+        }
+        number_card(c, g.head, &format::percent(snap.cpu_percent), &parts.join("  \u{b7}  "), CPU_BLUE, Some(snap.cpu_percent), v.cpu_limit);
     }
     if page == P_CPU && v.can_elevate {
-        admin_bar(c, rc, "Run as admin to see all processes");
+        admin_bar(c, rc, tr("Run as admin to see all processes"));
     }
     // The count, above the list.
     if !v.proc_note.is_empty() {
@@ -397,7 +403,7 @@ pub(super) unsafe fn admin_bar(c: &Canvas, rc: RECT, words: &str) {
     let r = admin_rect(rc.right, c.d);
     c.round(r, NET_ORANGE, c.s(8));
     let font = ui_font(c.d, 14, 600);
-    c.text(font, CARD, r, words, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    c.text(font, CARD, RECT { left: r.left + c.s(8), right: r.right - c.s(8), ..r }, words, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     DeleteObject(font);
 }
 
@@ -408,22 +414,22 @@ pub(super) unsafe fn metric_page(c: &Canvas, v: &View, rc: RECT, page: usize) {
     if page == P_NETWORK {
         let g = list_geo(rc.right, rc.bottom, c.d, page);
         if v.can_elevate {
-            admin_bar(c, rc, "Run as admin to see each speed");
+            admin_bar(c, rc, tr("Run as admin to see each speed"));
         }
-        number_card(c, g.head, &format!("\u{2193} {}", format::mbps(snap.net_down_bps)), &format::net_detail(snap.net_connected, snap.net_up_bps), NET_ORANGE, None, 0);
+        number_card(c, g.head, &trf("\u{2193} {0}", &[&format::mbps(snap.net_down_bps)]), &format::net_detail(snap.net_connected, snap.net_up_bps), NET_ORANGE, None, 0);
         let label = RECT { left: g.list.left, top: g.list.top - s(22), right: g.list.right, bottom: g.list.top - s(4) };
-        c.text(c.small, MUTED, label, "Programs with open connections, their speed and who they talk to. Only administrators can measure speed.", 0);
+        c.text(c.small, MUTED, label, tr("Programs with open connections, their speed and who they talk to. Only administrators can measure speed."), 0);
         return;
     }
     let (x0, cw, top) = (s(28), rc.right - s(56), s(8 + 24 + 52));
     let head = RECT { left: x0, top, right: x0 + cw, bottom: top + s(120) };
     let graph = RECT { left: x0, top: head.bottom + s(16), right: x0 + cw, bottom: (rc.bottom - s(24)).max(head.bottom + s(120)) };
     let (big, sub) = match snap.gpu_percent {
-        Some(p) => (format::percent(p), "the busiest part of the GPU (3D, video, copy...), as Task Manager shows it".to_string()),
-        None => ("-".to_string(), if v.gpu_note.is_empty() { "Reading...".to_string() } else { v.gpu_note.clone() }),
+        Some(p) => (format::percent(p), tr("the busiest part of the GPU (3D, video, copy...), as Task Manager shows it").to_string()),
+        None => ("-".to_string(), if v.gpu_note.is_empty() { tr("Reading...").to_string() } else { v.gpu_note.clone() }),
     };
     number_card(c, head, &big, &sub, GPU_TEAL, snap.gpu_percent, 100);
-    graph_card(c, graph, "GPU use", v.hist.len(), &hist(v, |h| h.gpu), Some(100.0), GPU_TEAL);
+    graph_card(c, graph, tr("GPU use"), v.hist.len(), &hist(v, |h| h.gpu), Some(100.0), GPU_TEAL);
 }
 
 #[cfg(test)]

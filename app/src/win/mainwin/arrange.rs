@@ -220,11 +220,22 @@ impl Ui {
             for c in &self.ctls {
                 let (x, y, w_, h) = c.spec;
                 let left = if x >= 0 { x0 + s(x) } else { x0 + card_w + s(x) };
-                let width = match w_ {
+                let mut width = match w_ {
                     0 => (x0 + card_w - s(200) - left).max(s(60)),
                     -1 => (x0 + card_w - s(16) - left).max(s(60)),
                     v => s(v),
                 };
+                let mut left = left;
+                // A right-aligned button grows to the left to fit a longer
+                // translation, up to the room its row leaves it; its right
+                // edge stays put. "..." cuts what is longer still.
+                if c.kind == Kind::Button && x < 0 && w_ > 0 {
+                    let need = s(button_units(self.font, d, &[&window_text(c.hwnd)], w_).min(200 - 24));
+                    if need > width {
+                        left -= need - width;
+                        width = need;
+                    }
+                }
                 let top = if c.page == P_DISPLAY { y0c } else { y0 };
                 MoveWindow(c.hwnd, left, top + s(y), width, s(h), 1);
             }

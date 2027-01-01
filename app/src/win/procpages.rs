@@ -37,16 +37,16 @@ impl App {
             ui.show_gpu_page(gpu_page);
         }
         let gpu = match (self.cfg.show_gpu, self.sensors.gpu) {
-            (false, _) => mainwin::GPU_OFF_NOTE.to_string(),
-            (true, sensors::Sensor::Value(v)) => format!("On. GPU use now: {}.", format::percent(v)),
-            (true, sensors::Sensor::Missing) => "This PC doesn't report GPU use the app can read, so GPU isn't shown.".to_string(),
-            (true, _) => "On. Reading GPU use...".to_string(),
+            (false, _) => tr(mainwin::GPU_OFF_NOTE).to_string(),
+            (true, sensors::Sensor::Value(v)) => trf("On. GPU use now: {0}.", &[&format::percent(v)]),
+            (true, sensors::Sensor::Missing) => tr("This PC doesn't report GPU use the app can read, so GPU isn't shown.").to_string(),
+            (true, _) => tr("On. Reading GPU use...").to_string(),
         };
         let temp = match (self.cfg.show_temp, self.sensors.temp) {
-            (false, _) => mainwin::TEMP_OFF_NOTE.to_string(),
-            (true, sensors::Sensor::Value(v)) => format!("On. The hottest sensor is at {} now.", format::celsius(v)),
-            (true, sensors::Sensor::Missing) => "This PC doesn't report a temperature the app can read.".to_string(),
-            (true, _) => "On. Reading the temperature...".to_string(),
+            (false, _) => tr(mainwin::TEMP_OFF_NOTE).to_string(),
+            (true, sensors::Sensor::Value(v)) => trf("On. The hottest sensor is at {0} now.", &[&format::celsius(v)]),
+            (true, sensors::Sensor::Missing) => tr("This PC doesn't report a temperature the app can read.").to_string(),
+            (true, _) => tr("On. Reading the temperature...").to_string(),
         };
         if (gpu.as_str(), temp.as_str()) != (self.sensor_notes.0.as_str(), self.sensor_notes.1.as_str()) {
             if let Some(ui) = &self.act {
@@ -143,9 +143,10 @@ impl App {
         let at = std::time::Instant::now();
         let unreadable = now.iter().filter(|p| p.pid != 0 && p.mem.is_none() && p.cpu_secs.is_none()).count();
         let count = now.iter().filter(|p| p.pid != 0).count();
-        let mut note = format!("{count} processes");
+        let mut note = monitor_core::i18n::trn("{0} process", "{0} processes", count as u64);
         if unreadable > 0 && !self.elevated {
-            note.push_str(&format!("  \u{b7}  {unreadable} can't be read without administrator rights"));
+            note.push_str("  \u{b7}  ");
+            note.push_str(&monitor_core::i18n::trn("{0} can't be read without administrator rights", "{0} can't be read without administrator rights", unreadable as u64));
         }
         self.proc_note = note;
         let mut measuring = false;
@@ -273,12 +274,12 @@ impl App {
         let owner = ui.hwnd;
         if self.os_picked() {
             return Some(Deferred::Message(
-                format!("Can't {}", action.label().to_lowercase()),
-                "These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them.".into(),
+                action.refused().to_string(),
+                tr("These are Windows' own processes. Ending them could make Windows stop working or restart, so this app won't end them.").into(),
             ));
         }
         match monitor_core::tasks::plan(action, &pids, &self.procs_now, &self.os_paths, std::process::id()) {
-            Err(r) => Some(Deferred::Message(format!("Can't {}", action.label().to_lowercase()), monitor_core::tasks::refusal_text(&r))),
+            Err(r) => Some(Deferred::Message(action.refused().to_string(), monitor_core::tasks::refusal_text(&r))),
             Ok(targets) => {
                 let set: HashSet<u32> = targets.iter().map(|t| t.pid).collect();
                 let wins = tasks::windows_of(&set);
@@ -347,7 +348,7 @@ impl App {
                 (name, format::bytes(g.mem), None)
             })
             .collect();
-        hoverinfo::list("Top memory, apps", &rows, "Nothing to show yet.")
+        hoverinfo::list(tr("Top memory, apps"), &rows, tr("Nothing to show yet."))
     }
 
     /// The three apps moving the most data, or without the rights to measure
@@ -369,11 +370,11 @@ impl App {
             .into_iter()
             .take(3)
             .map(|(bytes, count, name)| {
-                let value = if self.elevated { format::mbps(bytes as f64) } else { format!("{count} connections") };
+                let value = if self.elevated { format::mbps(bytes as f64) } else { monitor_core::i18n::trn("{0} connection", "{0} connections", count as u64) };
                 (name, value, None)
             })
             .collect();
-        hoverinfo::list("Top network", &rows, "No program has an open connection.")
+        hoverinfo::list(tr("Top network"), &rows, tr("No program has an open connection."))
     }
 
     /// Answers from the folder cache's thread.
@@ -421,6 +422,6 @@ pub(super) fn view_note(s: sensors::Sensor, missing: &str) -> String {
     match s {
         sensors::Sensor::Missing => missing.to_string(),
         sensors::Sensor::Value(_) => String::new(),
-        _ => "Reading...".to_string(),
+        _ => tr("Reading...").to_string(),
     }
 }
